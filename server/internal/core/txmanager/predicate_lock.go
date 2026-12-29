@@ -69,3 +69,16 @@ func (m *PredicateLockManager) CheckConflict(txID uint64, dbName, tableName stri
 	}
 	return false
 }
+
+func (m *PredicateLockManager) Release(txID uint64) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	kept := m.locks[:0]
+	for _, lock := range m.locks {
+		if lock.TxID != txID {
+			kept = append(kept, lock)
+		}
+	}
+	clear(m.locks[len(kept):])
+	m.locks = kept
+}

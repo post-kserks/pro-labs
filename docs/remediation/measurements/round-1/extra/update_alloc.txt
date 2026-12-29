@@ -1,0 +1,37 @@
+File: audit
+Type: alloc_space
+Time: 2026-12-29 19:07:26 MSK
+Showing nodes accounting for 1042.28MB, 99.42% of 1048.34MB total
+Dropped 21 nodes (cum <= 5.24MB)
+Showing top 30 nodes out of 42
+      flat  flat%   sum%        cum   cum%
+  483.75MB 46.14% 46.14%   588.56MB 56.14%  vaultdb/internal/core/index.(*BTreeIndex).rebuild
+  225.81MB 21.54% 67.68%   225.81MB 21.54%  vaultdb/internal/core/storage.(*PageStorageEngine).rebuildPositions.func1
+  106.61MB 10.17% 77.85%   106.61MB 10.17%  vaultdb/internal/core/storage.(*PageStorageEngine).rowsToIndexable (inline)
+      79MB  7.54% 85.39%       79MB  7.54%  vaultdb/internal/core/storage.init.0.func1
+   60.74MB  5.79% 91.18%    60.74MB  5.79%  github.com/google/btree.(*items[go.shape.interface { Less(github.com/google/btree.Item) bool }]).insertAt (inline)
+   32.56MB  3.11% 94.29%    33.56MB  3.20%  github.com/google/btree.(*node[go.shape.interface { Less(github.com/google/btree.Item) bool }]).split
+   27.31MB  2.60% 96.89%    27.31MB  2.60%  vaultdb/internal/core/storage.(*PageStorageEngine).ensurePosDirectoryObserved
+      17MB  1.62% 98.52%       17MB  1.62%  vaultdb/internal/core/storage.decodeColumnValue
+       9MB  0.86% 99.37%        9MB  0.86%  fmt.Sprintf
+    0.50MB 0.048% 99.42%  1044.78MB 99.66%  vaultdb/internal/core/executor.(*Executor).Run
+         0     0% 99.42%    95.80MB  9.14%  github.com/google/btree.(*BTree).ReplaceOrInsert (inline)
+         0     0% 99.42%    95.80MB  9.14%  github.com/google/btree.(*BTreeG[go.shape.interface { Less(github.com/google/btree.Item) bool }]).ReplaceOrInsert
+         0     0% 99.42%    95.30MB  9.09%  github.com/google/btree.(*node[go.shape.interface { Less(github.com/google/btree.Item) bool }]).insert
+         0     0% 99.42%    35.57MB  3.39%  github.com/google/btree.(*node[go.shape.interface { Less(github.com/google/btree.Item) bool }]).maybeSplitChild
+         0     0% 99.42%       79MB  7.54%  sync.(*Pool).Get
+         0     0% 99.42%  1046.82MB 99.86%  testing.tRunner
+         0     0% 99.42%  1044.78MB 99.66%  vaultdb/internal/core/executor.(*Session).Execute
+         0     0% 99.42%  1044.28MB 99.61%  vaultdb/internal/core/executor.executeStatement
+         0     0% 99.42%  1044.28MB 99.61%  vaultdb/internal/core/executor.executeStatement.func2
+         0     0% 99.42%  1044.28MB 99.61%  vaultdb/internal/core/executor.mutateUnderTableLock
+         0     0% 99.42%  1044.28MB 99.61%  vaultdb/internal/core/executor/commands/dml.(*UpdateCommand).Execute
+         0     0% 99.42%  1044.28MB 99.61%  vaultdb/internal/core/executor/commands/dml.(*UpdateCommand).ExecuteImmediate
+         0     0% 99.42%  1044.28MB 99.61%  vaultdb/internal/core/executor/commands/dml.(*UpdateCommand).ExecuteImmediate.func1
+         0     0% 99.42%  1044.28MB 99.61%  vaultdb/internal/core/executor/commands/dml.(*UpdateCommand).executeImmediateInner
+         0     0% 99.42%  1044.28MB 99.61%  vaultdb/internal/core/executor/types.MutateUnderTableLock (inline)
+         0     0% 99.42%   588.56MB 56.14%  vaultdb/internal/core/index.(*BTreeIndex).RebuildComplete (inline)
+         0     0% 99.42%        9MB  0.86%  vaultdb/internal/core/index.ValueToIndexKey (inline)
+         0     0% 99.42%    27.31MB  2.60%  vaultdb/internal/core/storage.(*PageStorageEngine).collectMutationTargets
+         0     0% 99.42%    27.31MB  2.60%  vaultdb/internal/core/storage.(*PageStorageEngine).ensurePosDirectory (inline)
+         0     0% 99.42%  1016.97MB 97.01%  vaultdb/internal/core/storage.(*PageStorageEngine).rebuildPositions

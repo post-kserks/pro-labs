@@ -1,0 +1,161 @@
+=== RUN   TestReviewAlias
+2026/12/21 23:03:55 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/21 23:03:55 INFO WAL recovery: complete replayed=0 rolled_back=0
+    review_test.go:60: SELECT qty AS x FROM items WHERE id=1 got [[1]] want [[10]]
+--- FAIL: TestReviewAlias (0.03s)
+=== RUN   TestReviewFreshness
+2026/12/21 23:03:55 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/21 23:03:55 INFO WAL recovery: complete replayed=0 rolled_back=0
+    review_test.go:68: SELECT qty FROM items WHERE id=1 got [[10]] want [[20]]
+--- FAIL: TestReviewFreshness (0.03s)
+=== RUN   TestReviewEmbedded
+2026/12/21 23:03:55 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/21 23:03:55 INFO WAL recovery: complete replayed=0 rolled_back=0
+    review_test.go:75: ROLLBACK no active transaction
+    review_test.go:78: SELECT id FROM items WHERE id=2 got [[2]] want []
+--- FAIL: TestReviewEmbedded (0.02s)
+=== RUN   TestReviewSnapshot
+2026/12/21 23:03:55 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/21 23:03:55 INFO WAL recovery: complete replayed=0 rolled_back=0
+    review_test.go:86: SELECT qty FROM items WHERE id=1 got [[20]] want [[10]]
+--- FAIL: TestReviewSnapshot (0.03s)
+=== RUN   TestReviewIsolationSyntax
+2026/12/21 23:03:55 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/21 23:03:55 INFO WAL recovery: complete replayed=0 rolled_back=0
+    review_test.go:90: BEGIN TRANSACTION ISOLATION LEVEL SERIALIZABLE; invalid query syntax
+--- FAIL: TestReviewIsolationSyntax (0.02s)
+=== RUN   TestReviewActive
+2026/12/21 23:03:55 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/21 23:03:55 INFO WAL recovery: complete replayed=0 rolled_back=0
+    review_test.go:99: active after 10 rollbacks: 10
+--- FAIL: TestReviewActive (0.03s)
+=== RUN   TestReviewUnique
+2026/12/21 23:03:55 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/21 23:03:55 INFO WAL recovery: complete replayed=0 rolled_back=0
+    review_test.go:129: outer insert error <nil>
+    review_test.go:130: SELECT k FROM uq got [[x] [x]] want [[x]]
+--- FAIL: TestReviewUnique (0.02s)
+=== RUN   TestReviewJoin
+2026/12/21 23:03:55 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/21 23:03:55 INFO WAL recovery: complete replayed=0 rolled_back=0
+    review_test.go:142: SELECT items.id FROM items INNER JOIN partners ON items.id=partners.pid INNER JOIN orders ON partners.ref=orders.oid got [] want [[1]]
+--- FAIL: TestReviewJoin (0.03s)
+=== RUN   TestReviewCrash
+2026/12/21 23:03:55 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/21 23:03:55 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/21 23:03:55 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/21 23:03:55 INFO recalculateCatalog tuple table=system/vaultdb_audit_log slot=0 created=1 committed=true
+2026/12/21 23:03:55 INFO recalculateCatalog tuple table=system/vaultdb_audit_log slot=1 created=2 committed=true
+2026/12/21 23:03:55 INFO recalculateCatalog tuple table=demo/items slot=0 created=4 committed=true
+2026/12/21 23:03:55 INFO WAL recovery: complete replayed=1 rolled_back=0
+    review_test.go:205: recovered before second insert: [[1 10]]
+--- FAIL: TestReviewCrash (0.06s)
+=== RUN   TestReviewAlias
+2026/12/21 23:03:55 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/21 23:03:55 INFO WAL recovery: complete replayed=0 rolled_back=0
+    review_test.go:60: SELECT qty AS x FROM items WHERE id=1 got [[1]] want [[10]]
+--- FAIL: TestReviewAlias (0.03s)
+=== RUN   TestReviewFreshness
+2026/12/21 23:03:55 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/21 23:03:55 INFO WAL recovery: complete replayed=0 rolled_back=0
+    review_test.go:68: SELECT qty FROM items WHERE id=1 got [[10]] want [[20]]
+--- FAIL: TestReviewFreshness (0.03s)
+=== RUN   TestReviewEmbedded
+2026/12/21 23:03:56 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/21 23:03:56 INFO WAL recovery: complete replayed=0 rolled_back=0
+    review_test.go:75: ROLLBACK no active transaction
+    review_test.go:78: SELECT id FROM items WHERE id=2 got [[2]] want []
+--- FAIL: TestReviewEmbedded (0.02s)
+=== RUN   TestReviewSnapshot
+2026/12/21 23:03:56 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/21 23:03:56 INFO WAL recovery: complete replayed=0 rolled_back=0
+    review_test.go:86: SELECT qty FROM items WHERE id=1 got [[20]] want [[10]]
+--- FAIL: TestReviewSnapshot (0.03s)
+=== RUN   TestReviewIsolationSyntax
+2026/12/21 23:03:56 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/21 23:03:56 INFO WAL recovery: complete replayed=0 rolled_back=0
+    review_test.go:90: BEGIN TRANSACTION ISOLATION LEVEL SERIALIZABLE; invalid query syntax
+--- FAIL: TestReviewIsolationSyntax (0.03s)
+=== RUN   TestReviewActive
+2026/12/21 23:03:56 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/21 23:03:56 INFO WAL recovery: complete replayed=0 rolled_back=0
+    review_test.go:99: active after 10 rollbacks: 10
+--- FAIL: TestReviewActive (0.03s)
+=== RUN   TestReviewUnique
+2026/12/21 23:03:56 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/21 23:03:56 INFO WAL recovery: complete replayed=0 rolled_back=0
+    review_test.go:129: outer insert error <nil>
+    review_test.go:130: SELECT k FROM uq got [[x] [x]] want [[x]]
+--- FAIL: TestReviewUnique (0.03s)
+=== RUN   TestReviewJoin
+2026/12/21 23:03:56 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/21 23:03:56 INFO WAL recovery: complete replayed=0 rolled_back=0
+    review_test.go:139: SELECT items.id FROM items INNER JOIN partners ON items.id=partners.pid INNER JOIN orders ON partners.ref=orders.oid got [] want [[1]]
+    review_test.go:142: SELECT items.id FROM items INNER JOIN partners ON items.id=partners.pid INNER JOIN orders ON partners.ref=orders.oid got [] want [[1]]
+--- FAIL: TestReviewJoin (0.04s)
+=== RUN   TestReviewCrash
+2026/12/21 23:03:56 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/21 23:03:56 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/21 23:03:56 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/21 23:03:56 INFO recalculateCatalog tuple table=demo/items slot=0 created=4 committed=true
+2026/12/21 23:03:56 INFO recalculateCatalog tuple table=system/vaultdb_audit_log slot=0 created=1 committed=true
+2026/12/21 23:03:56 INFO recalculateCatalog tuple table=system/vaultdb_audit_log slot=1 created=2 committed=true
+2026/12/21 23:03:56 INFO WAL recovery: complete replayed=1 rolled_back=0
+    review_test.go:205: recovered before second insert: [[1 10]]
+--- FAIL: TestReviewCrash (0.07s)
+=== RUN   TestReviewAlias
+2026/12/21 23:03:56 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/21 23:03:56 INFO WAL recovery: complete replayed=0 rolled_back=0
+    review_test.go:60: SELECT qty AS x FROM items WHERE id=1 got [[1]] want [[10]]
+--- FAIL: TestReviewAlias (0.02s)
+=== RUN   TestReviewFreshness
+2026/12/21 23:03:56 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/21 23:03:56 INFO WAL recovery: complete replayed=0 rolled_back=0
+    review_test.go:68: SELECT qty FROM items WHERE id=1 got [[10]] want [[20]]
+--- FAIL: TestReviewFreshness (0.03s)
+=== RUN   TestReviewEmbedded
+2026/12/21 23:03:56 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/21 23:03:56 INFO WAL recovery: complete replayed=0 rolled_back=0
+    review_test.go:75: ROLLBACK no active transaction
+    review_test.go:78: SELECT id FROM items WHERE id=2 got [[2]] want []
+--- FAIL: TestReviewEmbedded (0.02s)
+=== RUN   TestReviewSnapshot
+2026/12/21 23:03:56 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/21 23:03:56 INFO WAL recovery: complete replayed=0 rolled_back=0
+    review_test.go:86: SELECT qty FROM items WHERE id=1 got [[20]] want [[10]]
+--- FAIL: TestReviewSnapshot (0.02s)
+=== RUN   TestReviewIsolationSyntax
+2026/12/21 23:03:56 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/21 23:03:56 INFO WAL recovery: complete replayed=0 rolled_back=0
+    review_test.go:90: BEGIN TRANSACTION ISOLATION LEVEL SERIALIZABLE; invalid query syntax
+--- FAIL: TestReviewIsolationSyntax (0.03s)
+=== RUN   TestReviewActive
+2026/12/21 23:03:56 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/21 23:03:56 INFO WAL recovery: complete replayed=0 rolled_back=0
+    review_test.go:99: active after 10 rollbacks: 10
+--- FAIL: TestReviewActive (0.03s)
+=== RUN   TestReviewUnique
+2026/12/21 23:03:56 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/21 23:03:56 INFO WAL recovery: complete replayed=0 rolled_back=0
+    review_test.go:129: outer insert error <nil>
+    review_test.go:130: SELECT k FROM uq got [[x] [x]] want [[x]]
+--- FAIL: TestReviewUnique (0.03s)
+=== RUN   TestReviewJoin
+2026/12/21 23:03:56 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/21 23:03:56 INFO WAL recovery: complete replayed=0 rolled_back=0
+    review_test.go:139: SELECT items.id FROM items INNER JOIN partners ON items.id=partners.pid INNER JOIN orders ON partners.ref=orders.oid got [] want [[1]]
+    review_test.go:142: SELECT items.id FROM items INNER JOIN partners ON items.id=partners.pid INNER JOIN orders ON partners.ref=orders.oid got [] want [[1]]
+--- FAIL: TestReviewJoin (0.03s)
+=== RUN   TestReviewCrash
+2026/12/21 23:03:56 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/21 23:03:56 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/21 23:03:56 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/21 23:03:56 INFO recalculateCatalog tuple table=demo/items slot=0 created=4 committed=true
+2026/12/21 23:03:56 INFO recalculateCatalog tuple table=system/vaultdb_audit_log slot=0 created=1 committed=true
+2026/12/21 23:03:56 INFO recalculateCatalog tuple table=system/vaultdb_audit_log slot=1 created=2 committed=true
+2026/12/21 23:03:56 INFO WAL recovery: complete replayed=1 rolled_back=0
+    review_test.go:205: recovered before second insert: [[1 10]]
+--- FAIL: TestReviewCrash (0.05s)
+FAIL
+FAIL	vaultdb	1.087s
+FAIL

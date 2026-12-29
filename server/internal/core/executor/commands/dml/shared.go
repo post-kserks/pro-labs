@@ -14,10 +14,6 @@ import (
 
 var dmlIndexOperators = map[string]bool{
 	"=":    true,
-	">":    true,
-	"<":    true,
-	">=":   true,
-	"<=":   true,
 	"LIKE": true,
 	"->":   true,
 	"->>":  true,
@@ -29,14 +25,6 @@ func tryIndexLookup(ctx *types.ExecutionContext, dbName, tableName string, where
 	var right parser.Expression
 
 	switch e := where.(type) {
-	case *parser.AndExpr:
-		if positions, ok := tryIndexLookup(ctx, dbName, tableName, e.Left); ok {
-			return positions, true
-		}
-		if positions, ok := tryIndexLookup(ctx, dbName, tableName, e.Right); ok {
-			return positions, true
-		}
-		return nil, false
 	case *parser.BinaryExpr:
 		if !dmlIndexOperators[e.Operator] {
 			return nil, false
@@ -60,32 +48,7 @@ func tryIndexLookup(ctx *types.ExecutionContext, dbName, tableName string, where
 		return nil, false
 	}
 
-	// Range operators: > < >= <=
-	switch op {
-	case ">", "<", ">=", "<=":
-		val := types.ValueToString(types.EvalOperandRaw(right))
-		if val == "" {
-			return nil, false
-		}
-		var low, high string
-		switch op {
-		case ">":
-			low = val
-		case ">=":
-			low = val
-		case "<":
-			high = val
-		case "<=":
-			high = val
-		}
-		positions, ok := ctx.Storage.IndexRangeLookup(dbName, tableName, col.Name, low, high)
-		if !ok || len(positions) == 0 {
-			return nil, false
-		}
-		return positions, true
-	}
-
-	// Equality and other operators
+	// SQL ranges and composite predicates use the complete row predicate.
 	switch op {
 	case "LIKE":
 		val := types.ValueToString(types.EvalOperandRaw(right))
@@ -189,16 +152,18 @@ func executeReturningGeneric(rows []storage.Row, returningCols []parser.SelectCo
 }
 
 func notifyMutation(ctx *types.ExecutionContext, dbName, tableName string) {
-	if ctx.Stats != nil {
-		ctx.Stats.InvalidateStats(dbName, tableName)
-	}
-	if ctx.Session != nil {
-		ctx.Session.InvalidateResultCache(tableName)
-	}
-	if ctx.TxManager != nil {
-		ctx.TxManager.BumpTableVersion(dbName, tableName)
-	}
-	types.NotifyBroadcaster(ctx, dbName, tableName)
+	storage.AfterCommit(ctx.Storage, func() {
+		if ctx.Stats != nil {
+			ctx.Stats.InvalidateStats(dbName, tableName)
+		}
+		if ctx.Session != nil {
+			ctx.Session.InvalidateResultCache(tableName)
+		}
+		if ctx.TxManager != nil {
+			ctx.TxManager.BumpTableVersion(dbName, tableName)
+		}
+		types.NotifyBroadcaster(ctx, dbName, tableName)
+	})
 }
 
 // enforceRLSPolicies checks if RLS is enabled and policies exist for the table.
@@ -216,7 +181,18 @@ func enforceRLSPolicies(ctx *types.ExecutionContext, dbName, tableName string) e
 	return nil
 }
 
-// filterRowsWithRLS applies RLS USING policies to filter rows.
+// COPY and MERGE construct rows without going through InsertCommand.
+func validateImportedRows(ctx *types.ExecutionContext, db, table string, schema *storage.TableSchema, rows []storage.Row) error {
+	for _, row := range rows {
+		if err := enforceCheckConstraints(schema, row); err != nil {
+			return err
+		}
+	}
+	if err := types.EnforceForeignKeysOnInsert(ctx, db, table, rows); err != nil {
+		return err
+	}
+	return enforceUniqueConstraints(db, table, schema, rows, ctx)
+}
 
 func enforceCheckConstraints(schema *storage.TableSchema, row storage.Row) error {
 	for _, c := range schema.Constraints {
@@ -233,159 +209,78 @@ func enforceCheckConstraints(schema *storage.TableSchema, row storage.Row) error
 	return nil
 }
 
-// enforceUniqueConstraints checks UNIQUE column constraints against existing rows.
+// enforceUniqueConstraints validates keys against the current write view.
 func enforceUniqueConstraints(dbName, tableName string, schema *storage.TableSchema, rows []storage.Row, ctx *types.ExecutionContext) error {
-	hasUniqueCol := false
-	for _, col := range schema.Columns {
-		if col.Unique {
-			hasUniqueCol = true
-			break
-		}
-	}
-	if hasUniqueCol {
-		existingRows, err := ctx.Storage.ReadCurrentRows(dbName, tableName)
-		if err != nil {
-			return err
-		}
+	return enforceUniqueConstraintsReplacing(dbName, tableName, schema, nil, rows, ctx)
+}
 
-		for i, col := range schema.Columns {
-			if !col.Unique {
-				continue
-			}
-			existing := make(map[interface{}]bool, len(existingRows))
-			for _, row := range existingRows {
-				if i < len(row) && row[i] != nil {
-					existing[row[i]] = true
-				}
-			}
+func enforceUniqueConstraintsReplacing(dbName, tableName string, schema *storage.TableSchema, replaced, rows []storage.Row, ctx *types.ExecutionContext) error {
+	if len(rows) == 0 {
+		return nil
+	}
+	type constraint struct {
+		label string
+		cols  []int
+	}
+	var constraints []constraint
+	var primary []int
+	for i, col := range schema.Columns {
+		if col.PrimaryKey || col.NotNull {
 			for _, row := range rows {
-				if i < len(row) && row[i] != nil {
-					if existing[row[i]] {
-						return fmt.Errorf("duplicate value %v for unique column '%s'", row[i], col.Name)
-					}
-					existing[row[i]] = true
+				if i >= len(row) || row[i] == nil {
+					return fmt.Errorf("NOT NULL constraint failed for column '%s'", col.Name)
 				}
 			}
 		}
-	}
-
-	// Also check unique index constraints
-	return enforceUniqueIndexConstraints(dbName, tableName, rows, ctx)
-}
-
-// enforceUniqueConstraintsOnUpdate checks UNIQUE constraints for UPDATE operations.
-func enforceUniqueConstraintsOnUpdate(dbName, tableName string, schema *storage.TableSchema, indices []int, newValues []storage.Row, ctx *types.ExecutionContext) error {
-	hasUniqueCol := false
-	for _, col := range schema.Columns {
 		if col.Unique {
-			hasUniqueCol = true
-			break
+			constraints = append(constraints, constraint{"unique column " + col.Name, []int{i}})
+		}
+		if col.PrimaryKey {
+			primary = append(primary, i)
 		}
 	}
-	if hasUniqueCol {
-		existingRows, err := ctx.Storage.ReadCurrentRows(dbName, tableName)
-		if err != nil {
+	if len(primary) > 0 {
+		constraints = append(constraints, constraint{"primary key", primary})
+	}
+	for _, spec := range schema.Constraints {
+		if spec.Type == "UNIQUE" || spec.Type == "PRIMARY KEY" {
+			cols, err := storage.UniqueColumnPositions(schema, spec.Columns)
+			if err != nil {
+				return err
+			}
+			constraints = append(constraints, constraint{"unique constraint " + spec.Name, cols})
+		}
+	}
+	indexNames, err := ctx.Storage.ListIndexes(dbName, tableName)
+	if err != nil {
+		return err
+	}
+	for _, name := range indexNames {
+		idx, ok := ctx.Storage.GetIndex(dbName, tableName, name)
+		if !ok || !idx.IsUnique() {
+			continue
+		}
+		cols := []int{idx.ColIndex()}
+		if idx.Type() == "composite" {
+			cols, err = storage.UniqueColumnPositions(schema, idx.Columns())
+			if err != nil {
+				return err
+			}
+		}
+		constraints = append(constraints, constraint{"unique index " + name, cols})
+	}
+	if len(constraints) == 0 {
+		return nil
+	}
+	current, err := ctx.Storage.ReadCurrentRows(dbName, tableName)
+	if err != nil {
+		return err
+	}
+	for _, spec := range constraints {
+		if err := storage.ValidateUniqueRows(spec.label, spec.cols, current, replaced, rows); err != nil {
 			return err
 		}
-
-		updatedPositions := make(map[int]bool, len(indices))
-		for _, idx := range indices {
-			updatedPositions[idx] = true
-		}
-
-		for i, col := range schema.Columns {
-			if !col.Unique {
-				continue
-			}
-			existing := make(map[interface{}]bool, len(existingRows))
-			for pos, row := range existingRows {
-				if updatedPositions[pos] {
-					continue
-				}
-				if i < len(row) && row[i] != nil {
-					existing[row[i]] = true
-				}
-			}
-			for _, row := range newValues {
-				if i < len(row) && row[i] != nil {
-					if existing[row[i]] {
-						return fmt.Errorf("duplicate value %v for unique column '%s'", row[i], col.Name)
-					}
-					existing[row[i]] = true
-				}
-			}
-		}
 	}
-
-	return enforceUniqueIndexConstraintsOnUpdate(dbName, tableName, indices, newValues, ctx)
-}
-
-// enforceUniqueIndexConstraints checks UNIQUE index constraints against existing rows using O(1) IndexLookup.
-func enforceUniqueIndexConstraints(dbName, tableName string, rows []storage.Row, ctx *types.ExecutionContext) error {
-	indexNames, err := ctx.Storage.ListIndexes(dbName, tableName)
-	if err != nil {
-		return err
-	}
-
-	for _, idxName := range indexNames {
-		idx, ok := ctx.Storage.GetIndex(dbName, tableName, idxName)
-		if !ok || !idx.IsUnique() {
-			continue
-		}
-
-		colName := idx.Column()
-		colIdx := idx.ColIndex()
-
-		for _, row := range rows {
-			if colIdx < len(row) && row[colIdx] != nil {
-				key := fmt.Sprintf("%v", row[colIdx])
-				positions, ok := ctx.Storage.IndexLookup(dbName, tableName, colName, key)
-				if ok && len(positions) > 0 {
-					return fmt.Errorf("duplicate value %v for unique index '%s' on column '%s'", row[colIdx], idxName, colName)
-				}
-			}
-		}
-	}
-
-	return nil
-}
-
-// enforceUniqueIndexConstraintsOnUpdate checks UNIQUE index constraints on UPDATE using O(1) IndexLookup.
-func enforceUniqueIndexConstraintsOnUpdate(dbName, tableName string, indices []int, newValues []storage.Row, ctx *types.ExecutionContext) error {
-	indexNames, err := ctx.Storage.ListIndexes(dbName, tableName)
-	if err != nil {
-		return err
-	}
-
-	updatedPositions := make(map[int]bool, len(indices))
-	for _, idx := range indices {
-		updatedPositions[idx] = true
-	}
-
-	for _, idxName := range indexNames {
-		idx, ok := ctx.Storage.GetIndex(dbName, tableName, idxName)
-		if !ok || !idx.IsUnique() {
-			continue
-		}
-
-		colName := idx.Column()
-		colIdx := idx.ColIndex()
-
-		for _, row := range newValues {
-			if colIdx < len(row) && row[colIdx] != nil {
-				key := fmt.Sprintf("%v", row[colIdx])
-				positions, ok := ctx.Storage.IndexLookup(dbName, tableName, colName, key)
-				if ok && len(positions) > 0 {
-					for _, pos := range positions {
-						if !updatedPositions[pos] {
-							return fmt.Errorf("duplicate value %v for unique index '%s' on column '%s'", row[colIdx], idxName, colName)
-						}
-					}
-				}
-			}
-		}
-	}
-
 	return nil
 }
 

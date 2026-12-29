@@ -232,13 +232,27 @@ func BenchmarkTransaction10(b *testing.B) {
 	b.ReportAllocs()
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		db.Query("benchdb", "BEGIN;")
-		for j := 0; j < 10; j++ {
-			rowID := (i*10 + j) % 100
-			db.Query("benchdb", fmt.Sprintf(
-				"UPDATE bench SET value = 'tx_%d_%d' WHERE id = %d;", i, j, rowID))
+		runUpdateTransaction(b, db, i, 10)
+	}
+}
+
+// Use a single embedded session and fail the benchmark on rejected statements.
+// The benchmark table stores value as FLOAT.
+func runUpdateTransaction(b *testing.B, db *vaultdb.VaultDB, iteration, size int) {
+	b.Helper()
+	tx, err := db.Begin("benchdb")
+	if err != nil {
+		b.Fatal(err)
+	}
+	defer tx.Rollback()
+	for j := 0; j < size; j++ {
+		n := iteration*size + j
+		if _, err := tx.Query(fmt.Sprintf("UPDATE bench SET value = %d.5 WHERE id = %d;", n, n%100)); err != nil {
+			b.Fatal(err)
 		}
-		db.Query("benchdb", "COMMIT;")
+	}
+	if err := tx.Commit(); err != nil {
+		b.Fatal(err)
 	}
 }
 

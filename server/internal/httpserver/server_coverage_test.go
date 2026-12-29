@@ -978,3 +978,30 @@ func TestHandleQueryStreamBeginTransaction(t *testing.T) {
 		t.Fatalf("status %d: %s", rec.Code, rec.Body.String())
 	}
 }
+
+func TestSessionStoreStopDuringLease(t *testing.T) {
+	ss := newSessionStore()
+	defer ss.stop()
+	releases := 0
+	ss.put("x", &httpSessionEntry{
+		session:    executor.NewSession(nil, metrics.New(), txmanager.NewManager(), nil),
+		lastAccess: time.Now().Add(-10 * time.Minute),
+		release:    func(s *executor.Session) { releases++; s.Close() },
+	})
+	entry, release := ss.lease("x")
+	if entry == nil {
+		t.Fatal("missing lease")
+	}
+	if second, _ := ss.lease("x"); second != nil {
+		t.Fatal("concurrent lease")
+	}
+	ss.cleanup()
+	ss.stop()
+	if releases != 0 {
+		t.Fatal("released busy session")
+	}
+	release()
+	if releases != 1 || ss.get("x") != nil {
+		t.Fatalf("release count %d", releases)
+	}
+}

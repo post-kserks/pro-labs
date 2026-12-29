@@ -1,0 +1,37 @@
+File: audit
+Type: cpu
+Time: 2026-12-29 19:07:25 MSK
+Duration: 1.11s, Total samples = 980ms (88.55%)
+Showing nodes accounting for 980ms, 100% of 980ms total
+Showing top 30 nodes out of 107
+      flat  flat%   sum%        cum   cum%
+     170ms 17.35% 17.35%      170ms 17.35%  runtime.pthread_cond_signal
+     160ms 16.33% 33.67%      240ms 24.49%  runtime.typedmemmove
+     100ms 10.20% 43.88%      130ms 13.27%  vaultdb/internal/core/executor/commands/sel.(*SelectCommand).applyOrderBy.func1
+      80ms  8.16% 52.04%       80ms  8.16%  runtime.memmove
+      70ms  7.14% 59.18%       70ms  7.14%  runtime.pthread_cond_wait
+      70ms  7.14% 66.33%       70ms  7.14%  runtime.usleep
+      60ms  6.12% 72.45%      360ms 36.73%  internal/reflectlite.Swapper.func9
+      60ms  6.12% 78.57%      300ms 30.61%  internal/reflectlite.typedmemmove
+      30ms  3.06% 81.63%       70ms  7.14%  vaultdb/internal/core/executor/commands/sel.(*SelectCommand).executeWithGrouping
+      30ms  3.06% 84.69%       30ms  3.06%  vaultdb/internal/core/executor/eval.CompareOrdering
+      20ms  2.04% 86.73%       20ms  2.04%  runtime.madvise
+      20ms  2.04% 88.78%       20ms  2.04%  runtime.pthread_kill
+      10ms  1.02% 89.80%       10ms  1.02%  aeshashbody
+      10ms  1.02% 90.82%       10ms  1.02%  internal/runtime/atomic.(*Uint8).Store (inline)
+      10ms  1.02% 91.84%       10ms  1.02%  runtime.(*unwinder).resolveInternal
+      10ms  1.02% 92.86%       10ms  1.02%  runtime.getMCache (inline)
+      10ms  1.02% 93.88%       20ms  2.04%  runtime.mallocgcTiny
+      10ms  1.02% 94.90%       10ms  1.02%  runtime.mapaccess2_faststr
+      10ms  1.02% 95.92%       20ms  2.04%  runtime.mapassign_faststr
+      10ms  1.02% 96.94%       10ms  1.02%  runtime.memclrNoHeapPointers
+      10ms  1.02% 97.96%      350ms 35.71%  sort.rotate_func
+      10ms  1.02% 98.98%      340ms 34.69%  sort.swapRange_func (inline)
+      10ms  1.02%   100%      530ms 54.08%  vaultdb/internal/core/executor/commands/sel.(*SelectCommand).applyOrderBy
+         0     0%   100%       10ms  1.02%  internal/runtime/atomic.(*Bool).Store
+         0     0%   100%      240ms 24.49%  reflect.typedmemmove (inline)
+         0     0%   100%       20ms  2.04%  runtime.(*mheap).alloc.func1
+         0     0%   100%       20ms  2.04%  runtime.(*mheap).allocSpan
+         0     0%   100%       10ms  1.02%  runtime.(*unwinder).next
+         0     0%   100%       10ms  1.02%  runtime.callers
+         0     0%   100%       10ms  1.02%  runtime.callers.func1

@@ -2,14 +2,11 @@ package sel
 
 import (
 	"fmt"
-	"math"
-	"sort"
 	"strconv"
 	"strings"
 
-	"vaultdb/internal/core/executor/optimizer"
+	"vaultdb/internal/core/executor/eval"
 	"vaultdb/internal/core/executor/types"
-	"vaultdb/internal/core/parser"
 	"vaultdb/internal/core/storage"
 )
 
@@ -19,45 +16,30 @@ func (c *SelectCommand) executeJoins(ctx *types.ExecutionContext, dbName string,
 	// Reusable buffer for building combined rows during join iteration.
 	var combinedBuf storage.Row
 
-	canReorder := true
+	// ON can reference any earlier join. Preserve the order in the parsed query.
 	for _, join := range c.stmt.Joins {
-		if join.Type != "INNER" && join.Type != "" {
-			canReorder = false
-			break
+		if ctx.CTERelation(dbName, join.TableName) == nil {
+			if err := ctx.CheckRLSRecursion(dbName, join.TableName); err != nil {
+				return nil, nil, err
+			}
 		}
-	}
-
-	if canReorder && len(c.stmt.Joins) > 1 {
-		sort.SliceStable(c.stmt.Joins, func(i, j int) bool {
-			s1 := optimizer.GlobalStatsRegistry.GetTableSize(dbName, c.stmt.Joins[i].TableName)
-			s2 := optimizer.GlobalStatsRegistry.GetTableSize(dbName, c.stmt.Joins[j].TableName)
-			if s1 == -1 {
-				s1 = math.MaxInt64 // Unknown table, put it last
-			}
-			if s2 == -1 {
-				s2 = math.MaxInt64
-			}
-			return s1 < s2
-		})
-	}
-
-	for _, join := range c.stmt.Joins {
-		if !ctx.Storage.TableExists(dbName, join.TableName) {
+		if !ctx.RelationExists(dbName, join.TableName) {
 			return nil, nil, fmt.Errorf("joined table '%s' does not exist", join.TableName)
 		}
-		rightSchema, err := ctx.Storage.GetTableSchema(dbName, join.TableName)
+		rightSchema, err := ctx.RelationSchema(dbName, join.TableName)
 		if err != nil {
 			return nil, nil, err
 		}
+		rightName := rightSchema.Name
 		if join.Alias != "" {
-			rightSchema.Name = join.Alias
+			rightName = join.Alias
 		}
 
-		rightRows, err := ctx.Storage.ReadCurrentRows(dbName, join.TableName)
+		rightRows, err := ctx.ReadVisibleRows(dbName, join.TableName)
 		if err != nil {
 			return nil, nil, err
 		}
-		rightRows, err = types.ApplyTxOverlay(ctx, dbName, join.TableName, rightRows)
+		rightRows, err = filterRowsWithRLS(rightRows, rightSchema, ctx, dbName, join.TableName)
 		if err != nil {
 			return nil, nil, err
 		}
@@ -75,13 +57,22 @@ func (c *SelectCommand) executeJoins(ctx *types.ExecutionContext, dbName string,
 		}
 		for _, col := range rightSchema.Columns {
 			newCol := col
-			newCol.Name = rightSchema.Name + "." + col.Name
+			newCol.Name = rightName + "." + col.Name
 			combinedSchema.Columns = append(combinedSchema.Columns, newCol)
 		}
 
+		if err := validateJoinCondition(combinedSchema, join.Condition); err != nil {
+			return nil, nil, fmt.Errorf("JOIN %s ON: %w", join.TableName, err)
+		}
+		if joined, ok := tryHashEquiJoin(join.Type, join.Condition, combinedSchema, len(currentSchema.Columns), currentRows, rightRows); ok {
+			currentSchema, currentRows = combinedSchema, joined
+			continue
+		}
+		joinCtx := *ctx
+		joinCtx.ColumnIndex = eval.BuildColumnIndex(combinedSchema)
+
 		newRows := make([]storage.Row, 0)
 
-		// Try hash join for equi-joins; fall back to nested loop
 		switch join.Type {
 		case "CROSS":
 			for _, lrow := range currentRows {
@@ -92,33 +83,30 @@ func (c *SelectCommand) executeJoins(ctx *types.ExecutionContext, dbName string,
 			}
 
 		case "INNER", "":
-			if join.Condition != nil && tryHashJoin(&newRows, join.Condition, currentRows, rightRows, currentSchema, rightSchema, &combinedBuf) {
-				break
-			}
 			for _, lrow := range currentRows {
 				for _, rrow := range rightRows {
 					combinedBuf = append(append(combinedBuf[:0], lrow...), rrow...)
-					ok, err := types.EvalExpr(join.Condition, combinedBuf, combinedSchema, ctx)
-					if err == nil && ok {
+					ok, err := types.EvalExpr(join.Condition, combinedBuf, combinedSchema, &joinCtx)
+					if err != nil {
+						return nil, nil, fmt.Errorf("JOIN %s ON: %w", join.TableName, err)
+					}
+					if ok {
 						newRows = append(newRows, storage.Row(append(storage.Row{}, combinedBuf...)))
 					}
 				}
 			}
 
 		case "LEFT":
-			if join.Condition != nil && tryHashJoinLeft(&newRows, join.Condition, currentRows, rightRows, currentSchema, rightSchema, &combinedBuf) {
-				break
-			}
-			rightNulls := storage.GetRowWithLen(len(rightSchema.Columns))
-			for i := range rightNulls {
-				rightNulls[i] = nil
-			}
+			rightNulls := make(storage.Row, len(rightSchema.Columns))
 			for _, lrow := range currentRows {
 				matched := false
 				for _, rrow := range rightRows {
 					combinedBuf = append(append(combinedBuf[:0], lrow...), rrow...)
-					ok, err := types.EvalExpr(join.Condition, combinedBuf, combinedSchema, ctx)
-					if err == nil && ok {
+					ok, err := types.EvalExpr(join.Condition, combinedBuf, combinedSchema, &joinCtx)
+					if err != nil {
+						return nil, nil, fmt.Errorf("JOIN %s ON: %w", join.TableName, err)
+					}
+					if ok {
 						newRows = append(newRows, storage.Row(append(storage.Row{}, combinedBuf...)))
 						matched = true
 					}
@@ -127,22 +115,18 @@ func (c *SelectCommand) executeJoins(ctx *types.ExecutionContext, dbName string,
 					newRows = append(newRows, append(append(storage.Row{}, lrow...), rightNulls...))
 				}
 			}
-			storage.PutRow(rightNulls)
 
 		case "RIGHT":
-			if join.Condition != nil && tryHashJoinRight(&newRows, join.Condition, currentRows, rightRows, currentSchema, rightSchema, &combinedBuf) {
-				break
-			}
-			leftNulls := storage.GetRowWithLen(len(currentSchema.Columns))
-			for i := range leftNulls {
-				leftNulls[i] = nil
-			}
+			leftNulls := make(storage.Row, len(currentSchema.Columns))
 			for _, rrow := range rightRows {
 				matched := false
 				for _, lrow := range currentRows {
 					combinedBuf = append(append(combinedBuf[:0], lrow...), rrow...)
-					ok, err := types.EvalExpr(join.Condition, combinedBuf, combinedSchema, ctx)
-					if err == nil && ok {
+					ok, err := types.EvalExpr(join.Condition, combinedBuf, combinedSchema, &joinCtx)
+					if err != nil {
+						return nil, nil, fmt.Errorf("JOIN %s ON: %w", join.TableName, err)
+					}
+					if ok {
 						newRows = append(newRows, storage.Row(append(storage.Row{}, combinedBuf...)))
 						matched = true
 					}
@@ -151,25 +135,21 @@ func (c *SelectCommand) executeJoins(ctx *types.ExecutionContext, dbName string,
 					newRows = append(newRows, append(append(storage.Row{}, leftNulls...), rrow...))
 				}
 			}
-			storage.PutRow(leftNulls)
 
 		case "FULL":
-			leftNulls := storage.GetRowWithLen(len(currentSchema.Columns))
-			for i := range leftNulls {
-				leftNulls[i] = nil
-			}
-			rightNulls := storage.GetRowWithLen(len(rightSchema.Columns))
-			for i := range rightNulls {
-				rightNulls[i] = nil
-			}
+			leftNulls := make(storage.Row, len(currentSchema.Columns))
+			rightNulls := make(storage.Row, len(rightSchema.Columns))
 			rightMatched := make(map[int]bool)
 
 			for _, lrow := range currentRows {
 				lmatched := false
 				for ri, rrow := range rightRows {
 					combinedBuf = append(append(combinedBuf[:0], lrow...), rrow...)
-					ok, err := types.EvalExpr(join.Condition, combinedBuf, combinedSchema, ctx)
-					if err == nil && ok {
+					ok, err := types.EvalExpr(join.Condition, combinedBuf, combinedSchema, &joinCtx)
+					if err != nil {
+						return nil, nil, fmt.Errorf("JOIN %s ON: %w", join.TableName, err)
+					}
+					if ok {
 						newRows = append(newRows, storage.Row(append(storage.Row{}, combinedBuf...)))
 						lmatched = true
 						rightMatched[ri] = true
@@ -185,8 +165,7 @@ func (c *SelectCommand) executeJoins(ctx *types.ExecutionContext, dbName string,
 					newRows = append(newRows, append(append(storage.Row{}, leftNulls...), rrow...))
 				}
 			}
-			storage.PutRow(leftNulls)
-			storage.PutRow(rightNulls)
+
 		}
 
 		currentSchema = combinedSchema
@@ -194,146 +173,6 @@ func (c *SelectCommand) executeJoins(ctx *types.ExecutionContext, dbName string,
 	}
 
 	return currentSchema, currentRows, nil
-}
-
-// tryHashJoin attempts an equi-join hash join for INNER JOIN.
-func tryHashJoin(result *[]storage.Row, cond parser.Expression, leftRows, rightRows []storage.Row, leftSchema, rightSchema *storage.TableSchema, buf *storage.Row) bool {
-	leftIdx, rightIdx, ok := extractEquiJoinCols(cond, leftSchema, rightSchema)
-	if !ok {
-		return false
-	}
-
-	hash := buildHashTable(rightRows, rightIdx)
-	for _, lrow := range leftRows {
-		key := types.ValueToString(lrow[leftIdx])
-		if buckets, ok := hash[key]; ok {
-			for _, ri := range buckets {
-				*buf = append(append((*buf)[:0], lrow...), rightRows[ri]...)
-				*result = append(*result, storage.Row(append(storage.Row{}, (*buf)...)))
-			}
-		}
-	}
-	return true
-}
-
-// tryHashJoinLeft does hash join for LEFT JOIN.
-func tryHashJoinLeft(result *[]storage.Row, cond parser.Expression, leftRows, rightRows []storage.Row, leftSchema, rightSchema *storage.TableSchema, buf *storage.Row) bool {
-	leftIdx, rightIdx, ok := extractEquiJoinCols(cond, leftSchema, rightSchema)
-	if !ok {
-		return false
-	}
-
-	hash := buildHashTable(rightRows, rightIdx)
-	rightNulls := storage.GetRowWithLen(len(rightSchema.Columns))
-
-	for _, lrow := range leftRows {
-		key := types.ValueToString(lrow[leftIdx])
-		if buckets, ok := hash[key]; ok {
-			for _, ri := range buckets {
-				*buf = append(append((*buf)[:0], lrow...), rightRows[ri]...)
-				*result = append(*result, storage.Row(append(storage.Row{}, (*buf)...)))
-			}
-		} else {
-			*result = append(*result, append(append(storage.Row{}, lrow...), rightNulls...))
-		}
-	}
-	storage.PutRow(rightNulls)
-	return true
-}
-
-// tryHashJoinRight does hash join for RIGHT JOIN.
-func tryHashJoinRight(result *[]storage.Row, cond parser.Expression, leftRows, rightRows []storage.Row, leftSchema, rightSchema *storage.TableSchema, buf *storage.Row) bool {
-	leftIdx, rightIdx, ok := extractEquiJoinCols(cond, leftSchema, rightSchema)
-	if !ok {
-		return false
-	}
-
-	hash := buildHashTable(rightRows, rightIdx)
-	leftNulls := storage.GetRowWithLen(len(leftSchema.Columns))
-	matched := make(map[int]bool)
-
-	for _, lrow := range leftRows {
-		key := types.ValueToString(lrow[leftIdx])
-		if buckets, ok := hash[key]; ok {
-			for _, ri := range buckets {
-				*buf = append(append((*buf)[:0], lrow...), rightRows[ri]...)
-				*result = append(*result, storage.Row(append(storage.Row{}, (*buf)...)))
-				matched[ri] = true
-			}
-		}
-	}
-
-	for ri, rrow := range rightRows {
-		if !matched[ri] {
-			*result = append(*result, append(append(storage.Row{}, leftNulls...), rrow...))
-		}
-	}
-	storage.PutRow(leftNulls)
-	return true
-}
-
-// extractEquiJoinCols extracts left and right column indices for an equi-join condition.
-func extractEquiJoinCols(cond parser.Expression, leftSchema, rightSchema *storage.TableSchema) (int, int, bool) {
-	bin, ok := cond.(*parser.BinaryExpr)
-	if !ok || bin.Operator != "=" {
-		return 0, 0, false
-	}
-	leftCol, ok := bin.Left.(*parser.ColumnRef)
-	if !ok {
-		return 0, 0, false
-	}
-	rightCol, ok := bin.Right.(*parser.ColumnRef)
-	if !ok {
-		return 0, 0, false
-	}
-
-	// Strip table prefix (e.g. "l.id" → "id")
-	leftName := stripTablePrefix(leftCol.Name)
-	rightName := stripTablePrefix(rightCol.Name)
-
-	leftIdx := findColumnIndex(leftSchema, leftName)
-	rightIdx := findColumnIndex(rightSchema, rightName)
-	if leftIdx >= 0 && rightIdx >= 0 {
-		return leftIdx, rightIdx, true
-	}
-
-	// Try swapped
-	leftIdx = findColumnIndex(leftSchema, rightName)
-	rightIdx = findColumnIndex(rightSchema, leftName)
-	if leftIdx >= 0 && rightIdx >= 0 {
-		return leftIdx, rightIdx, true
-	}
-	return 0, 0, false
-}
-
-// stripTablePrefix removes the table name or alias prefix from a qualified column name.
-func stripTablePrefix(name string) string {
-	if idx := strings.IndexByte(name, '.'); idx >= 0 {
-		return name[idx+1:]
-	}
-	return name
-}
-
-// findColumnIndex finds a column by name in the schema (matches unqualified names).
-func findColumnIndex(schema *storage.TableSchema, name string) int {
-	for i, col := range schema.Columns {
-		if col.Name == name {
-			return i
-		}
-	}
-	return -1
-}
-
-// buildHashTable groups right-side rows by the value at a column index.
-func buildHashTable(rows []storage.Row, colIdx int) map[string][]int {
-	hash := make(map[string][]int, len(rows))
-	for i, row := range rows {
-		if colIdx < len(row) && row[colIdx] != nil {
-			key := types.ValueToString(row[colIdx])
-			hash[key] = append(hash[key], i)
-		}
-	}
-	return hash
 }
 
 func compareResultCells(a, b string) int {

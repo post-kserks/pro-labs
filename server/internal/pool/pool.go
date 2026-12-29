@@ -372,26 +372,27 @@ func NewSessionPool(factory func() *executor.Session, maxIdle, maxOpen int, idle
 
 // Get gets a session from the pool or creates a new one.
 func (p *SessionPool) Get() (*executor.Session, error) {
-	// Attempt to get from pool (non-blocking)
+	// Reserve the lease before running the factory. Concurrent clients must
+	// count pending creations against maxOpen as well as existing sessions.
+	p.mu.Lock()
+	if p.closed {
+		p.mu.Unlock()
+		return nil, fmt.Errorf("session pool closed")
+	}
+	if active := atomic.LoadInt32(&p.active); int(active) >= p.maxOpen {
+		p.mu.Unlock()
+		return nil, fmt.Errorf("session pool exhausted: %d/%d active", active, p.maxOpen)
+	}
+	atomic.AddInt32(&p.active, 1)
 	select {
 	case entry := <-p.sessions:
-		if entry != nil {
-			atomic.AddInt32(&p.active, 1)
-			entry.session.Reset()
-			return entry.session, nil
-		}
+		p.mu.Unlock()
+		entry.session.Reset()
+		return entry.session, nil
 	default:
+		p.mu.Unlock()
+		return p.factory(), nil
 	}
-
-	// Check limit
-	if atomic.LoadInt32(&p.active) >= int32(p.maxOpen) {
-		return nil, fmt.Errorf("session pool exhausted: %d/%d active", atomic.LoadInt32(&p.active), p.maxOpen)
-	}
-
-	// Create new session
-	sess := p.factory()
-	atomic.AddInt32(&p.active, 1)
-	return sess, nil
 }
 
 // Put returns a session to the pool for reuse.
@@ -399,19 +400,18 @@ func (p *SessionPool) Put(sess *executor.Session) {
 	if sess == nil {
 		return
 	}
-
+	p.mu.Lock()
 	atomic.AddInt32(&p.active, -1)
-
-	// Attempt to return to pool (non-blocking)
-	select {
-	case p.sessions <- &sessionEntry{
-		session:  sess,
-		lastUsed: time.Now(),
-	}:
-	default:
-		// Pool is full — close the session
-		sess.Close()
+	if !p.closed {
+		select {
+		case p.sessions <- &sessionEntry{session: sess, lastUsed: time.Now()}:
+			p.mu.Unlock()
+			return
+		default:
+		}
 	}
+	p.mu.Unlock()
+	sess.Close()
 }
 
 // Close closes the pool and all sessions in it.
@@ -473,8 +473,12 @@ func (p *SessionPool) cleanupLoop() {
 
 func (p *SessionPool) cleanIdleSessions() {
 	now := time.Now()
-	for {
+	// Returning a fresh entry keeps the channel readable. Bound the pass
+	// by its initial length, even when clients keep returning sessions.
+	for range len(p.sessions) {
 		select {
+		case <-p.stopCh:
+			return
 		case entry := <-p.sessions:
 			if entry == nil {
 				continue

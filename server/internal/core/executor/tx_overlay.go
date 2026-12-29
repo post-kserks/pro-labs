@@ -5,13 +5,9 @@ package executor
 //
 // Consistency invariant (why overlay at read time and re-evaluation at COMMIT
 // yield the same result):
-//   1. Bug #2: the table version snapshot is taken on FIRST access (read or
-//      write), and autocommit writes bump the version under the same per-table
-//      commit lock as Commit. Therefore, between the transaction's first access
-//      and its COMMIT, affected tables CANNOT be modified by anyone else (otherwise
-//      COMMIT would fail with a conflict). Thus re-evaluating the WHERE clause of
-//      buffered queries at COMMIT produces exactly the same rows as the overlay at
-//      read time — for data-dependent predicates, consistency is maintained.
+//   1. Accessed table versions are checked against the transaction's storage
+//      snapshot before COMMIT. Nested reads while replaying an operation see
+//      only the earlier buffered operations.
 //   2. Bug #3: the only remaining source of divergence is volatile functions
 //      (NOW, CURRENT_*, UUID). They are "frozen" into literals at buffering time
 //      (freeze*), so overlay and commit-apply use identical values.
@@ -22,6 +18,7 @@ import (
 	"strings"
 
 	"vaultdb/internal/core/executor/commands/dml"
+	"vaultdb/internal/core/executor/types"
 	"vaultdb/internal/core/parser"
 	"vaultdb/internal/core/storage"
 	"vaultdb/internal/core/txmanager"
@@ -41,7 +38,7 @@ func init() {
 // Applied ONLY on current-read paths (ReadCurrentRows); for AS OF /
 // time-travel, overlay is not applied — only committed history should be there.
 func applyTxOverlay(ctx *ExecutionContext, db, table string, base []storage.Row) ([]storage.Row, error) {
-	if ctx == nil || ctx.Session == nil || !ctx.Session.IsInTx() {
+	if ctx == nil || ctx.InCommitApply || ctx.Session == nil || !ctx.Session.IsInTx() {
 		return base, nil
 	}
 	tx := ctx.Session.GetActiveTx()
@@ -50,7 +47,7 @@ func applyTxOverlay(ctx *ExecutionContext, db, table string, base []storage.Row)
 	}
 
 	// OCC: version snapshot on first access (read) — Bug #2a.
-	if ctx.TxManager != nil {
+	if ctx.TxManager != nil && tx.Isolation != txmanager.ReadCommitted {
 		ctx.TxManager.RecordAccess(tx, db, table)
 	}
 	tx.SetHasDependentReads(true)
@@ -59,10 +56,13 @@ func applyTxOverlay(ctx *ExecutionContext, db, table string, base []storage.Row)
 	if err != nil {
 		return nil, err
 	}
+	if ctx.OverlayOpLimit != nil && *ctx.OverlayOpLimit < len(ops) {
+		ops = ops[:*ctx.OverlayOpLimit]
+	}
 
 	relevant := false
-	for i := range ops {
-		if ops[i].DB == db && ops[i].Table == table {
+	for _, op := range ops {
+		if opAffectsOverlayTable(op, db, table) {
 			relevant = true
 			break
 		}
@@ -81,9 +81,11 @@ func applyTxOverlay(ctx *ExecutionContext, db, table string, base []storage.Row)
 
 	for i := range ops {
 		op := ops[i]
-		if op.DB != db || op.Table != table {
+		if !opAffectsOverlayTable(op, db, table) {
 			continue
 		}
+		opCtx := *ctx
+		opCtx.OverlayOpLimit = &i
 		switch op.Type {
 		case "insert":
 			s, ok := op.Payload.(*parser.InsertStatement)
@@ -92,43 +94,61 @@ func applyTxOverlay(ctx *ExecutionContext, db, table string, base []storage.Row)
 			}
 			cmd := &dml.InsertCommand{}
 			cmd.SetStmt(s)
-			newRows, err := cmd.BuildRows(schema, ctx)
+			result, err = cmd.OverlayRows(&opCtx, schema, result)
 			if err != nil {
 				return nil, err
 			}
-			result = append(result, newRows...)
 		case "update":
 			s, ok := op.Payload.(*parser.UpdateStatement)
 			if !ok {
 				return nil, fmt.Errorf("tx overlay: invalid update payload type %T", op.Payload)
 			}
-			// Evaluate assignment values the same way as executeImmediate
-			// (once, with nil row), so overlay and commit match.
-			updates := make(map[string]storage.Value, len(s.Assignments))
-			for _, a := range s.Assignments {
-				val, err := evalOperand(a.Value, nil, schema, ctx)
-				if err != nil {
-					return nil, fmt.Errorf("tx overlay: column '%s': %w", a.Column, err)
-				}
-				updates[a.Column] = val
+			matches, err := types.PrepareMutationPredicate(&opCtx, db, table, schema, s.Where)
+			if err != nil {
+				return nil, err
 			}
 			for idx := range result {
-				match, err := evalExpr(s.Where, result[idx], schema, ctx)
+				oldRow := result[idx]
+				match, err := matches(oldRow)
 				if err != nil {
 					return nil, err
 				}
 				if match {
-					result[idx] = applyUpdatesToRow(result[idx], schema, updates)
+					updates := make(map[string]storage.Value, len(s.Assignments))
+					for _, assignment := range s.Assignments {
+						value, err := evalOperand(assignment.Value, oldRow, schema, &opCtx)
+						if err != nil {
+							return nil, fmt.Errorf("tx overlay: column '%s': %w", assignment.Column, err)
+						}
+						updates[assignment.Column] = value
+					}
+					result[idx] = applyUpdatesToRow(oldRow, schema, updates)
 				}
 			}
 		case "delete":
+			if op.DeletePositions != nil {
+				if ctx.TxManager != nil {
+					if err := ctx.TxManager.CheckBufferedWriteSnapshot(tx); err != nil {
+						return nil, err
+					}
+				}
+				result, err = deleteOverlayRows(result, op.DeletePositions[table])
+				if err != nil {
+					return nil, err
+				}
+				continue
+			}
 			s, ok := op.Payload.(*parser.DeleteStatement)
 			if !ok {
 				return nil, fmt.Errorf("tx overlay: invalid delete payload type %T", op.Payload)
 			}
+			matches, err := types.PrepareMutationPredicate(&opCtx, db, table, schema, s.Where)
+			if err != nil {
+				return nil, err
+			}
 			kept := result[:0]
 			for _, row := range result {
-				match, err := evalExpr(s.Where, row, schema, ctx)
+				match, err := matches(row)
 				if err != nil {
 					return nil, err
 				}
@@ -142,6 +162,29 @@ func applyTxOverlay(ctx *ExecutionContext, db, table string, base []storage.Row)
 		}
 	}
 	return result, nil
+}
+
+func opAffectsOverlayTable(op txmanager.PendingOp, db, table string) bool {
+	if op.DB != db {
+		return false
+	}
+	if op.Type == "delete" && op.DeletePositions != nil {
+		return len(op.DeletePositions[table]) != 0
+	}
+	return op.Table == table
+}
+
+func deleteOverlayRows(rows []storage.Row, positions []int) ([]storage.Row, error) {
+	kept := rows[:0]
+	start := 0
+	for _, pos := range positions {
+		if pos < start || pos >= len(rows) {
+			return nil, fmt.Errorf("tx overlay: invalid delete position %d", pos)
+		}
+		kept = append(kept, rows[start:pos]...)
+		start = pos + 1
+	}
+	return append(kept, rows[start:]...), nil
 }
 
 // applyUpdatesToRow returns a copy of row with assignments applied.
@@ -281,14 +324,49 @@ func freezeVolatileExpr(e parser.Expression, ctx *ExecutionContext) (parser.Expr
 	}
 }
 
-// freezeInsert returns a copy of INSERT with frozen volatile functions in
-// value lists. For INSERT ... SELECT freezing is not needed (no literal lists) —
-// the original statement is returned.
+// freezeInsert captures volatile values and the rows selected by INSERT ... SELECT
+// while the original statement's snapshot is still active.
 func freezeInsert(s *parser.InsertStatement, ctx *ExecutionContext) (*parser.InsertStatement, error) {
-	if s.SelectQuery != nil {
-		return s, nil
-	}
 	cp := *s
+	if s.OnConflict != nil {
+		conflict := *s.OnConflict
+		conflict.Assignments = make([]parser.Assignment, len(s.OnConflict.Assignments))
+		for i, assignment := range s.OnConflict.Assignments {
+			value, err := freezeVolatileExpr(assignment.Value, ctx)
+			if err != nil {
+				return nil, err
+			}
+			conflict.Assignments[i] = parser.Assignment{Column: assignment.Column, Value: value}
+		}
+		cp.OnConflict = &conflict
+	}
+	if s.SelectQuery != nil {
+		db, err := requireCurrentDB(ctx)
+		if err != nil {
+			return nil, err
+		}
+		schema, err := ctx.Storage.GetTableSchema(db, s.TableName)
+		if err != nil {
+			return nil, err
+		}
+		cmd := &dml.InsertCommand{}
+		cmd.SetStmt(s)
+		rows, err := cmd.BuildRowsFromSelect(ctx, schema)
+		if err != nil {
+			return nil, err
+		}
+		cp.SelectQuery = nil
+		cp.Columns = nil
+		cp.Rows = make([][]parser.Expression, len(rows))
+		for i, row := range rows {
+			values := make([]parser.Expression, len(row))
+			for j, value := range row {
+				values[j] = rawToParserValue(value)
+			}
+			cp.Rows[i] = values
+		}
+		return &cp, nil
+	}
 	cp.Rows = make([][]parser.Expression, len(s.Rows))
 	for i, row := range s.Rows {
 		nr := make([]parser.Expression, len(row))
@@ -354,6 +432,7 @@ type wireExpr struct {
 	S     string      `json:"s,omitempty"`
 	B     bool        `json:"b,omitempty"`
 	Name  string      `json:"n,omitempty"`
+	Table string      `json:"table,omitempty"`
 	Op    string      `json:"o,omitempty"`
 	Left  *wireExpr   `json:"l,omitempty"`
 	Right *wireExpr   `json:"r,omitempty"`
@@ -380,9 +459,17 @@ type wireOp struct {
 }
 
 type wireInsert struct {
-	TableName string        `json:"table"`
-	Columns   []string      `json:"columns,omitempty"`
-	Rows      [][]*wireExpr `json:"rows"`
+	TableName  string        `json:"table"`
+	Columns    []string      `json:"columns,omitempty"`
+	Rows       [][]*wireExpr `json:"rows"`
+	OnConflict *wireConflict `json:"on_conflict,omitempty"`
+	OrReplace  bool          `json:"or_replace,omitempty"`
+}
+
+type wireConflict struct {
+	Columns     []string     `json:"columns,omitempty"`
+	Action      string       `json:"action"`
+	Assignments []wireAssign `json:"assignments,omitempty"`
 }
 
 type wireUpdate struct {
@@ -392,8 +479,9 @@ type wireUpdate struct {
 }
 
 type wireDelete struct {
-	TableName string    `json:"table"`
-	Where     *wireExpr `json:"where,omitempty"`
+	TableName string           `json:"table"`
+	Where     *wireExpr        `json:"where,omitempty"`
+	Positions map[string][]int `json:"positions"`
 }
 
 type wireTruncate struct {
@@ -410,7 +498,7 @@ func encodeExpr(e parser.Expression) (*wireExpr, error) {
 	case *parser.Value:
 		return &wireExpr{K: "val", Type: v.Type, I: v.IntVal, F: v.FltVal, S: v.StrVal, B: v.BoolVal}, nil
 	case *parser.ColumnRef:
-		return &wireExpr{K: "col", Name: v.Name}, nil
+		return &wireExpr{K: "col", Name: v.Name, Table: v.Table}, nil
 	case *parser.BinaryExpr:
 		l, err := encodeExpr(v.Left)
 		if err != nil {
@@ -486,7 +574,7 @@ func decodeExpr(w *wireExpr) (parser.Expression, error) {
 	case "val":
 		return &parser.Value{Type: w.Type, IntVal: w.I, FltVal: w.F, StrVal: w.S, BoolVal: w.B}, nil
 	case "col":
-		return &parser.ColumnRef{Name: w.Name}, nil
+		return &parser.ColumnRef{Name: w.Name, Table: w.Table}, nil
 	case "bin":
 		l, err := decodeExpr(w.Left)
 		if err != nil {
@@ -562,10 +650,20 @@ func encodePendingOp(op txmanager.PendingOp) ([]byte, error) {
 		if !ok {
 			return nil, fmt.Errorf("spill: invalid insert payload type %T", op.Payload)
 		}
-		if s.SelectQuery != nil || s.OnConflict != nil || len(s.Returning) > 0 {
-			return nil, fmt.Errorf("spill: INSERT with SELECT/ON CONFLICT/RETURNING is not supported")
+		if s.SelectQuery != nil || len(s.Returning) > 0 {
+			return nil, fmt.Errorf("spill: INSERT with unbuffered SELECT or RETURNING is not supported")
 		}
-		wi := &wireInsert{TableName: s.TableName, Columns: s.Columns}
+		wi := &wireInsert{TableName: s.TableName, Columns: s.Columns, OrReplace: s.OrReplace}
+		if s.OnConflict != nil {
+			wi.OnConflict = &wireConflict{Columns: s.OnConflict.Columns, Action: s.OnConflict.Action}
+			for _, assignment := range s.OnConflict.Assignments {
+				value, err := encodeExpr(assignment.Value)
+				if err != nil {
+					return nil, err
+				}
+				wi.OnConflict.Assignments = append(wi.OnConflict.Assignments, wireAssign{Column: assignment.Column, Value: value})
+			}
+		}
 		wi.Rows = make([][]*wireExpr, len(s.Rows))
 		for i, row := range s.Rows {
 			wr := make([]*wireExpr, len(row))
@@ -614,7 +712,7 @@ func encodePendingOp(op txmanager.PendingOp) ([]byte, error) {
 		if err != nil {
 			return nil, err
 		}
-		w.Delete = &wireDelete{TableName: s.TableName, Where: ww}
+		w.Delete = &wireDelete{TableName: s.TableName, Where: ww, Positions: op.DeletePositions}
 	case "truncate":
 		s, ok := op.Payload.(*parser.TruncateStatement)
 		if !ok {
@@ -639,7 +737,17 @@ func decodePendingOp(data []byte) (txmanager.PendingOp, error) {
 		if w.Insert == nil {
 			return op, fmt.Errorf("spill: missing insert body")
 		}
-		s := &parser.InsertStatement{TableName: w.Insert.TableName, Columns: w.Insert.Columns}
+		s := &parser.InsertStatement{TableName: w.Insert.TableName, Columns: w.Insert.Columns, OrReplace: w.Insert.OrReplace}
+		if conflict := w.Insert.OnConflict; conflict != nil {
+			s.OnConflict = &parser.OnConflictClause{Columns: conflict.Columns, Action: conflict.Action}
+			for _, assignment := range conflict.Assignments {
+				value, err := decodeExpr(assignment.Value)
+				if err != nil {
+					return op, err
+				}
+				s.OnConflict.Assignments = append(s.OnConflict.Assignments, parser.Assignment{Column: assignment.Column, Value: value})
+			}
+		}
 		s.Rows = make([][]parser.Expression, len(w.Insert.Rows))
 		for i, row := range w.Insert.Rows {
 			nr := make([]parser.Expression, len(row))
@@ -683,6 +791,7 @@ func decodePendingOp(data []byte) (txmanager.PendingOp, error) {
 		}
 		s.Where = dw
 		op.Payload = s
+		op.DeletePositions = w.Delete.Positions
 	case "truncate":
 		if w.Truncate == nil {
 			return op, fmt.Errorf("spill: missing truncate body")

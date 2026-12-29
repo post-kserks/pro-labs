@@ -16,15 +16,15 @@ This document describes the architecture of VaultDB — a SQL database engine wi
 │   ├── internal/
 │   │   ├── auth/              # HMAC-SHA256 token auth + rate limiter
 │   │   ├── backup/            # Backup and recovery infrastructure
-│   │   ├── cluster/           # Distributed Raft consensus and replication
-│   │   │   └── raft/          # Raft consensus node & log replication
+│   │   ├── cluster/           # Disconnected clustering prototypes
+│   │   │   └── raft/          # Raft prototype
 │   │   ├── config/            # YAML + env config loader
 │   │   ├── core/              # Core SQL database engine modules
 │   │   │   ├── ai/            # AI embedding provider (SEMANTIC_MATCH/AI_EMBED)
 │   │   │   ├── audit/         # Audit logging engine
 │   │   │   ├── crypto/        # Cryptographic operations, TDE page/WAL encryption
 │   │   │   ├── executor/      # Command-pattern execution engine & CBO Optimizer
-│   │   │   │   ├── eval/      # AST & VM JIT expression evaluation
+│   │   │   │   ├── eval/      # AST and bytecode expression evaluation
 │   │   │   │   │   └── vm/    # Bytecode VM & expression compiler
 │   │   │   │   └── optimizer/ # DP Join Reordering & GlobalStatsRegistry
 │   │   │   ├── fts/           # Full-text search engine
@@ -33,9 +33,9 @@ This document describes the architecture of VaultDB — a SQL database engine wi
 │   │   │   ├── metrics/       # Prometheus-style metrics collector
 │   │   │   ├── parser/        # Recursive-descent SQL parser
 │   │   │   ├── security/      # Dynamic Data Masking policies
-│   │   │   ├── storage/       # Page engine + HOT + AutoVacuum + Checkpointer
+│   │   │   ├── storage/       # Page engine + AutoVacuum + Checkpointer
 │   │   │   ├── txmanager/     # MVCC transaction manager
-│   │   │   ├── wal/           # Write-Ahead Log with ARIES & Group Commit
+│   │   │   ├── wal/           # Local WAL and recovery
 │   │   │   └── wasmudf/       # WebAssembly user-defined functions (Wasm UDF)
 │   │   ├── httpserver/        # HTTP/REST + embedded Web UI + ratelimit
 │   │   ├── iputil/            # IP utility and CIDR validation
@@ -178,14 +178,13 @@ graph TB
       Optimizer["Query Optimizer<br/>(internal/core/executor/optimizer)"]
       Stats["Table Statistics<br/>(internal/core/executor/statistics)"]
       PlanCache["Plan Cache<br/>(internal/core/executor/plan_cache)"]
-      ResCache["Result Cache<br/>(internal/core/executor/result_cache)"]
+      ResCache["Result Cache (disabled)<br/>(internal/core/executor/result_cache)"]
       BR["Live Query Broadcaster<br/>(internal/core/executor/broadcaster)"]
 
       Parser --> Optimizer
       Optimizer --- Stats
       Optimizer --> Exec
       Exec --- PlanCache
-      Exec --- ResCache
       Exec --- BR
 
     end
@@ -295,8 +294,8 @@ graph TB
 | **Lexer** | `internal/core/lexer` | Hand-written rune-based tokenizer. Supports single-character operators (`=`, `!=`, `<`, `>`, `->`, `->>`, `@>`, `<@`, `?`, `||`), string escape sequences, negative number literals, `$N` param references. Returns line/col positions for error reporting. |
 | **Parser** | `internal/core/parser` | Recursive-descent parser dispatching to modular sub-parsers (DDL, DML, SELECT, expressions). AST nodes for all statement types including CTE/WITH, MERGE, TRIGGER, VIEW, FUNCTION, PROCEDURE, WINDOW, SET operations, LATERAL subqueries. |
 | **Optimizer** | `internal/core/executor/optimizer` | Cost-based optimizer (CBO). Uses `optimizer.GlobalStatsRegistry` (`system.pg_statistic` histograms & MCV) to choose between SeqScan and IndexScan. Dynamic programming (DP) Join Reordering (`join_reorder.go`) selects optimal physical join trees. |
-| **Bytecode VM & JIT Compiler** | `internal/core/executor/eval/vm` | AST-to-bytecode expression compiler and zero-reflection Virtual Machine (VM) for high-performance zero-allocation predicate evaluation. |
-| **Executor** | `internal/core/executor` | Command-pattern execution engine. Within `internal/core/executor`, `types/types.go` handles DDL object catalog (`_objects`), foreign keys, and sequence auto-increment, while `commands/` contains subpackages `ddl`, `dml`, `sel`, `tx`, `audit`, and `auth`. Each statement maps to a `Command` via `reflect`-based registry (initialized in `init()`). Supports transactions, prepared statements, live query broadcasting, plan/result caching, `KILL QUERY` command, and system views (`pg_stat_activity`, `pg_locks`). |
+| **Bytecode VM** | `internal/core/executor/eval/vm` | AST-to-bytecode expression compiler and zero-reflection Virtual Machine (VM) for high-performance zero-allocation predicate evaluation. |
+| **Executor** | `internal/core/executor` | Command-pattern execution engine. Within `internal/core/executor`, `types/types.go` handles DDL object catalog (`_objects`), foreign keys, and sequence auto-increment, while `commands/` contains subpackages `ddl`, `dml`, `sel`, `tx`, `audit`, and `auth`. Each statement maps to a `Command` via `reflect`-based registry (initialized in `init()`). Supports transactions, prepared statements, live query broadcasting, plan caching (SQL result cache disabled), `KILL QUERY` command, and system views (`pg_stat_activity`, `pg_locks`). |
 | **Evaluator** | `internal/core/executor/eval*.go` | Expression evaluation engine with recursive descent. Handles math, string ops, JSONB operators, LIKE/FTS/Full-text, CASE/COALESCE/CAST, subqueries (ALL/ANY/EXISTS), window functions, aggregate functions (Welford online algorithm). |
 
 ### 3.2 Storage Layer & Background Workers
@@ -304,14 +303,14 @@ graph TB
 | Component | Package | Responsibility |
 |-----------|---------|----------------|
 | **Page Engine** | `internal/core/storage` | Full storage engine on top of page/heap layer. 16-byte tuple header (created_tx + deleted_tx LE uint64), JSON-encoded catalog with current TxID, last-modified tracking, row counts. |
-| **Heap-Only Tuples (HOT)** | `internal/core/storage` | In-page tuple versioning header flags (`ItemFlagRedirect`) for in-place tuple updates. |
+| **Heap-Only Tuples (HOT)** | `internal/core/storage` | Prototype machinery; HOT updates are disabled. |
 | **AutoVacuum Worker** | `internal/core/storage/autovacuum.go` | Background worker for dead tuple reclamation based on active transaction IDs (`MinAge`). |
 | **Checkpointer Worker** | `internal/core/storage/checkpointer.go` | Asynchronous batch dirty page flusher to smooth disk I/O throughput. |
 | **Heap File** | `internal/core/storage/heap` | Low-level file manager: allocate/read/write 8KB pages. Pages are tracked in segments. Linked free page chain. |
 | **Page** | `internal/core/storage/page` | Page data structures: header with check/compression flags, tuple slot array, tuple data area. |
 | **FSM** | `internal/core/storage/fsm` | Free Space Map — tracks available space on pages for efficient INSERT placement. |
 | **Binary Encoding** | `internal/core/storage/binary_encoding.go` | Compact binary row format: header + col-count + offset array + typed values. Type tags: `i` int64, `f` float64, `b` bool, `s` string, `j` JSONB, `v` float64 vector, 0xFF null. |
-| **Buffer Pool** | `internal/core/storage/buffer_pool.go` | LRU-k page cache. Page pin/unpin with dirty tracking. Flush dirty pages up to a given LSN for checkpoint integration. |
+| **Buffer Pool** | `internal/core/storage/buffer_pool.go` | Clock-sweep page cache with pinning and dirty tracking. A full checkpoint flushes all dirty pages under a writer barrier. |
 
 ### 3.3 Indexes
 
@@ -328,11 +327,11 @@ graph TB
 
 **Package**: `internal/core/txmanager`, `internal/cluster/raft` & `internal/cluster/tx2pc`
 
-MVCC-inspired transaction system, 2PC & Raft consensus:
-- **Snapshot isolation**: each transaction records table versions at first access; Commit checks for conflicts.
-- **Raft Consensus**: Multi-node Raft state machine and WAL replication (`internal/cluster/raft`) with configurable `synchronous_commit = off|on`.
-- **Two-Phase Commit (2PC)**: Distributed atomic transaction coordinator and participant (`internal/cluster/tx2pc`).
-- **Per-table commit locks**: serializes commits touching the same table.
+Single-node transaction system. Raft and 2PC are disconnected prototypes:
+- **Snapshots** — BEGIN captures a physical XID boundary by default. READ COMMITTED refreshes the snapshot for each statement. See [isolation and conflicts](docs/transactions.md).
+- **Raft**: prototype; server WAL is not replicated.
+- **Two-Phase Commit (2PC)**: disconnected prototype.
+- **SQL execution** — a shared manager serializes statements, including reads. This limits throughput.
 - **Savepoints**: named markers within a transaction buffer with ROLLBACK TO support.
 - **Spill-to-disk**: when `SpillThreshold` (default 10000) ops accumulate, pending operations are serialized to a file.
 
@@ -345,7 +344,7 @@ ARIES-inspired WAL with Transparent Data Encryption:
 - **TDE Encryption**: AES-256-GCM envelope encryption (`internal/core/crypto/tde.go`) for pages and WAL records.
 - **Operation types**: Insert/Update/Delete, Page operations (insert/delete/XMax), Schema writes, Full-page images, Rewrite (ALTER), Vacuum, Commit/Abort, Checkpoint
 - **Three-phase recovery**: Analysis → Redo → Undo
-- **Batch fsync**: configurable `synchronous_commit` (group commit / write-behind batching) to amortize fsync cost
+- **Commit** — `synchronous_commit=on` waits for WAL Sync. With `off`, pending records have no fixed flush deadline.
 
 ### 3.6 Networking & Protocols
 
@@ -459,37 +458,32 @@ SQL String
      → Result (Columns + Rows)
 ```
 
-### Write Transaction (INSERT/UPDATE/DELETE)
+### Row changes and recovery
+
+Explicit transactions buffer changes until COMMIT. Autocommit uses the same storage operation for one statement. The physical transaction ID is assigned when applying the batch.
+
 ```
-SQL
-  → Parser → AST
-  → TxManager.Begin() → Transaction
-  → For each row:
-       WAL.Append(OpPageInsert, payload)  ← before page modification
-       BufferPool.PinPage(pid)
-       Page.InsertTuple(data)
-       BufferPool.UnpinPage(pid, dirty=true)
-  → TxManager.Commit()
-       LockTables()
-       Check snapshot versions for conflicts
-       Apply ops to storage
-       WAL.Append(OpCommit)
-       Release locks
-  → On crash recovery:
-       WAL.AnalyzeTransactions() → committed / in-progress
-       WAL.Replay() → redo all
-       WAL.ReplayTransaction(xid) → undo in-progress
+SQL → publication barrier → conflict checks → storage.AtomicWrite
+  → acquire checkpoint read lock and writer mutex
+  → apply pending row changes under one XID
+  → log physical operations before dirty pages can be flushed
+  → append one commit decision and wait for Sync by default
+  → publish notifications and release locks
+
+Recovery → analyze decisions → redo current heap generations
+  → undo aborted and undecided changes → sync heaps
+  → rebuild counts and indexes → checkpoint
 ```
 
-### Checkpoint Cycle (every 30s)
+### Full checkpoint
+
 ```
-PageStorageEngine.CheckpointLoop()
-  → WAL.Flush() (fsync)
-  → BufferPool.FlushDirtyPagesUpToLSN()
-  → saveCatalogLocked()
-  → WAL.Append(OpCheckpoint)
-  → WAL.Checkpoint() (truncate)
+Pause writers → sync WAL → flush all dirty pages
+  → sync heaps and directories → record checkpoint
+  → publish catalog → truncate WAL → release writers
 ```
+
+The background page flusher can write individual unpinned pages. It never authorizes log truncation. A transaction ID can identify several records and cannot be used as a WAL byte offset.
 
 ---
 
@@ -515,20 +509,13 @@ PageStorageEngine.CheckpointLoop()
 |----------|-----------|
 | **Command pattern via `reflect`** | Flexible statement→command mapping, but registration must be explicit in `init()`. Missing registration detected only at runtime. |
 | **Binary tuple format** | 16-byte fixed header (created_tx + deleted_tx) enables in-place versioning and efficient vacuum. Offset array allows O(1) column access. |
-| **Batch WAL fsync** | Default sync every 64 writes trades a small window of potential data loss for ~10-50x throughput improvement on write-heavy workloads. |
+| **WAL Sync** | Commit synchronization is controlled by `synchronous_commit`; see [WAL](docs/wal.md). |
 | **Page engine + WAL ownership** | Page engine owns both the heap storage and the WAL. This enables ARIES-style recovery where WAL replay directly modifies pages. |
 | **Connection pool as counter** | Pool effectively tracks max concurrent connections rather than reusing idle ones. Each connection gets its own goroutine. |
 
-### 7.2 Resolved Architecture Considerations
+### 7.2 Open issues and evidence
 
-All historical architectural gaps identified during previous audits have been resolved in VaultDB v2.0.0:
-
-| Component / Issue | Original Priority | Resolution & Hardening Details | Status |
-|-------------------|-------------------|--------------------------------|--------|
-| **Lock ordering WAL↔PageEngine** | Critical | `doCheckpoint()` releases engine `mu` before appending to WAL, eliminating deadlock risk during checkpoints. | **Resolved (v2.0.0)** |
-| **Context Cancellation in Executor** | High | All query executions and background loops inherit graceful shutdown contexts. | **Resolved (v2.0.0)** |
-| **WAL Corrupt Entry Resync** | High | Added automatic VDB1 magic byte scanning resync on WAL corruption, preventing silent data loss. | **Resolved (v2.0.0)** |
-| **Table Lock Scoping** | Medium | Separated RLock and Lock paths with explicit scope boundaries. | **Resolved (v2.0.0)** |
+The [audit](docs/remediation/defects.md) describes the original failures. The [status report](docs/remediation/STATUS.md) links the corresponding tests and remaining work. Run the tests on your target platform before relying on filesystem durability.
 
 ---
 

@@ -27,6 +27,10 @@ type BTreeIndex struct {
 	colIndex int
 	unique   bool
 
+	// A full, type-checked rebuild can prove absence. Ordinary mutations
+	// invalidate that proof because position maintenance also serves other callers.
+	complete bool
+
 	// Reverse mapping: row position → key
 	reverse map[int]string
 
@@ -179,6 +183,21 @@ func (idx *BTreeIndex) Lookup(value string) ([]int, bool) {
 	return result, true
 }
 
+// CompleteLookupCount returns the candidate count, including zero, when a
+// full rebuild still covers the current number of live rows.
+func (idx *BTreeIndex) CompleteLookupCount(value string, liveRows int64) (int, bool) {
+	idx.mu.RLock()
+	defer idx.mu.RUnlock()
+	if !idx.complete || int64(len(idx.reverse)) != liveRows {
+		return 0, false
+	}
+	entry := idx.tree.Get(&btreeEntry{key: value})
+	if entry == nil {
+		return 0, true
+	}
+	return len(entry.(*btreeEntry).positions), true
+}
+
 // Range searches for all keys in the range [low, high].
 func (idx *BTreeIndex) Range(low, high string) []int {
 	idx.mu.RLock()
@@ -198,8 +217,19 @@ func (idx *BTreeIndex) Range(low, high string) []int {
 
 // Insert adds a row position to the index.
 func (idx *BTreeIndex) Insert(value string, rowPos int) {
+	idx.insert(value, rowPos, false)
+}
+
+// AppendRow extends coverage when storage appends a normalized key at the
+// next logical position.
+func (idx *BTreeIndex) AppendRow(value string, rowPos int) {
+	idx.insert(value, rowPos, true)
+}
+
+func (idx *BTreeIndex) insert(value string, rowPos int, appendRow bool) {
 	idx.mu.Lock()
 	defer idx.mu.Unlock()
+	idx.complete = idx.complete && appendRow && rowPos == len(idx.reverse)
 
 	entry := idx.tree.Get(&btreeEntry{key: value})
 	if entry != nil {
@@ -214,6 +244,7 @@ func (idx *BTreeIndex) Insert(value string, rowPos int) {
 func (idx *BTreeIndex) InsertWithColumns(value string, rowPos int, columns map[string]interface{}) {
 	idx.mu.Lock()
 	defer idx.mu.Unlock()
+	idx.complete = false
 
 	entry := idx.tree.Get(&btreeEntry{key: value})
 	if entry != nil {
@@ -231,6 +262,7 @@ func (idx *BTreeIndex) InsertWithColumns(value string, rowPos int, columns map[s
 func (idx *BTreeIndex) Delete(rowPos int) {
 	idx.mu.Lock()
 	defer idx.mu.Unlock()
+	idx.complete = false
 
 	key, ok := idx.reverse[rowPos]
 	if !ok {
@@ -259,11 +291,22 @@ func (idx *BTreeIndex) Delete(rowPos int) {
 
 // Rebuild recreates the index from table rows.
 func (idx *BTreeIndex) Rebuild(rows []IndexableRow) {
+	idx.rebuild(rows, false)
+}
+
+// RebuildComplete marks an index built from all current SQL-visible rows.
+// The caller must verify that the keys encode SQL equality for this column.
+func (idx *BTreeIndex) RebuildComplete(rows []IndexableRow) {
+	idx.rebuild(rows, true)
+}
+
+func (idx *BTreeIndex) rebuild(rows []IndexableRow, complete bool) {
 	idx.mu.Lock()
 	defer idx.mu.Unlock()
 
 	idx.tree = gbtree.New(128)
 	idx.reverse = make(map[int]string)
+	idx.complete = complete
 
 	type entry struct {
 		key string

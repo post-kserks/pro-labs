@@ -1,0 +1,35 @@
+2026/12/29 19:07:02 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/29 19:07:02 INFO WAL recovery: complete replayed=0 rolled_back=0
+SEED n=10000 ms=699.97 writes=10002 bytes=1080306 syncs=157
+goos: darwin
+goarch: arm64
+pkg: vaultdb/internal/core/storage
+cpu: Apple M4
+BenchmarkAudit/parse-4         	  293658	      1169 ns/op	    3872 B/op	      23 allocs/op
+BenchmarkAudit/parse-4         	  370808	       958.0 ns/op	    3872 B/op	      23 allocs/op
+BenchmarkAudit/parse-4         	  366979	       964.1 ns/op	    3872 B/op	      23 allocs/op
+BenchmarkAudit/cached_parse-4  	29319938	        12.26 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAudit/cached_parse-4  	28989105	        12.26 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAudit/cached_parse-4  	28677354	        12.26 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAudit/scan-4          	     382	    936287 ns/op	 1944793 B/op	   39812 allocs/op
+BenchmarkAudit/scan-4          	     379	    962821 ns/op	 1944584 B/op	   39811 allocs/op
+BenchmarkAudit/scan-4          	     381	    950147 ns/op	 1944594 B/op	   39811 allocs/op
+BenchmarkAudit/index-4         	  207484	      1773 ns/op	    2473 B/op	      44 allocs/op
+BenchmarkAudit/index-4         	  217130	      1674 ns/op	    2472 B/op	      44 allocs/op
+BenchmarkAudit/index-4         	  213976	      1672 ns/op	    2472 B/op	      44 allocs/op
+BenchmarkAudit/miss-4          	  265959	      1350 ns/op	    2320 B/op	      34 allocs/op
+BenchmarkAudit/miss-4          	  266260	      1336 ns/op	    2320 B/op	      34 allocs/op
+BenchmarkAudit/miss-4          	  273219	      1354 ns/op	    2320 B/op	      34 allocs/op
+BenchmarkAudit/observed-4      	  214989	      1661 ns/op	         0 samples/op	         1.000 slots/op	    2472 B/op	      44 allocs/op
+BenchmarkAudit/observed-4      	  218678	      1651 ns/op	         0 samples/op	         1.000 slots/op	    2472 B/op	      44 allocs/op
+BenchmarkAudit/observed-4      	  217516	      1652 ns/op	         0 samples/op	         1.000 slots/op	    2472 B/op	      44 allocs/op
+BenchmarkAudit/btree_only-4    	 2890689	       123.5 ns/op	      72 B/op	       4 allocs/op
+BenchmarkAudit/btree_only-4    	 2942851	       122.3 ns/op	      72 B/op	       4 allocs/op
+BenchmarkAudit/btree_only-4    	 2937890	       123.1 ns/op	      72 B/op	       4 allocs/op
+BenchmarkAudit/group-4         	     240	   1426680 ns/op	 2413567 B/op	   31529 allocs/op
+BenchmarkAudit/group-4         	     261	   1379269 ns/op	 2413595 B/op	   31529 allocs/op
+BenchmarkAudit/group-4         	     198	   1601357 ns/op	 2413513 B/op	   31528 allocs/op
+BenchmarkAudit/hash_join-4     	     420	    856091 ns/op	 1660913 B/op	   30272 allocs/op
+BenchmarkAudit/hash_join-4     	     354	    978695 ns/op	 1660924 B/op	   30272 allocs/op
+BenchmarkAudit/hash_join-4     	     415	    862907 ns/op	 1660905 B/op	   30272 allocs/op
+PASS

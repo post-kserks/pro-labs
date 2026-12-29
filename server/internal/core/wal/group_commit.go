@@ -32,29 +32,49 @@ func (w *WAL) DisableGroupCommit() {
 // EnableWriteBehind installs a write-behind buffer on this WAL.
 // maxBuffer: number of records to accumulate before triggering a flush.
 // flushInterval: maximum time between flushes.
-// Panics if called twice or if maxBuffer <= 0.
+// Panics if called twice. A non-positive maxBuffer leaves it disabled.
 func (w *WAL) EnableWriteBehind(maxBuffer int, flushInterval time.Duration) {
 	if maxBuffer <= 0 {
 		return
 	}
+	w.writeBehindMu.Lock()
+	defer w.writeBehindMu.Unlock()
 	if w.writeBehind != nil {
 		panic("wal: EnableWriteBehind called twice")
+	}
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if w.file == nil || w.writeErr != nil {
+		return
 	}
 	w.writeBehind = NewWriteBehindBuffer(w, maxBuffer, flushInterval)
 }
 
 // DisableWriteBehind flushes pending records and stops the write-behind worker.
-func (w *WAL) DisableWriteBehind() {
+func (w *WAL) DisableWriteBehind() error {
+	w.writeBehindMu.Lock()
+	defer w.writeBehindMu.Unlock()
+	return w.disableWriteBehindLocked()
+}
+
+// Hold writeBehindMu, but leave wal.mu available to the worker.
+func (w *WAL) disableWriteBehindLocked() error {
 	if w.writeBehind != nil {
-		w.writeBehind.Close()
+		w.writeBehindErr = w.writeBehind.Close()
 		w.writeBehind = nil
 	}
+	return w.writeBehindErr
 }
 
 // AppendWithWriteBehind queues a WAL record for batched writing via the
 // write-behind buffer. If write-behind is not enabled, falls back to
 // AppendWithTx (synchronous write).
 func (w *WAL) AppendWithWriteBehind(xid uint64, opType byte, payload interface{}) (uint64, error) {
+	w.writeBehindMu.RLock()
+	defer w.writeBehindMu.RUnlock()
+	if w.writeBehindErr != nil {
+		return 0, w.writeBehindErr
+	}
 	if w.writeBehind == nil {
 		return w.AppendWithTx(xid, opType, payload)
 	}
@@ -74,7 +94,9 @@ func (w *WAL) AppendWithWriteBehind(xid uint64, opType byte, payload interface{}
 		Data: data,
 	}
 
-	w.writeBehind.Append(rec)
+	if err := w.writeBehind.Append(rec); err != nil {
+		return 0, err
+	}
 	return xid, nil
 }
 

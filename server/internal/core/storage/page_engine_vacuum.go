@@ -3,6 +3,7 @@ package storage
 import (
 	"context"
 	"encoding/binary"
+	"errors"
 	"fmt"
 	"log/slog"
 	"os"
@@ -16,19 +17,28 @@ import (
 )
 
 func (e *PageStorageEngine) Vacuum(dbName, tableName string) (*VacuumStats, error) {
-	// Brief global lock to get a reference to the table.
+	return e.vacuum(dbName, tableName, heapInstallHooks{})
+}
+
+func (e *PageStorageEngine) vacuum(dbName, tableName string, hooks heapInstallHooks) (*VacuumStats, error) {
+	// A compacted page has different slot numbers. Retire the old physical
+	// WAL before moving tuples and exclude writers throughout the swap.
+	e.checkpointMu.Lock()
+	defer e.checkpointMu.Unlock()
 	e.mu.Lock()
+	defer e.mu.Unlock()
 	t, err := e.getTableLocked(dbName, tableName, true)
 	if err != nil {
-		e.mu.Unlock()
+		return nil, err
+	}
+	// Drain existing scans before flushing. A reader may still pin a dirty
+	// page after releasing the catalog lock.
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	if err := e.checkpointLocked(nil); err != nil {
 		return nil, err
 	}
 	sizeBefore := e.tableSizeLocked(dbName, tableName)
-	e.mu.Unlock()
-
-	// Per-table lock for the duration of vacuum — does not block other tables.
-	t.mu.Lock()
-	defer t.mu.Unlock()
 	t.invalidatePosDirectory()
 
 	start := time.Now()
@@ -50,26 +60,36 @@ func (e *PageStorageEngine) Vacuum(dbName, tableName string) (*VacuumStats, erro
 	if err != nil {
 		return nil, fmt.Errorf("vacuum: create shadow file: %w", err)
 	}
+	defer os.RemoveAll(shadowPath)
 	defer shadowHF.Close()
-
-	total, err := t.heap.PageCount()
+	shadowHF.SetTDEEngine(e.tde)
+	schema, err := os.ReadFile(e.schemaPathFor(dbName, tableName))
 	if err != nil {
-		_ = os.Remove(shadowPath)
+		return nil, err
+	}
+	if err := writeDurableFile(filepath.Join(shadowPath, "_schema.json"), schema); err != nil {
 		return nil, err
 	}
 
-	rowsBefore, rowsAfter := 0, 0
-	// Flush all dirty pages to disk before reading directly from heap files.
-	// Without this, write-back cached pages would be invisible to the scan.
-	if err := e.bufPool.FlushAll(); err != nil {
-		_ = os.Remove(shadowPath)
-		return nil, fmt.Errorf("vacuum: flush dirty pages: %w", err)
+	total, err := t.heap.PageCount()
+	if err != nil {
+		return nil, err
 	}
+
+	horizon := uint64(0)
+	if e.txMgr != nil {
+		horizon = e.txMgr.OldestActiveXID()
+		if snapshots, ok := e.txMgr.(interface{ OldestSnapshotXID() uint64 }); ok {
+			if snapshotHorizon := snapshots.OldestSnapshotXID(); snapshotHorizon < horizon {
+				horizon = snapshotHorizon
+			}
+		}
+	}
+	rowsBefore, rowsAfter := 0, 0
 	for g := uint32(0); g < total; g++ {
 		pid := pageIDAt(t.tableID, g)
 		var pg page.Page
 		if err := t.heap.ReadPage(pid, &pg); err != nil {
-			_ = os.Remove(shadowPath)
 			return nil, err
 		}
 		h := pg.Header()
@@ -80,13 +100,13 @@ func (e *PageStorageEngine) Vacuum(dbName, tableName string) (*VacuumStats, erro
 				continue
 			}
 			rowsBefore++
-			createdTx := binary.LittleEndian.Uint64(tuple[0:8])
-			deletedTx := binary.LittleEndian.Uint64(tuple[8:16])
+			createdTx := binary.LittleEndian.Uint64(tuple[0:8]) & TxIDMask
+			deletedTx := binary.LittleEndian.Uint64(tuple[8:16]) & TxIDMask
 
 			isDead := false
 			if deletedTx != 0 {
 				if e.txMgr != nil {
-					if e.txMgr.IsCommitted(deletedTx) && deletedTx < e.txMgr.OldestActiveXID() {
+					if e.txMgr.IsCommitted(deletedTx) && deletedTx < horizon {
 						isDead = true
 					}
 				} else {
@@ -107,21 +127,20 @@ func (e *PageStorageEngine) Vacuum(dbName, tableName string) (*VacuumStats, erro
 		pg.Init(page.PageTypeHeap)
 		for _, tuple := range live {
 			if _, err := pg.InsertTuple(tuple); err != nil {
-				_ = os.Remove(shadowPath)
 				return nil, err
 			}
 		}
 		// Write to shadow file
 		if err := shadowHF.WritePage(pid, &pg); err != nil {
-			_ = os.Remove(shadowPath)
 			return nil, err
 		}
 	}
 	if err := shadowHF.Sync(); err != nil {
-		_ = os.Remove(shadowPath)
 		return nil, err
 	}
-	_ = shadowHF.Close()
+	if err := shadowHF.Close(); err != nil {
+		return nil, err
+	}
 
 	// Write completion vacuum to WAL (before file replacement)
 	if e.wal != nil {
@@ -130,48 +149,26 @@ func (e *PageStorageEngine) Vacuum(dbName, tableName string) (*VacuumStats, erro
 			Table: tableName,
 		}
 		if _, err := e.wal.Append(wal.OpVacuumCommit, vacuumPayload); err != nil {
-			_ = os.Remove(shadowPath)
 			return nil, fmt.Errorf("vacuum: wal commit: %w", err)
 		}
 	}
 
-	// Atomic replacement: remove the old directory and rename shadow.
-	// On Linux, os.Rename for directories requires the target to not exist
-	// or be empty. Since originalPath is a non-empty directory with segments,
-	// we remove it first, then rename.
-	originalPath := e.tablePath(dbName, tableName)
-	if err := t.heap.Close(); err != nil {
-		_ = os.RemoveAll(shadowPath)
+	if data, err := os.ReadFile(e.indexMetadataPath(dbName, tableName)); err == nil {
+		if err := writeDurableFile(filepath.Join(shadowPath, ".indexes.json"), data); err != nil {
+			return nil, err
+		}
+	} else if !os.IsNotExist(err) {
 		return nil, err
 	}
-
-	if err := os.RemoveAll(originalPath); err != nil {
-		_ = os.RemoveAll(shadowPath)
+	if _, err := e.installHeap(t, e.tablePath(dbName, tableName), shadowPath, hooks); err != nil {
 		return nil, err
 	}
-	if err := os.Rename(shadowPath, originalPath); err != nil {
-		_ = os.RemoveAll(shadowPath)
-		return nil, err
-	}
-
-	// Open new heap file
-	newHF, err := heap.OpenHeapFile(originalPath)
-	if err != nil {
-		return nil, err
-	}
-	t.heap = newHF
-	e.bufPool.InvalidateTable(t.tableID)
-
-	// Update catalog (brief global lock).
-	e.mu.Lock()
-	key := dbName + "/" + tableName
-	e.catalog.RowCounts[key] = rowsAfter
+	// Compaction keeps live rows in order. Retained versions for old snapshots
+	// count towards physical stats but must not inflate the live row count.
+	e.catalog.RowCounts[dbName+"/"+tableName] = int(t.rowCount.Load())
 	if err := e.saveCatalogLocked(); err != nil {
-		e.mu.Unlock()
 		return nil, err
 	}
-	e.mu.Unlock()
-
 	return &VacuumStats{
 		TableName:      tableName,
 		RowsBefore:     rowsBefore,
@@ -275,17 +272,11 @@ func (e *PageStorageEngine) SchemaVersion() uint64 {
 
 // FinalCheckpoint flushes all dirty pages to disk.
 func (e *PageStorageEngine) FinalCheckpoint() error {
+	e.checkpointMu.Lock()
+	defer e.checkpointMu.Unlock()
 	e.mu.Lock()
 	defer e.mu.Unlock()
-	if err := e.bufPool.FlushAll(); err != nil {
-		return err
-	}
-	for _, t := range e.tables {
-		if err := t.heap.Sync(); err != nil {
-			return err
-		}
-	}
-	return nil
+	return e.syncDataLocked()
 }
 
 // StartBackgroundFlush starts a background goroutine for periodic flush of dirty pages.
@@ -295,25 +286,26 @@ func (e *PageStorageEngine) StartBackgroundFlush(ctx context.Context, interval t
 
 // Close shuts down the engine and all resources.
 func (e *PageStorageEngine) Close() error {
+	e.checkpointMu.Lock()
+	defer e.checkpointMu.Unlock()
 	e.mu.Lock()
 	defer e.mu.Unlock()
 
-	// Flush any pending catalog changes before closing.
-	if e.catalogDirty {
-		if err := e.saveCatalogLocked(); err != nil {
-			slog.Error("catalog flush on close failed", "error", err)
-		}
-		e.catalogDirty = false
-	}
-
+	// A failed commit Sync leaves an unknown outcome. In this case only
+	// release resources: recovery must use the journal to decide what to publish.
 	e.bufPool.Close()
-	_ = e.bufPool.FlushAll()
+	var err error
+	if e.wal == nil || e.wal.Err() == nil {
+		err = e.bufPool.FlushAll()
+		if err == nil && e.catalogDirty {
+			err = e.saveCatalogLocked()
+		}
+	}
 	for _, t := range e.tables {
-		_ = t.heap.Sync()
-		_ = t.heap.Close()
+		err = errors.Join(err, t.heap.Sync(), t.heap.Close())
 	}
 	if e.wal != nil {
-		return e.wal.Close()
+		err = errors.Join(err, e.wal.Close())
 	}
-	return nil
+	return err
 }

@@ -88,6 +88,10 @@ func (c *CreateTableCommand) Execute(ctx *types.ExecutionContext) (*types.Result
 		schema.PartitionBy = storageSpec
 	}
 
+	if err := bindTableConstraints(ctx.Storage, &schema, c.stmt.Constraints); err != nil {
+		return nil, err
+	}
+
 	if err := ctx.Storage.CreateTable(dbName, schema); err != nil {
 		return nil, err
 	}
@@ -175,6 +179,9 @@ func (c *DropTableCommand) Execute(ctx *types.ExecutionContext) (*types.Result, 
 		return &types.Result{Type: "message", Message: fmt.Sprintf("Table '%s' does not exist, skipping.", c.stmt.TableName)}, nil
 	}
 
+	if err := types.CheckReferencedTable(ctx.Storage, dbName, c.stmt.TableName, "", true); err != nil {
+		return nil, err
+	}
 	var oldSchema []byte
 	if ctx.Session.IsInTx() {
 		if schema, err := ctx.Storage.GetTableSchema(dbName, c.stmt.TableName); err == nil {
@@ -240,10 +247,15 @@ func (c *AlterTableCommand) Execute(ctx *types.ExecutionContext) (*types.Result,
 
 	switch action := c.stmt.Action.(type) {
 	case *parser.AlterAddColumn:
+		if action.Column.Reference != nil || action.Column.PrimaryKey || action.Column.Unique {
+			return nil, fmt.Errorf("ADD COLUMN with key constraints is unsupported")
+		}
 		col := storage.ColumnSchema{
 			Name:         action.Column.Name,
 			Type:         action.Column.DataType,
 			VarcharLen:   action.Column.VarcharLen,
+			NotNull:      action.Column.NotNull,
+			EnumValues:   action.Column.EnumValues,
 			IsComputed:   action.Column.Computed != nil,
 			ComputedExpr: parser.FormatExpression(action.Column.Computed),
 		}
@@ -266,6 +278,9 @@ func (c *AlterTableCommand) Execute(ctx *types.ExecutionContext) (*types.Result,
 		return &types.Result{Type: "message", Message: fmt.Sprintf("Column '%s' added to table '%s'.", col.Name, c.stmt.TableName)}, nil
 
 	case *parser.AlterDropColumn:
+		if err := checkColumnDependencies(ctx.Storage, dbName, c.stmt.TableName, action.ColumnName, false); err != nil {
+			return nil, err
+		}
 		if err := ctx.Storage.AlterTableDropColumn(dbName, c.stmt.TableName, action.ColumnName); err != nil {
 			return nil, err
 		}
@@ -278,6 +293,9 @@ func (c *AlterTableCommand) Execute(ctx *types.ExecutionContext) (*types.Result,
 		return &types.Result{Type: "message", Message: fmt.Sprintf("Column '%s' dropped from table '%s'.", action.ColumnName, c.stmt.TableName)}, nil
 
 	case *parser.AlterRenameColumn:
+		if err := checkColumnDependencies(ctx.Storage, dbName, c.stmt.TableName, action.OldName, true); err != nil {
+			return nil, err
+		}
 		if err := ctx.Storage.AlterTableRenameColumn(dbName, c.stmt.TableName, action.OldName, action.NewName); err != nil {
 			return nil, err
 		}
@@ -290,6 +308,9 @@ func (c *AlterTableCommand) Execute(ctx *types.ExecutionContext) (*types.Result,
 		return &types.Result{Type: "message", Message: fmt.Sprintf("Column '%s' renamed to '%s' in table '%s'.", action.OldName, action.NewName, c.stmt.TableName)}, nil
 
 	case *parser.AlterRenameTable:
+		if err := types.CheckReferencedTable(ctx.Storage, dbName, c.stmt.TableName, "", false); err != nil {
+			return nil, err
+		}
 		if err := ctx.Storage.AlterTableRenameTable(dbName, c.stmt.TableName, action.NewName); err != nil {
 			return nil, err
 		}
@@ -302,32 +323,52 @@ func (c *AlterTableCommand) Execute(ctx *types.ExecutionContext) (*types.Result,
 		return &types.Result{Type: "message", Message: fmt.Sprintf("Table '%s' renamed to '%s'.", c.stmt.TableName, action.NewName)}, nil
 
 	case *parser.AlterAddConstraint:
-		schema, err := ctx.Storage.GetTableSchema(dbName, c.stmt.TableName)
-		if err != nil {
-			return nil, err
-		}
-		constraint := storage.TableConstraint{
-			Name:            action.Name,
-			Type:            action.Type,
-			Columns:         action.Columns,
-			Expr:            action.CheckExpr,
-			RefTable:        action.RefTable,
-			RefCols:         action.RefCols,
-			OnDeleteCascade: action.OnDeleteCascade,
-		}
-		schema.Constraints = append(schema.Constraints, constraint)
-		rows, _ := ctx.Storage.ReadCurrentRows(dbName, c.stmt.TableName)
-		if err := ctx.Storage.DropTable(dbName, c.stmt.TableName); err != nil {
-			return nil, err
-		}
-		if err := ctx.Storage.CreateTable(dbName, *schema); err != nil {
-			return nil, err
-		}
-		if len(rows) > 0 {
-			if _, err := ctx.Storage.InsertRows(dbName, c.stmt.TableName, rows); err != nil {
+		if action.Type == "UNIQUE" {
+			err := types.MutateUnderTableLock(ctx, dbName, c.stmt.TableName, func() error {
+				if len(action.Columns) == 1 {
+					return ctx.Storage.CreateIndexUnique(dbName, c.stmt.TableName, action.Name, action.Columns[0], "")
+				}
+				return ctx.Storage.CreateIndexMultiUnique(dbName, c.stmt.TableName, action.Name, action.Columns)
+			})
+			if err != nil {
 				return nil, err
 			}
+		} else if action.Type == "CHECK" || action.Type == "FOREIGN_KEY" {
+			engine := ctx.Storage.PageEngine()
+			if engine == nil {
+				return nil, fmt.Errorf("ADD CONSTRAINT %s is unsupported by this storage engine", action.Type)
+			}
+			constraint := storage.TableConstraint{
+				Name:            action.Name,
+				Type:            action.Type,
+				Columns:         append([]string(nil), action.Columns...),
+				Expr:            action.CheckExpr,
+				RefTable:        action.RefTable,
+				RefCols:         append([]string(nil), action.RefCols...),
+				OnDeleteCascade: action.OnDeleteCascade,
+			}
+			if constraint.Type == "FOREIGN_KEY" {
+				ref, err := ctx.Storage.GetTableSchema(dbName, constraint.RefTable)
+				if err != nil {
+					return nil, err
+				}
+				if err := requireReferenceKey(ctx.Storage, ref, constraint.RefCols, false, ""); err != nil {
+					return nil, err
+				}
+			}
+			err := engine.AlterTableAddConstraint(dbName, c.stmt.TableName, constraint, func(schema *storage.TableSchema, rows []storage.Row, refSchema *storage.TableSchema, refRows []storage.Row) error {
+				if constraint.Type == "CHECK" {
+					return validateAddedCheck(constraint, schema, rows)
+				}
+				return types.ValidateForeignKeyRows(constraint, schema, rows, refSchema, refRows)
+			})
+			if err != nil {
+				return nil, err
+			}
+		} else {
+			return nil, fmt.Errorf("unsupported ALTER TABLE constraint type %q", action.Type)
 		}
+
 		if ctx.Session.GetAuditLog() != nil {
 			ctx.Session.GetAuditLog().LogDDL("ALTER TABLE ADD CONSTRAINT", dbName, c.stmt.TableName, fmt.Sprintf("constraint=%s", action.Name))
 		}
@@ -462,6 +503,18 @@ func (c *CreateIndexCommand) Execute(ctx *types.ExecutionContext) (*types.Result
 		return nil, err
 	}
 
+	var result *types.Result
+	err = types.MutateUnderTableLock(ctx, dbName, c.stmt.TableName, func() error {
+		var err error
+		result, err = c.createIndex(ctx, dbName)
+		return err
+	})
+	return result, err
+}
+
+func (c *CreateIndexCommand) createIndex(ctx *types.ExecutionContext, dbName string) (*types.Result, error) {
+	var err error
+
 	if len(c.stmt.Columns) > 1 {
 		if c.stmt.Unique {
 			err = ctx.Storage.CreateIndexMultiUnique(dbName, c.stmt.TableName, c.stmt.IndexName, c.stmt.Columns)
@@ -514,6 +567,9 @@ func init() {
 func (c *DropIndexCommand) Execute(ctx *types.ExecutionContext) (*types.Result, error) {
 	dbName, err := types.RequireCurrentDB(ctx)
 	if err != nil {
+		return nil, err
+	}
+	if err := checkIndexDependencies(ctx.Storage, dbName, c.stmt.IndexName); err != nil {
 		return nil, err
 	}
 	if err := ctx.Storage.DropIndex(dbName, c.stmt.IndexName); err != nil {

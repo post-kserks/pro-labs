@@ -50,15 +50,16 @@ func DefaultOCCConfig() OCCConfig {
 
 // PendingOp — a single buffered operation within a transaction.
 type PendingOp struct {
-	Type    string
-	DB      string
-	Table   string
-	Payload interface{}
-	OldRow  interface{}
-	Row     interface{}
-	Pos     int
-	RowKey  string
-	TupleID uint64
+	Type            string
+	DB              string
+	Table           string
+	Payload         interface{}
+	OldRow          interface{}
+	Row             interface{}
+	Pos             int
+	RowKey          string
+	TupleID         uint64
+	DeletePositions map[string][]int // Sorted ordinals in the overlay before this DELETE.
 }
 
 // Transaction — active transaction of a single session.
@@ -71,6 +72,13 @@ type Transaction struct {
 	TableSnapshots map[string]uint64
 
 	Snapshot map[uint64]bool
+
+	Isolation          IsolationLevel
+	SnapshotXID        uint64
+	beginVersions      map[string]uint64
+	publicationVersion uint64
+	catalogVersion     uint64
+	finishOnce         sync.Once
 
 	HasDependentReads bool
 	ReadSet           map[string]map[int]uint64 // "db/table" -> pos -> version
@@ -136,6 +144,10 @@ type Manager struct {
 
 	PredicateLocks *PredicateLockManager
 	SSITracker     *SSITracker
+
+	publication        chan struct{}
+	publicationVersion uint64
+	catalogVersion     uint64
 }
 
 func NewManager() *Manager {
@@ -147,6 +159,7 @@ func NewManager() *Manager {
 		ActiveTxs:      make(map[uint64]*Transaction),
 		PredicateLocks: NewPredicateLockManager(),
 		SSITracker:     NewSSITracker(),
+		publication:    make(chan struct{}, 1),
 	}
 }
 
@@ -188,6 +201,10 @@ func (m *Manager) BumpTableVersion(db, table string) {
 }
 
 func (m *Manager) Begin() *Transaction {
+	return m.begin("", 0, nil)
+}
+
+func (m *Manager) begin(level IsolationLevel, xid uint64, versions map[string]uint64) *Transaction {
 	m.activeMu.Lock()
 	defer m.activeMu.Unlock()
 
@@ -205,6 +222,13 @@ func (m *Manager) Begin() *Transaction {
 		savepoints:     make(map[string]int),
 		spillDir:       m.SpillDir,
 		mgr:            m,
+		Isolation:      level,
+		SnapshotXID:    xid,
+		beginVersions:  versions,
+	}
+	if level != "" {
+		tx.publicationVersion = m.publicationVersion
+		tx.catalogVersion = m.catalogVersion
 	}
 
 	m.ActiveTxs[tx.ID] = tx
@@ -220,7 +244,12 @@ func (m *Manager) RecordAccess(tx *Transaction, db, table string) {
 		return
 	}
 	key := tableKey(db, table)
-	if _, exists := tx.TableSnapshots[key]; !exists {
+	if _, exists := tx.TableSnapshots[key]; exists {
+		return
+	}
+	if tx.beginVersions != nil {
+		tx.TableSnapshots[key] = tx.beginVersions[key]
+	} else {
 		tx.TableSnapshots[key] = m.TableVersion(db, table)
 	}
 }
@@ -241,9 +270,9 @@ func (m *Manager) LockTables(keys []string) func() {
 // AddOp adds an operation to the transaction buffer.
 // When SpillThreshold is exceeded, serializes the buffer to a temporary file.
 func (m *Manager) AddOp(tx *Transaction, op PendingOp) {
-	key := tableKey(op.DB, op.Table)
-	if _, exists := tx.TableSnapshots[key]; !exists {
-		tx.TableSnapshots[key] = m.TableVersion(op.DB, op.Table)
+	m.RecordAccess(tx, op.DB, op.Table)
+	if tx.Isolation == ReadCommitted && tx.opCounter == 0 {
+		tx.publicationVersion = m.publicationVersion
 	}
 
 	tx.opCounter++
@@ -493,14 +522,37 @@ func (m *Manager) lockTables(keys []string) func() {
 
 // Commit checks conflicts and applies transaction operations.
 func (m *Manager) Commit(tx *Transaction, applyFn func([]PendingOp) error) error {
-	defer func() {
-		if tx != nil {
-			m.activeMu.Lock()
-			delete(m.ActiveTxs, tx.ID)
-			m.activeMu.Unlock()
-		}
-	}()
+	err := m.ValidateAndApply(tx, applyFn)
+	m.Finish(tx, nil, err == nil)
+	return err
+}
 
+// CheckBufferedWriteSnapshot checks whether another statement published changes
+// after this READ COMMITTED transaction started buffering mutations.
+func (m *Manager) CheckBufferedWriteSnapshot(tx *Transaction) error {
+	if tx.Isolation == ReadCommitted && tx.opCounter != 0 && m.publicationVersion != tx.publicationVersion {
+		return fmt.Errorf("%w: a write committed after buffering a READ COMMITTED mutation", ErrTxConflict)
+	}
+	return nil
+}
+
+// ValidateAndApply holds the commit locks through the apply callback.
+// The caller finishes the transaction after the publication decision.
+func (m *Manager) ValidateAndApply(tx *Transaction, applyFn func([]PendingOp) error) error {
+	if tx == nil || tx.State != TxActive {
+		return fmt.Errorf("no active transaction")
+	}
+	if err := m.CheckCatalog(tx); err != nil {
+		return err
+	}
+	if m.publicationVersion != tx.publicationVersion {
+		if tx.Isolation == Serializable {
+			return fmt.Errorf("%w: a write committed after SERIALIZABLE BEGIN", ErrTxConflict)
+		}
+	}
+	if err := m.CheckBufferedWriteSnapshot(tx); err != nil {
+		return err
+	}
 	if m.SSITracker.HasCycle(tx.ID) {
 		return ErrTxConflict
 	}
@@ -563,10 +615,13 @@ func IsConflictError(err error) bool {
 func (m *Manager) CommitWithRetry(tx *Transaction, applyFn func([]PendingOp) error) error {
 	config := m.OCCConfig
 	var lastErr error
+	committed := false
+	defer func() { m.Finish(tx, nil, committed) }()
 
 	for attempt := 0; attempt <= config.MaxRetries; attempt++ {
-		err := m.Commit(tx, applyFn)
+		err := m.ValidateAndApply(tx, applyFn)
 		if err == nil {
+			committed = true
 			return nil
 		}
 
@@ -576,7 +631,7 @@ func (m *Manager) CommitWithRetry(tx *Transaction, applyFn func([]PendingOp) err
 
 		lastErr = err
 		if attempt < config.MaxRetries {
-			if tx.HasDependentReads {
+			if tx.Isolation != "" || tx.HasDependentReads {
 				return fmt.Errorf("%w: transaction performed conditional reads or dependent calculations; blind retry without re-executing query logic would violate serializability", ErrTxConflict)
 			}
 			m.refreshSnapshots(tx)
@@ -602,8 +657,12 @@ func (m *Manager) refreshSnapshots(tx *Transaction) {
 	}
 }
 
-// Rollback clears the buffer, deletes the spill file, and releases row locks.
+// Rollback unregisters the transaction and discards its pending changes.
 func (tx *Transaction) Rollback(catalog interface{}) {
+	tx.mgr.Finish(tx, catalog, false)
+}
+
+func (tx *Transaction) clear(catalog interface{}) {
 	if catalog != nil {
 		ops, _ := tx.ReadOps()
 		for i := len(ops) - 1; i >= 0; i-- {
@@ -637,12 +696,28 @@ func (tx *Transaction) Rollback(catalog interface{}) {
 
 // Rollback rolls back the transaction and releases all held row locks.
 func (m *Manager) Rollback(tx *Transaction, catalog interface{}) {
-	if tx != nil {
+	m.Finish(tx, catalog, false)
+}
+
+// Finish releases resources once, after the outcome is known.
+func (m *Manager) Finish(tx *Transaction, catalog interface{}, committed bool) {
+	if tx == nil {
+		return
+	}
+	tx.finishOnce.Do(func() {
+		if committed {
+			catalog = nil
+		}
+		tx.clear(catalog)
+		m.PredicateLocks.Release(tx.ID)
+		m.SSITracker.Release(tx.ID)
 		m.activeMu.Lock()
 		delete(m.ActiveTxs, tx.ID)
+		tx.Snapshot = nil
+		tx.beginVersions = nil
+		tx.TableSnapshots = nil
 		m.activeMu.Unlock()
-		tx.Rollback(catalog)
-	}
+	})
 }
 
 // IsCommitted returns true if the transaction with the given xid is considered committed.

@@ -1,0 +1,42 @@
+File: audit
+Type: cpu
+Time: 2026-12-29 13:59:27 MSK
+Duration: 1.30s, Total samples = 1370ms (104.99%)
+Showing nodes accounting for 1120ms, 81.75% of 1370ms total
+Showing top 35 nodes out of 121
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%     1080ms 78.83%  runtime.systemstack
+         0     0%     0%      890ms 64.96%  runtime.notewakeup
+     890ms 64.96% 64.96%      890ms 64.96%  runtime.pthread_cond_signal
+         0     0% 64.96%      890ms 64.96%  runtime.semawakeup
+         0     0% 64.96%      890ms 64.96%  runtime.startm
+         0     0% 64.96%      890ms 64.96%  runtime.wakep
+         0     0% 64.96%      850ms 62.04%  runtime.newproc.func1
+         0     0% 64.96%      150ms 10.95%  testing.tRunner
+         0     0% 64.96%      150ms 10.95%  vaultdb/internal/core/executor.(*Executor).Run
+         0     0% 64.96%      150ms 10.95%  vaultdb/internal/core/executor.(*Session).Execute
+         0     0% 64.96%      150ms 10.95%  vaultdb/internal/core/storage_test.(*rig).point.(*rig).read.func1
+         0     0% 64.96%      150ms 10.95%  vaultdb/internal/core/storage_test.(*rig).profiles
+         0     0% 64.96%      150ms 10.95%  vaultdb/internal/core/storage_test.(*rig).profiles.func2
+         0     0% 64.96%      150ms 10.95%  vaultdb/internal/core/storage_test.(*rig).profiles.func3
+         0     0% 64.96%      150ms 10.95%  vaultdb/internal/core/storage_test.(*rig).query
+         0     0% 64.96%      150ms 10.95%  vaultdb/internal/core/storage_test.TestPerformanceAudit
+         0     0% 64.96%      140ms 10.22%  vaultdb/internal/core/executor.executeStatement
+         0     0% 64.96%      140ms 10.22%  vaultdb/internal/core/executor/commands/sel.(*SelectCommand).Execute
+         0     0% 64.96%      140ms 10.22%  vaultdb/internal/core/executor/commands/sel.(*SelectCommand).executeSimpleSelect
+         0     0% 64.96%      140ms 10.22%  vaultdb/internal/core/executor/commands/sel.applyPushdownFilter
+         0     0% 64.96%      140ms 10.22%  vaultdb/internal/core/executor/optimizer.(*Optimizer).OptimizePlan
+         0     0% 64.96%      140ms 10.22%  vaultdb/internal/core/executor/optimizer.(*StatisticsCollector).GetTableStats
+         0     0% 64.96%      140ms 10.22%  vaultdb/internal/core/executor/optimizer.(*StatisticsCollector).collectStats
+         0     0% 64.96%      120ms  8.76%  runtime.findRunnable
+         0     0% 64.96%      120ms  8.76%  runtime.mcall
+         0     0% 64.96%      120ms  8.76%  runtime.schedule
+     110ms  8.03% 72.99%      110ms  8.03%  runtime.usleep
+         0     0% 72.99%      100ms  7.30%  runtime.preemptM
+         0     0% 72.99%      100ms  7.30%  runtime.preemptone
+     100ms  7.30% 80.29%      100ms  7.30%  runtime.pthread_kill
+         0     0% 80.29%      100ms  7.30%  runtime.signalM (inline)
+         0     0% 80.29%       90ms  6.57%  runtime.forEachPInternal
+         0     0% 80.29%       90ms  6.57%  runtime.gcMarkDone.forEachP.func5
+         0     0% 80.29%       90ms  6.57%  runtime.preemptall
+      20ms  1.46% 81.75%       80ms  5.84%  runtime.mallocgc

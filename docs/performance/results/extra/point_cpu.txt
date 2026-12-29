@@ -1,0 +1,37 @@
+File: audit
+Type: cpu
+Time: 2026-12-29 13:59:27 MSK
+Duration: 1.30s, Total samples = 1.37s (104.99%)
+Showing nodes accounting for 1.37s, 100% of 1.37s total
+Showing top 30 nodes out of 121
+      flat  flat%   sum%        cum   cum%
+     0.89s 64.96% 64.96%      0.89s 64.96%  runtime.pthread_cond_signal
+     0.11s  8.03% 72.99%      0.11s  8.03%  runtime.usleep
+     0.10s  7.30% 80.29%      0.10s  7.30%  runtime.pthread_kill
+     0.06s  4.38% 84.67%      0.06s  4.38%  runtime.pthread_cond_wait
+     0.03s  2.19% 86.86%      0.03s  2.19%  runtime.madvise
+     0.02s  1.46% 88.32%      0.03s  2.19%  internal/runtime/maps.(*table).uncheckedPutSlot
+     0.02s  1.46% 89.78%      0.02s  1.46%  runtime.getMCache (inline)
+     0.02s  1.46% 91.24%      0.08s  5.84%  runtime.mallocgc
+     0.02s  1.46% 92.70%      0.02s  1.46%  runtime.memclrNoHeapPointers
+     0.02s  1.46% 94.16%      0.02s  1.46%  runtime.tryDeferToSpanScan
+     0.01s  0.73% 94.89%      0.01s  0.73%  internal/runtime/maps.(*Map).Used
+     0.01s  0.73% 95.62%      0.01s  0.73%  runtime.kevent
+     0.01s  0.73% 96.35%      0.04s  2.92%  runtime.mallocgcSmallScanNoHeader
+     0.01s  0.73% 97.08%      0.05s  3.65%  runtime.mapassign
+     0.01s  0.73% 97.81%      0.01s  0.73%  runtime.mmap
+     0.01s  0.73% 98.54%      0.02s  1.46%  runtime.newMarkBits
+     0.01s  0.73% 99.27%      0.01s  0.73%  runtime.scanObjectsSmall
+     0.01s  0.73%   100%      0.01s  0.73%  runtime.typedmemmove
+         0     0%   100%      0.01s  0.73%  fmt.(*pp).doPrintf
+         0     0%   100%      0.01s  0.73%  fmt.(*pp).printArg
+         0     0%   100%      0.02s  1.46%  fmt.Sprintf
+         0     0%   100%      0.02s  1.46%  gcWriteBarrier
+         0     0%   100%      0.03s  2.19%  internal/runtime/maps.(*table).grow
+         0     0%   100%      0.04s  2.92%  internal/runtime/maps.(*table).rehash
+         0     0%   100%      0.01s  0.73%  internal/runtime/maps.(*table).reset
+         0     0%   100%      0.01s  0.73%  internal/runtime/maps.(*table).split
+         0     0%   100%      0.01s  0.73%  internal/runtime/maps.newGroups (inline)
+         0     0%   100%      0.01s  0.73%  internal/runtime/maps.newTable
+         0     0%   100%      0.01s  0.73%  internal/runtime/maps.newarray
+         0     0%   100%      0.01s  0.73%  internal/runtime/maps.typedmemmove

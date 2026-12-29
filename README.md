@@ -1,6 +1,8 @@
 # VaultDB
 
-Enterprise SQL database engine with Go server, native TCP protocol, and official clients in Go, Python, and JavaScript/TypeScript.
+> Current status: single-node experimental software. Raft and 2PC are disconnected prototypes; HOT updates and SQL result caching are disabled. The bytecode VM does not generate machine code. See [transactions](docs/transactions.md) and [embedded API migration](docs/remediation/embedded.md).
+
+SQL database engine with an embedded Go API, Go server, native TCP protocol, and official clients in Go, Python, and JavaScript/TypeScript.
 
 **Version: 2.1.0** | **License: MIT**
 
@@ -8,22 +10,20 @@ Enterprise SQL database engine with Go server, native TCP protocol, and official
 
 ## Why VaultDB?
 
-VaultDB is not another lightweight embedded database. It's a full-featured SQL engine designed for organizations that need PostgreSQL-level capabilities with a unique set of built-in features:
+The embedded engine and server share the storage and SQL execution code. See the [stabilization checklist](docs/remediation/STATUS.md) before evaluating a workload.
 
 | Advantage | What it means |
 |-----------|---------------|
-| **PostgreSQL Wire Protocol** | Standard PostgreSQL wire compatibility (`pgwire`) — works out-of-the-box with `psql`, `pgx`, `lib/pq`, ORMs |
-| **Heap-Only Tuples (HOT)** | HOT chain updates eliminate index bloat for non-indexed column updates |
-| **Cost-Based Optimizer (CBO)** | Dynamic programming Join reordering with histogram & MCV selectivity estimation via `system.pg_statistic` (`ANALYZE`) |
-| **Bytecode VM & JIT Compiler** | AST-to-bytecode expression compiler and zero-reflection stack VM for blazing fast predicate execution |
+| **PostgreSQL Wire Protocol** | A subset of the PostgreSQL wire protocol. Check each driver and query pattern before adoption. |
+| **Cost-Based Optimizer (CBO)** | Statistics and selectivity estimation; JOINs execute in source order |
+| **Bytecode VM** | AST-to-bytecode expression compiler and interpreter |
 | **Transparent Data Encryption (TDE)** | Page & WAL level AES-256-GCM encryption with envelope key management (DEK/KEK) |
 | **Dynamic Data Masking** | Column-level dynamic data masking with `UNMASK` privilege security enforcement |
-| **Distributed Raft Consensus** | Multi-node Raft consensus replication with configurable `synchronous_commit = off|on` |
-| **AutoVacuum & Checkpointer** | Autonomous background workers for dead tuple reclamation and non-blocking dirty page flushing |
+| **AutoVacuum & Checkpointer** | Background page flushing and version cleanup. Full checkpoints pause writers. |
 | **Enterprise Observability** | PostgreSQL-compatible `pg_stat_activity` & `pg_locks` system views with session `KILL QUERY` control |
-| **Time Travel out of the box** | Query data as it was at any point in the past — no separate tooling needed |
+| **Time Travel out of the box** | Query retained row versions. VACUUM and schema rewrites can remove history. |
 | **Built-in RBAC** | CREATE ROLE / GRANT / REVOKE with dynamic permissions via SQL |
-| **Crash-safe WAL** | Group commit, binary payloads, guaranteed recovery — no silent data loss |
+| **Local WAL** | Synchronous commit by default. See [recovery limits](docs/wal.md) |
 | **WASM UDFs** | Run custom functions in a sandboxed WASM runtime with memory limits |
 | **Audit log with hash-chain** | SHA-256 chained audit trail with `VERIFY AUDIT LOG` for tamper detection |
 
@@ -35,8 +35,8 @@ VaultDB is not another lightweight embedded database. It's a full-featured SQL e
 
 - **DML**: INSERT, UPDATE, DELETE, UPSERT (ON CONFLICT), MERGE, TRUNCATE, COPY FROM/TO, `KILL QUERY`
 - **DQL**: SELECT with JOIN, CTE (recursive), window functions, subqueries, DISTINCT ON
-- **Optimizer**: Cost-Based Optimizer (CBO) with DP join reordering, `ANALYZE` support, `system.pg_statistic` MCV & Equi-depth Histograms
-- **Execution Engine**: AST-to-bytecode JIT compiler and zero-reflection Virtual Machine (VM)
+- **Optimizer**: Cost-Based Optimizer (CBO), source-order JOIN execution, `ANALYZE` support, `system.pg_statistic` MCV & Equi-depth Histograms
+- **Execution Engine**: AST-to-bytecode compiler and interpreter
 - **DDL**: CREATE/DROP/ALTER DATABASE/TABLE/INDEX/VIEW/TRIGGER/FUNCTION/PROCEDURE, UNIQUE constraints, UNIQUE indexes, FULLTEXT indexes
 - **Types**: INT, BIGINT, FLOAT, BOOL, TEXT, VARCHAR, NUMERIC, JSONB, VECTOR, TIMESTAMPTZ, BLOB, ARRAY
 - **JSONB operators**: `->`, `->>`, `@>`, `<@`, `||`, `?`
@@ -48,13 +48,10 @@ VaultDB is not another lightweight embedded database. It's a full-featured SQL e
 - **HISTORY**: Query row version history with KEY and WHERE filters
 - **RBAC**: CREATE ROLE, DROP ROLE, GRANT, REVOKE with dynamic permissions
 
-### Storage & High Availability
+### Single-node storage
 
-- **HOT (Heap-Only Tuples)**: In-page tuple versioning flags for efficient row updates
 - **AutoVacuum Worker**: Background dead tuple reclamation based on active transaction IDs
 - **Checkpointer Worker**: Asynchronous batch page flusher for smooth I/O throughput
-- **Distributed Raft Consensus**: Multi-node Raft state machine and replicated WAL log engine
-- **Two-Phase Commit (2PC)**: Distributed atomic transaction coordinator and participant (`internal/cluster/tx2pc`)
 - **Buffer Pool**: Clock-Sweep eviction, configurable size
 
 ### Security & Privacy
@@ -302,7 +299,7 @@ Client (Go/Python/JS/C++) → TCP → Protocol v2 Handshake (anti-replay nonce)
                                        ↓                    ↓
                               Transaction Manager    Audit Log (hash-chain)
                                        ↓                    ↓
-                              WAL (group commit)    Storage Engine
+                              WAL (local sync)      Storage Engine
                                        ↓                    ↓
                               Buffer Pool (Clock-Sweep)   Heap Files
 ```

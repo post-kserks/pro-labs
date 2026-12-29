@@ -57,6 +57,27 @@ func (lm *LockManager) Acquire(key string, txID uint64, mode LockMode) {
 		entry.cond.Wait()
 	}
 
+	lm.addOwner(entry, txID, mode)
+	lm.mu.Unlock()
+}
+
+// TryAcquire reports a conflict without blocking the statement publication barrier.
+func (lm *LockManager) TryAcquire(key string, txID uint64, mode LockMode) bool {
+	lm.mu.Lock()
+	defer lm.mu.Unlock()
+	entry := lm.locks[key]
+	if entry == nil {
+		entry = &rowLockEntry{cond: sync.NewCond(&lm.mu)}
+		lm.locks[key] = entry
+	}
+	if !lm.canAcquire(entry, txID, mode) {
+		return false
+	}
+	lm.addOwner(entry, txID, mode)
+	return true
+}
+
+func (lm *LockManager) addOwner(entry *rowLockEntry, txID uint64, mode LockMode) {
 	// Upgrade logic if tx already holds a share lock and wants an update lock
 	upgraded := false
 	for i, owner := range entry.owners {
@@ -71,7 +92,6 @@ func (lm *LockManager) Acquire(key string, txID uint64, mode LockMode) {
 	if !upgraded {
 		entry.owners = append(entry.owners, RowLock{Mode: mode, OwnerTx: txID})
 	}
-	lm.mu.Unlock()
 }
 
 // canAcquire returns true if the lock can be acquired.

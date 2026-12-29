@@ -118,10 +118,20 @@ func (s *PGWireServer) handleBind(conn net.Conn, session *executor.Session, payl
 		return
 	}
 
-	boundStmt, err := executor.BindParams(prep.Stmt, paramVals)
-	if err != nil {
-		_ = sendErrorResponse(conn, err)
-		return
+	boundStmt := prep.Stmt
+	switch prep.Stmt.(type) {
+	case *parser.BeginStatement, *parser.CommitStatement, *parser.RollbackStatement:
+		if len(paramVals) != 0 {
+			_ = sendErrorResponse(conn, fmt.Errorf("transaction commands do not accept bind parameters"))
+			return
+		}
+	default:
+		var err error
+		boundStmt, err = executor.BindParams(prep.Stmt, paramVals)
+		if err != nil {
+			_ = sendErrorResponse(conn, err)
+			return
+		}
 	}
 
 	portals[destPortal] = portal{

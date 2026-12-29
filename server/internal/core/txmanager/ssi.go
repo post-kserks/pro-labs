@@ -29,3 +29,10 @@ func (t *SSITracker) HasCycle(txID uint64) bool {
 
 	return t.InConflict[txID] && t.OutConflict[txID]
 }
+
+func (t *SSITracker) Release(txID uint64) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	delete(t.InConflict, txID)
+	delete(t.OutConflict, txID)
+}

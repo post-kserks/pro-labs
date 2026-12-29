@@ -522,6 +522,7 @@ func TestRLSDeleteWithMultiplePolicies(t *testing.T) {
 	executeSQL(t, session, `INSERT INTO t VALUES (1, 'active', 10);`)
 	executeSQL(t, session, `INSERT INTO t VALUES (2, 'active', 20);`)
 	executeSQL(t, session, `INSERT INTO t VALUES (3, 'archived', 30);`)
+	executeSQL(t, session, `INSERT INTO t VALUES (4, 'archived', 20);`)
 
 	executeSQL(t, session, `ENABLE RLS ON t;`)
 	// Two policies: rows with status='active' OR val > 25 are visible
@@ -529,17 +530,18 @@ func TestRLSDeleteWithMultiplePolicies(t *testing.T) {
 	executeSQL(t, session, `CREATE POLICY p2 ON t FOR ALL TO public USING (val > 25);`)
 
 	// Visible rows: id=1 (active), id=2 (active), id=3 (val=30>25)
-	// All 3 are visible because of OR semantics between policies
 	res := executeSQL(t, session, `SELECT id FROM t ORDER BY id;`)
 	if len(res.Rows) != 3 {
 		t.Fatalf("expected 3 visible rows, got %d: %v", len(res.Rows), res.Rows)
 	}
 
-	// DELETE should delete all 3 visible rows
-	executeSQL(t, session, `DELETE FROM t;`)
+	if affected := executeSQL(t, session, `DELETE FROM t;`).Affected; affected != 3 {
+		t.Fatalf("DELETE affected %d rows, want 3", affected)
+	}
+	executeSQL(t, session, `CREATE POLICY p3 ON t FOR SELECT TO public USING (TRUE);`)
 	res = executeSQL(t, session, `SELECT id FROM t;`)
-	if len(res.Rows) != 0 {
-		t.Fatalf("expected 0 rows after DELETE, got %d: %v", len(res.Rows), res.Rows)
+	if len(res.Rows) != 1 || res.Rows[0][0] != "4" {
+		t.Fatalf("expected only the protected row (4) after DELETE, got %v", res.Rows)
 	}
 }
 

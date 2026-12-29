@@ -344,3 +344,6 @@ func (m *mockStorageEngine) SelectForUpdateVM(dbName, tableName string, predicat
 
 func (m *mockStorageEngine) ReleaseRowLocks(txID uint64) {
 }
+
+func (m *mockStorageEngine) PageEngine() *PageStorageEngine { return nil }
+func (m *mockStorageEngine) SnapshotXID() uint64            { return m.CurrentTxID() }

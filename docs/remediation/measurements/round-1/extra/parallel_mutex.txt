@@ -1,0 +1,22 @@
+File: audit
+Type: delay
+Time: 2026-12-29 19:07:28 MSK
+Showing nodes accounting for 959ns, 100% of 959ns total
+      flat  flat%   sum%        cum   cum%
+     584ns 60.90% 60.90%      584ns 60.90%  runtime.unlock (inline)
+     375ns 39.10%   100%      375ns 39.10%  sync.(*Mutex).Unlock (inline)
+         0     0%   100%      292ns 30.45%  runtime.findRunnable
+         0     0%   100%      584ns 60.90%  runtime.goschedImpl
+         0     0%   100%      584ns 60.90%  runtime.gosched_m
+         0     0%   100%      584ns 60.90%  runtime.mcall
+         0     0%   100%      292ns 30.45%  runtime.schedule
+         0     0%   100%      292ns 30.45%  runtime.wakep
+         0     0%   100%      375ns 39.10%  sync.(*RWMutex).Unlock
+         0     0%   100%      375ns 39.10%  vaultdb/internal/core/executor.(*Executor).Run
+         0     0%   100%      375ns 39.10%  vaultdb/internal/core/executor.(*Session).Execute
+         0     0%   100%      375ns 39.10%  vaultdb/internal/core/executor.(*SessionRegistry).RegisterSession
+         0     0%   100%      375ns 39.10%  vaultdb/internal/core/executor.(*SessionRegistry).RegisterSession.deferwrap1
+         0     0%   100%      375ns 39.10%  vaultdb/internal/core/storage_test.(*rig).point.(*rig).read.func1
+         0     0%   100%      375ns 39.10%  vaultdb/internal/core/storage_test.(*rig).query
+         0     0%   100%      375ns 39.10%  vaultdb/internal/core/storage_test.(*rig).sample.func1
+         0     0%   100%      375ns 39.10%  vaultdb/internal/core/storage_test.(*rig).sample.gowrap1

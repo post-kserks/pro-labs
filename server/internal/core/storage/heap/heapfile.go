@@ -77,12 +77,23 @@ func OpenHeapFile(dir string) (*HeapFile, error) {
 	}
 	names := make(map[string]bool, len(entries))
 	for _, e := range entries {
-		names[e.Name()] = true
+		if filepath.Ext(e.Name()) == ".heap" {
+			names[e.Name()] = true
+		}
 	}
 
 	hf := &HeapFile{dir: dir}
-	for segNo := uint16(0); names[segmentName(segNo)]; segNo++ {
-		f, err := openMmapFile(filepath.Join(dir, segmentName(segNo)), os.O_RDWR, 0o600)
+	// A gap must not silently hide the rest of the table during recovery.
+	if len(names) > 1<<16 {
+		return nil, fmt.Errorf("open heap file %s: too many segments", dir)
+	}
+	for i := 0; i < len(names); i++ {
+		name := segmentName(uint16(i))
+		if !names[name] {
+			_ = hf.Close()
+			return nil, fmt.Errorf("open heap file %s: missing segment %s", dir, name)
+		}
+		f, err := openMmapFile(filepath.Join(dir, name), os.O_RDWR, 0o600)
 		if err != nil {
 			_ = hf.Close()
 			return nil, err
@@ -446,14 +457,24 @@ func (hf *HeapFile) SegmentCount() int {
 
 // Sync fsyncs all segments (used by checkpoint / graceful shutdown).
 func (hf *HeapFile) Sync() error {
-	hf.mu.RLock()
-	segs := make([]*mmapFile, len(hf.segments))
-	copy(segs, hf.segments)
-	hf.mu.RUnlock()
+	return hf.SyncSegments(nil)
+}
 
-	for _, seg := range segs {
-		if err := seg.Sync(); err != nil {
-			return err
+// SyncSegments syncs each segment, optionally wrapping the operation for each path.
+// The wrapper runs with the segment list locked.
+func (hf *HeapFile) SyncSegments(syncSegment func(path string, sync func() error) error) error {
+	hf.mu.RLock()
+	defer hf.mu.RUnlock()
+	for _, seg := range hf.segments {
+		path := seg.file.Name()
+		var err error
+		if syncSegment == nil {
+			err = seg.Sync()
+		} else {
+			err = syncSegment(path, seg.Sync)
+		}
+		if err != nil {
+			return fmt.Errorf("sync segment %s: %w", path, err)
 		}
 	}
 	return nil

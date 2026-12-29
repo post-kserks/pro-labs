@@ -1,0 +1,50 @@
+2026/12/29 19:07:41 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/29 19:07:42 INFO WAL recovery: complete replayed=0 rolled_back=0
+SEED n=10000 ms=729.99 writes=10002 bytes=1080307 syncs=157
+goos: darwin
+goarch: arm64
+pkg: vaultdb/internal/core/storage
+cpu: Apple M4
+BenchmarkAudit/scan-4         	     234	   1335035 ns/op	 2416185 B/op	   47692 allocs/op
+BenchmarkAudit/index-4        	    1124	    319469 ns/op	  473875 B/op	    7929 allocs/op
+PASS
+2026/12/29 19:07:48 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/29 19:07:48 INFO WAL recovery: complete replayed=0 rolled_back=0
+SEED n=10000 ms=702.16 writes=10002 bytes=1080307 syncs=157
+goos: darwin
+goarch: arm64
+pkg: vaultdb/internal/core/storage
+cpu: Apple M4
+BenchmarkAudit/scan-4         	     232	   1377516 ns/op	 2416223 B/op	   47692 allocs/op
+BenchmarkAudit/index-4        	    1111	    318718 ns/op	  473873 B/op	    7929 allocs/op
+PASS
+2026/12/29 19:07:53 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/29 19:07:53 INFO WAL recovery: complete replayed=0 rolled_back=0
+SEED n=10000 ms=635.01 writes=10002 bytes=1080307 syncs=157
+goos: darwin
+goarch: arm64
+pkg: vaultdb/internal/core/storage
+cpu: Apple M4
+BenchmarkAudit/scan-4         	     204	   1604803 ns/op	 2416168 B/op	   47692 allocs/op
+BenchmarkAudit/index-4        	    1118	    319550 ns/op	  473886 B/op	    7929 allocs/op
+PASS
+2026/12/29 19:07:59 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/29 19:07:59 INFO WAL recovery: complete replayed=0 rolled_back=0
+SEED n=10000 ms=648.06 writes=10002 bytes=1080307 syncs=157
+goos: darwin
+goarch: arm64
+pkg: vaultdb/internal/core/storage
+cpu: Apple M4
+BenchmarkAudit/scan-4         	     228	   1430707 ns/op	 2416152 B/op	   47692 allocs/op
+BenchmarkAudit/index-4        	    1096	    325430 ns/op	  473874 B/op	    7929 allocs/op
+PASS
+2026/12/29 19:08:05 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/29 19:08:05 INFO WAL recovery: complete replayed=0 rolled_back=0
+SEED n=10000 ms=668.97 writes=10002 bytes=1080307 syncs=157
+goos: darwin
+goarch: arm64
+pkg: vaultdb/internal/core/storage
+cpu: Apple M4
+BenchmarkAudit/scan-4         	     242	   1330108 ns/op	 2416206 B/op	   47692 allocs/op
+BenchmarkAudit/index-4        	    1098	    319987 ns/op	  473876 B/op	    7929 allocs/op
+PASS

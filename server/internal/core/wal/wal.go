@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/binary"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"hash/crc32"
 	"io"
@@ -510,8 +511,11 @@ type WAL struct {
 	OnAppend      func()                    // called after each successful WAL append (for metrics)
 	em            *crypto.EncryptionManager // nil = no encryption
 	tde           *crypto.TDEEngine
-	groupCommit   *GroupCommit       // nil = no grouping
-	writeBehind   *WriteBehindBuffer // nil = no write-behind batching
+	groupCommit   *GroupCommit // nil = no grouping
+
+	writeBehindMu  sync.RWMutex // the worker never takes this lock
+	writeBehind    *WriteBehindBuffer
+	writeBehindErr error // first worker failure remains visible after disabling it
 
 	// Durability tracking (see AppendCommitSync / syncUpTo).
 	// writeSeq counts records successfully written to the file (guarded by mu).
@@ -521,9 +525,8 @@ type WAL struct {
 	writeSeq  uint64
 	syncedSeq atomic.Uint64
 	syncMu    sync.Mutex
-	// writeErr is a sticky error set when a failed/partial write could not be
-	// rolled back. Appending after a torn record would make every later record
-	// unreachable for recovery, so all further writes are refused.
+	// writeErr is sticky. It blocks writes after a torn record, an uncertain
+	// commit, or an asynchronous batch the WAL could not finish writing.
 	writeErr error
 
 	// PITR config
@@ -547,6 +550,12 @@ func Open(path string) (*WAL, error) {
 		return nil, fmt.Errorf("open wal file: %w", err)
 	}
 
+	return OpenFile(path, file)
+}
+
+// OpenFile takes ownership of an already opened read/write WAL file. Its
+// implementation can provide instrumented Sync and Write operations.
+func OpenFile(path string, file File) (*WAL, error) {
 	w := &WAL{
 		file:          file,
 		path:          path,
@@ -574,11 +583,10 @@ func (w *WAL) Append(opType byte, payload interface{}) (uint64, error) {
 }
 
 func (w *WAL) Close() error {
-	// Stop write-behind worker first (drains pending records).
-	if w.writeBehind != nil {
-		w.writeBehind.Close()
-		w.writeBehind = nil
-	}
+	// Exclude write-behind appends and configuration until the file closes.
+	w.writeBehindMu.Lock()
+	defer w.writeBehindMu.Unlock()
+	flushErr := w.disableWriteBehindLocked()
 
 	// Stop group commit worker (drains pending records).
 	// Wait for the flush worker goroutine to finish before acquiring w.mu,
@@ -592,15 +600,15 @@ func (w *WAL) Close() error {
 	defer w.mu.Unlock()
 
 	if w.file == nil {
-		return nil
+		return flushErr
 	}
-	if err := w.file.Sync(); err != nil {
-		return err
+	syncErr := w.file.Sync()
+	if syncErr == nil {
+		w.advanceSynced(w.writeSeq)
 	}
-	w.advanceSynced(w.writeSeq)
 	err := w.file.Close()
 	w.file = nil
-	return err
+	return errors.Join(flushErr, syncErr, err)
 }
 
 func (w *WAL) CurrentTxID() uint64 {
@@ -618,6 +626,10 @@ func (w *WAL) SetTDEEngine(tde *crypto.TDEEngine) {
 	defer w.mu.Unlock()
 	w.tde = tde
 }
+
+// ErrAppendSync means AppendWithTx wrote a complete non-commit record, but
+// could not confirm its durability.
+var ErrAppendSync = errors.New("wal append sync failed")
 
 // AppendWithTx writes a WAL entry with the given txID (does not auto-increment).
 func (w *WAL) AppendWithTx(txID uint64, opType byte, payload interface{}) (uint64, error) {
@@ -664,15 +676,18 @@ func (w *WAL) appendBytesLockedWithTx(txID uint64, opType byte, payload []byte) 
 	if err := w.writeLocked(record); err != nil {
 		return 0, err
 	}
+	if txID >= w.nextTxID.Load() {
+		w.nextTxID.Store(txID + 1)
+	}
 
 	// Batching fsyncs: same tradeoff as appendBytesLocked. Commit records that
 	// must be durable go through AppendCommitSync instead.
 	if err := w.maybeSyncLocked(); err != nil {
-		return 0, err
-	}
-
-	if txID >= w.nextTxID.Load() {
-		w.nextTxID.Store(txID + 1)
+		if opType == OpCommit {
+			w.writeErr = uncertainCommit(txID, err)
+			return 0, w.writeErr
+		}
+		return 0, fmt.Errorf("%w: %w", ErrAppendSync, err)
 	}
 
 	if w.OnAppend != nil {
@@ -709,6 +724,14 @@ func (w *WAL) appendBytesLocked(opType byte, payload []byte) (uint64, error) {
 	}
 
 	return txID, nil
+}
+
+// ErrCommitUnknown means the decision may already be durable. Recovery
+// must inspect the WAL before any more work may be acknowledged.
+var ErrCommitUnknown = errors.New("commit outcome unknown")
+
+func uncertainCommit(txID uint64, err error) error {
+	return fmt.Errorf("%w for xid %d, reopen database for recovery: %w", ErrCommitUnknown, txID, err)
 }
 
 // AppendCommitSync writes an OpCommit record for txID and returns only once
@@ -749,6 +772,8 @@ func (w *WAL) AppendCommitSync(txID uint64, payload interface{}) (uint64, error)
 	w.mu.Unlock()
 
 	if err := w.syncUpTo(seq); err != nil {
+		err = uncertainCommit(txID, err)
+		w.Poison(err)
 		return 0, err
 	}
 	return txID, nil
@@ -975,8 +1000,19 @@ func buildRecord(txID uint64, opType byte, payload []byte, enc *crypto.Encryptio
 
 // Flush syncs WAL file to disk and returns current LSN.
 func (w *WAL) Flush() (uint64, error) {
+	w.writeBehindMu.RLock()
+	defer w.writeBehindMu.RUnlock()
+	if w.writeBehind != nil {
+		if err := w.writeBehind.Flush(); err != nil {
+			return 0, err
+		}
+	}
+
 	w.mu.Lock()
 	defer w.mu.Unlock()
+	if w.writeErr != nil {
+		return 0, w.writeErr
+	}
 
 	if w.file == nil {
 		return 0, fmt.Errorf("wal file is closed")
@@ -987,4 +1023,20 @@ func (w *WAL) Flush() (uint64, error) {
 	}
 
 	return w.nextTxID.Load(), nil
+}
+
+// Poison blocks further appends and checkpoints after an uncertain decision.
+// Only reopening the file and running recovery can establish its outcome.
+func (w *WAL) Poison(err error) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if w.writeErr == nil {
+		w.writeErr = err
+	}
+}
+
+func (w *WAL) Err() error {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return w.writeErr
 }

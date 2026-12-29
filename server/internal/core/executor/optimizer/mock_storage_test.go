@@ -279,3 +279,6 @@ func (m *mockStorage) CreateIndexMultiUnique(dbName, tableName, indexName string
 func (m *mockStorage) DropIndex(dbName, indexName string) error {
 	return nil
 }
+
+func (m *mockStorage) PageEngine() *storage.PageStorageEngine { return nil }
+func (m *mockStorage) SnapshotXID() uint64                    { return m.CurrentTxID() }

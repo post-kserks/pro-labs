@@ -1,0 +1,31 @@
+File: audit
+Type: inuse_space
+Time: 2026-12-29 13:59:30 MSK
+Showing nodes accounting for 23353.19kB, 100% of 23353.19kB total
+Showing top 25 nodes out of 58
+      flat  flat%   sum%        cum   cum%
+ 7720.53kB 33.06% 33.06% 13884.57kB 59.45%  vaultdb/internal/core/index.(*BTreeIndex).Rebuild
+ 5140.02kB 22.01% 55.07%  5140.02kB 22.01%  github.com/google/btree.(*items[go.shape.interface { Less(github.com/google/btree.Item) bool }]).insertAt (inline)
+ 4128.08kB 17.68% 72.75%  4128.08kB 17.68%  vaultdb/internal/core/storage/heap.(*HeapFile).AllocatePage
+ 1644.93kB  7.04% 79.79%  1644.93kB  7.04%  vaultdb/internal/core/storage.(*PageStorageEngine).ensurePosDirectory
+ 1629.52kB  6.98% 86.77%  1629.52kB  6.98%  vaultdb/internal/core/storage.NewBufferPool (inline)
+ 1545.03kB  6.62% 93.38%  1545.03kB  6.62%  runtime.mallocgc
+ 1024.02kB  4.38% 97.77%  1024.02kB  4.38%  fmt.Sprintf
+  521.05kB  2.23%   100%   521.05kB  2.23%  vaultdb/internal/core/executor.NewPlanCacheWithTTL (inline)
+         0     0%   100%  5140.02kB 22.01%  github.com/google/btree.(*BTree).ReplaceOrInsert (inline)
+         0     0%   100%  5140.02kB 22.01%  github.com/google/btree.(*BTreeG[go.shape.interface { Less(github.com/google/btree.Item) bool }]).ReplaceOrInsert
+         0     0%   100%  5140.02kB 22.01%  github.com/google/btree.(*node[go.shape.interface { Less(github.com/google/btree.Item) bool }]).insert
+         0     0%   100%     1026kB  4.39%  runtime.allocm
+         0     0%   100%     1026kB  4.39%  runtime.mstart
+         0     0%   100%     1026kB  4.39%  runtime.mstart0
+         0     0%   100%     1026kB  4.39%  runtime.mstart1
+         0     0%   100%     1026kB  4.39%  runtime.newm
+         0     0%   100%  1545.03kB  6.62%  runtime.newobject
+         0     0%   100%   519.03kB  2.22%  runtime.procresize
+         0     0%   100%     1026kB  4.39%  runtime.resetspinning
+         0     0%   100%   519.03kB  2.22%  runtime.rt0_go
+         0     0%   100%   519.03kB  2.22%  runtime.schedinit
+         0     0%   100%     1026kB  4.39%  runtime.schedule
+         0     0%   100%     1026kB  4.39%  runtime.startm
+         0     0%   100%     1026kB  4.39%  runtime.wakep
+         0     0%   100% 21808.16kB 93.38%  testing.tRunner

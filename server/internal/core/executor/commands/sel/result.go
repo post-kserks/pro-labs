@@ -94,16 +94,7 @@ func (c *SelectCommand) applyOrderBy(rows []storage.Row, schema *storage.TableSc
 
 func (c *SelectCommand) resolveRows(ctx *types.ExecutionContext, dbName string) ([]storage.Row, string, error) {
 	if c.stmt.AsOf == nil {
-		if ctx.SnapshotTxID > 0 {
-			rows, err := ctx.Storage.ReadRowsAsOf(dbName, c.stmt.TableName, ctx.SnapshotTxID)
-			return rows, "", err
-		}
-		rows, err := ctx.Storage.ReadCurrentRows(dbName, c.stmt.TableName)
-		if err != nil {
-			return nil, "", err
-		}
-		// read-your-own-writes: apply buffered transaction operations
-		rows, err = types.ApplyTxOverlay(ctx, dbName, c.stmt.TableName, rows)
+		rows, err := ctx.ReadVisibleRows(dbName, c.stmt.TableName)
 		return rows, "", err
 	}
 
@@ -128,45 +119,20 @@ func (c *SelectCommand) executeWithStats(ctx *types.ExecutionContext) (*PlanStat
 	if err != nil {
 		return nil, nil, err
 	}
-	if !ctx.Storage.TableExists(dbName, c.stmt.TableName) {
+	if err := c.checkRelation(ctx, dbName); err != nil {
+		return nil, nil, err
+	}
+	if !ctx.RelationExists(dbName, c.stmt.TableName) {
 		return nil, nil, fmt.Errorf("table '%s' does not exist", c.stmt.TableName)
 	}
 
-	schema, err := ctx.Storage.GetTableSchema(dbName, c.stmt.TableName)
+	schema, err := ctx.RelationSchema(dbName, c.stmt.TableName)
 	if err != nil {
 		return nil, nil, err
 	}
 
-	var rows []storage.Row
 	var asOfNote string
-	usedIndex := false
-
-	// Try index lookup. Within a transaction we skip the index.
-	if c.stmt.Where != nil && c.stmt.AsOf == nil && !ctx.Session.IsInTx() {
-		if cmp, ok := c.stmt.Where.(*parser.BinaryExpr); ok && cmp.Operator == "=" {
-			if col, ok := cmp.Left.(*parser.ColumnRef); ok {
-				var val parser.Value
-				foundVal := false
-				switch v := cmp.Right.(type) {
-				case parser.Value:
-					val = v
-					foundVal = true
-				case *parser.Value:
-					val = *v
-					foundVal = true
-				}
-
-				if foundVal {
-					if positions, ok := ctx.Storage.IndexLookup(dbName, c.stmt.TableName, col.Name, types.ValueToString(types.ParserValueToRaw(val))); ok {
-						rows, err = ctx.Storage.ReadRowsByPositions(dbName, c.stmt.TableName, positions)
-						if err == nil {
-							usedIndex = true
-						}
-					}
-				}
-			}
-		}
-	}
+	rows, usedIndex := c.tryIndexLookup(ctx, dbName, schema)
 
 	if !usedIndex {
 		rows, asOfNote, err = c.resolveRows(ctx, dbName)
@@ -175,7 +141,10 @@ func (c *SelectCommand) executeWithStats(ctx *types.ExecutionContext) (*PlanStat
 		}
 	}
 
-	totalRows, _ := ctx.Storage.CountRows(dbName, c.stmt.TableName)
+	totalRows := len(rows)
+	if ctx.TxSnapshot == nil && ctx.SnapshotTxID == 0 && c.stmt.AsOf == nil && ctx.CTERelation(dbName, c.stmt.TableName) == nil {
+		totalRows, _ = ctx.Storage.CountRows(dbName, c.stmt.TableName)
+	}
 
 	stats := &PlanStats{
 		RowsTotal:   totalRows,

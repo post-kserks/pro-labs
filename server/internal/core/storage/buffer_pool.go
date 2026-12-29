@@ -148,25 +148,23 @@ func (bp *BufferPool) FetchPage(pid page.PageID, hf *heap.HeapFile, dbTable ...s
 // CachePage adds a freshly allocated page to the cache (for write-back).
 // Used for pages just created via HeapFile.AllocatePage that have not yet been
 // written to disk. The page is added with pinCnt=1 and dirty=true.
-func (bp *BufferPool) CachePage(pid page.PageID, pg *page.Page, hf *heap.HeapFile, dbTable ...string) {
+func (bp *BufferPool) CachePage(pid page.PageID, pg *page.Page, hf *heap.HeapFile, dbTable ...string) error {
 	bp.mu.Lock()
 	defer bp.mu.Unlock()
 
 	if _, ok := bp.cache[pid]; ok {
-		return
+		return fmt.Errorf("new page %v already cached", pid)
 	}
 
 	for bp.count >= bp.capacity {
 		if err := bp.evict(); err != nil {
-			slog.Error("buffer_pool: CachePage failed to evict page", "pid", pid, "error", err)
-			return
+			return fmt.Errorf("cache new page %v: %w", pid, err)
 		}
 	}
 
 	idx, err := bp.findEmptySlot()
 	if err != nil {
-		slog.Error("buffer_pool: CachePage failed to find empty slot", "pid", pid, "error", err)
-		return
+		return fmt.Errorf("reserve slot for page %v: %w", pid, err)
 	}
 
 	entry := &bufferEntry{
@@ -184,6 +182,7 @@ func (bp *BufferPool) CachePage(pid page.PageID, pg *page.Page, hf *heap.HeapFil
 	bp.buffers[idx] = entry
 	bp.cache[pid] = idx
 	bp.count++
+	return nil
 }
 
 // WritePreImage writes the full page image to WAL BEFORE modifying the page
@@ -269,7 +268,7 @@ func (bp *BufferPool) InvalidatePage(pid page.PageID) {
 // if usageCount == 0 — evict (flush dirty to disk).
 func (bp *BufferPool) evict() error {
 	// Limit the number of passes to avoid infinite loop
-	maxAttempts := bp.capacity * 2
+	maxAttempts := bp.capacity * (int(maxUsageCount) + 1)
 
 	// WAL is flushed at most once per eviction. If that flush fails, dirty
 	// pages become unevictable (WAL-before-data) but clean pages can still go.
@@ -351,6 +350,9 @@ func (bp *BufferPool) FlushAll() error {
 	for i := 0; i < bp.capacity; i++ {
 		entry := bp.buffers[i]
 		if entry != nil && entry.dirty && entry.hf != nil {
+			if entry.pinCnt > 0 {
+				return ErrPagePinned
+			}
 			if err := entry.hf.WritePage(entry.pid, entry.page); err != nil {
 				return fmt.Errorf("FlushAll: %w", err)
 			}
@@ -377,6 +379,9 @@ func (bp *BufferPool) FlushDirtyPagesUpToLSN(maxLSN uint64) error {
 	for i := 0; i < bp.capacity; i++ {
 		entry := bp.buffers[i]
 		if entry != nil && entry.dirty && entry.lastModifiedLSN <= maxLSN && entry.hf != nil {
+			if entry.pinCnt > 0 {
+				return ErrPagePinned
+			}
 			if err := entry.hf.WritePage(entry.pid, entry.page); err != nil {
 				return fmt.Errorf("FlushDirtyPagesUpToLSN: %w", err)
 			}

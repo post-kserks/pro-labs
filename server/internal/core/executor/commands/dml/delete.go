@@ -4,6 +4,8 @@ package dml
 
 import (
 	"fmt"
+	"slices"
+	"sort"
 
 	"vaultdb/internal/core/executor/types"
 	"vaultdb/internal/core/parser"
@@ -25,48 +27,70 @@ func init() {
 }
 
 func (c *DeleteCommand) Execute(ctx *types.ExecutionContext) (*types.Result, error) {
-	dbName, _ := types.RequireCurrentDB(ctx)
-	if dbName != "" {
-		if err := enforceRLSPolicies(ctx, dbName, c.stmt.TableName); err != nil {
-			return nil, err
-		}
+	dbName, err := types.RequireCurrentDB(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if err := enforceRLSPolicies(ctx, dbName, c.stmt.TableName); err != nil {
+		return nil, err
 	}
 	activeTx := ctx.Session.GetActiveTx()
-	if activeTx != nil && activeTx.State == txmanager.TxActive {
-		frozen, err := types.FreezeDelete(c.stmt, ctx)
+	if !ctx.InCommitApply && activeTx != nil && activeTx.State == txmanager.TxActive {
+		return c.bufferDelete(ctx, dbName, activeTx)
+	}
+	return c.ExecuteImmediate(ctx)
+}
+
+func (c *DeleteCommand) bufferDelete(ctx *types.ExecutionContext, dbName string, tx *txmanager.Transaction) (*types.Result, error) {
+	frozen, err := types.FreezeDelete(c.stmt, ctx)
+	if err != nil {
+		return nil, err
+	}
+	schema, err := ctx.Storage.GetTableSchema(dbName, frozen.TableName)
+	if err != nil {
+		return nil, err
+	}
+	rows, err := ctx.ReadVisibleRows(dbName, frozen.TableName)
+	if err != nil {
+		return nil, err
+	}
+	match, err := types.PrepareMutationPredicate(ctx, dbName, frozen.TableName, schema, frozen.Where)
+	if err != nil {
+		return nil, err
+	}
+	var indices []int
+	var deletedRows []storage.Row
+	for i, row := range rows {
+		matches, err := match(row)
 		if err != nil {
 			return nil, err
 		}
-		dbName, _ := types.RequireCurrentDB(ctx)
-		var deletedRows []storage.Row
-		if dbName != "" && ctx.Storage.TableExists(dbName, c.stmt.TableName) {
-			schema, err := ctx.Storage.GetTableSchema(dbName, c.stmt.TableName)
-			if err == nil {
-				rows, err := ctx.Storage.ReadCurrentRows(dbName, c.stmt.TableName)
-				if err == nil {
-					for _, row := range rows {
-						match, err := types.EvalExpr(frozen.Where, row, schema, ctx)
-						if err == nil && match {
-							deletedRows = append(deletedRows, row)
-						}
-					}
-				}
-			}
+		if matches {
+			indices = append(indices, i)
+			deletedRows = append(deletedRows, row)
 		}
-
-		ctx.TxManager.AddOp(activeTx, txmanager.PendingOp{
-			Type:    "delete",
-			DB:      ctx.Session.CurrentDatabase(),
-			Table:   c.stmt.TableName,
-			Payload: frozen,
-			Row:     deletedRows,
-		})
-		return &types.Result{
-			Type:    "message",
-			Message: fmt.Sprintf("Buffered DELETE (tx %d). Not committed yet.", ctx.Session.GetActiveTx().ID),
-		}, nil
 	}
-	return c.ExecuteImmediate(ctx)
+	// Commit re-plans against the write batch and enforces RESTRICT there.
+	plan, err := types.PlanCascadeDeletes(ctx, dbName, frozen.TableName, indices, deletedRows, ctx.ReadVisibleRows, false)
+	if err != nil {
+		return nil, err
+	}
+	positions := make(map[string][]int, len(plan))
+	for _, step := range plan {
+		positions[step.Table] = step.Positions
+	}
+	ctx.TxManager.AddOp(tx, txmanager.PendingOp{
+		Type:            "delete",
+		DB:              dbName,
+		Table:           frozen.TableName,
+		Payload:         frozen,
+		Row:             deletedRows,
+		DeletePositions: positions,
+	})
+	return &types.Result{
+		Type:    "message",
+		Message: fmt.Sprintf("Buffered DELETE (tx %d). Not committed yet.", tx.ID),
+	}, nil
 }
 
 // ExecuteImmediate applies the DELETE immediately (skips tx buffering).
@@ -76,10 +100,15 @@ func (c *DeleteCommand) ExecuteImmediate(ctx *types.ExecutionContext) (*types.Re
 		return c.executeImmediateInner(ctx)
 	}
 	var result *types.Result
-	err = types.MutateUnderTableLock(ctx, dbName, c.stmt.TableName, func() error {
-		var e error
-		result, e = c.executeImmediateInner(ctx)
-		return e
+	original := ctx.Storage
+	err = storage.AtomicWrite(original, 0, ctx.Session.GetVariable("synchronous_commit") == "off", ctx.WAL, func(store storage.StorageEngine) error {
+		ctx.Storage = store
+		defer func() { ctx.Storage = original }()
+		return types.MutateUnderTableLock(ctx, dbName, c.stmt.TableName, func() error {
+			var err error
+			result, err = c.executeImmediateInner(ctx)
+			return err
+		})
 	})
 	return result, err
 }
@@ -107,9 +136,6 @@ func (c *DeleteCommand) executeImmediateInner(ctx *types.ExecutionContext) (*typ
 		return nil, err
 	}
 
-	// Build column index for O(1) lookups during WHERE evaluation.
-	types.EnsureColumnIndex(ctx, schema)
-
 	var positions []int
 	if c.stmt.Where != nil {
 		pos, ok := tryIndexLookup(ctx, dbName, c.stmt.TableName, c.stmt.Where)
@@ -119,58 +145,56 @@ func (c *DeleteCommand) executeImmediateInner(ctx *types.ExecutionContext) (*typ
 	}
 
 	var deletedRows []storage.Row
+	var cascades []types.CascadeDelete
+	var directPositions []int
+	match, err := types.PrepareMutationPredicate(ctx, dbName, c.stmt.TableName, schema, c.stmt.Where)
+	if err != nil {
+		return nil, err
+	}
 
 	affected, err := ctx.Storage.DeleteRowsVM(dbName, c.stmt.TableName, positions, func(rawTuple []byte) (bool, error) {
-		if c.stmt.Where == nil {
+		if c.stmt.Where == nil && !schema.RLSEnabled {
 			return true, nil
 		}
 		_, _, row, errRow := storage.DecodeRow(rawTuple, schema)
 		if errRow != nil {
 			return false, errRow
 		}
-		if schema.RLSEnabled && len(schema.Policies) > 0 {
-			visible := false
-			for _, policy := range schema.Policies {
-				if policy.UsingExpr == "" {
-					visible = true
-					break
-				}
-				expr, errExpr := parser.ParseExpression(policy.UsingExpr)
-				if errExpr != nil {
-					return false, fmt.Errorf("RLS policy '%s': invalid expression: %w", policy.Name, errExpr)
-				}
-				ok, errEval := types.EvalOperand(expr, row, schema, ctx)
-				if errEval != nil {
-					continue
-				}
-				if b, ok := ok.(bool); ok && b {
-					visible = true
-					break
-				}
-			}
-			if !visible {
-				return false, nil
-			}
-		}
-
-		match, errEval := types.EvalExpr(c.stmt.Where, row, schema, ctx)
-		if errEval != nil {
-			return false, errEval
-		}
-		return match, nil
+		return match(row)
 	}, func(indices []int, rows []storage.Row) error {
-		if errFK := types.EnforceForeignKeysOnDelete(ctx, dbName, c.stmt.TableName, indices, rows); errFK != nil {
-			return errFK
+		plan, err := types.PlanCascadeDeletes(ctx, dbName, c.stmt.TableName, indices, rows, ctx.Storage.ReadCurrentRows, true)
+		if err != nil {
+			return err
 		}
-		if errCas := types.EnforceCascadeDeletes(ctx, dbName, c.stmt.TableName, indices, rows); errCas != nil {
-			return errCas
-		}
+		cascades = plan
+		directPositions = indices
 		deletedRows = append(deletedRows, rows...)
 		return nil
 	})
 
 	if err != nil {
 		return nil, err
+	}
+
+	for _, cascade := range cascades {
+		positions := cascade.Positions
+		if cascade.Table == c.stmt.TableName {
+			positions = remainingDeletePositions(positions, directPositions)
+		}
+		if len(positions) == 0 {
+			continue
+		}
+		deleted, err := ctx.Storage.DeleteRows(dbName, cascade.Table, positions)
+		if err != nil {
+			return nil, fmt.Errorf("cascade delete from %q: %w", cascade.Table, err)
+		}
+		if deleted != len(positions) {
+			return nil, fmt.Errorf("cascade delete from %q affected %d rows, expected %d", cascade.Table, deleted, len(positions))
+		}
+		if cascade.Table != c.stmt.TableName {
+			notifyMutation(ctx, dbName, cascade.Table)
+			invalidatePlanCache(ctx, cascade.Table)
+		}
 	}
 
 	notifyMutation(ctx, dbName, c.stmt.TableName)
@@ -187,4 +211,20 @@ func (c *DeleteCommand) executeImmediateInner(ctx *types.ExecutionContext) (*typ
 
 func (c *DeleteCommand) executeReturningDelete(ctx *types.ExecutionContext, dbName string, schema *storage.TableSchema, indices []int, deletedRows []storage.Row) (*types.Result, error) {
 	return executeReturningGeneric(deletedRows, c.stmt.Returning, schema, ctx)
+}
+
+func remainingDeletePositions(positions, deleted []int) []int {
+	deleted = slices.Clone(deleted)
+	slices.Sort(deleted)
+	deleted = slices.Compact(deleted)
+	remaining := positions[:0]
+	for _, pos := range positions {
+		offset := sort.SearchInts(deleted, pos)
+		if offset < len(deleted) && deleted[offset] == pos {
+			continue
+		}
+		// The root DELETE already removed the preceding selected rows.
+		remaining = append(remaining, pos-offset)
+	}
+	return remaining
 }

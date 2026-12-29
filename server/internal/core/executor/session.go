@@ -27,9 +27,10 @@ func nextSessionID() uint64 {
 }
 
 type Session struct {
-	executor  *Executor
-	currentDB string
-	mu        sync.RWMutex
+	executor    *Executor
+	currentDB   string
+	mu          sync.RWMutex
+	statementMu sync.Mutex
 
 	id   uint64
 	user string
@@ -213,7 +214,7 @@ func (s *Session) Storage() storage.StorageEngine {
 // Run executes a parsed statement directly, bypassing the normal Execute path.
 // This is used for concurrent testing scenarios.
 func (s *Session) Run(stmt parser.Statement) (*Result, error) {
-	return s.executor.Run(stmt, s)
+	return s.Execute(stmt)
 }
 
 // SetMaxRows sets the maximum number of rows in SELECT results.
@@ -224,7 +225,7 @@ func (s *Session) SetMaxRows(n int) {
 func (s *Session) IsInTx() bool {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	return s.ActiveTx != nil && s.ActiveTx.State == txmanager.TxActive
+	return s.ActiveTx != nil
 }
 
 // GetActiveTx returns the current transaction under lock.
@@ -236,6 +237,8 @@ func (s *Session) GetActiveTx() *txmanager.Transaction {
 }
 
 func (s *Session) Execute(stmt parser.Statement) (*Result, error) {
+	s.statementMu.Lock()
+	defer s.statementMu.Unlock()
 	return s.executor.Run(stmt, s)
 }
 
@@ -386,34 +389,45 @@ func (s *Session) GetRole() string {
 // If there is an active transaction — rolls it back to avoid data loss
 // and resource leaks (spill files, etc.).
 func (s *Session) Close() {
+	s.statementMu.Lock()
+	defer s.statementMu.Unlock()
 	s.mu.Lock()
 	id := s.id
-	if s.ActiveTx != nil && s.ActiveTx.State == txmanager.TxActive {
-		s.ActiveTx.Rollback(s.Storage)
-	}
+	tx := s.ActiveTx
 	s.PreparedStatements = make(map[string]*PreparedStatement)
 	s.ActiveTx = nil
 	s.mu.Unlock()
+	s.rollbackDetached(tx)
 	GlobalRegistry.UnregisterSession(id)
 }
 
 // Reset resets session state for reuse in the pool.
 func (s *Session) Reset() {
+	s.statementMu.Lock()
+	defer s.statementMu.Unlock()
 	s.mu.Lock()
-	defer s.mu.Unlock()
-	if s.ActiveTx != nil && s.ActiveTx.State == txmanager.TxActive {
-		s.ActiveTx.Rollback(s.Storage)
-	}
+	tx := s.ActiveTx
 	s.ActiveTx = nil
 	s.currentDB = ""
 	s.snapshotTxID = 0
 	s.token = ""
 	s.role = ""
 	s.PreparedStatements = make(map[string]*PreparedStatement)
+	s.Variables = map[string]string{"synchronous_commit": "on"}
+	s.mu.Unlock()
+	s.rollbackDetached(tx)
 	// Reset executor settings for pooled sessions
 	if s.executor != nil {
 		s.executor.SetMaxRows(0)
 		s.executor.SetQueryTimeout(0)
+	}
+}
+
+func (s *Session) rollbackDetached(tx *txmanager.Transaction) {
+	if tx != nil {
+		store := s.Storage()
+		store.ReleaseRowLocks(tx.ID)
+		s.TxManager.Rollback(tx, store)
 	}
 }
 

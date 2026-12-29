@@ -1,0 +1,31 @@
+File: audit
+Type: inuse_space
+Time: 2026-12-29 19:07:25 MSK
+Showing nodes accounting for 19760.23kB, 100% of 19760.23kB total
+Showing top 25 nodes out of 73
+      flat  flat%   sum%        cum   cum%
+ 8771.37kB 44.39% 44.39% 11851.40kB 59.98%  vaultdb/internal/core/index.(*BTreeIndex).rebuild
+ 2580.05kB 13.06% 57.45%  2580.05kB 13.06%  vaultdb/internal/core/storage/heap.(*HeapFile).AllocatePage
+ 2056.01kB 10.40% 67.85%  2056.01kB 10.40%  github.com/google/btree.(*items[go.shape.interface { Less(github.com/google/btree.Item) bool }]).insertAt (inline)
+ 1644.93kB  8.32% 76.18%  1644.93kB  8.32%  vaultdb/internal/core/storage.(*PageStorageEngine).ensurePosDirectoryObserved
+ 1050.86kB  5.32% 81.49%  1050.86kB  5.32%  vaultdb/internal/core/storage.NewBufferPool
+ 1025.01kB  5.19% 86.68%  1025.01kB  5.19%  runtime.mallocgc
+ 1024.02kB  5.18% 91.86%  1024.02kB  5.18%  fmt.Sprintf
+  561.50kB  2.84% 94.70%   561.50kB  2.84%  vaultdb/internal/core/storage.NewPageLockManager
+  525.43kB  2.66% 97.36%   525.43kB  2.66%  vaultdb/internal/core/executor.NewASTCache (inline)
+  521.05kB  2.64%   100%   521.05kB  2.64%  vaultdb/internal/core/executor.NewPlanCacheWithTTL
+         0     0%   100%  2056.01kB 10.40%  github.com/google/btree.(*BTree).ReplaceOrInsert (inline)
+         0     0%   100%  2056.01kB 10.40%  github.com/google/btree.(*BTreeG[go.shape.interface { Less(github.com/google/btree.Item) bool }]).ReplaceOrInsert
+         0     0%   100%  2056.01kB 10.40%  github.com/google/btree.(*node[go.shape.interface { Less(github.com/google/btree.Item) bool }]).insert
+         0     0%   100%   512.01kB  2.59%  runtime.(*scavengerState).sleep
+         0     0%   100%   512.01kB  2.59%  runtime.(*timer).maybeAdd
+         0     0%   100%   512.01kB  2.59%  runtime.(*timer).modify
+         0     0%   100%   512.01kB  2.59%  runtime.(*timer).reset (inline)
+         0     0%   100%   512.01kB  2.59%  runtime.(*timers).addHeap
+         0     0%   100%      513kB  2.60%  runtime.allocm
+         0     0%   100%   512.01kB  2.59%  runtime.bgscavenge
+         0     0%   100%   525.43kB  2.66%  runtime.doInit (inline)
+         0     0%   100%   525.43kB  2.66%  runtime.doInit1
+         0     0%   100%   512.01kB  2.59%  runtime.growslice
+         0     0%   100%   525.43kB  2.66%  runtime.main
+         0     0%   100%      513kB  2.60%  runtime.mstart

@@ -33,7 +33,9 @@ func setupStressBenchDBWithData(b *testing.B, rows int) *vaultdb.VaultDB {
 		for j := 0; j < batchSize; j++ {
 			vals[j] = fmt.Sprintf("(%d, 'row_%d', %f)", i+j, i+j, float64(i+j)*1.1)
 		}
-		db.Query("benchdb", fmt.Sprintf("INSERT INTO bench VALUES %s;", strings.Join(vals, ",")))
+		if _, err := db.Query("benchdb", fmt.Sprintf("INSERT INTO bench VALUES %s;", strings.Join(vals, ","))); err != nil {
+			b.Fatal(err)
+		}
 		i += batchSize
 	}
 	return db
@@ -224,14 +226,11 @@ func BenchmarkStressMixedWorkload100K(b *testing.B) {
 
 func BenchmarkStressTransactionThroughput(b *testing.B) {
 	db := setupStressBenchDBWithData(b, 100)
-	defer db.Close()
+	b.Cleanup(func() { db.Close() })
 
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		db.Query("benchdb", "BEGIN;")
-		db.Query("benchdb", fmt.Sprintf(
-			"UPDATE bench SET value = 'tx_%d' WHERE id = %d;", i, i%100))
-		db.Query("benchdb", "COMMIT;")
+		runUpdateTransaction(b, db, i, 1)
 	}
 }
 

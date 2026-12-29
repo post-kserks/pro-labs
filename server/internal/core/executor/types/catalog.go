@@ -17,8 +17,9 @@ import (
 func BuildRefIndex(rows []storage.Row, schema *storage.TableSchema, refCols []string) map[string]bool {
 	set := make(map[string]bool)
 	for _, row := range rows {
-		key := BuildFKKey(row, schema, refCols)
-		set[key] = true
+		if key := BuildFKKey(row, schema, refCols); key != "" {
+			set[key] = true
+		}
 	}
 	return set
 }
@@ -30,205 +31,74 @@ func BuildFKKey(row storage.Row, schema *storage.TableSchema, columns []string) 
 		colIndex[strings.ToLower(col.Name)] = i
 	}
 	var b strings.Builder
-	for i, colName := range columns {
-		if i > 0 {
-			b.WriteByte(0)
-		}
+	for _, colName := range columns {
 		idx, ok := colIndex[strings.ToLower(colName)]
-		if !ok || idx >= len(row) {
-			continue
+		if !ok || idx >= len(row) || row[idx] == nil {
+			return ""
 		}
-		b.WriteString(ValueToString(row[idx]))
+		value := ValueToString(row[idx])
+		b.WriteString(strconv.Itoa(len(value)))
+		b.WriteByte(':')
+		b.WriteString(value)
 	}
 	return b.String()
 }
 
-// EnforceForeignKeysOnInsert checks that all FK references in new rows are valid.
+// ValidateForeignKeyRows checks a foreign-key definition and all child rows
+// against the supplied, consistent set of referenced rows.
+func ValidateForeignKeyRows(fk storage.TableConstraint, schema *storage.TableSchema, rows []storage.Row, refSchema *storage.TableSchema, refRows []storage.Row) error {
+	if refSchema == nil || len(fk.Columns) == 0 || len(fk.Columns) != len(fk.RefCols) {
+		return fmt.Errorf("foreign key constraint %q has incompatible column lists", fk.Name)
+	}
+	childPositions, err := storage.UniqueColumnPositions(schema, fk.Columns)
+	if err != nil {
+		return fmt.Errorf("foreign key constraint %q: %w", fk.Name, err)
+	}
+	parentPositions, err := storage.UniqueColumnPositions(refSchema, fk.RefCols)
+	if err != nil {
+		return fmt.Errorf("foreign key constraint %q: %w", fk.Name, err)
+	}
+	for i, child := range childPositions {
+		if !strings.EqualFold(schema.Columns[child].Type, refSchema.Columns[parentPositions[i]].Type) {
+			return fmt.Errorf("foreign key constraint %q has incompatible column types", fk.Name)
+		}
+	}
+	return validateForeignKeyReferences(fk, schema, rows, refSchema, refRows)
+}
+
+func validateForeignKeyReferences(fk storage.TableConstraint, schema *storage.TableSchema, rows []storage.Row, refSchema *storage.TableSchema, refRows []storage.Row) error {
+	refSet := BuildRefIndex(refRows, refSchema, fk.RefCols)
+	for i, row := range rows {
+		if key := BuildFKKey(row, schema, fk.Columns); key != "" && !refSet[key] {
+			return fmt.Errorf("foreign key constraint '%s' violated: row %d references non-existent value in '%s'", fk.Name, i, fk.RefTable)
+		}
+	}
+	return nil
+}
+
+// EnforceForeignKeysOnInsert validates the child rows before insertion, using
+// the whole inserted batch for a self-reference.
 func EnforceForeignKeysOnInsert(ctx *ExecutionContext, dbName string, tableName string, rows []storage.Row) error {
-	if dbName == "" {
+	if dbName == "" || len(rows) == 0 {
 		return nil
 	}
 	schema, err := ctx.Storage.GetTableSchema(dbName, tableName)
 	if err != nil {
 		return err
 	}
-	if len(schema.Constraints) == 0 {
-		return nil
-	}
 	for _, fk := range schema.Constraints {
-		if fk.Type != "FOREIGN_KEY" || fk.RefTable == "" {
+		if fk.Type != "FOREIGN_KEY" {
 			continue
 		}
-		if !ctx.Storage.TableExists(dbName, fk.RefTable) {
-			return fmt.Errorf("foreign key constraint '%s': referenced table '%s' does not exist", fk.Name, fk.RefTable)
-		}
-		refSchema, err := ctx.Storage.GetTableSchema(dbName, fk.RefTable)
+		refSchema, refRows, err := readForeignKeyParent(ctx.Storage, dbName, fk)
 		if err != nil {
 			return err
 		}
-		refRows, err := ctx.Storage.ReadCurrentRows(dbName, fk.RefTable)
-		if err != nil {
+		if strings.EqualFold(fk.RefTable, tableName) {
+			refRows = append(refRows, rows...)
+		}
+		if err := ValidateForeignKeyRows(fk, schema, rows, refSchema, refRows); err != nil {
 			return err
-		}
-		refSet := BuildRefIndex(refRows, refSchema, fk.RefCols)
-		for i, row := range rows {
-			key := BuildFKKey(row, schema, fk.Columns)
-			if len(key) == 0 {
-				continue
-			}
-			if !refSet[key] {
-				return fmt.Errorf("foreign key constraint '%s' violated: row %d references non-existent value in '%s'", fk.Name, i, fk.RefTable)
-			}
-		}
-	}
-	return nil
-}
-
-// EnforceForeignKeysOnDelete checks that deleting rows won't break FK constraints.
-func EnforceForeignKeysOnDelete(ctx *ExecutionContext, dbName string, tableName string, indices []int, deletedRows []storage.Row) error {
-	if dbName == "" {
-		return nil
-	}
-	tables, err := ctx.Storage.ListTables(dbName)
-	if err != nil {
-		return err
-	}
-	for _, info := range tables {
-		if info.Name == tableName {
-			continue
-		}
-		childSchema, err := ctx.Storage.GetTableSchema(dbName, info.Name)
-		if err != nil {
-			continue
-		}
-		for _, fk := range childSchema.Constraints {
-			if fk.Type != "FOREIGN_KEY" || fk.RefTable != tableName {
-				continue
-			}
-
-			childRows, err := ctx.Storage.ReadCurrentRows(dbName, info.Name)
-			if err != nil {
-				continue
-			}
-			parentSchema, err := ctx.Storage.GetTableSchema(dbName, tableName)
-			if err != nil {
-				continue
-			}
-
-			for i := range indices {
-				if i >= len(deletedRows) {
-					continue
-				}
-				parentKey := BuildFKKey(deletedRows[i], parentSchema, fk.RefCols)
-				for ci, childRow := range childRows {
-					childKey := BuildFKKey(childRow, childSchema, fk.Columns)
-					if childKey == parentKey {
-						if fk.OnDeleteCascade {
-							continue
-						}
-						return fmt.Errorf("foreign key constraint '%s' violated: row in '%s' references deleted parent row (index %d)", fk.Name, info.Name, ci)
-					}
-				}
-			}
-		}
-	}
-	return nil
-}
-
-// EnforceForeignKeysOnUpdate checks that updated FK values are valid.
-func EnforceForeignKeysOnUpdate(ctx *ExecutionContext, dbName string, tableName string, indices []int, newValues []storage.Row) error {
-	if dbName == "" {
-		return nil
-	}
-	tableSchema, err := ctx.Storage.GetTableSchema(dbName, tableName)
-	if err != nil {
-		return err
-	}
-
-	for _, fk := range tableSchema.Constraints {
-		if fk.Type != "FOREIGN_KEY" || fk.RefTable == "" {
-			continue
-		}
-		if !ctx.Storage.TableExists(dbName, fk.RefTable) {
-			continue
-		}
-		refSchema, err := ctx.Storage.GetTableSchema(dbName, fk.RefTable)
-		if err != nil {
-			continue
-		}
-		refRows, err := ctx.Storage.ReadCurrentRows(dbName, fk.RefTable)
-		if err != nil {
-			continue
-		}
-		refSet := BuildRefIndex(refRows, refSchema, fk.RefCols)
-		for i := range indices {
-			if i >= len(newValues) {
-				continue
-			}
-			newRow := newValues[i]
-			newKey := BuildFKKey(newRow, tableSchema, fk.Columns)
-			if len(newKey) == 0 {
-				continue
-			}
-			if !refSet[newKey] {
-				return fmt.Errorf("foreign key constraint '%s' violated: row references non-existent value in '%s'", fk.Name, fk.RefTable)
-			}
-		}
-	}
-
-	return nil
-}
-
-// EnforceCascadeDeletes performs cascade deletes for FK relationships.
-func EnforceCascadeDeletes(ctx *ExecutionContext, dbName string, tableName string, indices []int, deletedRows []storage.Row) error {
-	if dbName == "" {
-		return nil
-	}
-	tables, err := ctx.Storage.ListTables(dbName)
-	if err != nil {
-		return err
-	}
-	for _, info := range tables {
-		if info.Name == tableName {
-			continue
-		}
-		childSchema, err := ctx.Storage.GetTableSchema(dbName, info.Name)
-		if err != nil {
-			continue
-		}
-		for _, fk := range childSchema.Constraints {
-			if fk.Type != "FOREIGN_KEY" || fk.RefTable != tableName {
-				continue
-			}
-			if !fk.OnDeleteCascade {
-				continue
-			}
-			childRows, err := ctx.Storage.ReadCurrentRows(dbName, info.Name)
-			if err != nil {
-				continue
-			}
-			parentSchema, err := ctx.Storage.GetTableSchema(dbName, tableName)
-			if err != nil {
-				continue
-			}
-			var toDelete []int
-			for i := range indices {
-				if i >= len(deletedRows) {
-					continue
-				}
-				parentKey := BuildFKKey(deletedRows[i], parentSchema, fk.RefCols)
-				for ci, childRow := range childRows {
-					childKey := BuildFKKey(childRow, childSchema, fk.Columns)
-					if childKey == parentKey {
-						toDelete = append(toDelete, ci)
-					}
-				}
-			}
-			if len(toDelete) > 0 {
-				if _, err := ctx.Storage.DeleteRows(dbName, info.Name, toDelete); err != nil {
-					return err
-				}
-			}
 		}
 	}
 	return nil

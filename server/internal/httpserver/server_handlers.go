@@ -52,6 +52,9 @@ func (s *Server) newSession() *executor.Session {
 
 func newSessionWithConfig(cfg Config) *executor.Session {
 	sess := executor.NewSession(cfg.Storage, cfg.Metrics, cfg.TxManager, cfg.Broadcaster)
+	if cfg.WAL != nil {
+		sess.SetWAL(cfg.WAL)
+	}
 	if cfg.Embedder != nil {
 		sess.SetEmbedder(cfg.Embedder)
 	}
@@ -143,12 +146,13 @@ func (s *Server) handleQuery(w http.ResponseWriter, r *http.Request) {
 	ephemeral := false
 
 	if req.SessionID != "" {
-		entry := s.sessions.get(req.SessionID)
+		entry, release := s.sessions.lease(req.SessionID)
 		if entry == nil {
 			writeError(w, http.StatusBadRequest, errCodeTxUnsupported,
 				"unknown session_id; BEGIN a new transaction first")
 			return
 		}
+		defer release()
 		session = entry.session
 		sessionID = req.SessionID
 		if req.Database != "" && req.Database != entry.database {
@@ -200,6 +204,7 @@ func (s *Server) handleQuery(w http.ResponseWriter, r *http.Request) {
 			session:    session,
 			database:   req.Database,
 			lastAccess: time.Now(),
+			release:    s.sessionPool.Put,
 		}
 		s.sessions.put(sessionID, entry)
 	} else if isCommit || isRollback {
@@ -939,12 +944,13 @@ func (s *Server) handleQueryStream(w http.ResponseWriter, r *http.Request) {
 	ephemeral := false
 
 	if req.SessionID != "" {
-		entry := s.sessions.get(req.SessionID)
+		entry, release := s.sessions.lease(req.SessionID)
 		if entry == nil {
 			writeError(w, http.StatusBadRequest, errCodeTxUnsupported,
 				"unknown session_id; BEGIN a new transaction first")
 			return
 		}
+		defer release()
 		session = entry.session
 		sessionID = req.SessionID
 		if req.Database != "" && req.Database != entry.database {
@@ -971,6 +977,9 @@ func (s *Server) handleQueryStream(w http.ResponseWriter, r *http.Request) {
 
 	flusher, ok := w.(http.Flusher)
 	if !ok {
+		if ephemeral {
+			s.sessionPool.Put(session)
+		}
 		writeError(w, http.StatusInternalServerError, errCodeInternal, "streaming not supported")
 		return
 	}
@@ -1000,6 +1009,7 @@ func (s *Server) handleQueryStream(w http.ResponseWriter, r *http.Request) {
 			session:    session,
 			database:   req.Database,
 			lastAccess: time.Now(),
+			release:    s.sessionPool.Put,
 		}
 		s.sessions.put(sessionID, entry)
 	} else if isCommit || isRollback {

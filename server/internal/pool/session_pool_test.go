@@ -305,3 +305,33 @@ func BenchmarkSessionPoolConcurrency(b *testing.B) {
 		}
 	})
 }
+
+func TestSessionPoolReservesBeforeFactory(t *testing.T) {
+	entered, release := make(chan struct{}), make(chan struct{})
+	var calls atomic.Int32
+	p := NewSessionPool(func() *executor.Session {
+		if calls.Add(1) == 1 {
+			close(entered)
+			<-release
+		}
+		return newMockSessionFactory()()
+	}, 1, 1, time.Minute)
+	result := make(chan *executor.Session, 1)
+	go func() { s, _ := p.Get(); result <- s }()
+	<-entered
+	unexpected, err := p.Get()
+	close(release)
+	if err == nil {
+		p.Put(unexpected)
+		t.Error("second client bypassed maxOpen")
+	}
+	first := <-result
+	p.Close()
+	p.Put(first)
+	if stats := p.Stats(); stats.Idle != 0 || stats.Active != 0 {
+		t.Fatal(stats)
+	}
+	if _, err := p.Get(); err == nil {
+		t.Fatal("closed pool accepted session")
+	}
+}

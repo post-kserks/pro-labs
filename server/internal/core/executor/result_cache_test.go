@@ -27,35 +27,17 @@ func setupCacheSession(t *testing.T) *Session {
 	return session
 }
 
-// TestResultCacheHitMiss verifies cache works: first query — miss, repeat — hit.
 func TestResultCacheHitMiss(t *testing.T) {
-	session := setupCacheSession(t)
-
-	// First query — MISS (cache empty)
-	start := time.Now()
-	res1 := executeSQL(t, session, "SELECT * FROM products WHERE id = 42;")
-	missDuration := time.Since(start)
-	if len(res1.Rows) != 1 || res1.Rows[0][0] != "42" {
-		t.Fatalf("expected row with id=42, got %v", res1.Rows)
+	cache := NewResultCache(4, time.Minute)
+	if got := cache.Get("query"); got != nil {
+		t.Fatalf("empty cache returned %v", got)
 	}
-
-	// Second query — HIT (from cache)
-	start = time.Now()
-	res2 := executeSQL(t, session, "SELECT * FROM products WHERE id = 42;")
-	hitDuration := time.Since(start)
-	if len(res2.Rows) != 1 || res2.Rows[0][0] != "42" {
-		t.Fatalf("expected cached row with id=42, got %v", res2.Rows)
+	cache.Put("query", &Result{Rows: [][]string{{"42"}}}, map[string]bool{"products": true})
+	if got := cache.Get("query"); got == nil || got.Rows[0][0] != "42" {
+		t.Fatalf("populated cache returned %v", got)
 	}
-
-	hits, misses, size := session.resultCache.Stats()
-	fmt.Printf("Cache stats: hits=%d misses=%d size=%d\n", hits, misses, size)
-	fmt.Printf("Miss: %v, Hit: %v\n", missDuration, hitDuration)
-
-	if hits < 1 {
-		t.Fatalf("expected at least 1 cache hit, got %d", hits)
-	}
-	if misses < 1 {
-		t.Fatalf("expected at least 1 cache miss, got %d", misses)
+	if hits, misses, size := cache.Stats(); hits != 1 || misses != 1 || size != 1 {
+		t.Fatalf("unexpected cache statistics: %d hits, %d misses, size %d", hits, misses, size)
 	}
 }
 

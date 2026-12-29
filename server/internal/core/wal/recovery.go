@@ -40,14 +40,7 @@ func (w *WAL) Checkpoint() error {
 	if err := w.syncLocked(); err != nil {
 		return fmt.Errorf("wal: sync checkpoint: %w", err)
 	}
-	if err := w.file.Truncate(0); err != nil {
-		return fmt.Errorf("wal: truncate after checkpoint: %w", err)
-	}
-	if _, err := w.file.Seek(0, io.SeekStart); err != nil {
-		return fmt.Errorf("wal: seek after truncate: %w", err)
-	}
-	w.writeErr = nil // file is empty again: no torn record left behind
-	return nil
+	return w.truncateLocked()
 }
 
 // WriteCheckpointRecord writes a checkpoint record to WAL and syncs,
@@ -90,12 +83,28 @@ func (w *WAL) TruncateWAL() error {
 	if w.file == nil {
 		return errors.New("wal file is closed")
 	}
+	return w.truncateLocked()
+}
 
+func (w *WAL) truncateLocked() (err error) {
+	// Truncate can fail after changing the length, leaving the offset beyond
+	// EOF. Appends there would put a hole before the next commit. Refuse all
+	// writes until the empty log is durable or the file is reopened.
+	defer func() {
+		if err != nil && w.writeErr == nil {
+			w.writeErr = err
+		}
+	}()
 	if err := w.file.Truncate(0); err != nil {
 		return fmt.Errorf("wal: truncate after checkpoint: %w", err)
 	}
 	if _, err := w.file.Seek(0, io.SeekStart); err != nil {
 		return fmt.Errorf("wal: seek after truncate: %w", err)
+	}
+	// A later heap replacement may reuse these physical slots. Make the
+	// removal of their previous redo records durable before returning.
+	if err := w.syncLocked(); err != nil {
+		return fmt.Errorf("wal: sync truncation: %w", err)
 	}
 	w.writeErr = nil // file is empty again: no torn record left behind
 	return nil
@@ -367,10 +376,10 @@ func (w *WAL) AnalyzeTransactions() (committed map[uint64]bool, inProgress map[u
 	for {
 		entry, _, err := w.readEntryFrom(w.file)
 		if err != nil {
-			if err == io.EOF || err == io.ErrUnexpectedEOF {
+			if err == io.EOF {
 				break
 			}
-			break
+			return nil, nil, fmt.Errorf("wal analysis: %w", err)
 		}
 
 		switch entry.OpType {
@@ -400,6 +409,16 @@ func (w *WAL) AnalyzeTransactions() (committed map[uint64]bool, inProgress map[u
 // Entries are first collected under w.mu, then callback is called without holding
 // the lock — this prevents WAL↔PageEngine deadlock (Bug lock ordering).
 func (w *WAL) Replay(callback func(Entry) error) error {
+	return w.replay(callback, false)
+}
+
+// ReplayCurrentHeaps skips physical addresses superseded by a legacy
+// TRUNCATE. Keep Replay unchanged for tools inspecting the complete log.
+func (w *WAL) ReplayCurrentHeaps(callback func(Entry) error) error {
+	return w.replay(callback, true)
+}
+
+func (w *WAL) replay(callback func(Entry) error, currentHeaps bool) error {
 	w.mu.Lock()
 
 	if w.file == nil {
@@ -431,7 +450,50 @@ func (w *WAL) Replay(callback func(Entry) error) error {
 
 	w.mu.Unlock()
 
-	for _, entry := range entries {
+	// WAL record order, not XID order, determines the generation. An
+	// aborted insert into the old heap must never undo a reused slot.
+	type tableKey struct{ db, table string }
+	var last map[tableKey]int
+	if currentHeaps {
+		for i, entry := range entries {
+			if entry.OpType != OpTruncateTable {
+				continue
+			}
+			decoded, err := DecodeWALPayload(entry.Payload, entry.OpType)
+			if err != nil {
+				return err
+			}
+			p := decoded.(WALTruncateTablePayload)
+			if last == nil {
+				last = make(map[tableKey]int)
+			}
+			last[tableKey{p.DB, p.Table}] = i
+		}
+	}
+	for i, entry := range entries {
+		if last != nil {
+			switch entry.OpType {
+			case OpPageInsert, OpPageDelete, OpPageUpdateXMax, OpFullPageImage, OpTruncateTable:
+				decoded, err := DecodeWALPayload(entry.Payload, entry.OpType)
+				if err != nil {
+					return err
+				}
+				var key tableKey
+				switch p := decoded.(type) {
+				case WALPageInsertPayload:
+					key = tableKey{p.DB, p.Table}
+				case WALPageDeletePayload:
+					key = tableKey{p.DB, p.Table}
+				case FullPageImagePayload:
+					key = tableKey{p.DB, p.Table}
+				case WALTruncateTablePayload:
+					key = tableKey{p.DB, p.Table}
+				}
+				if i < last[key] {
+					continue
+				}
+			}
+		}
 		if err := callback(entry); err != nil {
 			return fmt.Errorf("wal replay: %w", err)
 		}

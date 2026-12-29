@@ -1,0 +1,37 @@
+File: audit
+Type: cpu
+Time: 2026-12-29 13:59:29 MSK
+Duration: 1.11s, Total samples = 1.03s (92.84%)
+Showing nodes accounting for 1.01s, 98.06% of 1.03s total
+Showing top 30 nodes out of 143
+      flat  flat%   sum%        cum   cum%
+     0.16s 15.53% 15.53%      0.16s 15.53%  runtime.madvise
+     0.11s 10.68% 26.21%      0.11s 10.68%  runtime.pthread_cond_signal
+     0.09s  8.74% 34.95%      0.09s  8.74%  runtime.pthread_cond_wait
+     0.08s  7.77% 42.72%      0.08s  7.77%  cmpbody
+     0.07s  6.80% 49.51%      0.12s 11.65%  vaultdb/internal/core/index.(*btreeEntry).Less
+     0.06s  5.83% 55.34%      0.06s  5.83%  runtime.pthread_kill
+     0.04s  3.88% 59.22%      0.04s  3.88%  runtime.usleep
+     0.04s  3.88% 63.11%      0.04s  3.88%  syscall.rawsyscalln
+     0.04s  3.88% 66.99%      0.07s  6.80%  vaultdb/internal/core/index.(*BTreeIndex).Rebuild.func1
+     0.03s  2.91% 69.90%      0.19s 18.45%  github.com/google/btree.items[go.shape.interface { Less bool }].find
+     0.03s  2.91% 72.82%      0.04s  3.88%  runtime.mapassign_fast64
+     0.03s  2.91% 75.73%      0.03s  2.91%  runtime.memmove
+     0.02s  1.94% 77.67%      0.05s  4.85%  runtime.mallocgc
+     0.02s  1.94% 79.61%      0.02s  1.94%  runtime.scanObject
+     0.02s  1.94% 81.55%      0.05s  4.85%  runtime.typedmemmove
+     0.02s  1.94% 83.50%      0.15s 14.56%  sort.Search (inline)
+     0.02s  1.94% 85.44%      0.08s  7.77%  sort.partialInsertionSort_func
+     0.01s  0.97% 86.41%      0.01s  0.97%  fmt.Sprintf
+     0.01s  0.97% 87.38%      0.01s  0.97%  github.com/google/btree.(*BTreeG[go.shape.interface { Less(github.com/google/btree.Item) bool }]).maxItems
+     0.01s  0.97% 88.35%      0.12s 11.65%  github.com/google/btree.(*node[go.shape.interface { Less(github.com/google/btree.Item) bool }]).insert
+     0.01s  0.97% 89.32%      0.13s 12.62%  github.com/google/btree.init.func1
+     0.01s  0.97% 90.29%      0.13s 12.62%  github.com/google/btree.items[go.shape.interface { Less bool }].find.func1 (inline)
+     0.01s  0.97% 91.26%      0.06s  5.83%  internal/reflectlite.typedmemmove
+     0.01s  0.97% 92.23%      0.01s  0.97%  internal/runtime/maps.(*table).uncheckedPutSlot
+     0.01s  0.97% 93.20%      0.01s  0.97%  runtime.(*mheap).setSpans
+     0.01s  0.97% 94.17%      0.01s  0.97%  runtime.(*spanSet).push
+     0.01s  0.97% 95.15%      0.01s  0.97%  runtime.getMCache (inline)
+     0.01s  0.97% 96.12%      0.01s  0.97%  runtime.kevent
+     0.01s  0.97% 97.09%      0.02s  1.94%  runtime.lock2
+     0.01s  0.97% 98.06%      0.01s  0.97%  runtime.scanObjectsSmall

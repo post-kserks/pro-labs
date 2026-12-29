@@ -101,7 +101,7 @@ func (e *Executor) SetQueryTimeout(d time.Duration) {
 
 // SetMaxRows sets the maximum number of rows in SELECT results.
 func (e *Executor) SetMaxRows(n int) {
-	if n > 0 {
+	if n >= 0 {
 		e.mu.Lock()
 		defer e.mu.Unlock()
 		e.maxRows = n
@@ -130,16 +130,10 @@ func (e *Executor) SetAuthManager(m *auth.Manager) {
 }
 
 // subqueryRunner implements SubqueryRunner by delegating to CommandFactory.
-type subqueryRunner struct {
-	executor *Executor
-}
+type subqueryRunner struct{}
 
 func (r *subqueryRunner) RunSubquery(ctx *ExecutionContext, stmt parser.Statement) (*Result, error) {
-	cmd, err := ctx.CreateCommand(stmt)
-	if err != nil {
-		return nil, err
-	}
-	return cmd.Execute(ctx)
+	return executeStatement(ctx, stmt)
 }
 
 func (e *Executor) Run(stmt parser.Statement, sess *Session) (*Result, error) {
@@ -175,12 +169,35 @@ func (e *Executor) Run(stmt parser.Statement, sess *Session) (*Result, error) {
 	defer cancel()
 
 	var txID uint64
-	if sess.IsInTx() && sess.ActiveTx != nil {
-		txID = sess.ActiveTx.ID
+	if tx := sess.GetActiveTx(); tx != nil {
+		txID = tx.ID
 	}
 	queryStr := parser.FormatStatement(stmt)
 	GlobalRegistry.RegisterSession(sess.ID(), sess.User(), sess.CurrentDatabase(), queryStr, txID, cancel)
-	defer GlobalRegistry.UpdateQuery(sess.ID(), "", StateIdle, txID)
+	defer func() {
+		txID := uint64(0)
+		if tx := sess.GetActiveTx(); tx != nil {
+			txID = tx.ID
+		}
+		GlobalRegistry.UpdateQuery(sess.ID(), "", StateIdle, txID)
+	}()
+
+	// KILL must still be able to cancel the statement holding the barrier.
+	if e.txm != nil && stmt.StatementType() != "KILL" {
+		leave, err := e.txm.EnterStatement(queryCtx)
+		if err != nil {
+			return nil, err
+		}
+		defer leave()
+	}
+	if err := queryCtx.Err(); err != nil {
+		return nil, err
+	}
+	if stmt.StatementType() != "ROLLBACK" && stmt.StatementType() != "COMMIT" && stmt.StatementType() != "KILL" {
+		if err := storage.CheckHealthy(e.storage); err != nil {
+			return nil, err
+		}
+	}
 
 	ctx := &ExecutionContext{
 		Storage:       e.storage,
@@ -193,15 +210,19 @@ func (e *Executor) Run(stmt parser.Statement, sess *Session) (*Result, error) {
 		Ctx:           queryCtx,
 		SnapshotTxID:  sess.SnapshotTxID(),
 		Parallel:      parallelCfg,
-		RunSubquery:   &subqueryRunner{executor: e},
+		RunSubquery:   &subqueryRunner{},
 		CreateCommand: CommandFactory,
 	}
+	ctx.TrackRLSCycles()
 
-	cmd, err := ctx.CreateCommand(stmt)
-	if err != nil {
-		return nil, err
+	if tx := sess.GetActiveTx(); tx != nil && tx.Isolation != "" {
+		xid := tx.SnapshotXID
+		if tx.Isolation == txmanager.ReadCommitted {
+			xid = ctx.Storage.SnapshotXID()
+		}
+		ctx.TxSnapshot = &xid
 	}
-	result, err := cmd.Execute(ctx)
+	result, err := executeStatement(ctx, stmt)
 
 	if e.metrics != nil {
 		duration := time.Since(start)

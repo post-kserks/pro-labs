@@ -767,3 +767,6 @@ func TestAuditRLSEnabledOnTable(t *testing.T) {
 		t.Errorf("expected user policy UsingExpr 'actor = current_user', got %q", userPolicy.UsingExpr)
 	}
 }
+
+func (m *mockStorage) PageEngine() *storage.PageStorageEngine { return nil }
+func (m *mockStorage) SnapshotXID() uint64                    { return m.CurrentTxID() }

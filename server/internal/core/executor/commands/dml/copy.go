@@ -58,6 +58,16 @@ func (c *CopyFromCommand) Execute(ctx *types.ExecutionContext) (*types.Result, e
 		return nil, err
 	}
 
+	var result *types.Result
+	err = types.MutateUnderTableLock(ctx, dbName, c.stmt.TableName, func() error {
+		var err error
+		result, err = c.executeLocked(ctx, dbName)
+		return err
+	})
+	return result, err
+}
+
+func (c *CopyFromCommand) executeLocked(ctx *types.ExecutionContext, dbName string) (*types.Result, error) {
 	if !ctx.Storage.TableExists(dbName, c.stmt.TableName) {
 		return nil, fmt.Errorf("table '%s' does not exist", c.stmt.TableName)
 	}
@@ -101,6 +111,16 @@ func (c *CopyFromCommand) Execute(ctx *types.ExecutionContext) (*types.Result, e
 		return nil, fmt.Errorf("COPY FROM exceeds maximum row limit (%d rows, max %d)", len(rows), MaxCopyRows)
 	}
 
+	for i, row := range rows {
+		normalized, err := types.CoerceRowViaEval(row, schema)
+		if err != nil {
+			return nil, fmt.Errorf("COPY FROM row %d: %w", i+1, err)
+		}
+		rows[i] = normalized
+	}
+	if err := validateImportedRows(ctx, dbName, c.stmt.TableName, schema, rows); err != nil {
+		return nil, err
+	}
 	affected, err := ctx.Storage.InsertRows(dbName, c.stmt.TableName, rows)
 	if err != nil {
 		return nil, fmt.Errorf("COPY FROM failed during insert: %w", err)
@@ -433,6 +453,9 @@ func coerceCSVValue(s string, colType string) (interface{}, error) {
 }
 
 func convertJSONValue(val interface{}, colType string) (interface{}, error) {
+	if val == nil {
+		return nil, nil
+	}
 	switch strings.ToUpper(colType) {
 	case "INT", "INTEGER", "BIGINT", "SERIAL", "IDENTITY":
 		switch v := val.(type) {

@@ -101,7 +101,7 @@ func setupStorage(cfg *config.Config, dataDir string, ctx context.Context, txm *
 	return pageStore, w
 }
 
-func runHTTPServer(ctx context.Context, cfg *config.Config, host string, httpPort, monitorPort int, store storage.StorageEngine, authManager *auth.Manager, metricsCollector *metrics.Collector, txm *txmanager.Manager, br *executor.Broadcaster, embedder ai.Embedder, activeConnections func() int64, logger *slog.Logger, tlsCert, tlsKey string, auditLog *audit.TableLog) <-chan error {
+func runHTTPServer(ctx context.Context, cfg *config.Config, host string, httpPort, monitorPort int, store storage.StorageEngine, authManager *auth.Manager, metricsCollector *metrics.Collector, txm *txmanager.Manager, br *executor.Broadcaster, embedder ai.Embedder, activeConnections func() int64, logger *slog.Logger, tlsCert, tlsKey string, auditLog *audit.TableLog, journal *wal.WAL) <-chan error {
 	rateLimiter := httpserver.NewRateLimiter(cfg.Server.RateLimitRPS, cfg.Server.RateLimitBurst)
 	httpSrv := httpserver.New(httpserver.Config{
 		Host:                      host,
@@ -116,6 +116,7 @@ func runHTTPServer(ctx context.Context, cfg *config.Config, host string, httpPor
 		ResultCacheTTLSec:         cfg.Storage.ResultCacheTTLS,
 		AllowedOrigins:            cfg.Server.AllowedOrigins,
 		Storage:                   store,
+		WAL:                       journal,
 		Auth:                      authManager,
 		Logger:                    logger,
 		Metrics:                   metricsCollector,
@@ -352,7 +353,7 @@ func main() {
 
 	httpErrCh := runHTTPServer(ctx, cfg, *host, *httpPort, *monitorPort, store, authManager, metricsCollector, txm, br, embedder, func() int64 {
 		return activeConnections.Load()
-	}, logger, *tlsCert, *tlsKey, auditLog)
+	}, logger, *tlsCert, *tlsKey, auditLog, serverWAL)
 
 	addr := fmt.Sprintf("%s:%d", *host, *port)
 	pgServer := pgwire.NewServer(addr, store, metricsCollector, txm, br, serverWAL, authManager, logger)

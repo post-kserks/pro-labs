@@ -6,7 +6,9 @@ import (
 	"fmt"
 	"io"
 	"net"
+	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 
@@ -15,6 +17,7 @@ import (
 	"vaultdb/internal/core/parser"
 	"vaultdb/internal/core/storage"
 	"vaultdb/internal/core/txmanager"
+	"vaultdb/internal/core/wal"
 )
 
 func startTestServer(t *testing.T) (*PGWireServer, int) {
@@ -222,5 +225,48 @@ func TestPGWireIntegration_SimpleQuery(t *testing.T) {
 
 	if !hasCommandComplete {
 		t.Error("never received CommandComplete message")
+	}
+}
+
+func TestPGWireCommitDurability(t *testing.T) {
+	dir := t.TempDir()
+	w, err := wal.Open(filepath.Join(dir, "db.wal"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := txmanager.NewManager()
+	store, err := storage.NewPageStorageEngine(dir, w, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	if err = store.CreateDatabase("testdb"); err != nil {
+		t.Fatal(err)
+	}
+	srv := NewServer("127.0.0.1:0", store, metrics.New(), m, executor.NewBroadcaster(), w, nil, nil)
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	if err = srv.Start(ctx); err != nil {
+		t.Fatal(err)
+	}
+	defer srv.Stop()
+	conn, err := pgx.Connect(ctx, fmt.Sprintf("postgres://postgres@%s/testdb?sslmode=disable", srv.listener.Addr()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Close(ctx)
+	for _, sql := range []string{"CREATE TABLE items (id INT PRIMARY KEY)", "INSERT INTO items VALUES (1)", "BEGIN", "INSERT INTO items VALUES (2)", "COMMIT"} {
+		if _, err = conn.Exec(ctx, sql); err != nil {
+			t.Fatalf("%s: %v", sql, err)
+		}
+		if sql == "COMMIT" || sql == "INSERT INTO items VALUES (1)" {
+			if n := w.UnsyncedRecords(); n != 0 {
+				t.Fatalf("%s acknowledged %d pending records", sql, n)
+			}
+		}
+	}
+	rows, err := store.ReadCurrentRows("testdb", "items")
+	if err != nil || len(rows) != 2 {
+		t.Fatalf("rows %v, %v", rows, err)
 	}
 }

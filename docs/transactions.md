@@ -1,249 +1,46 @@
 # Transactions
 
-VaultDB supports ACID transactions with BEGIN/COMMIT/ROLLBACK semantics, SAVEPOINTs, and optimistic concurrency control.
-
-## Transaction Lifecycle
-
-```
-BEGIN
-  ├── INSERT / UPDATE / DELETE (buffered)
-  ├── COMMIT → writes WAL, applies to storage
-  └── ROLLBACK → discards all buffered operations
-```
-
-## Asynchronous & Group Commit (`synchronous_commit`)
-
-VaultDB supports configurable transaction durability modes via session variables:
-
-- **`SET synchronous_commit = 'on'` (Default)**:
-  - `COMMIT` calls `ctx.WAL.AppendWithTx(tx.ID, wal.OpCommit, nil)`.
-  - Performs a synchronous write and immediate `fsync` syscall, guaranteeing on-disk durability before returning to the caller.
-- **`SET synchronous_commit = 'off'`**:
-  - `COMMIT` calls `ctx.WAL.AppendWithWriteBehind(tx.ID, wal.OpCommit, nil)`.
-  - Queues commit records into the `WriteBehindBuffer` and `GroupCommit` worker (`internal/core/wal/group_commit.go`).
-  - Returns immediately to the client without waiting for disk sync. The background `flushWorker` flushes pending batches when the batch size threshold (`batchSize`) is met or when the timer (`batchTime`) expires, amortizing `fsync` cost across multiple transactions.
-
-## Distributed Raft Consensus Replication
-
-For high-availability clusters, transactions can be replicated using Raft log consensus (`internal/cluster/raft`):
-
-- **Raft State Engine (`node.go`)**: Each cluster node (`RaftNode`) operates as a `Follower`, `Candidate`, or `Leader`. Leaders maintain term counters, issue heartbeats, and process client mutations.
-- **Quorum Commit Protocol (`replication.go`)**: `Replicator.AppendWithTx` coordinates multi-node replication:
-  1. **Local Append**: Writes transaction records to the leader's local WAL.
-  2. **Peer Replication**: Concurrently dispatches `AppendEntries` RPCs to all registered peer nodes.
-  3. **Quorum Wait**: Waits until a strict majority (`(totalNodes / 2) + 1`) of cluster nodes acknowledge log entry persistence before committing and returning control to the caller.
-
-## Basic Transactions
-
-### Starting a Transaction
+VaultDB is experimental single-node software. See the [remediation plan](remediation/README.md) for outstanding recovery and atomicity work, and the [embedded API migration](remediation/embedded.md) for Go applications.
 
 ```sql
 BEGIN;
-```
-
-### Committing
-
-```sql
+INSERT INTO items (id, name) VALUES (1, 'one');
+SELECT * FROM items;
 COMMIT;
 ```
 
-### Rolling Back
+`ROLLBACK` discards pending operations. Savepoints permit partial rollback. SQL statement execution is serialized through the transaction manager. Run DDL, MERGE, COPY FROM and UPSERT into partitioned tables outside explicit transactions. TRUNCATE uses versioned deletion.
 
-```sql
-ROLLBACK;
-```
+A transaction sees its own cascading deletes. Rolling back to a savepoint restores all affected levels of the cascade. COMMIT recalculates the affected rows and checks RESTRICT. A successful buffered DELETE can still fail at commit.
 
-### Example
+## Isolation
 
-```sql
-BEGIN;
-INSERT INTO accounts (id, balance) VALUES (1, 1000);
-UPDATE accounts SET balance = balance - 100 WHERE id = 1;
-UPDATE accounts SET balance = balance + 100 WHERE id = 2;
-COMMIT;
-```
-
-## SAVEPOINTs
-
-SAVEPOINTs allow partial rollback within a transaction.
-
-```sql
-BEGIN;
-INSERT INTO logs VALUES (1, 'first');
-SAVEPOINT sp1;
-INSERT INTO logs VALUES (2, 'second');
-ROLLBACK TO SAVEPOINT sp1;  -- discards second insert only
-INSERT INTO logs VALUES (3, 'third');
-COMMIT;  -- commits first and third inserts
-```
-
-### SAVEPOINT Commands
-
-| Command | Description |
-|---------|-------------|
-| `SAVEPOINT name` | Create a savepoint |
-| `ROLLBACK TO SAVEPOINT name` | Undo to savepoint, keep transaction open |
-| `RELEASE SAVEPOINT name` | Remove savepoint (operations remain) |
-
-### Cascading Rollback
-
-Rolling back to a savepoint also undoes all savepoints created after it.
-
-```sql
-BEGIN;
-SAVEPOINT sp1;
-SAVEPOINT sp2;
-ROLLBACK TO SAVEPOINT sp1;  -- sp2 is also removed
-COMMIT;
-```
-
-## HTTP Transaction Support
-
-HTTP API now supports multi-statement transactions via session tracking:
-
-1. Include a `session_id` field in your requests
-2. Execute `BEGIN` to start a transaction
-3. Execute subsequent queries with the same `session_id`
-4. Execute `COMMIT` or `ROLLBACK` to end the transaction
-
-```json
-{"database": "mydb", "query": "BEGIN", "session_id": "sess-123"}
-{"database": "mydb", "query": "INSERT INTO users VALUES (1, 'Alice')", "session_id": "sess-123"}
-{"database": "mydb", "query": "COMMIT", "session_id": "sess-123"}
-```
-
-Sessions expire after 5 minutes of inactivity. If a session expires, any active transaction is automatically rolled back.
-
-**Without session_id:** Requests are auto-committed (stateless mode, previous behavior).
-
-## Transaction over TCP
-
-TCP connections support full transaction management:
-
-```json
-{"id": "1", "query": "BEGIN;"}
-{"id": "2", "query": "INSERT INTO t VALUES (1);"}
-{"id": "3", "query": "COMMIT;"}
-```
-
-## Optimistic Concurrency Control (OCC)
-
-VaultDB uses OCC for conflict detection:
-
-1. **RecordAccess**: On first read or write to a table, the current table version is snapshotted.
-2. **Conflict detection at Commit**: Under per-table commit locks, each accessed table's current version is compared against the snapshot.
-3. **Conflict resolution**: If the table version changed since the snapshot, the transaction is aborted with `ErrTxConflict`.
-
-```sql
--- Transaction A
-BEGIN;
-SELECT * FROM accounts WHERE id = 1;  -- snapshots accounts version
-
--- Transaction B (concurrent)
-BEGIN;
-UPDATE accounts SET balance = 500 WHERE id = 1;  -- bumps accounts version
-COMMIT;  -- succeeds
-
--- Transaction A continues
-UPDATE accounts SET balance = balance - 100 WHERE id = 1;
-COMMIT;  -- FAILS: accounts version changed (conflict detected)
-```
-
-## Autocommit
-
-Single statements outside an explicit transaction are auto-committed. Each auto-committed write acquires per-table commit locks to serialize with concurrent transactions.
-
-## Automatic Rollback on Disconnect
-
-When a TCP connection drops with an active transaction, VaultDB automatically rolls back the transaction to prevent orphaned locks.
-
-## Isolation Levels
-
-VaultDB supports multiple transaction isolation levels:
-
-### Snapshot Isolation (Default)
-
-The default isolation level provides snapshot isolation for reads within transactions:
-
-- Reads see a consistent snapshot from the time the transaction started
-- Writes are buffered until COMMIT
-- Conflicts are detected at COMMIT time via OCC
-
-### READ COMMITTED
-
-Each statement within a transaction sees data committed by other transactions before the statement started.
+`BEGIN` defaults to REPEATABLE READ. READ COMMITTED refreshes the snapshot for each statement, while REPEATABLE READ uses a transaction snapshot. With READ COMMITTED, an intervening write after the first buffered change can cause COMMIT to fail. A read of a table with pending deletes can also fail if row positions have become stale. SERIALIZABLE conservatively conflicts on unrelated changes and does not implement SSI. Applications must handle conflicts and retry where appropriate.
 
 ```sql
 BEGIN TRANSACTION ISOLATION LEVEL READ COMMITTED;
-SELECT * FROM accounts WHERE id = 1;  -- sees committed data at statement start
-UPDATE accounts SET balance = balance - 100 WHERE id = 1;
+SELECT * FROM items;
 COMMIT;
 ```
 
-### REPEATABLE READ
+## HTTP sessions
 
-All reads within a transaction see a snapshot from the start of the transaction.
+Send `BEGIN` to the query endpoint with the database and retain the returned `session_id`. Include the same database and ID in subsequent requests, including COMMIT or ROLLBACK. For example, the JSON request bodies are:
 
-```sql
-BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ;
-SELECT * FROM accounts WHERE id = 1;  -- sees snapshot at transaction start
--- Even if other transactions modify this row, we see the same data
-UPDATE accounts SET balance = balance - 100 WHERE id = 1;
-COMMIT;
+```json
+{"database":"testdb","query":"BEGIN;"}
+{"database":"testdb","session_id":"<returned id>","query":"INSERT INTO items (id, name) VALUES (1, 'one');"}
+{"database":"testdb","session_id":"<returned id>","query":"COMMIT;"}
 ```
 
-### SERIALIZABLE (Serializable Snapshot Isolation / SSI)
+Sessions expire after five minutes of inactivity; active transactions are rolled back on expiry. Requests without a session ID are stateless except for BEGIN. An unknown ID is rejected.
 
-The strictest isolation level. Transactions appear to execute serially, even if run concurrently.
+## PGWire
 
-VaultDB implements full Serializable Snapshot Isolation (SSI) via the `PredicateLockManager` (`internal/core/storage/predicate.go`):
+The simple and extended protocols accept `BEGIN`, `COMMIT` and `ROLLBACK` without parameters. In the extended protocol, Bind prepares the transaction command and Execute runs it. Check the command result for errors before using the transaction status from ReadyForQuery.
 
-- **SIREAD Locks**: Reads acquire SIREAD predicate locks on individual pages and index key ranges.
-- **RW-Conflict Graph**: Tracks `rw-anti-dependencies` (when transaction $T_1$ reads a tuple version that is subsequently modified by transaction $T_2$).
-- **Serialization Failure Detection**: If a cycle of two consecutive `rw-antidependencies` ($T_1 \to T_2 \to T_3$) is detected, the transaction is aborted with a serialization failure (`CheckSerializationFailure`).
+## Durability and distribution
 
-```sql
-BEGIN TRANSACTION ISOLATION LEVEL SERIALIZABLE;
-SELECT * FROM accounts WHERE id = 1;
-UPDATE accounts SET balance = balance - 100 WHERE id = 1;
-COMMIT;
-```
+`synchronous_commit = 'on'` is the default and waits for WAL Sync. A Sync error after a commit record was written leaves the outcome unknown. Reopen the database and verify the result before retrying. Go clients can use [ErrCommitUnknown](remediation/embedded.md).
 
-## Two-Phase Commit (2PC)
-
-For distributed multi-node transactions, VaultDB provides a 2PC engine (`internal/cluster/tx2pc/2pc.go`):
-
-- **Coordinator & Participant**: Manages atomic commits across distributed cluster nodes.
-- **Phase 1 (Prepare)**: Coordinator sends `PREPARE` request to participants, which validate transaction invariants and lock required resources.
-- **Phase 2 (Commit / Abort)**: If all participants vote `PREPARED`, Coordinator sends `COMMIT`; otherwise sends `ABORT`.
-
-## Spill-to-Disk
-
-Large transactions (more than 10,000 pending operations) are automatically spilled to temporary files on disk to avoid excessive memory usage.
-
-```go
-// Internal: transactions with >10,000 ops spill to tx_<id>.tmp
-// The spill file uses a custom wire format encoding parser.Expression types
-```
-
-## Savepoint Spill
-
-Savepoints can reference spilled operations. Rolling back to a savepoint truncates the spill file to the savepoint's operation counter.
-
-## WAL Integration
-
-All write operations within a transaction are logged to the WAL:
-
-1. Each INSERT/UPDATE/DELETE writes an operation record to the WAL
-2. On COMMIT, a commit record is written
-3. On ROLLBACK, an abort record is written
-4. On crash, uncommitted transactions are automatically undone during WAL recovery
-
-## Timeout
-
-Queries can have a configurable timeout (default 30 seconds). When a query exceeds its timeout, it is cancelled via context cancellation.
-
-```yaml
-server:
-  query_timeout_sec: 30  # Set to 0 for no timeout
-```
+With `off`, acknowledged changes can be lost on a crash. Pending work waits for a later Sync and has no timer on this path. See [WAL](wal.md). Raft and two-phase commit are disconnected prototypes and do not provide replication or distributed transactions.

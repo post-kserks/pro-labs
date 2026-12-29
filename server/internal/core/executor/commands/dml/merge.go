@@ -33,6 +33,10 @@ func (c *TruncateCommand) Execute(ctx *types.ExecutionContext) (*types.Result, e
 		return nil, fmt.Errorf("table '%s' does not exist", c.stmt.TableName)
 	}
 
+	if err := types.CheckReferencedTable(ctx.Storage, dbName, c.stmt.TableName, "", true); err != nil {
+		return nil, err
+	}
+
 	// If inside an explicit user transaction, buffer the truncate for deferred execution.
 	activeTx := ctx.Session.GetActiveTx()
 	if activeTx != nil && activeTx.State == txmanager.TxActive {
@@ -48,32 +52,11 @@ func (c *TruncateCommand) Execute(ctx *types.ExecutionContext) (*types.Result, e
 		}, nil
 	}
 
-	// Begin implicit transaction for atomicity.
-	tx := ctx.TxManager.Begin()
-	defer tx.Rollback(ctx.Storage)
-
-	// Register the table so Commit captures the version snapshot and
-	// detects concurrent modifications.
-	ctx.TxManager.AddOp(tx, txmanager.PendingOp{
-		Type:    "truncate",
-		DB:      dbName,
-		Table:   c.stmt.TableName,
-		Payload: c.stmt,
-	})
-
-	if err := ctx.TxManager.Commit(tx, func(pendingOps []txmanager.PendingOp) error {
-		for _, op := range pendingOps {
-			if op.Type == "truncate" {
-				if err := ctx.Storage.TruncateTable(op.DB, op.Table); err != nil {
-					return err
-				}
-				notifyMutation(ctx, op.DB, op.Table)
-			}
-		}
-		return nil
-	}); err != nil {
+	// The statement dispatcher already owns the physical transaction.
+	if err := ctx.Storage.TruncateTable(dbName, c.stmt.TableName); err != nil {
 		return nil, err
 	}
+	notifyMutation(ctx, dbName, c.stmt.TableName)
 
 	return &types.Result{
 		Type:    "message",
@@ -403,7 +386,10 @@ func (c *MergeCommand) executeMergeHashJoin(ctx *types.ExecutionContext, dbName 
 					}
 					for ci, sc := range targetSchema.Columns {
 						if strings.EqualFold(sc.Name, assign.Column) && ci < len(newRow) {
-							newRow[ci] = val
+							newRow[ci], err = types.NormalizeForColumn(val, sc)
+							if err != nil {
+								return 0, nil, nil, err
+							}
 							break
 						}
 					}
@@ -418,9 +404,22 @@ func (c *MergeCommand) executeMergeHashJoin(ctx *types.ExecutionContext, dbName 
 	if len(pendingUpdates) > 0 {
 		indices := make([]int, len(pendingUpdates))
 		newValues := make([]storage.Row, len(pendingUpdates))
+		replaced := make([]storage.Row, len(pendingUpdates))
 		for i, pu := range pendingUpdates {
 			indices[i] = pu.targetIdx
 			newValues[i] = pu.newRow
+			replaced[i] = pu.oldRow
+		}
+		if err := types.EnforceForeignKeysOnUpdate(ctx, dbName, c.stmt.TargetTable, indices, newValues); err != nil {
+			return 0, nil, nil, err
+		}
+		for _, row := range newValues {
+			if err := enforceCheckConstraints(targetSchema, row); err != nil {
+				return 0, nil, nil, err
+			}
+		}
+		if err := enforceUniqueConstraintsReplacing(dbName, c.stmt.TargetTable, targetSchema, replaced, newValues, ctx); err != nil {
+			return 0, nil, nil, err
 		}
 		if _, err := ctx.Storage.UpdateRowsDirect(dbName, c.stmt.TargetTable, indices, newValues); err != nil {
 			return 0, nil, nil, err
@@ -479,7 +478,10 @@ func (c *MergeCommand) executeMergeNestedLoop(ctx *types.ExecutionContext, dbNam
 						}
 						for ci, sc := range targetSchema.Columns {
 							if strings.EqualFold(sc.Name, assign.Column) && ci < len(newRow) {
-								newRow[ci] = val
+								newRow[ci], err = types.NormalizeForColumn(val, sc)
+								if err != nil {
+									return 0, nil, nil, err
+								}
 								break
 							}
 						}
@@ -511,9 +513,22 @@ func (c *MergeCommand) executeMergeNestedLoop(ctx *types.ExecutionContext, dbNam
 	if len(pendingUpdates) > 0 {
 		indices := make([]int, len(pendingUpdates))
 		newValues := make([]storage.Row, len(pendingUpdates))
+		replaced := make([]storage.Row, len(pendingUpdates))
 		for i, pu := range pendingUpdates {
 			indices[i] = pu.targetIdx
 			newValues[i] = pu.newRow
+			replaced[i] = pu.oldRow
+		}
+		if err := types.EnforceForeignKeysOnUpdate(ctx, dbName, c.stmt.TargetTable, indices, newValues); err != nil {
+			return 0, nil, nil, err
+		}
+		for _, row := range newValues {
+			if err := enforceCheckConstraints(targetSchema, row); err != nil {
+				return 0, nil, nil, err
+			}
+		}
+		if err := enforceUniqueConstraintsReplacing(dbName, c.stmt.TargetTable, targetSchema, replaced, newValues, ctx); err != nil {
+			return 0, nil, nil, err
 		}
 		if _, err := ctx.Storage.UpdateRowsDirect(dbName, c.stmt.TargetTable, indices, newValues); err != nil {
 			return 0, nil, nil, err
@@ -594,7 +609,11 @@ func (c *MergeCommand) executeMergeInsert(ctx *types.ExecutionContext, dbName st
 		}
 	}
 
-	_, err := ctx.Storage.InsertRows(dbName, c.stmt.TargetTable, []storage.Row{fullInsertRow})
+	rows := []storage.Row{fullInsertRow}
+	if err := validateImportedRows(ctx, dbName, c.stmt.TargetTable, targetSchema, rows); err != nil {
+		return err
+	}
+	_, err := ctx.Storage.InsertRows(dbName, c.stmt.TargetTable, rows)
 	return err
 }
 
@@ -659,6 +678,10 @@ func (c *MergeCommand) executeMergeInsertSelect(ctx *types.ExecutionContext, dbN
 		}
 	}
 
-	_, err := ctx.Storage.InsertRows(dbName, c.stmt.TargetTable, []storage.Row{fullInsertRow})
+	rows := []storage.Row{fullInsertRow}
+	if err := validateImportedRows(ctx, dbName, c.stmt.TargetTable, targetSchema, rows); err != nil {
+		return err
+	}
+	_, err := ctx.Storage.InsertRows(dbName, c.stmt.TargetTable, rows)
 	return err
 }

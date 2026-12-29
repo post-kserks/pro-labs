@@ -1,0 +1,37 @@
+File: audit
+Type: cpu
+Time: 2026-12-29 19:07:24 MSK
+Duration: 1.01s, Total samples = 950ms (94.14%)
+Showing nodes accounting for 720ms, 75.79% of 950ms total
+Showing top 30 nodes out of 198
+      flat  flat%   sum%        cum   cum%
+      70ms  7.37%  7.37%       70ms  7.37%  runtime.pthread_cond_wait
+      70ms  7.37% 14.74%       70ms  7.37%  runtime.pthread_kill
+      50ms  5.26% 20.00%      180ms 18.95%  runtime.mallocgcSmallScanNoHeader
+      50ms  5.26% 25.26%       50ms  5.26%  runtime.usleep
+      40ms  4.21% 29.47%       60ms  6.32%  internal/filepathlite.Clean
+      40ms  4.21% 33.68%      260ms 27.37%  runtime.mallocgc
+      40ms  4.21% 37.89%       40ms  4.21%  runtime.memclrNoHeapPointers
+      30ms  3.16% 41.05%       30ms  3.16%  runtime.kevent
+      30ms  3.16% 44.21%       30ms  3.16%  runtime.tryDeferToSpanScan
+      30ms  3.16% 47.37%       30ms  3.16%  runtime.walltime
+      20ms  2.11% 49.47%       20ms  2.11%  internal/filepathlite.(*lazybuf).append (inline)
+      20ms  2.11% 51.58%       40ms  4.21%  runtime.concatstrings
+      20ms  2.11% 53.68%       20ms  2.11%  runtime.madvise
+      20ms  2.11% 55.79%       20ms  2.11%  runtime.memmove
+      20ms  2.11% 57.89%       20ms  2.11%  runtime.pthread_cond_signal
+      20ms  2.11% 60.00%       50ms  5.26%  strings.(*Builder).WriteString
+      20ms  2.11% 62.11%       20ms  2.11%  vaultdb/internal/core/index.(*btreeEntry).Less
+      10ms  1.05% 63.16%       10ms  1.05%  fmt.(*pp).doPrintf
+      10ms  1.05% 64.21%       30ms  3.16%  github.com/google/btree.init.func1
+      10ms  1.05% 65.26%       40ms  4.21%  github.com/google/btree.items[go.shape.interface { Less bool }].find
+      10ms  1.05% 66.32%       10ms  1.05%  internal/runtime/atomic.(*Uint64).Add (inline)
+      10ms  1.05% 67.37%       10ms  1.05%  internal/runtime/atomic.(*UnsafePointer).Load (inline)
+      10ms  1.05% 68.42%       10ms  1.05%  internal/runtime/maps.(*Map).directoryAt
+      10ms  1.05% 69.47%       10ms  1.05%  internal/runtime/maps.(*Map).getWithoutKeySmallFastStr
+      10ms  1.05% 70.53%       40ms  4.21%  runtime.(*mheap).alloc
+      10ms  1.05% 71.58%       20ms  2.11%  runtime.(*mheap).allocMSpanLocked
+      10ms  1.05% 72.63%       10ms  1.05%  runtime.(*mspan).moveInlineMarks
+      10ms  1.05% 73.68%       10ms  1.05%  runtime.(*mspan).typePointersOfUnchecked
+      10ms  1.05% 74.74%       10ms  1.05%  runtime.(*unwinder).resolveInternal
+      10ms  1.05% 75.79%       10ms  1.05%  runtime.getGCMask (inline)

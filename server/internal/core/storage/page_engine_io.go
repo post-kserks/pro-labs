@@ -2,16 +2,14 @@ package storage
 
 import (
 	"encoding/binary"
+	"errors"
 	"fmt"
 	"os"
-	"path/filepath"
-	"reflect"
 	"strings"
 	"sync"
 	"time"
 
 	"vaultdb/internal/core/index"
-	"vaultdb/internal/core/storage/heap"
 	"vaultdb/internal/core/storage/page"
 	"vaultdb/internal/core/wal"
 )
@@ -43,6 +41,17 @@ func tableIDFromPath(path string) uint32 {
 		h = 1 // avoid zero ID
 	}
 	return h
+}
+
+// readVisits is optional and local to one synchronous read. Count tuple
+// visits before visibility filtering, including work to build the position
+// directory. Empty slots without a tuple never reach a scan visitor.
+type readVisits struct{ slots uint64 }
+
+func (v *readVisits) slot() {
+	if v != nil {
+		v.slots++
+	}
 }
 
 type tupleVisitor func(pid page.PageID, pg *page.Page, slot uint16, createdTx, deletedTx uint64, row Row) (stop bool, err error)
@@ -109,6 +118,10 @@ func (e *PageStorageEngine) scanSlots(t *pageTable, visit slotVisitor) error {
 }
 
 func (e *PageStorageEngine) ensurePosDirectory(t *pageTable) ([]PageSlot, error) {
+	return e.ensurePosDirectoryObserved(t, nil)
+}
+
+func (e *PageStorageEngine) ensurePosDirectoryObserved(t *pageTable, visits *readVisits) ([]PageSlot, error) {
 	t.posMu.RLock()
 	if t.posDirectoryValid && t.posDirectory != nil {
 		dir := t.posDirectory
@@ -125,6 +138,7 @@ func (e *PageStorageEngine) ensurePosDirectory(t *pageTable) ([]PageSlot, error)
 
 	dir := make([]PageSlot, 0, t.rowCount.Load())
 	err := e.scanSlots(t, func(pid page.PageID, _ *page.Page, slot uint16, _, deletedTx uint64, _ []byte) (bool, error) {
+		visits.slot()
 		if deletedTx == 0 {
 			dir = append(dir, PageSlot{PID: pid, Slot: slot})
 		}
@@ -319,45 +333,34 @@ func (e *PageStorageEngine) scanTuplesRaw(t *pageTable, visit rawTupleVisitor) e
 
 // ── Writing ─────────────────────────────────────────────────────────────────
 
-// flushDirty flushes a dirty page to disk via heap file.
-
-// appendTuplesLocked appends tuples to the end of the table; called under write lock.
+// appendTuplesLocked is shared by INSERT and UPDATE. Once an insert record
+// reaches the WAL, recovery expects its slot to remain reserved.
 func (e *PageStorageEngine) appendTuplesLocked(t *pageTable, tuples [][]byte, txID uint64) ([]PageSlot, error) {
-	total, err := t.heap.PageCount()
+	slots := make([]PageSlot, 0, len(tuples))
+	// Cache page count — avoid syscall per tuple in batch inserts.
+	cachedPageCount, err := t.heap.PageCount()
 	if err != nil {
 		return nil, err
 	}
 
-	var pid page.PageID
-	var pg *page.Page
-	havePage := false
-	pageLocked := false
-	if total > 0 {
-		pid = pageIDAt(t.tableID, total-1)
-		e.pageLock.LockPage(pid)
-		pg, err = e.getPage(pid, t.heap, t.schema.Database, t.schema.Name)
-		if err != nil {
-			e.pageLock.UnlockPageWrite(pid)
-			return nil, err
-		}
-		havePage = true
-		pageLocked = true
-	}
-
-	flush := func() error {
-		if havePage {
-			if pageLocked {
-				e.pageLock.UnlockPageWrite(pid)
-				pageLocked = false
-			}
-			e.bufPool.UnpinPage(pid, true)
-			havePage = false
-		}
-		return nil
-	}
-
-	slots := make([]PageSlot, 0, len(tuples))
 	for _, tuple := range tuples {
+		var pid page.PageID
+		var pg *page.Page
+		havePage := false
+		pageLocked := false
+
+		if cachedPageCount > 0 {
+			pid = pageIDAt(t.tableID, cachedPageCount-1)
+			e.pageLock.LockPage(pid)
+			pg, err = e.getPage(pid, t.heap, t.schema.Database, t.schema.Name)
+			if err != nil {
+				e.pageLock.UnlockPageWrite(pid)
+				return nil, err
+			}
+			havePage = true
+			pageLocked = true
+		}
+
 		for {
 			freshPage := false
 			if !havePage {
@@ -366,15 +369,19 @@ func (e *PageStorageEngine) appendTuplesLocked(t *pageTable, tuples [][]byte, tx
 					return nil, err
 				}
 				newPid.TableID = t.tableID
-				e.bufPool.CachePage(newPid, newPg, t.heap, t.schema.Database, t.schema.Name)
+				if err := e.bufPool.CachePage(newPid, newPg, t.heap, t.schema.Database, t.schema.Name); err != nil {
+					return nil, err
+				}
 				pid, pg, havePage = newPid, newPg, true
+				cachedPageCount++
 				freshPage = true
 			}
 
 			if !pageLocked {
 				e.pageLock.LockPage(pid)
-				pageLocked = true
 			}
+			pageLocked = true
+			before := *pg
 			slot, err := pg.InsertTuple(tuple)
 			if err == nil {
 				var lsn uint64
@@ -390,207 +397,20 @@ func (e *PageStorageEngine) appendTuplesLocked(t *pageTable, tuples [][]byte, tx
 					}
 					lsn, err = e.wal.AppendWithTx(txID, wal.OpPageInsert, payload)
 					if err != nil {
-						e.bufPool.UnpinPage(pid, false)
+						if errors.Is(err, wal.ErrAppendSync) {
+							// Reserve the logged slot until its WAL is retired.
+							binary.LittleEndian.PutUint64(pg.GetTuple(slot)[8:16], txID)
+							e.bufPool.UnpinPageDirty(pid, txID)
+						} else {
+							*pg = before
+							e.bufPool.UnpinPage(pid, false)
+						}
 						e.pageLock.UnlockPageWrite(pid)
-						pageLocked = false
 						return nil, fmt.Errorf("wal insert: %w", err)
 					}
 				}
-				e.bufPool.UnpinPageDirty(pid, lsn)
-				e.pageLock.UnlockPageWrite(pid)
-				pageLocked = false
-				havePage = false
+
 				slots = append(slots, PageSlot{PID: pid, Slot: slot})
-				break
-			}
-			e.pageLock.UnlockPageWrite(pid)
-			pageLocked = false
-
-			// Page is full — flush it and allocate a new one
-			if err := flush(); err != nil {
-				return nil, err
-			}
-
-			if freshPage {
-				return nil, fmt.Errorf("tuple too large to fit on a page (%d bytes > %d usable)",
-					len(tuple), page.PageSize-page.PageHeaderSize-page.ItemPointerSize)
-			}
-		}
-	}
-	if err := flush(); err != nil {
-		return nil, err
-	}
-	return slots, nil
-}
-
-func (e *PageStorageEngine) InsertRows(dbName, tableName string, rows []Row) (int, error) {
-	// Get txID without global lock — atomic counter.
-	txID := e.nextTxID()
-	return e.insertRowsInternal(dbName, tableName, txID, rows, true)
-}
-
-// InsertRowsUncommitted inserts rows into the table under a new atomic txID and writes OpPageInsert
-// records to WAL without issuing OpCommit. Used for testing active in-flight uncommitted transaction recovery.
-func (e *PageStorageEngine) InsertRowsUncommitted(dbName, tableName string, rows []Row) (int, error) {
-	txID := e.nextTxID()
-	return e.insertRowsInternal(dbName, tableName, txID, rows, false)
-}
-
-func (e *PageStorageEngine) insertRowsInternal(dbName, tableName string, txID uint64, rows []Row, autoCommit bool) (int, error) {
-	// Get table reference (releases e.mu)
-	t, err := e.getTableForWrite(dbName, tableName)
-	if err != nil {
-		return 0, err
-	}
-	insertLockReleased := false
-	defer func() {
-		if !insertLockReleased {
-			insertLockReleased = true
-			t.mu.Unlock()
-		}
-	}()
-
-	// Find PRIMARY KEY column index for constraint checking
-	pkIdx := -1
-	for i, col := range t.schema.Columns {
-		if col.PrimaryKey {
-			pkIdx = i
-			break
-		}
-	}
-
-	// Try to find a BTree index on the PK column for O(log n) lookups.
-	// Falls back to full table scan when no index exists.
-	var pkIndex index.Index
-	existingPKs := make(map[interface{}]bool)
-	if pkIdx >= 0 {
-		pkCol := t.schema.Columns[pkIdx].Name
-		pkIndex, _ = e.findIndexForColumn(dbName, tableName, pkCol)
-		if pkIndex == nil {
-			// No index — build O(1) lookup set via full scan (backward compatible)
-			_ = e.scanTuples(t, func(_ page.PageID, _ *page.Page, _ uint16, createdTx, deletedTx uint64, row Row) (bool, error) {
-				if deletedTx == 0 && pkIdx < len(row) {
-					existingPKs[row[pkIdx]] = true
-				}
-				return false, nil
-			})
-		}
-	}
-
-	tuples := make([][]byte, 0, len(rows))
-	for _, row := range rows {
-		normalized := make(Row, len(t.schema.Columns))
-		for i := range t.schema.Columns {
-			var val Value
-			if i < len(row) {
-				val = row[i]
-			}
-			n, err := normalizeValue(val, t.schema.Columns[i])
-			if err != nil {
-				return 0, fmt.Errorf("column '%s': %w", t.schema.Columns[i].Name, err)
-			}
-			normalized[i] = n
-		}
-
-		// Check PRIMARY KEY constraint
-		if pkIdx >= 0 && pkIdx < len(normalized) {
-			pkVal := normalized[pkIdx]
-			if pkIndex != nil {
-				// BTree index path: O(log n) lookup per row
-				pkStr := fmt.Sprintf("%v", pkVal)
-				if _, found := pkIndex.Lookup(pkStr); found {
-					return 0, fmt.Errorf("duplicate primary key value: %v", pkVal)
-				}
-				// Also check within this batch (index won't have batch rows yet)
-				if existingPKs[pkVal] {
-					return 0, fmt.Errorf("duplicate primary key value: %v", pkVal)
-				}
-				existingPKs[pkVal] = true
-			} else {
-				// Fallback: O(1) map lookup from pre-built set
-				if existingPKs[pkVal] {
-					return 0, fmt.Errorf("duplicate primary key value: %v", pkVal)
-				}
-				existingPKs[pkVal] = true
-			}
-		}
-
-		tuple, err := encodePageTuple(txID, 0, normalized)
-		if err != nil {
-			return 0, err
-		}
-		tuples = append(tuples, tuple)
-	}
-
-	// Cache page count — avoid syscall per tuple in batch inserts.
-	cachedPageCount, err := t.heap.PageCount()
-	if err != nil {
-		return 0, err
-	}
-
-	for _, tuple := range tuples {
-		var pid page.PageID
-		var pg *page.Page
-		havePage := false
-		pageLocked := false
-
-		if cachedPageCount > 0 {
-			pid = pageIDAt(t.tableID, cachedPageCount-1)
-			e.pageLock.LockPage(pid)
-			pg, err = e.getPage(pid, t.heap, t.schema.Database, t.schema.Name)
-			if err != nil {
-				e.pageLock.UnlockPageWrite(pid)
-				return 0, err
-			}
-			havePage = true
-			pageLocked = true
-		}
-
-		for {
-			freshPage := false
-			if !havePage {
-				newPid, newPg, err := t.heap.AllocatePage(page.PageTypeHeap)
-				if err != nil {
-					return 0, err
-				}
-				newPid.TableID = t.tableID
-				e.bufPool.CachePage(newPid, newPg, t.heap, t.schema.Database, t.schema.Name)
-				pid, pg, havePage = newPid, newPg, true
-				cachedPageCount++
-				freshPage = true
-			}
-
-			if !pageLocked {
-				e.pageLock.LockPage(pid)
-			}
-			pageLocked = true
-			slot, err := pg.InsertTuple(tuple)
-			if err == nil {
-				var lsn uint64
-				if e.wal != nil {
-					payload := wal.WALPageInsertPayload{
-						DB:        dbName,
-						Table:     tableName,
-						SegmentNo: pid.SegmentNo,
-						PageNo:    pid.PageNo,
-						SlotNo:    slot,
-						XID:       txID,
-						TupleData: tuple,
-					}
-					lsn, err = e.wal.AppendWithTx(txID, wal.OpPageInsert, payload)
-					if err != nil {
-						e.bufPool.UnpinPage(pid, false)
-						e.pageLock.UnlockPageWrite(pid)
-						return 0, fmt.Errorf("wal insert: %w", err)
-					}
-				}
-
-				t.posMu.Lock()
-				if t.posDirectoryValid && t.posDirectory != nil {
-					t.posDirectory = append(t.posDirectory, PageSlot{PID: pid, Slot: slot})
-				}
-				t.posMu.Unlock()
-
 				e.bufPool.UnpinPageDirty(pid, lsn)
 				e.pageLock.UnlockPageWrite(pid)
 				pageLocked = false
@@ -606,11 +426,131 @@ func (e *PageStorageEngine) insertRowsInternal(dbName, tableName string, txID ui
 			havePage = false
 
 			if freshPage {
-				return 0, fmt.Errorf("tuple too large to fit on a page (%d bytes > %d usable)",
+				return nil, fmt.Errorf("tuple too large to fit on a page (%d bytes > %d usable)",
 					len(tuple), page.PageSize-page.PageHeaderSize-page.ItemPointerSize)
 			}
 		}
 	}
+
+	return slots, nil
+}
+
+func (e *PageStorageEngine) InsertRows(dbName, tableName string, rows []Row) (int, error) {
+	return e.autoWrite(func(s StorageEngine) (int, error) { return s.InsertRows(dbName, tableName, rows) })
+}
+
+func (b *writeBatch) InsertRows(dbName, tableName string, rows []Row) (int, error) {
+	if err := b.touch(dbName, tableName); err != nil {
+		return 0, err
+	}
+	e, txID := b.PageStorageEngine, b.xid
+
+	return e.insertRowsInternal(dbName, tableName, txID, rows, true)
+}
+
+// InsertRowsUncommitted inserts rows into the table under a new atomic txID and writes OpPageInsert
+// records to WAL without issuing OpCommit. Used for testing active in-flight uncommitted transaction recovery.
+func (e *PageStorageEngine) InsertRowsUncommitted(dbName, tableName string, rows []Row) (int, error) {
+	e.checkpointMu.RLock()
+	defer e.checkpointMu.RUnlock()
+	e.writeMu.Lock()
+	defer e.writeMu.Unlock()
+	return e.insertRowsInternal(dbName, tableName, e.nextTxID(), rows, false)
+}
+
+func (e *PageStorageEngine) insertRowsInternal(dbName, tableName string, txID uint64, rows []Row, trackIndexCoverage bool) (int, error) {
+	// Get table reference (releases e.mu)
+	t, err := e.getTableForWrite(dbName, tableName)
+	if err != nil {
+		return 0, err
+	}
+	insertLockReleased := false
+	defer func() {
+		if !insertLockReleased {
+			insertLockReleased = true
+			t.mu.Unlock()
+		}
+	}()
+
+	// A per-column index cannot determine uniqueness of a composite key.
+	// Use a single index only when it represents the complete primary key.
+	var primary []int
+	for i, col := range t.schema.Columns {
+		if col.PrimaryKey {
+			primary = append(primary, i)
+		}
+	}
+	var pkIndex index.Index
+	existingPKs := make(map[string]bool)
+	if len(primary) == 1 {
+		pkIndex, _ = e.findIndexForColumn(dbName, tableName, t.schema.Columns[primary[0]].Name)
+	}
+	if len(primary) > 0 && pkIndex == nil {
+		if err := e.scanTuples(t, func(_ page.PageID, _ *page.Page, _ uint16, _, deleted uint64, row Row) (bool, error) {
+			if deleted == 0 {
+				existingPKs[UniqueRowKey(row, primary)] = true
+			}
+			return false, nil
+		}); err != nil {
+			return 0, err
+		}
+	}
+
+	indexes := e.getOrCreateIndexManager(dbName, tableName).All()
+	var indexedRows []Row
+	if len(indexes) != 0 {
+		indexedRows = make([]Row, 0, len(rows))
+	}
+	tuples := make([][]byte, 0, len(rows))
+	for _, row := range rows {
+		normalized := make(Row, len(t.schema.Columns))
+		for i := range t.schema.Columns {
+			var val Value
+			if i < len(row) {
+				val = row[i]
+			}
+			n, err := normalizeValue(val, t.schema.Columns[i])
+			if err != nil {
+				return 0, fmt.Errorf("column '%s': %w", t.schema.Columns[i].Name, err)
+			}
+			normalized[i] = n
+		}
+
+		if len(primary) > 0 {
+			key := UniqueRowKey(normalized, primary)
+			if key == "" {
+				return 0, fmt.Errorf("NOT NULL constraint failed for primary key")
+			}
+			if pkIndex != nil {
+				if _, found := pkIndex.Lookup(fmt.Sprint(normalized[primary[0]])); found {
+					return 0, fmt.Errorf("duplicate primary key value: %v", normalized[primary[0]])
+				}
+			}
+			if existingPKs[key] {
+				return 0, fmt.Errorf("duplicate primary key value")
+			}
+			existingPKs[key] = true
+		}
+
+		tuple, err := encodePageTuple(txID, 0, normalized)
+		if err != nil {
+			return 0, err
+		}
+		tuples = append(tuples, tuple)
+		if indexedRows != nil {
+			indexedRows = append(indexedRows, normalized)
+		}
+	}
+
+	slots, err := e.appendTuplesLocked(t, tuples, txID)
+	if err != nil {
+		return 0, err
+	}
+	t.posMu.Lock()
+	if t.posDirectoryValid && t.posDirectory != nil {
+		t.posDirectory = append(t.posDirectory, slots...)
+	}
+	t.posMu.Unlock()
 
 	insertLockReleased = true
 	t.mu.Unlock()
@@ -637,22 +577,13 @@ func (e *PageStorageEngine) insertRowsInternal(dbName, tableName string, txID ui
 	e.markCatalogDirty()
 	e.mu.Unlock()
 
-	// WAL: mark transaction committed if autoCommit is true
-	if autoCommit && e.wal != nil {
-		if _, err := e.wal.AppendWithTx(txID, wal.OpCommit, nil); err != nil {
-			return 0, fmt.Errorf("wal commit: %w", err)
-		}
-	}
-
-	e.updateIndexesOnInsert(dbName, tableName, rows, startPos)
+	e.updateIndexesOnInsert(indexes, indexedRows, startPos, trackIndexCoverage)
 
 	return len(rows), nil
 }
 
 // mutateRows marks versions as deleted and (for UPDATE) appends new versions.
-func (e *PageStorageEngine) mutateRows(dbName, tableName string, indices []int, updates map[string]Value, isDelete bool) (int, error) {
-	// Get txID without global lock — atomic counter.
-	txID := e.nextTxID()
+func (e *PageStorageEngine) mutateRows(txID uint64, dbName, tableName string, indices []int, updates map[string]Value, isDelete bool) (int, error) {
 
 	var t *pageTable
 	var err error
@@ -670,88 +601,41 @@ func (e *PageStorageEngine) mutateRows(dbName, tableName string, indices []int, 
 			t.mu.Unlock()
 		}
 	}()
-	wanted := make(map[int]bool, len(indices))
-	for _, i := range indices {
-		wanted[i] = true
-	}
-
 	colIndex := make(map[string]int, len(t.schema.Columns))
 	for i, col := range t.schema.Columns {
 		colIndex[strings.ToLower(col.Name)] = i
 	}
 
 	var newVersions [][]byte
-	var newRows []Row
 	affected := 0
-	pos := 0
-
+	dir, err := e.ensurePosDirectory(t)
+	if err != nil {
+		return 0, err
+	}
 	type locatedTuple struct {
-		pid       page.PageID
-		slot      uint16
-		createdTx uint64
-		row       Row
+		pid  page.PageID
+		slot uint16
+		row  Row
 	}
-	var located []locatedTuple
-
-	allInDir := true
-	if dir, errDir := e.ensurePosDirectory(t); errDir == nil && dir != nil {
-		for _, idx := range indices {
-			if idx < 0 || idx >= len(dir) {
-				allInDir = false
-				break
-			}
+	located := make([]locatedTuple, 0, len(indices))
+	seen := make(map[int]bool, len(indices))
+	for _, idx := range indices {
+		if idx < 0 || idx >= len(dir) || seen[idx] {
+			continue
 		}
-		if allInDir {
-			located = make([]locatedTuple, 0, len(indices))
-			for _, idx := range indices {
-				locSlot := dir[idx]
-				pg, errPg := e.getPage(locSlot.PID, t.heap, dbName, tableName)
-				if errPg == nil {
-					tuple := pg.GetTuple(locSlot.Slot)
-					if len(tuple) >= 16 {
-						createdTx := binary.LittleEndian.Uint64(tuple[0:8]) & TxIDMask
-						_, _, row, errRow := DecodeRow(tuple, t.schema)
-						if errRow == nil {
-							located = append(located, locatedTuple{
-								pid:       locSlot.PID,
-								slot:      locSlot.Slot,
-								createdTx: createdTx,
-								row:       row,
-							})
-						}
-					}
-					e.unpinPage(locSlot.PID, false)
-				}
-			}
+		seen[idx] = true
+		loc := dir[idx]
+		pg, err := e.getPage(loc.PID, t.heap, dbName, tableName)
+		if err != nil {
+			return 0, err
 		}
+		_, _, row, err := DecodeRow(pg.GetTuple(loc.Slot), t.schema)
+		e.unpinPage(loc.PID, false)
+		if err != nil {
+			return 0, err
+		}
+		located = append(located, locatedTuple{pid: loc.PID, slot: loc.Slot, row: row})
 	}
-	if !allInDir {
-		e.scanSlots(t, func(pid page.PageID, pg *page.Page, slot uint16, createdTx, deletedTx uint64, rawTuple []byte) (bool, error) {
-			if deletedTx != 0 {
-				return false, nil
-			}
-			matched := wanted[pos]
-			pos++
-			if matched {
-				_, _, row, errRow := DecodeRow(rawTuple, t.schema)
-				if errRow != nil {
-					return false, errRow
-				}
-				located = append(located, locatedTuple{
-					pid:       pid,
-					slot:      slot,
-					createdTx: createdTx,
-					row:       row,
-				})
-				delete(wanted, pos-1)
-			}
-			if len(wanted) == 0 {
-				return true, nil
-			}
-			return false, nil
-		})
-	}
-
 	// WAL recording using collected data.
 	if e.wal != nil {
 		for _, loc := range located {
@@ -801,87 +685,28 @@ func (e *PageStorageEngine) mutateRows(dbName, tableName string, indices []int, 
 				return 0, err
 			}
 			newVersions = append(newVersions, encoded)
-			newRows = append(newRows, newRow)
 		}
 
 		affected++
 		e.bufPool.UnpinPageDirty(loc.pid, 0)
 	}
 
-	newSlots := make([]PageSlot, len(located))
-	var hotIndices []int
-	var nonHotVersions [][]byte
-	var nonHotLocations []int
-
-	mgr := e.getOrCreateIndexManager(dbName, tableName)
-
-	for i, loc := range located {
-		if isDelete {
-			continue
-		}
-		nv := newRows[i]
-		encoded := newVersions[i]
-		idx := indices[i]
-
-		newSlot, ok := e.tryHOTInsert(dbName, tableName, t, PageSlot{PID: loc.pid, Slot: loc.slot}, loc.row, nv, encoded, txID, mgr)
-		if ok {
-			hotIndices = append(hotIndices, idx)
-			newSlots[i] = PageSlot{PID: loc.pid, Slot: newSlot}
-		} else {
-			nonHotVersions = append(nonHotVersions, encoded)
-			nonHotLocations = append(nonHotLocations, i)
+	if len(newVersions) > 0 {
+		if _, err := e.appendTuplesLocked(t, newVersions, txID); err != nil {
+			return 0, err
 		}
 	}
-
-	if !isDelete && len(nonHotVersions) > 0 {
-		var errApp error
-		appSlots, errApp := e.appendTuplesLocked(t, nonHotVersions, txID)
-		if errApp != nil {
-			return 0, errApp
-		}
-		for k, slot := range appSlots {
-			origIdx := nonHotLocations[k]
-			newSlots[origIdx] = slot
-		}
+	if isDelete {
+		t.rowCount.Add(-int64(affected))
 	}
-
-	t.posMu.Lock()
-	if t.posDirectoryValid && t.posDirectory != nil {
-		for i, idx := range indices {
-			if !isDelete && i < len(newSlots) && idx >= 0 && idx < len(t.posDirectory) {
-				t.posDirectory[idx] = newSlots[i]
-			}
-		}
-	}
-	t.posMu.Unlock()
-
-	hotMap := make(map[int]bool, len(hotIndices))
-	for _, h := range hotIndices {
-		hotMap[h] = true
-	}
-	var nonHotIndices []int
-	var nonHotRows []Row
-	for i, idx := range indices {
-		if !hotMap[idx] {
-			nonHotIndices = append(nonHotIndices, idx)
-			if !isDelete && i < len(newRows) {
-				nonHotRows = append(nonHotRows, newRows[i])
-			}
-		}
-	}
-
-	// Update indexes before releasing t.mu (they don't need e.mu)
 	if affected > 0 {
-		if len(nonHotIndices) > 0 {
-			e.updateIndexesOnDelete(dbName, tableName, nonHotIndices)
-			if !isDelete && len(nonHotRows) > 0 {
-				e.updateIndexesOnInsert(dbName, tableName, nonHotRows, int(t.rowCount.Load())-affected)
+		t.invalidatePosDirectory()
+		if len(e.getOrCreateIndexManager(dbName, tableName).All()) > 0 {
+			if err := e.rebuildPositions(t); err != nil {
+				return 0, err
 			}
 		}
 	}
-
-	// Release t.mu BEFORE e.mu to avoid deadlock:
-	// t.mu → e.mu vs e.mu.RLock → t.mu
 	mutateLockReleased = true
 	t.mu.Unlock()
 
@@ -889,13 +714,6 @@ func (e *PageStorageEngine) mutateRows(dbName, tableName string, indices []int, 
 
 	// Update per-table atomic counters.
 	t.lastTxID.Store(txID)
-	if isDelete {
-		t.rowCount.Add(-int64(affected))
-		if t.rowCount.Load() < 0 {
-			t.rowCount.Store(0)
-		}
-	}
-
 	// Sync catalog under e.mu for persistence.
 	e.mu.Lock()
 	e.catalog.CurrentTxID = txID
@@ -911,25 +729,33 @@ func (e *PageStorageEngine) mutateRows(dbName, tableName string, indices []int, 
 	e.markCatalogDirty()
 	e.mu.Unlock()
 
-	// WAL: mark transaction committed so recovery replays rather than rolls back
-	if e.wal != nil {
-		if _, err := e.wal.AppendWithTx(txID, wal.OpCommit, nil); err != nil {
-			return 0, fmt.Errorf("wal commit: %w", err)
-		}
-	}
-
 	return affected, nil
 }
 
 func (e *PageStorageEngine) UpdateRows(dbName, tableName string, indices []int, updates map[string]Value) (int, error) {
-	return e.mutateRows(dbName, tableName, indices, updates, false)
+	return e.autoWrite(func(s StorageEngine) (int, error) { return s.UpdateRows(dbName, tableName, indices, updates) })
+}
+
+func (b *writeBatch) UpdateRows(dbName, tableName string, indices []int, updates map[string]Value) (int, error) {
+	if err := b.touch(dbName, tableName); err != nil {
+		return 0, err
+	}
+	e, txID := b.PageStorageEngine, b.xid
+
+	return e.mutateRows(txID, dbName, tableName, indices, updates, false)
 }
 
 // UpdateRowsDirect replaces rows at given indices with pre-computed new values.
 // Used when assignment expressions reference columns (e.g., SET amount = amount - 100).
 func (e *PageStorageEngine) UpdateRowsDirect(dbName, tableName string, indices []int, newValues []Row) (int, error) {
-	// Get txID without global lock — atomic counter.
-	txID := e.nextTxID()
+	return e.autoWrite(func(s StorageEngine) (int, error) { return s.UpdateRowsDirect(dbName, tableName, indices, newValues) })
+}
+
+func (b *writeBatch) UpdateRowsDirect(dbName, tableName string, indices []int, newValues []Row) (int, error) {
+	if err := b.touch(dbName, tableName); err != nil {
+		return 0, err
+	}
+	e, txID := b.PageStorageEngine, b.xid
 
 	t, err := e.getTableForWrite(dbName, tableName)
 	if err != nil {
@@ -943,76 +769,33 @@ func (e *PageStorageEngine) UpdateRowsDirect(dbName, tableName string, indices [
 		}
 	}()
 
-	wanted := make(map[int]bool, len(indices))
-	for _, i := range indices {
-		wanted[i] = true
+	if len(indices) != len(newValues) {
+		return 0, fmt.Errorf("expected %d updated rows, got %d", len(indices), len(newValues))
 	}
-
-	// Map logical index to pre-computed new value
-	newByIndex := make(map[int]Row, len(indices))
-	for i, idx := range indices {
-		if i < len(newValues) {
-			newByIndex[idx] = newValues[i]
-		}
+	dir, err := e.ensurePosDirectory(t)
+	if err != nil {
+		return 0, err
 	}
-
-	var newVersions [][]byte
-	var newRows []Row
-	affected := 0
-	pos := 0
-
 	type locatedTuple struct {
-		pid    page.PageID
-		slot   uint16
-		rowIdx int
-		row    Row
+		pid  page.PageID
+		slot uint16
 	}
-	var located []locatedTuple
-
-	allInDir := true
-	if dir, errDir := e.ensurePosDirectory(t); errDir == nil && dir != nil {
-		for _, idx := range indices {
-			if idx < 0 || idx >= len(dir) {
-				allInDir = false
-				break
-			}
+	located := make([]locatedTuple, 0, len(indices))
+	newVersions := make([][]byte, 0, len(indices))
+	seen := make(map[int]bool, len(indices))
+	for i, idx := range indices {
+		if idx < 0 || idx >= len(dir) || seen[idx] {
+			continue
 		}
-		if allInDir {
-			located = make([]locatedTuple, 0, len(indices))
-			for _, idx := range indices {
-				located = append(located, locatedTuple{
-					pid:    dir[idx].PID,
-					slot:   dir[idx].Slot,
-					rowIdx: idx,
-				})
-			}
-		}
-	}
-	if !allInDir {
-		if err := e.scanSlots(t, func(pid page.PageID, pg *page.Page, slot uint16, createdTx, deletedTx uint64, rawTuple []byte) (bool, error) {
-			if deletedTx != 0 {
-				return false, nil
-			}
-			matched := wanted[pos]
-			rowIdx := pos
-			pos++
-			if matched {
-				located = append(located, locatedTuple{
-					pid:    pid,
-					slot:   slot,
-					rowIdx: rowIdx,
-				})
-				delete(wanted, rowIdx)
-			}
-			if len(wanted) == 0 {
-				return true, nil
-			}
-			return false, nil
-		}); err != nil {
+		seen[idx] = true
+		encoded, err := encodePageTuple(txID, 0, newValues[i])
+		if err != nil {
 			return 0, err
 		}
+		newVersions = append(newVersions, encoded)
+		located = append(located, locatedTuple{pid: dir[idx].PID, slot: dir[idx].Slot})
 	}
-
+	affected := len(located)
 	if e.wal != nil {
 		for _, loc := range located {
 			payload := wal.WALPageDeletePayload{
@@ -1029,97 +812,27 @@ func (e *PageStorageEngine) UpdateRowsDirect(dbName, tableName string, indices [
 		}
 	}
 
-	for i, loc := range located {
+	for _, loc := range located {
 		pg, err := e.getPage(loc.pid, t.heap, dbName, tableName)
 		if err != nil {
 			return 0, err
 		}
-
-		tuple := pg.GetTuple(loc.slot)
-		if tuple != nil {
-			_, _, oldRow, errDec := DecodeRow(tuple, t.schema)
-			if errDec == nil {
-				located[i].row = oldRow
-			}
-		}
-		binary.LittleEndian.PutUint64(tuple[8:16], txID)
-
-		if nv, ok := newByIndex[loc.rowIdx]; ok {
-			encoded, err := encodePageTuple(txID, 0, nv)
-			if err != nil {
-				e.bufPool.UnpinPageDirty(loc.pid, 0)
-				return 0, err
-			}
-			newVersions = append(newVersions, encoded)
-			newRows = append(newRows, nv)
-		}
-		affected++
+		binary.LittleEndian.PutUint64(pg.GetTuple(loc.slot)[8:16], txID)
 		e.bufPool.UnpinPageDirty(loc.pid, 0)
 	}
-
-	newSlots := make([]PageSlot, len(located))
-	var hotIndices []int
-	var nonHotVersions [][]byte
-	var nonHotLocations []int
-
-	mgr := e.getOrCreateIndexManager(dbName, tableName)
-
-	for i, loc := range located {
-		nv := newRows[i]
-		encoded := newVersions[i]
-
-		newSlot, ok := e.tryHOTInsert(dbName, tableName, t, PageSlot{PID: loc.pid, Slot: loc.slot}, loc.row, nv, encoded, txID, mgr)
-		if ok {
-			hotIndices = append(hotIndices, loc.rowIdx)
-			newSlots[i] = PageSlot{PID: loc.pid, Slot: newSlot}
-		} else {
-			nonHotVersions = append(nonHotVersions, encoded)
-			nonHotLocations = append(nonHotLocations, i)
+	if len(newVersions) > 0 {
+		if _, err := e.appendTuplesLocked(t, newVersions, txID); err != nil {
+			return 0, err
 		}
 	}
-
-	if len(nonHotVersions) > 0 {
-		var errApp error
-		appSlots, errApp := e.appendTuplesLocked(t, nonHotVersions, txID)
-		if errApp != nil {
-			return 0, errApp
-		}
-		for k, slot := range appSlots {
-			origIdx := nonHotLocations[k]
-			newSlots[origIdx] = slot
-		}
-	}
-
-	t.posMu.Lock()
-	if t.posDirectoryValid && t.posDirectory != nil {
-		for i, idx := range indices {
-			if i < len(newSlots) && idx >= 0 && idx < len(t.posDirectory) {
-				t.posDirectory[idx] = newSlots[i]
+	if affected > 0 {
+		t.invalidatePosDirectory()
+		if len(e.getOrCreateIndexManager(dbName, tableName).All()) > 0 {
+			if err := e.rebuildPositions(t); err != nil {
+				return 0, err
 			}
 		}
 	}
-	t.posMu.Unlock()
-
-	hotMap := make(map[int]bool, len(hotIndices))
-	for _, h := range hotIndices {
-		hotMap[h] = true
-	}
-	var nonHotIndices []int
-	var nonHotRows []Row
-	for i, idx := range indices {
-		if !hotMap[idx] {
-			nonHotIndices = append(nonHotIndices, idx)
-			nonHotRows = append(nonHotRows, newRows[i])
-		}
-	}
-
-	if affected > 0 {
-		if len(nonHotIndices) > 0 {
-			e.updateIndexesOnDelete(dbName, tableName, nonHotIndices)
-			e.updateIndexesOnInsert(dbName, tableName, nonHotRows, int(t.rowCount.Load())-affected)
-		}
-	}
-
 	mutateLockReleased = true
 	t.mu.Unlock()
 
@@ -1142,104 +855,33 @@ func (e *PageStorageEngine) UpdateRowsDirect(dbName, tableName string, indices [
 	e.markCatalogDirty()
 	e.mu.Unlock()
 
-	// WAL: mark transaction committed so recovery replays rather than rolls back
-	if e.wal != nil {
-		if _, err := e.wal.AppendWithTx(txID, wal.OpCommit, nil); err != nil {
-			return 0, fmt.Errorf("wal commit: %w", err)
-		}
-	}
-
 	return affected, nil
 }
 
 func (e *PageStorageEngine) DeleteRows(dbName, tableName string, indices []int) (int, error) {
-	return e.mutateRows(dbName, tableName, indices, nil, true)
+	return e.autoWrite(func(s StorageEngine) (int, error) { return s.DeleteRows(dbName, tableName, indices) })
 }
 
-// TruncateTable removes all rows from a table without per-row WAL.
-// Unlike DeleteRows which marks each tuple as dead, this resets the heap file
-// entirely — much faster for large tables.
+func (b *writeBatch) DeleteRows(dbName, tableName string, indices []int) (int, error) {
+	if err := b.touch(dbName, tableName); err != nil {
+		return 0, err
+	}
+	e, txID := b.PageStorageEngine, b.xid
+
+	return e.mutateRows(txID, dbName, tableName, indices, nil, true)
+}
+
+// TruncateTable uses the same physical transaction as DELETE. Retaining
+// versions keeps snapshots valid and avoids discarding slots still in the WAL.
 func (e *PageStorageEngine) TruncateTable(dbName, tableName string) error {
-	e.mu.Lock()
-	t, err := e.getTableLocked(dbName, tableName, true)
-	if err != nil {
-		e.mu.Unlock()
-		return err
-	}
-	t.mu.Lock()
-	t.invalidatePosDirectory()
-	e.mu.Unlock()
-
-	// Write WAL entry for crash recovery
-	if e.wal != nil {
-		payload := wal.WALTruncateTablePayload{DB: dbName, Table: tableName}
-		if _, err := e.wal.Append(wal.OpTruncateTable, payload); err != nil {
-			t.mu.Unlock()
-			return fmt.Errorf("truncate: wal append: %w", err)
-		}
-	}
-
-	// Invalidate all cached pages for this table
-	e.bufPool.InvalidateTableForce(t.tableID)
-
-	// Close the current heap file
-	if err := t.heap.Close(); err != nil {
-		t.mu.Unlock()
-		return fmt.Errorf("truncate: close heap: %w", err)
-	}
-
-	// Remove all segment files and recreate a fresh heap
-	tableDir := e.tablePath(dbName, tableName)
-	entries, err := readDirFilenames(tableDir)
-	if err != nil {
-		t.mu.Unlock()
-		return fmt.Errorf("truncate: read dir: %w", err)
-	}
-	for _, name := range entries {
-		if strings.HasSuffix(name, ".heap") {
-			if err := removeFile(filepath.Join(tableDir, name)); err != nil {
-				t.mu.Unlock()
-				return fmt.Errorf("truncate: remove segment: %w", err)
-			}
-		}
-	}
-
-	// Create a fresh heap file (same path, same tableID)
-	hf, err := createFreshHeapFile(tableDir)
-	if err != nil {
-		t.mu.Unlock()
-		return fmt.Errorf("truncate: create heap: %w", err)
-	}
-	t.heap = hf
-
-	// Release t.mu before acquiring e.mu for catalog update to avoid deadlock.
-	// t.mu is no longer needed — heap is replaced and all page-level operations
-	// use pageLock, not t.mu.
-	t.mu.Unlock()
-
-	// Update catalog
-	key := dbName + "/" + tableName
-	txID := e.nextTxID()
-	t.rowCount.Store(0)
-	t.lastTxID.Store(txID)
-	e.mu.Lock()
-	e.catalog.CurrentTxID = txID
-	e.catalog.RowCounts[key] = 0
-	e.catalog.LastModified[key] = txID
-	e.catalog.TxTimes = append(e.catalog.TxTimes, pageTxStamp{
-		TxID:      txID,
-		Timestamp: time.Now(),
+	return AtomicWrite(e, 0, false, nil, func(store StorageEngine) error {
+		return store.TruncateTable(dbName, tableName)
 	})
-	if len(e.catalog.TxTimes) > maxTxTimesEntries {
-		e.catalog.TxTimes = e.catalog.TxTimes[len(e.catalog.TxTimes)-keepTxTimesEntries:]
-	}
-	if err := e.saveCatalogLocked(); err != nil {
-		e.mu.Unlock()
-		return fmt.Errorf("truncate: save catalog: %w", err)
-	}
-	e.mu.Unlock()
+}
 
-	return nil
+func (b *writeBatch) TruncateTable(dbName, tableName string) error {
+	_, err := b.DeleteRowsVM(dbName, tableName, nil, nil, nil)
+	return err
 }
 
 // readDirFilenames returns just the filenames in a directory.
@@ -1260,152 +902,26 @@ func removeFile(path string) error {
 	return os.Remove(path)
 }
 
-// createFreshHeapFile creates a new heap file with an empty segment 0.
-func createFreshHeapFile(dir string) (*heap.HeapFile, error) {
-	return heap.CreateHeapFile(dir)
-}
-
 // ── Reading ─────────────────────────────────────────────────────────────────
 
-// readRows returns rows visible as of a given txID (0 = current versions).
+// readRows returns rows visible at the given physical commit boundary.
 func (e *PageStorageEngine) readRows(dbName, tableName string, asOf uint64) ([]Row, error) {
-	t, err := e.getTableForRead(dbName, tableName)
-	if err != nil {
-		return nil, err
-	}
-	defer t.mu.RUnlock()
-
-	rows := []Row{}
-	err = e.scanTuples(t, func(_ page.PageID, _ *page.Page, _ uint16, createdTx, deletedTx uint64, row Row) (bool, error) {
-		txID := asOf
-		if txID == 0 {
-			if e.txMgr != nil {
-				// Use current Tx counter if not inside a transaction.
-				txID = e.txCounter.Load()
-			} else {
-				// Fallback if no txmgr
-				if deletedTx == 0 {
-					rows = append(rows, row)
-				}
-				return false, nil
-			}
-		}
-
-		var snapshot map[uint64]bool
-		isAborted := false
-		if e.txMgr != nil {
-			snapshot = e.txMgr.GetSnapshot(txID)
-			if deletedTx > 0 {
-				isAborted = e.txMgr.IsAborted(deletedTx)
-			}
-		}
-
-		xminCommitted := (createdTx & xminCommittedFlag) != 0
-		xmin := createdTx & TxIDMask
-		xmax := deletedTx & TxIDMask
-
-		// (xmin == txID || (xmin <= txID && xmin is committed && !Snapshot[xmin]))
-		xminVisible := (xmin == txID)
-		if !xminVisible && xmin <= txID && (xminCommitted || (e.txMgr != nil && e.txMgr.IsCommitted(xmin))) {
-			if snapshot == nil || !snapshot[xmin] {
-				xminVisible = true
-			}
-		}
-
-		// AND (xmax == 0 || xmax is aborted || xmax > txID || Snapshot[xmax])
-		if xminVisible {
-			xmaxVisible := (xmax == 0) || isAborted || (xmax > txID)
-			if !xmaxVisible && snapshot != nil && snapshot[xmax] {
-				xmaxVisible = true
-			}
-			if xmaxVisible {
-				rows = append(rows, row)
-			}
-		}
-		return false, nil
-	})
-	if err != nil {
-		return nil, err
-	}
-	return rows, nil
+	return e.readRowsVMLock(dbName, tableName, asOf, nil, 0, LockModeNone)
 }
 
 func (e *PageStorageEngine) readRowsVM(dbName, tableName string, asOf uint64, predicate func(rawTuple []byte) (bool, error)) ([]Row, error) {
-	if predicate == nil {
-		return e.readRows(dbName, tableName, asOf)
+	return e.readRowsVMLock(dbName, tableName, asOf, predicate, 0, LockModeNone)
+}
+
+// Storage XIDs are allocated in publication order and are independent of
+// the logical session transaction IDs in Manager.ActiveTxs.
+func (e *PageStorageEngine) visibleAt(createdTx, deletedTx, boundary uint64) bool {
+	xmin := createdTx & TxIDMask
+	xmax := deletedTx & TxIDMask
+	if xmin > boundary || (e.txMgr != nil && e.txMgr.IsAborted(xmin)) {
+		return false
 	}
-	t, err := e.getTableForRead(dbName, tableName)
-	if err != nil {
-		return nil, err
-	}
-	defer t.mu.RUnlock()
-
-	rows := []Row{}
-	err = e.scanTuplesRaw(t, func(pid page.PageID, _ *page.Page, slot uint16, createdTx, deletedTx uint64, rawTuple []byte) (bool, error) {
-		txID := asOf
-		if txID == 0 {
-			if e.txMgr != nil {
-				txID = e.txCounter.Load()
-			} else {
-				if deletedTx == 0 {
-					ok := true
-					var errPred error
-					if predicate != nil {
-						ok, errPred = predicate(rawTuple)
-					}
-					if errPred == nil && ok {
-						_, _, row, errRow := DecodeRow(rawTuple, t.schema)
-						if errRow == nil {
-							rows = append(rows, row)
-						}
-					}
-				}
-				return false, nil
-			}
-		}
-
-		ok, errPred := predicate(rawTuple)
-		if errPred != nil || !ok {
-			return false, nil
-		}
-
-		var snapshot map[uint64]bool
-		isAborted := false
-		if e.txMgr != nil {
-			snapshot = e.txMgr.GetSnapshot(txID)
-			if deletedTx > 0 {
-				isAborted = e.txMgr.IsAborted(deletedTx)
-			}
-		}
-
-		xmin := createdTx
-		xmax := deletedTx
-
-		xminVisible := (xmin == txID)
-		if !xminVisible && xmin <= txID && e.txMgr != nil && e.txMgr.IsCommitted(xmin) {
-			if snapshot == nil || !snapshot[xmin] {
-				xminVisible = true
-			}
-		}
-
-		if xminVisible {
-			xmaxVisible := (xmax == 0) || isAborted || (xmax > txID)
-			if !xmaxVisible && snapshot != nil && snapshot[xmax] {
-				xmaxVisible = true
-			}
-			if xmaxVisible {
-				_, _, row, errRow := DecodeRow(rawTuple, t.schema)
-				if errRow == nil {
-					rows = append(rows, row)
-				}
-			}
-		}
-		return false, nil
-	})
-	if err != nil {
-		return nil, err
-	}
-	return rows, nil
+	return xmax == 0 || xmax > boundary || (e.txMgr != nil && e.txMgr.IsAborted(xmax))
 }
 
 func (e *PageStorageEngine) SelectRows(dbName, tableName string) ([]Row, error) {
@@ -1422,88 +938,52 @@ func (e *PageStorageEngine) SelectForUpdateVM(dbName, tableName string, predicat
 	return e.readRowsVMLock(dbName, tableName, 0, predicate, txID, mode)
 }
 
-func (e *PageStorageEngine) readRowsVMLock(dbName, tableName string, asOf uint64, predicate func(rawTuple []byte) (bool, error), lockTxID uint64, mode LockMode) ([]Row, error) {
-	if predicate == nil {
-		return e.readRows(dbName, tableName, asOf)
+// SelectForUpdateAt locks the matching physical versions in a retained snapshot.
+func (e *PageStorageEngine) SelectForUpdateAt(dbName, tableName string, predicate func(rawTuple []byte) (bool, error), txID, boundary uint64, mode LockMode) ([]Row, error) {
+	if boundary == 0 {
+		return nil, nil
 	}
+	return e.readRowsVMLock(dbName, tableName, boundary, predicate, txID, mode)
+}
+
+func (e *PageStorageEngine) readRowsVMLock(dbName, tableName string, asOf uint64, predicate func(rawTuple []byte) (bool, error), lockTxID uint64, mode LockMode) ([]Row, error) {
+	return e.readRowsObserved(dbName, tableName, asOf, predicate, lockTxID, mode, nil)
+}
+
+func (e *PageStorageEngine) readRowsObserved(dbName, tableName string, asOf uint64, predicate func(rawTuple []byte) (bool, error), lockTxID uint64, mode LockMode, visits *readVisits) ([]Row, error) {
 	t, err := e.getTableForRead(dbName, tableName)
 	if err != nil {
 		return nil, err
 	}
 	defer t.mu.RUnlock()
 
+	boundary := asOf
+	if boundary == 0 {
+		boundary = e.txCounter.Load()
+	}
 	rows := []Row{}
 	err = e.scanTuplesRaw(t, func(pid page.PageID, _ *page.Page, slot uint16, createdTx, deletedTx uint64, rawTuple []byte) (bool, error) {
-		txID := asOf
-		if txID == 0 {
-			if e.txMgr != nil {
-				txID = e.txCounter.Load()
-			} else {
-				if deletedTx == 0 {
-					ok := true
-					var errPred error
-					if predicate != nil {
-						ok, errPred = predicate(rawTuple)
-					}
-					if errPred == nil && ok {
-						_, _, row, errRow := DecodeRow(rawTuple, t.schema)
-						if errRow == nil {
-
-							if mode != LockModeNone && e.rowLock != nil && lockTxID > 0 {
-								key := fmt.Sprintf("%s/%s/%d/%d", dbName, tableName, pid, slot)
-								e.rowLock.Acquire(key, lockTxID, mode)
-							}
-							rows = append(rows, row)
-
-						}
-					}
-				}
+		visits.slot()
+		if !e.visibleAt(createdTx, deletedTx, boundary) {
+			return false, nil
+		}
+		if predicate != nil {
+			match, err := predicate(rawTuple)
+			if err != nil || !match {
 				return false, nil
 			}
 		}
-
-		ok, errPred := predicate(rawTuple)
-		if errPred != nil || !ok {
-			return false, nil
+		_, _, row, err := DecodeRow(rawTuple, t.schema)
+		if err != nil {
+			return false, err
 		}
-
-		var snapshot map[uint64]bool
-		isAborted := false
-		if e.txMgr != nil {
-			snapshot = e.txMgr.GetSnapshot(txID)
-			if deletedTx > 0 {
-				isAborted = e.txMgr.IsAborted(deletedTx)
+		if mode != LockModeNone && e.rowLock != nil && lockTxID > 0 {
+			key := fmt.Sprintf("%s/%s/%d/%d", dbName, tableName, pid, slot)
+			if !e.rowLock.TryAcquire(key, lockTxID, mode) {
+				return false, fmt.Errorf("transaction conflict: row lock unavailable")
 			}
 		}
-
-		xmin := createdTx
-		xmax := deletedTx
-
-		xminVisible := (xmin == txID)
-		if !xminVisible && xmin <= txID && e.txMgr != nil && e.txMgr.IsCommitted(xmin) {
-			if snapshot == nil || !snapshot[xmin] {
-				xminVisible = true
-			}
-		}
-
-		if xminVisible {
-			xmaxVisible := (xmax == 0) || isAborted || (xmax > txID)
-			if !xmaxVisible && snapshot != nil && snapshot[xmax] {
-				xmaxVisible = true
-			}
-			if xmaxVisible {
-				_, _, row, errRow := DecodeRow(rawTuple, t.schema)
-				if errRow == nil {
-
-					if mode != LockModeNone && e.rowLock != nil && lockTxID > 0 {
-						key := fmt.Sprintf("%s/%s/%d/%d", dbName, tableName, pid, slot)
-						e.rowLock.Acquire(key, lockTxID, mode)
-					}
-					rows = append(rows, row)
-
-				}
-			}
-		}
+		rows = append(rows, row)
 		return false, nil
 	})
 	if err != nil {
@@ -1523,6 +1003,10 @@ func (e *PageStorageEngine) ReadCurrentRows(dbName, tableName string) ([]Row, er
 // ReadSampleRows reads up to limit rows from a table.
 // Uses a page-by-page scan with early termination when the limit is reached.
 func (e *PageStorageEngine) ReadSampleRows(dbName, tableName string, limit int) ([]Row, error) {
+	return e.readSampleObserved(dbName, tableName, limit, nil)
+}
+
+func (e *PageStorageEngine) readSampleObserved(dbName, tableName string, limit int, visits *readVisits) ([]Row, error) {
 	if limit <= 0 {
 		return nil, nil
 	}
@@ -1534,6 +1018,7 @@ func (e *PageStorageEngine) ReadSampleRows(dbName, tableName string, limit int) 
 
 	rows := make([]Row, 0, limit)
 	err = e.scanTuples(t, func(_ page.PageID, _ *page.Page, _ uint16, createdTx, deletedTx uint64, row Row) (bool, error) {
+		visits.slot()
 		xminCommitted := (createdTx & xminCommittedFlag) != 0
 		createdTx = createdTx & TxIDMask
 		deletedTx = deletedTx & TxIDMask
@@ -1559,6 +1044,10 @@ func (e *PageStorageEngine) ReadRowsAsOf(dbName, tableName string, txID uint64) 
 }
 
 func (e *PageStorageEngine) ReadRowsByPositions(dbName, tableName string, positions []int) ([]Row, error) {
+	return e.readPositionsObserved(dbName, tableName, positions, nil)
+}
+
+func (e *PageStorageEngine) readPositionsObserved(dbName, tableName string, positions []int, visits *readVisits) ([]Row, error) {
 	if len(positions) == 0 {
 		return nil, nil
 	}
@@ -1570,13 +1059,14 @@ func (e *PageStorageEngine) ReadRowsByPositions(dbName, tableName string, positi
 		return nil, err
 	}
 
-	if dir, errDir := e.ensurePosDirectory(t); errDir == nil && dir != nil {
+	if dir, errDir := e.ensurePosDirectoryObserved(t, visits); errDir == nil && dir != nil {
 		result := make([]Row, 0, len(positions))
 		for _, p := range positions {
 			if p >= 0 && p < len(dir) {
 				loc := dir[p]
 				pg, errPg := e.getPage(loc.PID, t.heap, dbName, tableName)
 				if errPg == nil {
+					visits.slot()
 					tuple := pg.GetTuple(loc.Slot)
 					if len(tuple) >= 16 {
 						deletedTx := binary.LittleEndian.Uint64(tuple[8:16])
@@ -1604,6 +1094,7 @@ func (e *PageStorageEngine) ReadRowsByPositions(dbName, tableName string, positi
 	rowIdx := 0
 
 	err = e.scanSlots(t, func(pid page.PageID, _ *page.Page, slot uint16, createdTx, deletedTx uint64, rawTuple []byte) (bool, error) {
+		visits.slot()
 		if deletedTx != 0 {
 			return false, nil
 		}
@@ -1718,142 +1209,102 @@ func (e *PageStorageEngine) AllRowHistory(dbName, tableName string) ([]Versioned
 	}
 	return history, nil
 }
-func (e *PageStorageEngine) UpdateRowsVM(dbName, tableName string, positions []int, matchFn func(rawTuple []byte) (bool, error), updateFn func(Row) (Row, error), validateFn func([]int, []Row) error) (int, error) {
-	txID := e.nextTxID()
 
-	t, err := e.getTableForWrite(dbName, tableName)
+type mutationTarget struct {
+	PageSlot
+	rowIdx int
+	row    Row
+}
+
+func (e *PageStorageEngine) copyMutationTuple(t *pageTable, dbName, tableName string, loc PageSlot) ([]byte, error) {
+	t.mu.RLock()
+	defer t.mu.RUnlock()
+	pg, err := e.getPage(loc.PID, t.heap, dbName, tableName)
+	if err != nil {
+		return nil, err
+	}
+	defer e.unpinPage(loc.PID, false)
+	raw := pg.GetTuple(loc.Slot)
+	if len(raw) < 16 || binary.LittleEndian.Uint64(raw[8:]) != 0 {
+		return nil, nil
+	}
+	return append([]byte(nil), raw...), nil
+}
+
+func (e *PageStorageEngine) collectMutationTargets(t *pageTable, dbName, tableName string, positions []int, matchFn func([]byte) (bool, error)) ([]mutationTarget, error) {
+	// The write batch keeps live row positions stable across predicate calls.
+	// Release the table lock and page pin before calling SQL, which may read
+	// this same table and must see its rows before the mutation.
+	t.mu.RLock()
+	dir, err := e.ensurePosDirectory(t)
+	schema := t.schema
+	t.mu.RUnlock()
+	if err != nil {
+		return nil, err
+	}
+	count := len(dir)
+	if positions != nil {
+		count = len(positions)
+	}
+	var targets []mutationTarget
+	for i := 0; i < count; i++ {
+		idx := i
+		if positions != nil {
+			idx = positions[i]
+			if idx < 0 || idx >= len(dir) {
+				continue
+			}
+		}
+		loc := dir[idx]
+		raw, err := e.copyMutationTuple(t, dbName, tableName, loc)
+		if err != nil {
+			return nil, err
+		}
+		if raw == nil {
+			continue
+		}
+		if matchFn != nil {
+			match, err := matchFn(raw)
+			if err != nil {
+				return nil, err
+			}
+			if !match {
+				continue
+			}
+		}
+		_, _, row, err := DecodeRow(raw, schema)
+		if err != nil {
+			return nil, err
+		}
+		targets = append(targets, mutationTarget{PageSlot: loc, rowIdx: idx, row: row})
+	}
+	return targets, nil
+}
+
+func (e *PageStorageEngine) UpdateRowsVM(dbName, tableName string, positions []int, matchFn func(rawTuple []byte) (bool, error), updateFn func(Row) (Row, error), validateFn func([]int, []Row) error) (int, error) {
+	return e.autoWrite(func(s StorageEngine) (int, error) {
+		return s.UpdateRowsVM(dbName, tableName, positions, matchFn, updateFn, validateFn)
+	})
+}
+
+func (b *writeBatch) UpdateRowsVM(dbName, tableName string, positions []int, matchFn func(rawTuple []byte) (bool, error), updateFn func(Row) (Row, error), validateFn func([]int, []Row) error) (int, error) {
+	if err := b.touch(dbName, tableName); err != nil {
+		return 0, err
+	}
+	e, txID := b.PageStorageEngine, b.xid
+
+	t := b.touched[dbName+"/"+tableName]
+	located, err := e.collectMutationTargets(t, dbName, tableName, positions, matchFn)
 	if err != nil {
 		return 0, err
 	}
-	mutateLockReleased := false
-	defer func() {
-		if !mutateLockReleased {
-			mutateLockReleased = true
-			t.mu.Unlock()
-		}
-	}()
-
-	dir, errDir := e.ensurePosDirectory(t)
-	if errDir != nil {
-		return 0, errDir
-	}
-
-	type locatedTuple struct {
-		pid    page.PageID
-		slot   uint16
-		rowIdx int
-		row    Row
-	}
-	var located []locatedTuple
-
-	var currentTxID uint64
-	if e.txMgr != nil {
-		currentTxID = e.txCounter.Load()
-	}
-
-	type iteratorItem struct {
-		idx int
-		loc PageSlot
-	}
-	var iterator []iteratorItem
-	if positions != nil {
-		iterator = make([]iteratorItem, 0, len(positions))
-		for _, p := range positions {
-			if p >= 0 && p < len(dir) {
-				iterator = append(iterator, iteratorItem{idx: p, loc: dir[p]})
-			}
-		}
-	} else {
-		iterator = make([]iteratorItem, 0, len(dir))
-		for i, s := range dir {
-			iterator = append(iterator, iteratorItem{idx: i, loc: s})
-		}
-	}
-	for _, item := range iterator {
-		idx := item.idx
-		loc := item.loc
-		pg, errPg := e.getPage(loc.PID, t.heap, dbName, tableName)
-		if errPg != nil {
-			return 0, errPg
-		}
-		rawTuple := pg.GetTuple(loc.Slot)
-		if len(rawTuple) >= 16 {
-			createdTx := binary.LittleEndian.Uint64(rawTuple[0:8]) & TxIDMask
-			deletedTx := binary.LittleEndian.Uint64(rawTuple[8:16])
-
-			// Apply MVCC
-			var snapshot map[uint64]bool
-			isAborted := false
-			if e.txMgr != nil {
-				snapshot = e.txMgr.GetSnapshot(currentTxID)
-				if deletedTx > 0 {
-					isAborted = e.txMgr.IsAborted(deletedTx)
-				}
-			}
-
-			xminVisible := (createdTx == currentTxID)
-			if !xminVisible && createdTx <= currentTxID && e.txMgr != nil && e.txMgr.IsCommitted(createdTx) {
-				if snapshot == nil || !snapshot[createdTx] {
-					xminVisible = true
-				}
-			}
-
-			if xminVisible {
-				xmaxVisible := (deletedTx == 0) || isAborted || (deletedTx > currentTxID)
-				if !xmaxVisible && snapshot != nil && snapshot[deletedTx] {
-					xmaxVisible = true
-				}
-				if xmaxVisible {
-					ok := true
-					var errPred error
-					if matchFn != nil {
-						ok, errPred = matchFn(rawTuple)
-					}
-					if errPred != nil {
-						e.unpinPage(loc.PID, false)
-						return 0, errPred
-					}
-					if ok {
-						_, _, row, errRow := DecodeRow(rawTuple, t.schema)
-						if errRow == nil {
-							located = append(located, locatedTuple{
-								pid:    loc.PID,
-								slot:   loc.Slot,
-								rowIdx: idx,
-								row:    row,
-							})
-						}
-					}
-				}
-			}
-		}
-		e.unpinPage(loc.PID, false)
-	}
-
 	if len(located) == 0 {
 		return 0, nil
 	}
 
-	if e.wal != nil {
-		for _, loc := range located {
-			payload := wal.WALPageDeletePayload{
-				DB:        dbName,
-				Table:     tableName,
-				SegmentNo: loc.pid.SegmentNo,
-				PageNo:    loc.pid.PageNo,
-				SlotNo:    loc.slot,
-				XMax:      txID,
-			}
-			if _, err := e.wal.AppendWithTx(txID, wal.OpPageDelete, payload); err != nil {
-				return 0, fmt.Errorf("wal delete: %w", err)
-			}
-		}
-	}
-
-	var newVersions [][]byte
-	var newRows []Row
-	var indices []int
-	affected := 0
+	newVersions := make([][]byte, 0, len(located))
+	newRows := make([]Row, 0, len(located))
+	indices := make([]int, 0, len(located))
 
 	for _, loc := range located {
 		nv, errUpd := updateFn(loc.row)
@@ -1869,252 +1320,27 @@ func (e *PageStorageEngine) UpdateRowsVM(dbName, tableName string, positions []i
 		indices = append(indices, loc.rowIdx)
 	}
 
-	for _, loc := range located {
-		pg, errPg := e.getPage(loc.pid, t.heap, dbName, tableName)
-		if errPg != nil {
-			return 0, errPg
-		}
-
-		tuple := pg.GetTuple(loc.slot)
-		binary.LittleEndian.PutUint64(tuple[8:16], txID)
-		e.bufPool.UnpinPageDirty(loc.pid, 0)
-	}
-
-	mutateLockReleased = true
-	t.mu.Unlock()
-
 	if validateFn != nil {
-		if errVal := validateFn(indices, newRows); errVal != nil {
-			t.mu.Lock()
-			// Revert the row deletions
-			for _, loc := range located {
-				if pg, errPg := e.getPage(loc.pid, t.heap, dbName, tableName); errPg == nil {
-					tuple := pg.GetTuple(loc.slot)
-					binary.LittleEndian.PutUint64(tuple[8:16], 0)
-					e.bufPool.UnpinPageDirty(loc.pid, 0)
-				}
-			}
-			t.mu.Unlock()
-			return 0, errVal
+		if err := validateFn(indices, newRows); err != nil {
+			return 0, err
 		}
 	}
 
 	t.mu.Lock()
-	mutateLockReleased = false
-
-	for range located {
-		affected++
-	}
-
-	newSlots := make([]PageSlot, len(located))
-	var hotIndices []int
-	var nonHotVersions [][]byte
-	var nonHotLocations []int
-
-	mgr := e.getOrCreateIndexManager(dbName, tableName)
-
-	for i, loc := range located {
-		nv := newRows[i]
-		encoded := newVersions[i]
-		idx := indices[i]
-
-		newSlot, ok := e.tryHOTInsert(dbName, tableName, t, PageSlot{PID: loc.pid, Slot: loc.slot}, loc.row, nv, encoded, txID, mgr)
-		if ok {
-			hotIndices = append(hotIndices, idx)
-			newSlots[i] = PageSlot{PID: loc.pid, Slot: newSlot}
-		} else {
-			nonHotVersions = append(nonHotVersions, encoded)
-			nonHotLocations = append(nonHotLocations, i)
-		}
-	}
-
-	if len(nonHotVersions) > 0 {
-		appSlots, errApp := e.appendTuplesLocked(t, nonHotVersions, txID)
-		if errApp != nil {
-			return 0, errApp
-		}
-		for k, slot := range appSlots {
-			origIdx := nonHotLocations[k]
-			newSlots[origIdx] = slot
-		}
-	}
-
-	t.posMu.Lock()
-	if t.posDirectoryValid && t.posDirectory != nil {
-		for i, idx := range indices {
-			if i < len(newSlots) && idx >= 0 && idx < len(t.posDirectory) {
-				t.posDirectory[idx] = newSlots[i]
-			}
-		}
-	}
-	t.posMu.Unlock()
-
-	hotMap := make(map[int]bool, len(hotIndices))
-	for _, h := range hotIndices {
-		hotMap[h] = true
-	}
-	var nonHotIndices []int
-	var nonHotRows []Row
-	for i, idx := range indices {
-		if !hotMap[idx] {
-			nonHotIndices = append(nonHotIndices, idx)
-			nonHotRows = append(nonHotRows, newRows[i])
-		}
-	}
-
-	if affected > 0 {
-		if len(nonHotIndices) > 0 {
-			e.updateIndexesOnDelete(dbName, tableName, nonHotIndices)
-			e.updateIndexesOnUpdate(dbName, tableName, nonHotIndices, nonHotRows)
-		}
-	}
-
-	mutateLockReleased = true
-	t.mu.Unlock()
-
-	key := dbName + "/" + tableName
-	t.lastTxID.Store(txID)
-
-	e.mu.Lock()
-	e.catalog.CurrentTxID = txID
-	e.catalog.LastModified[key] = txID
-	e.catalog.TxTimes = append(e.catalog.TxTimes, pageTxStamp{
-		TxID:      txID,
-		Timestamp: time.Now(),
-	})
-	if len(e.catalog.TxTimes) > maxTxTimesEntries {
-		e.catalog.TxTimes = e.catalog.TxTimes[len(e.catalog.TxTimes)-keepTxTimesEntries:]
-	}
-	e.markCatalogDirty()
-	e.mu.Unlock()
-
-	if e.wal != nil {
-		if _, err := e.wal.AppendWithTx(txID, wal.OpCommit, nil); err != nil {
-			return 0, fmt.Errorf("wal commit: %w", err)
-		}
-	}
-
-	return affected, nil
-}
-func (e *PageStorageEngine) DeleteRowsVM(dbName, tableName string, positions []int, predicate func(rawTuple []byte) (bool, error), preDelete func(indices []int, rows []Row) error) (int, error) {
-	txID := e.nextTxID()
-
-	t, err := e.getTableForWrite(dbName, tableName)
-	if err != nil {
-		return 0, err
-	}
 	mutateLockReleased := false
 	defer func() {
 		if !mutateLockReleased {
-			mutateLockReleased = true
 			t.mu.Unlock()
 		}
 	}()
-
-	dir, errDir := e.ensurePosDirectory(t)
-	if errDir != nil {
-		return 0, errDir
-	}
-
-	type locatedTuple struct {
-		pid    page.PageID
-		slot   uint16
-		rowIdx int
-		row    Row
-	}
-	var located []locatedTuple
-
-	var currentTxID uint64
-	if e.txMgr != nil {
-		currentTxID = e.txCounter.Load()
-	}
-
-	type iteratorItem struct {
-		idx int
-		loc PageSlot
-	}
-	var iterator []iteratorItem
-	if positions != nil {
-		iterator = make([]iteratorItem, 0, len(positions))
-		for _, p := range positions {
-			if p >= 0 && p < len(dir) {
-				iterator = append(iterator, iteratorItem{idx: p, loc: dir[p]})
-			}
-		}
-	} else {
-		iterator = make([]iteratorItem, 0, len(dir))
-		for i, s := range dir {
-			iterator = append(iterator, iteratorItem{idx: i, loc: s})
-		}
-	}
-	for _, item := range iterator {
-		idx := item.idx
-		loc := item.loc
-		pg, errPg := e.getPage(loc.PID, t.heap, dbName, tableName)
-		if errPg != nil {
-			return 0, errPg
-		}
-		rawTuple := pg.GetTuple(loc.Slot)
-		if len(rawTuple) >= 16 {
-			createdTx := binary.LittleEndian.Uint64(rawTuple[0:8]) & TxIDMask
-			deletedTx := binary.LittleEndian.Uint64(rawTuple[8:16])
-
-			var snapshot map[uint64]bool
-			isAborted := false
-			if e.txMgr != nil {
-				snapshot = e.txMgr.GetSnapshot(currentTxID)
-				if deletedTx > 0 {
-					isAborted = e.txMgr.IsAborted(deletedTx)
-				}
-			}
-
-			xminVisible := (createdTx == currentTxID)
-			if !xminVisible && createdTx <= currentTxID && e.txMgr != nil && e.txMgr.IsCommitted(createdTx) {
-				if snapshot == nil || !snapshot[createdTx] {
-					xminVisible = true
-				}
-			}
-
-			if xminVisible {
-				xmaxVisible := (deletedTx == 0) || isAborted || (deletedTx > currentTxID)
-				if !xmaxVisible && snapshot != nil && snapshot[deletedTx] {
-					xmaxVisible = true
-				}
-				if xmaxVisible {
-					ok, errPred := predicate(rawTuple)
-					if errPred != nil {
-						e.unpinPage(loc.PID, false)
-						return 0, errPred
-					}
-					if ok {
-						_, _, row, errRow := DecodeRow(rawTuple, t.schema)
-						if errRow == nil {
-							located = append(located, locatedTuple{
-								pid:    loc.PID,
-								slot:   loc.Slot,
-								rowIdx: idx,
-								row:    row,
-							})
-						}
-					}
-				}
-			}
-		}
-		e.unpinPage(loc.PID, false)
-	}
-
-	if len(located) == 0 {
-		return 0, nil
-	}
-
 	if e.wal != nil {
 		for _, loc := range located {
 			payload := wal.WALPageDeletePayload{
 				DB:        dbName,
 				Table:     tableName,
-				SegmentNo: loc.pid.SegmentNo,
-				PageNo:    loc.pid.PageNo,
-				SlotNo:    loc.slot,
+				SegmentNo: loc.PID.SegmentNo,
+				PageNo:    loc.PID.PageNo,
+				SlotNo:    loc.Slot,
 				XMax:      txID,
 			}
 			if _, err := e.wal.AppendWithTx(txID, wal.OpPageDelete, payload); err != nil {
@@ -2123,55 +1349,26 @@ func (e *PageStorageEngine) DeleteRowsVM(dbName, tableName string, positions []i
 		}
 	}
 
-	var indices []int
-	var rows []Row
-	affected := 0
-
 	for _, loc := range located {
-		indices = append(indices, loc.rowIdx)
-		rows = append(rows, loc.row)
-	}
-
-	if preDelete != nil {
-		if err := preDelete(indices, rows); err != nil {
-			return 0, err
-		}
-	}
-
-	for _, loc := range located {
-		pg, errPg := e.getPage(loc.pid, t.heap, dbName, tableName)
+		pg, errPg := e.getPage(loc.PID, t.heap, dbName, tableName)
 		if errPg != nil {
 			return 0, errPg
 		}
 
-		tuple := pg.GetTuple(loc.slot)
+		tuple := pg.GetTuple(loc.Slot)
 		binary.LittleEndian.PutUint64(tuple[8:16], txID)
-
-		affected++
-		e.bufPool.UnpinPageDirty(loc.pid, 0)
+		e.bufPool.UnpinPageDirty(loc.PID, 0)
 	}
 
-	t.posMu.Lock()
-	if t.posDirectoryValid && t.posDirectory != nil {
-		var newPos []PageSlot
-		toRemove := make(map[int]bool, len(indices))
-		for _, idx := range indices {
-			toRemove[idx] = true
+	if _, err := e.appendTuplesLocked(t, newVersions, txID); err != nil {
+		return 0, err
+	}
+	t.invalidatePosDirectory()
+	if len(e.getOrCreateIndexManager(dbName, tableName).All()) > 0 {
+		if err := e.rebuildPositions(t); err != nil {
+			return 0, err
 		}
-		for i, p := range t.posDirectory {
-			if !toRemove[i] {
-				newPos = append(newPos, p)
-			}
-		}
-		t.posDirectory = newPos
-		t.rowCount.Add(int64(-len(indices)))
 	}
-	t.posMu.Unlock()
-
-	if affected > 0 {
-		e.updateIndexesOnDelete(dbName, tableName, indices)
-	}
-
 	mutateLockReleased = true
 	t.mu.Unlock()
 
@@ -2191,93 +1388,102 @@ func (e *PageStorageEngine) DeleteRowsVM(dbName, tableName string, positions []i
 	e.markCatalogDirty()
 	e.mu.Unlock()
 
-	if e.wal != nil {
-		if _, err := e.wal.AppendWithTx(txID, wal.OpCommit, nil); err != nil {
-			return 0, fmt.Errorf("wal commit: %w", err)
-		}
-	}
-
-	return affected, nil
+	return len(located), nil
 }
 
-func (e *PageStorageEngine) tryHOTInsert(
-	dbName, tableName string,
-	t *pageTable,
-	loc PageSlot,
-	oldRow Row,
-	newRow Row,
-	encoded []byte,
-	txID uint64,
-	mgr *index.IndexManager,
-) (uint16, bool) {
-	changedCols := make(map[string]bool)
-	for colIdx, col := range t.schema.Columns {
-		if colIdx < len(oldRow) && colIdx < len(newRow) {
-			if !reflect.DeepEqual(oldRow[colIdx], newRow[colIdx]) {
-				changedCols[strings.ToLower(col.Name)] = true
-			}
+func (e *PageStorageEngine) DeleteRowsVM(dbName, tableName string, positions []int, predicate func(rawTuple []byte) (bool, error), preDelete func(indices []int, rows []Row) error) (int, error) {
+	return e.autoWrite(func(s StorageEngine) (int, error) {
+		return s.DeleteRowsVM(dbName, tableName, positions, predicate, preDelete)
+	})
+}
+
+func (b *writeBatch) DeleteRowsVM(dbName, tableName string, positions []int, predicate func(rawTuple []byte) (bool, error), preDelete func(indices []int, rows []Row) error) (int, error) {
+	if err := b.touch(dbName, tableName); err != nil {
+		return 0, err
+	}
+	e, txID := b.PageStorageEngine, b.xid
+
+	t := b.touched[dbName+"/"+tableName]
+	located, err := e.collectMutationTargets(t, dbName, tableName, positions, predicate)
+	if err != nil {
+		return 0, err
+	}
+	if len(located) == 0 {
+		return 0, nil
+	}
+
+	if preDelete != nil {
+		indices := make([]int, 0, len(located))
+		rows := make([]Row, 0, len(located))
+		for _, loc := range located {
+			indices = append(indices, loc.rowIdx)
+			rows = append(rows, loc.row)
+		}
+		if err := preDelete(indices, rows); err != nil {
+			return 0, err
 		}
 	}
 
-	isIndexedColumnUpdated := false
-	for _, idxObj := range mgr.All() {
-		if changedCols[strings.ToLower(idxObj.Column())] {
-			isIndexedColumnUpdated = true
-			break
+	t.mu.Lock()
+	mutateLockReleased := false
+	defer func() {
+		if !mutateLockReleased {
+			t.mu.Unlock()
 		}
-		for _, c := range idxObj.Columns() {
-			if changedCols[strings.ToLower(c)] {
-				isIndexedColumnUpdated = true
-				break
-			}
-		}
-	}
-
-	if isIndexedColumnUpdated {
-		return 0, false
-	}
-
-	e.pageLock.LockPage(loc.PID)
-	defer e.pageLock.UnlockPageWrite(loc.PID)
-
-	pg, errPg := e.getPage(loc.PID, t.heap, dbName, tableName)
-	if errPg != nil {
-		return 0, false
-	}
-
-	needed := uint16(len(encoded)) + page.ItemPointerSize
-	if pg.FreeSpace() < needed {
-		e.unpinPage(loc.PID, false)
-		return 0, false
-	}
-
-	SetHOTHeapTuple(encoded)
-
-	newSlot, errIns := pg.InsertTuple(encoded)
-	if errIns != nil {
-		e.unpinPage(loc.PID, false)
-		return 0, false
-	}
-
-	oldTuple := pg.GetTuple(loc.Slot)
-	if oldTuple != nil {
-		SetHOTUpdated(oldTuple, newSlot)
-	}
-
-	var lsn uint64
+	}()
 	if e.wal != nil {
-		payload := wal.WALPageInsertPayload{
-			DB:        dbName,
-			Table:     tableName,
-			SegmentNo: loc.PID.SegmentNo,
-			PageNo:    loc.PID.PageNo,
-			SlotNo:    newSlot,
-			XID:       txID,
-			TupleData: encoded,
+		for _, loc := range located {
+			payload := wal.WALPageDeletePayload{
+				DB:        dbName,
+				Table:     tableName,
+				SegmentNo: loc.PID.SegmentNo,
+				PageNo:    loc.PID.PageNo,
+				SlotNo:    loc.Slot,
+				XMax:      txID,
+			}
+			if _, err := e.wal.AppendWithTx(txID, wal.OpPageDelete, payload); err != nil {
+				return 0, fmt.Errorf("wal delete: %w", err)
+			}
 		}
-		lsn, _ = e.wal.AppendWithTx(txID, wal.OpPageInsert, payload)
 	}
 
-	e.bufPool.UnpinPageDirty(loc.PID, lsn)
-	return newSlot, true
+	for _, loc := range located {
+		pg, errPg := e.getPage(loc.PID, t.heap, dbName, tableName)
+		if errPg != nil {
+			return 0, errPg
+		}
+
+		tuple := pg.GetTuple(loc.Slot)
+		binary.LittleEndian.PutUint64(tuple[8:16], txID)
+
+		e.bufPool.UnpinPageDirty(loc.PID, 0)
+	}
+
+	t.invalidatePosDirectory()
+	t.rowCount.Add(-int64(len(located)))
+	if len(e.getOrCreateIndexManager(dbName, tableName).All()) > 0 {
+		if err := e.rebuildPositions(t); err != nil {
+			return 0, err
+		}
+	}
+	mutateLockReleased = true
+	t.mu.Unlock()
+
+	key := dbName + "/" + tableName
+	t.lastTxID.Store(txID)
+
+	e.mu.Lock()
+	e.catalog.CurrentTxID = txID
+	e.catalog.LastModified[key] = txID
+	e.catalog.TxTimes = append(e.catalog.TxTimes, pageTxStamp{
+		TxID:      txID,
+		Timestamp: time.Now(),
+	})
+	if len(e.catalog.TxTimes) > maxTxTimesEntries {
+		e.catalog.TxTimes = e.catalog.TxTimes[len(e.catalog.TxTimes)-keepTxTimesEntries:]
+	}
+	e.markCatalogDirty()
+	e.mu.Unlock()
+
+	return len(located), nil
 }

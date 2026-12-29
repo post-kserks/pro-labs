@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -16,6 +17,7 @@ import (
 	"vaultdb/internal/core/parser"
 	"vaultdb/internal/core/storage"
 	"vaultdb/internal/core/txmanager"
+	"vaultdb/internal/core/wal"
 )
 
 func newTestServerWithDB(t *testing.T, authMgr *auth.Manager) (*Server, storage.StorageEngine) {
@@ -2132,5 +2134,66 @@ func TestHandleHandshakeMethodNotAllowed(t *testing.T) {
 
 	if rec.Code != http.StatusMethodNotAllowed {
 		t.Errorf("GET status %d, want %d", rec.Code, http.StatusMethodNotAllowed)
+	}
+}
+
+func TestHTTPTransactionReleasesPoolLease(t *testing.T) {
+	dir := t.TempDir()
+	w, err := wal.Open(filepath.Join(dir, "db.wal"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := txmanager.NewManager()
+	store, err := storage.NewPageStorageEngine(dir, w, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	if err := store.CreateDatabase("testdb"); err != nil {
+		t.Fatal(err)
+	}
+	srv := New(Config{Storage: store, TxManager: m, WAL: w, Auth: mustAuth(t, false, nil), SessionPoolMaxOpen: 1})
+	defer srv.sessionPool.Close()
+	defer srv.sessions.stop()
+	handler := srv.apiMux()
+	call := func(sql, id string) string {
+		t.Helper()
+		body := fmt.Sprintf(`{"database":"testdb","query":%q,"session_id":%q}`, sql, id)
+		rec := httptest.NewRecorder()
+		req := httptest.NewRequest(http.MethodPost, "/api/query", strings.NewReader(body))
+		req.Header.Set("Content-Type", "application/json")
+		handler.ServeHTTP(rec, req)
+		if rec.Code != 200 {
+			t.Fatalf("%s: %s", sql, rec.Body.String())
+		}
+		var result struct {
+			ID string `json:"session_id"`
+		}
+		if err := json.Unmarshal(rec.Body.Bytes(), &result); err != nil {
+			t.Fatal(err)
+		}
+		return result.ID
+	}
+	call("CREATE TABLE items (id INT PRIMARY KEY, name TEXT, value FLOAT)", "")
+	call("INSERT INTO items VALUES (1,'one',1.0)", "")
+	if n := w.UnsyncedRecords(); n != 0 {
+		t.Fatalf("HTTP autocommit acknowledged %d pending records", n)
+	}
+	for _, end := range []string{"ROLLBACK", "COMMIT"} {
+		id := call("BEGIN", "")
+		if id == "" {
+			t.Fatal("missing session id")
+		}
+		call("INSERT INTO items VALUES (10,'pear',2.5)", id)
+		call(end, id)
+		if n := w.UnsyncedRecords(); n != 0 {
+			t.Fatalf("HTTP %s acknowledged %d pending records", end, n)
+		}
+		if n := srv.sessionPool.Stats().Active; n != 0 {
+			t.Fatalf("%s: %d active leases", end, n)
+		}
+		if n := len(srv.txm.ActiveTxs); n != 0 {
+			t.Fatalf("%s: %d active transactions", end, n)
+		}
 	}
 }

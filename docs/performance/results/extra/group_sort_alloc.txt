@@ -1,0 +1,35 @@
+File: audit
+Type: alloc_space
+Time: 2026-12-29 13:59:28 MSK
+Showing nodes accounting for 713.74MB, 99.38% of 718.23MB total
+Dropped 17 nodes (cum <= 3.59MB)
+      flat  flat%   sum%        cum   cum%
+  347.69MB 48.41% 48.41%   515.20MB 71.73%  vaultdb/internal/core/storage.(*PageStorageEngine).readRowsVMLock.func1
+  144.50MB 20.12% 68.53%   144.50MB 20.12%  vaultdb/internal/core/storage.init.0.func1
+   86.59MB 12.06% 80.58%    86.59MB 12.06%  vaultdb/internal/core/executor/commands/sel.(*SelectCommand).applyOrderBy
+   81.89MB 11.40% 91.99%    81.89MB 11.40%  vaultdb/internal/core/executor/commands/sel.(*SelectCommand).executeWithGrouping
+   30.07MB  4.19% 96.17%   368.78MB 51.35%  vaultdb/internal/core/executor/commands/sel.(*SelectCommand).executeSimpleSelect
+      23MB  3.20% 99.38%       23MB  3.20%  vaultdb/internal/core/storage.decodeColumnValue
+         0     0% 99.38%   144.50MB 20.12%  sync.(*Pool).Get
+         0     0% 99.38%   716.85MB 99.81%  testing.tRunner
+         0     0% 99.38%   714.24MB 99.44%  vaultdb/internal/core/executor.(*Executor).Run
+         0     0% 99.38%   714.24MB 99.44%  vaultdb/internal/core/executor.(*Session).Execute
+         0     0% 99.38%   714.24MB 99.44%  vaultdb/internal/core/executor.executeStatement
+         0     0% 99.38%   714.24MB 99.44%  vaultdb/internal/core/executor/commands/sel.(*SelectCommand).Execute
+         0     0% 99.38%   345.46MB 48.10%  vaultdb/internal/core/executor/commands/sel.(*SelectCommand).fastPathSelect
+         0     0% 99.38%   256.82MB 35.76%  vaultdb/internal/core/executor/commands/sel.(*SelectCommand).resolveRows
+         0     0% 99.38%   256.82MB 35.76%  vaultdb/internal/core/executor/types.(*ExecutionContext).ReadBaseRows
+         0     0% 99.38%   256.82MB 35.76%  vaultdb/internal/core/executor/types.(*ExecutionContext).ReadVisibleRows
+         0     0% 99.38%   515.70MB 71.80%  vaultdb/internal/core/storage.(*PageStorageEngine).ReadCurrentRows
+         0     0% 99.38%   515.70MB 71.80%  vaultdb/internal/core/storage.(*PageStorageEngine).readRows (inline)
+         0     0% 99.38%   515.70MB 71.80%  vaultdb/internal/core/storage.(*PageStorageEngine).readRowsVMLock
+         0     0% 99.38%   515.70MB 71.80%  vaultdb/internal/core/storage.(*PageStorageEngine).scanTuplesRaw
+         0     0% 99.38%   144.50MB 20.12%  vaultdb/internal/core/storage.AllocRow
+         0     0% 99.38%   167.50MB 23.32%  vaultdb/internal/core/storage.DecodeRow
+         0     0% 99.38%   716.85MB 99.81%  vaultdb/internal/core/storage_test.(*rig).profiles
+         0     0% 99.38%   716.85MB 99.81%  vaultdb/internal/core/storage_test.(*rig).profiles.func2
+         0     0% 99.38%   714.24MB 99.44%  vaultdb/internal/core/storage_test.(*rig).profiles.func4
+         0     0% 99.38%   345.46MB 48.10%  vaultdb/internal/core/storage_test.(*rig).profiles.func4.(*rig).read.1 (inline)
+         0     0% 99.38%   368.78MB 51.35%  vaultdb/internal/core/storage_test.(*rig).profiles.func4.(*rig).read.2 (inline)
+         0     0% 99.38%   714.24MB 99.44%  vaultdb/internal/core/storage_test.(*rig).query
+         0     0% 99.38%   716.85MB 99.81%  vaultdb/internal/core/storage_test.TestPerformanceAudit

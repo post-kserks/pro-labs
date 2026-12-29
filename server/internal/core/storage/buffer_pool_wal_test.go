@@ -128,3 +128,25 @@ func TestBufferPool_EvictSkipsDirtyPagesWhenWALFlushFails(t *testing.T) {
 		t.Fatal("dirty page must remain cached when it cannot be written")
 	}
 }
+
+func TestCachePageReportsFailedEviction(t *testing.T) {
+	hf, err := heap.CreateHeapFile(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer hf.Close()
+	bp := NewBufferPool(1)
+	bp.SetWAL(brokenWAL(t))
+	old, before := dirtyPage(t, bp, hf)
+	pid, pg, err := hf.AllocatePage(page.PageTypeHeap)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = bp.CachePage(pid, pg, hf); err == nil {
+		t.Fatal("cache reported success after failed WAL flush")
+	}
+	if _, ok := bp.cache[pid]; ok {
+		t.Fatal("uncacheable page was published")
+	}
+	assertPageUnchanged(t, hf, old, before)
+}

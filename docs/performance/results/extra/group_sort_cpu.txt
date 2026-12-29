@@ -1,0 +1,37 @@
+File: audit
+Type: cpu
+Time: 2026-12-29 13:59:28 MSK
+Duration: 1.11s, Total samples = 1.02s (92.08%)
+Showing nodes accounting for 1.02s, 100% of 1.02s total
+Showing top 30 nodes out of 116
+      flat  flat%   sum%        cum   cum%
+     0.22s 21.57% 21.57%      0.28s 27.45%  runtime.typedmemmove
+     0.20s 19.61% 41.18%      0.20s 19.61%  runtime.pthread_cond_signal
+     0.07s  6.86% 48.04%      0.07s  6.86%  runtime.pthread_cond_wait
+     0.07s  6.86% 54.90%      0.07s  6.86%  runtime.usleep
+     0.06s  5.88% 60.78%      0.40s 39.22%  internal/reflectlite.Swapper.func9
+     0.06s  5.88% 66.67%      0.34s 33.33%  internal/reflectlite.typedmemmove
+     0.06s  5.88% 72.55%      0.06s  5.88%  runtime.memmove
+     0.04s  3.92% 76.47%      0.04s  3.92%  runtime.madvise
+     0.03s  2.94% 79.41%      0.06s  5.88%  vaultdb/internal/core/executor/commands/sel.(*SelectCommand).applyOrderBy.func1
+     0.03s  2.94% 82.35%      0.03s  2.94%  vaultdb/internal/core/executor/eval.CompareOrdering
+     0.02s  1.96% 84.31%      0.02s  1.96%  runtime.pthread_kill
+     0.02s  1.96% 86.27%      0.39s 38.24%  sort.rotate_func
+     0.02s  1.96% 88.24%      0.37s 36.27%  sort.swapRange_func (inline)
+     0.02s  1.96% 90.20%      0.45s 44.12%  sort.symMerge_func
+     0.01s  0.98% 91.18%      0.01s  0.98%  internal/strconv.FormatInt
+     0.01s  0.98% 92.16%      0.01s  0.98%  runtime.casgstatus
+     0.01s  0.98% 93.14%      0.01s  0.98%  runtime.mallocgcSmallScanNoHeader
+     0.01s  0.98% 94.12%      0.01s  0.98%  runtime.mallocgcTiny
+     0.01s  0.98% 95.10%      0.02s  1.96%  runtime.mapaccess2_faststr
+     0.01s  0.98% 96.08%      0.01s  0.98%  runtime.memequal
+     0.01s  0.98% 97.06%      0.01s  0.98%  runtime.scanblock
+     0.01s  0.98% 98.04%      0.01s  0.98%  runtime.tryDeferToSpanScan
+     0.01s  0.98% 99.02%      0.01s  0.98%  strings.EqualFold
+     0.01s  0.98%   100%      0.02s  1.96%  vaultdb/internal/core/executor/eval.ResolveColumn
+         0     0%   100%      0.01s  0.98%  internal/runtime/maps.(*Map).getWithoutKeySmallFastStr
+         0     0%   100%      0.28s 27.45%  reflect.typedmemmove (inline)
+         0     0%   100%      0.02s  1.96%  runtime.(*gcControllerState).enlistWorker
+         0     0%   100%      0.04s  3.92%  runtime.(*mheap).alloc.func1
+         0     0%   100%      0.04s  3.92%  runtime.(*mheap).allocSpan
+         0     0%   100%      0.01s  0.98%  runtime.convT64

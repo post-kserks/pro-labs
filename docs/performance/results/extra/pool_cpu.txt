@@ -1,0 +1,32 @@
+File: pool
+Type: cpu
+Time: 2026-12-29 13:59:34 MSK
+Duration: 1.21s, Total samples = 900ms (74.24%)
+Showing nodes accounting for 900ms, 100% of 900ms total
+Showing top 25 nodes out of 32
+      flat  flat%   sum%        cum   cum%
+     160ms 17.78% 17.78%      160ms 17.78%  runtime.lock2
+     150ms 16.67% 34.44%      230ms 25.56%  runtime.unlock2
+      90ms 10.00% 44.44%      130ms 14.44%  runtime.typedmemmove
+      70ms  7.78% 52.22%       70ms  7.78%  runtime.mutexSampleContention (inline)
+      60ms  6.67% 58.89%      460ms 51.11%  runtime.selectnbrecv
+      50ms  5.56% 64.44%      340ms 37.78%  runtime.chansend
+      40ms  4.44% 68.89%      400ms 44.44%  runtime.chanrecv
+      40ms  4.44% 73.33%       40ms  4.44%  runtime.memmove
+      40ms  4.44% 77.78%       50ms  5.56%  runtime.typedmemclr
+      40ms  4.44% 82.22%       40ms  4.44%  time.Time.Sub
+      30ms  3.33% 85.56%       30ms  3.33%  runtime.(*waitq).dequeue (inline)
+      30ms  3.33% 88.89%       30ms  3.33%  runtime.empty
+      30ms  3.33% 92.22%       30ms  3.33%  runtime.pthread_cond_signal
+      10ms  1.11% 93.33%       10ms  1.11%  runtime.(*mLockProfile).store (inline)
+      10ms  1.11% 94.44%       10ms  1.11%  runtime.full (inline)
+      10ms  1.11% 95.56%      170ms 18.89%  runtime.lockWithRank (inline)
+      10ms  1.11% 96.67%       10ms  1.11%  runtime.memclrNoHeapPointers
+      10ms  1.11% 97.78%       50ms  5.56%  runtime.notewakeup
+      10ms  1.11% 98.89%       10ms  1.11%  runtime.pthread_mutex_lock
+      10ms  1.11%   100%      850ms 94.44%  vaultdb/internal/pool.(*SessionPool).cleanIdleSessions
+         0     0%   100%       50ms  5.56%  runtime.gopreempt_m (inline)
+         0     0%   100%       50ms  5.56%  runtime.goschedImpl
+         0     0%   100%      170ms 18.89%  runtime.lock (inline)
+         0     0%   100%       50ms  5.56%  runtime.morestack
+         0     0%   100%       50ms  5.56%  runtime.newstack

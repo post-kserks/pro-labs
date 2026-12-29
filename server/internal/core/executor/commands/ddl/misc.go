@@ -173,7 +173,7 @@ func (c *MigrationCommand) Execute(ctx *types.ExecutionContext) (*types.Result, 
 		if err != nil {
 			return nil, fmt.Errorf("failed to parse migration SQL: %w", err)
 		}
-		if _, err := ctx.Session.Execute(innerStmt); err != nil {
+		if _, err := ctx.RunSubquery.RunSubquery(ctx, innerStmt); err != nil {
 			return nil, fmt.Errorf("failed to apply migration: %w", err)
 		}
 
@@ -252,8 +252,8 @@ func (c *CreatePolicyCommand) Execute(ctx *types.ExecutionContext) (*types.Resul
 		return nil, err
 	}
 
-	usingSQL := ""
-	if c.stmt.Using != nil {
+	usingSQL := c.stmt.UsingSQL
+	if usingSQL == "" && c.stmt.Using != nil {
 		usingSQL = types.ExprToSQL(c.stmt.Using)
 	}
 	policy := storage.RLSPolicy{

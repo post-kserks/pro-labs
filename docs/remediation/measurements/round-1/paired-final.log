@@ -1,0 +1,60 @@
+2026/12/29 19:07:44 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/29 19:07:44 INFO WAL recovery: complete replayed=0 rolled_back=0
+SEED n=10000 ms=701.03 writes=10002 bytes=1080306 syncs=157
+goos: darwin
+goarch: arm64
+pkg: vaultdb/internal/core/storage
+cpu: Apple M4
+BenchmarkAudit/scan-4         	     320	    986608 ns/op	 1944890 B/op	   39812 allocs/op
+BenchmarkAudit/index-4        	  214650	      1641 ns/op	    2473 B/op	      44 allocs/op
+BenchmarkAudit/miss-4         	  262182	      1370 ns/op	    2320 B/op	      34 allocs/op
+BenchmarkAudit/observed-4     	  218827	      1743 ns/op	         0 samples/op	         1.000 slots/op	    2472 B/op	      44 allocs/op
+PASS
+2026/12/29 19:07:50 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/29 19:07:50 INFO WAL recovery: complete replayed=0 rolled_back=0
+SEED n=10000 ms=754.06 writes=10002 bytes=1080307 syncs=157
+goos: darwin
+goarch: arm64
+pkg: vaultdb/internal/core/storage
+cpu: Apple M4
+BenchmarkAudit/scan-4         	     297	   1017990 ns/op	 1944908 B/op	   39812 allocs/op
+BenchmarkAudit/index-4        	  216123	      1632 ns/op	    2473 B/op	      44 allocs/op
+BenchmarkAudit/miss-4         	  272187	      1361 ns/op	    2320 B/op	      34 allocs/op
+BenchmarkAudit/observed-4     	  207452	      1686 ns/op	         0 samples/op	         1.000 slots/op	    2472 B/op	      44 allocs/op
+PASS
+2026/12/29 19:07:56 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/29 19:07:56 INFO WAL recovery: complete replayed=0 rolled_back=0
+SEED n=10000 ms=639.00 writes=10002 bytes=1080307 syncs=157
+goos: darwin
+goarch: arm64
+pkg: vaultdb/internal/core/storage
+cpu: Apple M4
+BenchmarkAudit/scan-4         	     360	    964146 ns/op	 1944857 B/op	   39812 allocs/op
+BenchmarkAudit/index-4        	  208608	      1697 ns/op	    2473 B/op	      44 allocs/op
+BenchmarkAudit/miss-4         	  261187	      1363 ns/op	    2320 B/op	      34 allocs/op
+BenchmarkAudit/observed-4     	  215308	      1724 ns/op	         0 samples/op	         1.000 slots/op	    2472 B/op	      44 allocs/op
+PASS
+2026/12/29 19:08:02 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/29 19:08:02 INFO WAL recovery: complete replayed=0 rolled_back=0
+SEED n=10000 ms=633.03 writes=10002 bytes=1080306 syncs=157
+goos: darwin
+goarch: arm64
+pkg: vaultdb/internal/core/storage
+cpu: Apple M4
+BenchmarkAudit/scan-4         	     320	    995592 ns/op	 1944818 B/op	   39812 allocs/op
+BenchmarkAudit/index-4        	  199548	      1970 ns/op	    2473 B/op	      44 allocs/op
+BenchmarkAudit/miss-4         	  272313	      1363 ns/op	    2320 B/op	      34 allocs/op
+BenchmarkAudit/observed-4     	  215169	      1736 ns/op	         0 samples/op	         1.000 slots/op	    2472 B/op	      44 allocs/op
+PASS
+2026/12/29 19:08:07 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/29 19:08:07 INFO WAL recovery: complete replayed=0 rolled_back=0
+SEED n=10000 ms=803.97 writes=10002 bytes=1080307 syncs=157
+goos: darwin
+goarch: arm64
+pkg: vaultdb/internal/core/storage
+cpu: Apple M4
+BenchmarkAudit/scan-4         	     295	   1021300 ns/op	 1944932 B/op	   39812 allocs/op
+BenchmarkAudit/index-4        	  185569	      1665 ns/op	    2473 B/op	      44 allocs/op
+BenchmarkAudit/miss-4         	  270884	      1387 ns/op	    2320 B/op	      34 allocs/op
+BenchmarkAudit/observed-4     	  211521	      1662 ns/op	         0 samples/op	         1.000 slots/op	    2472 B/op	      44 allocs/op
+PASS

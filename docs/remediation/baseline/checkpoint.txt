@@ -1,0 +1,33 @@
+=== RUN   TestReviewCheckpoint
+2026/12/21 23:03:57 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/21 23:03:57 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/21 23:03:57 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/21 23:03:57 INFO recalculateCatalog tuple table=demo/items slot=0 created=4 committed=true
+2026/12/21 23:03:57 INFO recalculateCatalog tuple table=system/vaultdb_audit_log slot=0 created=1 committed=true
+2026/12/21 23:03:57 INFO recalculateCatalog tuple table=system/vaultdb_audit_log slot=1 created=2 committed=true
+2026/12/21 23:03:57 INFO WAL recovery: complete replayed=0 rolled_back=0
+    review_test.go:204: expected both committed rows, recovered: [[1 10]]
+--- FAIL: TestReviewCheckpoint (0.08s)
+=== RUN   TestReviewCheckpoint
+2026/12/21 23:03:57 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/21 23:03:57 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/21 23:03:57 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/21 23:03:57 INFO recalculateCatalog tuple table=demo/items slot=0 created=4 committed=true
+2026/12/21 23:03:57 INFO recalculateCatalog tuple table=system/vaultdb_audit_log slot=0 created=1 committed=true
+2026/12/21 23:03:57 INFO recalculateCatalog tuple table=system/vaultdb_audit_log slot=1 created=2 committed=true
+2026/12/21 23:03:57 INFO WAL recovery: complete replayed=0 rolled_back=0
+    review_test.go:204: expected both committed rows, recovered: [[1 10]]
+--- FAIL: TestReviewCheckpoint (0.07s)
+=== RUN   TestReviewCheckpoint
+2026/12/21 23:03:57 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/21 23:03:57 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/21 23:03:57 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/21 23:03:57 INFO recalculateCatalog tuple table=demo/items slot=0 created=4 committed=true
+2026/12/21 23:03:57 INFO recalculateCatalog tuple table=system/vaultdb_audit_log slot=0 created=1 committed=true
+2026/12/21 23:03:57 INFO recalculateCatalog tuple table=system/vaultdb_audit_log slot=1 created=2 committed=true
+2026/12/21 23:03:57 INFO WAL recovery: complete replayed=0 rolled_back=0
+    review_test.go:204: expected both committed rows, recovered: [[1 10]]
+--- FAIL: TestReviewCheckpoint (0.08s)
+FAIL
+FAIL	vaultdb	0.475s
+FAIL

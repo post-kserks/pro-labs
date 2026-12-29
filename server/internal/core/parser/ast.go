@@ -57,6 +57,7 @@ type DescribeTableStatement struct {
 }
 
 type ColumnDef struct {
+	Reference     *AlterAddConstraint
 	Name          string
 	DataType      string // INT, FLOAT, BOOL, TEXT, VARCHAR, ENUM:val1,val2,...
 	VarcharLen    int
@@ -72,6 +73,7 @@ type ColumnDef struct {
 }
 
 type CreateTableStatement struct {
+	Constraints     []AlterAddConstraint
 	TableName       string
 	Columns         []ColumnDef
 	InferSchema     bool
@@ -404,7 +406,17 @@ type CallProcedureStatement struct {
 }
 
 // Transaction statements
-type BeginStatement struct{}
+type IsolationLevel string
+
+const (
+	IsolationReadCommitted  IsolationLevel = "READ COMMITTED"
+	IsolationRepeatableRead IsolationLevel = "REPEATABLE READ"
+	IsolationSerializable   IsolationLevel = "SERIALIZABLE"
+)
+
+type BeginStatement struct {
+	Isolation IsolationLevel
+}
 type CommitStatement struct{}
 type RollbackStatement struct{}
 
@@ -440,6 +452,7 @@ type CreatePolicyStatement struct {
 	TableName string
 	ToUser    string
 	Using     Expression
+	UsingSQL  string
 }
 
 type EnableRlsStatement struct {

@@ -329,6 +329,12 @@ func FormatStatement(stmt Statement) string {
 	if sel, ok := stmt.(*SelectStatement); ok {
 		return FormatSelectStatement(sel)
 	}
+	if begin, ok := stmt.(*BeginStatement); ok {
+		if begin.Isolation != "" {
+			return "BEGIN ISOLATION LEVEL " + string(begin.Isolation)
+		}
+		return "BEGIN"
+	}
 	return fmt.Sprintf("%v", stmt)
 }
 
@@ -362,7 +368,7 @@ func parse(sql string) (Statement, error) {
 		}
 	}
 
-	p := &sqlParser{tokens: tokens}
+	p := &sqlParser{tokens: tokens, source: sql}
 	stmt, err := p.parseStatement()
 	if err != nil {
 		return nil, err
@@ -387,6 +393,7 @@ const defaultMaxParserDepth = 32
 
 type sqlParser struct {
 	tokens   []lexer.Token
+	source   string
 	pos      int
 	depth    int
 	maxDepth int

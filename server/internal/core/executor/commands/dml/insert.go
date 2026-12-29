@@ -27,13 +27,6 @@ func init() {
 }
 
 func (c *InsertCommand) Execute(ctx *types.ExecutionContext) (*types.Result, error) {
-	// Fast path: single row, no conflicts, no returning, no tx active
-	if len(c.stmt.Rows) == 1 && c.stmt.OnConflict == nil && c.stmt.Returning == nil &&
-		c.stmt.SelectQuery == nil && !c.stmt.OrReplace &&
-		ctx.Session.GetActiveTx() == nil {
-		return c.fastPathInsert(ctx)
-	}
-
 	dbName, _ := types.RequireCurrentDB(ctx)
 	if dbName != "" {
 		if err := enforceRLSPolicies(ctx, dbName, c.stmt.TableName); err != nil {
@@ -41,7 +34,16 @@ func (c *InsertCommand) Execute(ctx *types.ExecutionContext) (*types.Result, err
 		}
 	}
 	activeTx := ctx.Session.GetActiveTx()
-	if activeTx != nil && activeTx.State == txmanager.TxActive {
+	if !ctx.InCommitApply && activeTx != nil && activeTx.State == txmanager.TxActive {
+		if c.stmt.OnConflict != nil || c.stmt.OrReplace {
+			schema, err := ctx.Storage.GetTableSchema(dbName, c.stmt.TableName)
+			if err != nil {
+				return nil, err
+			}
+			if schema.PartitionBy != nil {
+				return nil, fmt.Errorf("transactional UPSERT on a partitioned table is unsupported")
+			}
+		}
 		frozen, err := types.FreezeInsert(c.stmt, ctx)
 		if err != nil {
 			return nil, err
@@ -60,100 +62,42 @@ func (c *InsertCommand) Execute(ctx *types.ExecutionContext) (*types.Result, err
 	return c.ExecuteImmediate(ctx)
 }
 
-// fastPathInsert handles single-row inserts without table lock overhead.
-func (c *InsertCommand) fastPathInsert(ctx *types.ExecutionContext) (*types.Result, error) {
+// PrepareSchema applies schema-free column inference before entering the
+// atomic row-write scope. The SQL publication lock covers both steps.
+func (c *InsertCommand) PrepareSchema(ctx *types.ExecutionContext) (bool, error) {
+	if len(c.stmt.Rows) == 0 {
+		return false, nil
+	}
 	dbName, err := types.RequireCurrentDB(ctx)
 	if err != nil {
-		return nil, err
+		return false, err
 	}
-
-	if err := enforceRLSPolicies(ctx, dbName, c.stmt.TableName); err != nil {
-		return nil, err
-	}
-
 	schema, err := ctx.Storage.GetTableSchema(dbName, c.stmt.TableName)
 	if err != nil {
-		return nil, err
+		return false, err
+	}
+	if len(schema.Columns) != 0 {
+		return false, nil
 	}
 
-	// Handle INFER SCHEMA
-	if len(schema.Columns) == 0 && len(c.stmt.Rows) > 0 {
-		inferredCols := make([]storage.ColumnSchema, 0, len(c.stmt.Rows[0]))
-		for i, expr := range c.stmt.Rows[0] {
-			val, _ := types.EvalOperand(expr, nil, nil, ctx)
-			colType := types.InferType(val)
-			name := fmt.Sprintf("col%d", i)
-			if len(c.stmt.Columns) > i {
-				name = c.stmt.Columns[i]
-			}
-			inferredCols = append(inferredCols, storage.ColumnSchema{Name: name, Type: colType})
-		}
-		for _, col := range inferredCols {
-			if err := ctx.Storage.AlterTableAddColumn(dbName, c.stmt.TableName, col, nil); err != nil {
-				return nil, fmt.Errorf("infer schema failed: %w", err)
-			}
-		}
-		schema, err = ctx.Storage.GetTableSchema(dbName, c.stmt.TableName)
+	inferred := make([]storage.ColumnSchema, len(c.stmt.Rows[0]))
+	for i, expr := range c.stmt.Rows[0] {
+		val, err := types.EvalOperand(expr, nil, nil, ctx)
 		if err != nil {
-			return nil, err
+			return false, err
+		}
+		name := fmt.Sprintf("col%d", i)
+		if len(c.stmt.Columns) > i {
+			name = c.stmt.Columns[i]
+		}
+		inferred[i] = storage.ColumnSchema{Name: name, Type: types.InferType(val)}
+	}
+	for i, col := range inferred {
+		if err := ctx.Storage.AlterTableAddColumn(dbName, c.stmt.TableName, col, nil); err != nil {
+			return i > 0, fmt.Errorf("infer schema failed: %w", err)
 		}
 	}
-
-	rowsToInsert, err := c.BuildRows(schema, ctx)
-	if err != nil {
-		return nil, err
-	}
-
-	if err := types.FillAutoIncrementColumns(ctx, dbName, c.stmt.TableName, schema, rowsToInsert); err != nil {
-		return nil, err
-	}
-
-	if err := types.EnforceForeignKeysOnInsert(ctx, dbName, c.stmt.TableName, rowsToInsert); err != nil {
-		return nil, err
-	}
-
-	// Validate NOT NULL and ENUM constraints
-	for j, col := range schema.Columns {
-		if col.NotNull && j < len(rowsToInsert[0]) && rowsToInsert[0][j] == nil {
-			return nil, fmt.Errorf("NOT NULL constraint failed for column '%s'", col.Name)
-		}
-		if col.Type == "ENUM" && len(col.EnumValues) > 0 && j < len(rowsToInsert[0]) && rowsToInsert[0][j] != nil {
-			val := types.ValueToString(rowsToInsert[0][j])
-			valid := false
-			for _, ev := range col.EnumValues {
-				if val == ev {
-					valid = true
-					break
-				}
-			}
-			if !valid {
-				return nil, fmt.Errorf("invalid ENUM value '%s' for column '%s' (valid: %v)", val, col.Name, col.EnumValues)
-			}
-		}
-	}
-
-	// Validate CHECK constraints
-	for i, row := range rowsToInsert {
-		if err := enforceCheckConstraints(schema, row); err != nil {
-			return nil, fmt.Errorf("row %d: %w", i, err)
-		}
-	}
-
-	// Validate UNIQUE constraints
-	if err := enforceUniqueConstraints(dbName, c.stmt.TableName, schema, rowsToInsert, ctx); err != nil {
-		return nil, err
-	}
-
-	affected, err := ctx.Storage.InsertRows(dbName, c.stmt.TableName, rowsToInsert)
-	if err != nil {
-		return nil, err
-	}
-
-	notifyMutation(ctx, dbName, c.stmt.TableName)
-	invalidatePlanCache(ctx, c.stmt.TableName)
-	types.FireTriggers(ctx, dbName, c.stmt.TableName, "INSERT")
-
-	return &types.Result{Type: "affected", Affected: affected}, nil
+	return len(inferred) > 0, nil
 }
 
 // ExecuteImmediate applies the INSERT immediately (skips tx buffering).
@@ -190,9 +134,11 @@ func (c *InsertCommand) executeImmediateInner(ctx *types.ExecutionContext) (*typ
 		return nil, fmt.Errorf("table '%s' does not exist", c.stmt.TableName)
 	}
 
-	// Convert INSERT OR REPLACE to ON CONFLICT DO UPDATE SET all columns
+	// Keep the cached statement immutable when translating INSERT OR REPLACE.
 	if c.stmt.OrReplace && c.stmt.OnConflict == nil {
-		c.stmt.OnConflict = &parser.OnConflictClause{Action: "UPDATE"}
+		stmt := *c.stmt
+		stmt.OnConflict = &parser.OnConflictClause{Action: "UPDATE"}
+		c = &InsertCommand{stmt: &stmt}
 	}
 
 	schema, err := ctx.Storage.GetTableSchema(dbName, c.stmt.TableName)
@@ -204,27 +150,8 @@ func (c *InsertCommand) executeImmediateInner(ctx *types.ExecutionContext) (*typ
 		return c.executeInsertSelect(ctx, dbName, schema)
 	}
 
-	// Handle INFER SCHEMA
 	if len(schema.Columns) == 0 && len(c.stmt.Rows) > 0 {
-		inferredCols := make([]storage.ColumnSchema, 0, len(c.stmt.Rows[0]))
-		for i, expr := range c.stmt.Rows[0] {
-			val, _ := types.EvalOperand(expr, nil, nil, ctx)
-			colType := types.InferType(val)
-			name := fmt.Sprintf("col%d", i)
-			if len(c.stmt.Columns) > i {
-				name = c.stmt.Columns[i]
-			}
-			inferredCols = append(inferredCols, storage.ColumnSchema{Name: name, Type: colType})
-		}
-		for _, col := range inferredCols {
-			if err := ctx.Storage.AlterTableAddColumn(dbName, c.stmt.TableName, col, nil); err != nil {
-				return nil, fmt.Errorf("infer schema failed: %w", err)
-			}
-		}
-		schema, err = ctx.Storage.GetTableSchema(dbName, c.stmt.TableName)
-		if err != nil {
-			return nil, err
-		}
+		return nil, fmt.Errorf("cannot infer schema for table '%s' during transaction apply", c.stmt.TableName)
 	}
 
 	rowsToInsert, err := c.BuildRows(schema, ctx)
@@ -233,10 +160,6 @@ func (c *InsertCommand) executeImmediateInner(ctx *types.ExecutionContext) (*typ
 	}
 
 	if err := types.FillAutoIncrementColumns(ctx, dbName, c.stmt.TableName, schema, rowsToInsert); err != nil {
-		return nil, err
-	}
-
-	if err := types.EnforceForeignKeysOnInsert(ctx, dbName, c.stmt.TableName, rowsToInsert); err != nil {
 		return nil, err
 	}
 
@@ -268,13 +191,15 @@ func (c *InsertCommand) executeImmediateInner(ctx *types.ExecutionContext) (*typ
 		}
 	}
 
-	// Validate UNIQUE constraints
-	if err := enforceUniqueConstraints(dbName, c.stmt.TableName, schema, rowsToInsert, ctx); err != nil {
-		return nil, err
-	}
-
 	if c.stmt.OnConflict != nil {
 		return c.executeUpsert(ctx, dbName, schema, rowsToInsert)
+	}
+
+	if err := types.EnforceForeignKeysOnInsert(ctx, dbName, c.stmt.TableName, rowsToInsert); err != nil {
+		return nil, err
+	}
+	if err := enforceUniqueConstraints(dbName, c.stmt.TableName, schema, rowsToInsert, ctx); err != nil {
+		return nil, err
 	}
 
 	// Route to partition if table is partitioned
@@ -379,18 +304,91 @@ func (c *InsertCommand) BuildRows(schema *storage.TableSchema, ctx *types.Execut
 }
 
 func (c *InsertCommand) executeUpsert(ctx *types.ExecutionContext, dbName string, schema *storage.TableSchema, rowsToInsert []storage.Row) (*types.Result, error) {
-	affected := 0
+	table := c.stmt.TableName
+	existingRows, err := ctx.Storage.ReadCurrentRows(dbName, table)
+	if err != nil {
+		return nil, err
+	}
+	type upsertMutation struct {
+		oldRow, newRow storage.Row
+		matches        func(storage.Row) bool
+	}
+	var mutations []upsertMutation
+	finalRows, err := applyUpsert(ctx, c.stmt.OnConflict, schema, append([]storage.Row(nil), existingRows...), rowsToInsert, func(oldRow, newRow storage.Row, matches func(storage.Row) bool) error {
+		mutations = append(mutations, upsertMutation{oldRow, newRow, matches})
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	if len(mutations) == 0 {
+		return &types.Result{Type: "affected"}, nil
+	}
+	if err := types.EnforceForeignKeysOnUpsert(ctx, dbName, table, existingRows, finalRows); err != nil {
+		return nil, err
+	}
+	for _, change := range mutations {
+		if change.oldRow == nil {
+			if err := enforceUniqueConstraints(dbName, table, schema, []storage.Row{change.newRow}, ctx); err != nil {
+				return nil, err
+			}
+			inserted, err := ctx.Storage.InsertRows(dbName, table, []storage.Row{change.newRow})
+			if err != nil {
+				return nil, err
+			}
+			if inserted != 1 {
+				return nil, fmt.Errorf("UPSERT expected to insert one row into %q, inserted %d", table, inserted)
+			}
+			continue
+		}
+		updated, err := ctx.Storage.UpdateRowsVM(dbName, table, nil, func(raw []byte) (bool, error) {
+			_, _, current, err := storage.DecodeRow(raw, schema)
+			return err == nil && change.matches(current), err
+		}, func(storage.Row) (storage.Row, error) {
+			return change.newRow, enforceCheckConstraints(schema, change.newRow)
+		}, func(indices []int, rows []storage.Row) error {
+			if len(indices) != 1 {
+				return fmt.Errorf("UPSERT found %d rows for the conflict key in %q", len(indices), table)
+			}
+			return enforceUniqueConstraintsReplacing(dbName, table, schema, []storage.Row{change.oldRow}, rows, ctx)
+		})
+		if err != nil {
+			return nil, err
+		}
+		if updated != 1 {
+			return nil, fmt.Errorf("UPSERT expected to update one row in %q, updated %d", table, updated)
+		}
+	}
 
-	conflictCols := c.stmt.OnConflict.Columns
+	notifyMutation(ctx, dbName, table)
+	invalidatePlanCache(ctx, table)
+	return &types.Result{Type: "affected", Affected: len(mutations)}, nil
+}
+
+// OverlayRows applies INSERT or UPSERT to the transaction's visible row set.
+func (c *InsertCommand) OverlayRows(ctx *types.ExecutionContext, schema *storage.TableSchema, base []storage.Row) ([]storage.Row, error) {
+	rows, err := c.BuildRows(schema, ctx)
+	if err != nil {
+		return nil, err
+	}
+	conflict := c.stmt.OnConflict
+	if conflict == nil {
+		if !c.stmt.OrReplace {
+			return append(base, rows...), nil
+		}
+		conflict = &parser.OnConflictClause{Action: "UPDATE"}
+	}
+	return applyUpsert(ctx, conflict, schema, base, rows, nil)
+}
+
+func applyUpsert(ctx *types.ExecutionContext, conflict *parser.OnConflictClause, schema *storage.TableSchema, existingRows, proposed []storage.Row, write func(oldRow, newRow storage.Row, matches func(storage.Row) bool) error) ([]storage.Row, error) {
+	conflictCols := conflict.Columns
 	if len(conflictCols) == 0 {
-		// Use PRIMARY KEY columns for conflict detection
-		conflictCols = nil
 		for _, col := range schema.Columns {
 			if col.PrimaryKey {
 				conflictCols = append(conflictCols, col.Name)
 			}
 		}
-		// Fallback to all columns if no PRIMARY KEY defined
 		if len(conflictCols) == 0 {
 			for _, col := range schema.Columns {
 				conflictCols = append(conflictCols, col.Name)
@@ -402,87 +400,93 @@ func (c *InsertCommand) executeUpsert(ctx *types.ExecutionContext, dbName string
 		colIdxMap[strings.ToLower(col.Name)] = i
 	}
 
-	existingRows, err := ctx.Storage.ReadCurrentRows(dbName, c.stmt.TableName)
-	if err != nil {
-		return nil, err
-	}
-
+	keyFor := func(row storage.Row) string { return buildUpsertConflictKey(row, conflictCols, colIdxMap) }
 	conflictMap := make(map[string]int, len(existingRows))
 	for idx, row := range existingRows {
-		key := buildUpsertConflictKey(row, conflictCols, colIdxMap)
-		conflictMap[key] = idx
-	}
-
-	for _, row := range rowsToInsert {
-		key := buildUpsertConflictKey(row, conflictCols, colIdxMap)
-		conflictIdx, conflict := conflictMap[key]
-
-		if conflict {
-			if c.stmt.OnConflict.Action == "NOTHING" {
-				continue
-			}
-			if c.stmt.OnConflict.Action == "UPDATE" {
-				updates := make(map[string]storage.Value)
-				if len(c.stmt.OnConflict.Assignments) == 0 {
-					// INSERT OR REPLACE: update ALL columns
-					for i, col := range schema.Columns {
-						if i < len(row) && row[i] != nil {
-							updates[col.Name] = row[i]
-						}
-					}
-				} else {
-					for _, assign := range c.stmt.OnConflict.Assignments {
-						val, err := types.EvalOperand(assign.Value, row, schema, ctx)
-						if err != nil {
-							return nil, err
-						}
-						updates[assign.Column] = val
-					}
-				}
-				_, err := ctx.Storage.UpdateRows(dbName, c.stmt.TableName, []int{conflictIdx}, updates)
-				if err != nil {
-					return nil, err
-				}
-				affected++
-				existingRows[conflictIdx] = row
-				conflictMap[key] = conflictIdx
-			}
-		} else {
-			_, err := ctx.Storage.InsertRows(dbName, c.stmt.TableName, []storage.Row{row})
-			if err != nil {
-				return nil, err
-			}
-			affected++
-			newIdx := len(existingRows)
-			existingRows = append(existingRows, row)
-			conflictMap[key] = newIdx
+		if key := keyFor(row); key != "" {
+			conflictMap[key] = idx
 		}
 	}
+	types.EnsureColumnIndex(ctx, schema)
+	for _, row := range proposed {
+		key := keyFor(row)
+		idx, exists := conflictMap[key]
+		if !exists {
+			if write != nil {
+				if err := write(nil, row, nil); err != nil {
+					return nil, err
+				}
+			}
+			if key != "" {
+				conflictMap[key] = len(existingRows)
+			}
+			existingRows = append(existingRows, row)
+			continue
+		}
+		if conflict.Action == "NOTHING" {
+			continue
+		}
+		oldRow := existingRows[idx]
+		newRow, err := updatedUpsertRow(ctx, conflict.Assignments, schema, oldRow, row, colIdxMap)
+		if err != nil {
+			return nil, err
+		}
+		if write != nil {
+			if err := write(oldRow, newRow, func(current storage.Row) bool { return keyFor(current) == key }); err != nil {
+				return nil, err
+			}
+		}
+		existingRows[idx] = newRow
+		delete(conflictMap, key)
+		if newKey := keyFor(newRow); newKey != "" {
+			conflictMap[newKey] = idx
+		}
+	}
+	return existingRows, nil
+}
 
-	notifyMutation(ctx, dbName, c.stmt.TableName)
-	invalidatePlanCache(ctx, c.stmt.TableName)
-
-	return &types.Result{Type: "affected", Affected: affected}, nil
+func updatedUpsertRow(ctx *types.ExecutionContext, assignments []parser.Assignment, schema *storage.TableSchema, oldRow, proposed storage.Row, colIdxMap map[string]int) (storage.Row, error) {
+	row := append(storage.Row(nil), oldRow...)
+	if len(assignments) == 0 {
+		// INSERT OR REPLACE updates every non-NULL input column.
+		for i, value := range proposed {
+			if value != nil {
+				row[i] = value
+			}
+		}
+		return row, nil
+	}
+	for _, assignment := range assignments {
+		col, ok := colIdxMap[strings.ToLower(assignment.Column)]
+		if !ok {
+			return nil, fmt.Errorf("unknown column '%s'", assignment.Column)
+		}
+		val, err := types.EvalOperand(assignment.Value, proposed, schema, ctx)
+		if err != nil {
+			return nil, err
+		}
+		row[col], err = types.NormalizeForColumn(val, schema.Columns[col])
+		if err != nil {
+			return nil, err
+		}
+	}
+	return row, nil
 }
 
 func buildUpsertConflictKey(row storage.Row, conflictCols []string, colIdxMap map[string]int) string {
-	var b strings.Builder
+	columns := make([]int, len(conflictCols))
 	for i, colName := range conflictCols {
-		if i > 0 {
-			b.WriteByte(0)
-		}
-		ci, ok := colIdxMap[strings.ToLower(colName)]
+		col, ok := colIdxMap[strings.ToLower(colName)]
 		if !ok {
-			continue
+			return ""
 		}
-		if ci < len(row) {
-			b.WriteString(types.ValueToString(row[ci]))
-		}
+		columns[i] = col
 	}
-	return b.String()
+	return storage.UniqueRowKey(row, columns)
 }
 
-func (c *InsertCommand) executeInsertSelect(ctx *types.ExecutionContext, dbName string, schema *storage.TableSchema) (*types.Result, error) {
+// BuildRowsFromSelect evaluates the source query using the caller's statement snapshot.
+func (c *InsertCommand) BuildRowsFromSelect(ctx *types.ExecutionContext, schema *storage.TableSchema) ([]storage.Row, error) {
 	res, err := ctx.RunSubquery.RunSubquery(ctx, c.stmt.SelectQuery)
 	if err != nil {
 		return nil, fmt.Errorf("INSERT ... SELECT: %w", err)
@@ -513,6 +517,28 @@ func (c *InsertCommand) executeInsertSelect(ctx *types.ExecutionContext, dbName 
 			return nil, fmt.Errorf("INSERT ... SELECT: row %d: %w", ri, err)
 		}
 		rowsToInsert = append(rowsToInsert, storageRow)
+	}
+
+	return rowsToInsert, nil
+}
+
+func (c *InsertCommand) executeInsertSelect(ctx *types.ExecutionContext, dbName string, schema *storage.TableSchema) (*types.Result, error) {
+	rowsToInsert, err := c.BuildRowsFromSelect(ctx, schema)
+	if err != nil {
+		return nil, err
+	}
+
+	if c.stmt.OnConflict != nil {
+		return c.executeUpsert(ctx, dbName, schema, rowsToInsert)
+	}
+	if err := types.EnforceForeignKeysOnInsert(ctx, dbName, c.stmt.TableName, rowsToInsert); err != nil {
+		return nil, err
+	}
+	if err := enforceUniqueConstraints(dbName, c.stmt.TableName, schema, rowsToInsert, ctx); err != nil {
+		return nil, err
+	}
+	if schema.PartitionBy != nil {
+		return c.executePartitionedInsert(ctx, dbName, schema, rowsToInsert)
 	}
 
 	affected, err := ctx.Storage.InsertRows(dbName, c.stmt.TableName, rowsToInsert)

@@ -1,0 +1,37 @@
+File: audit
+Type: delay
+Time: 2026-12-29 13:59:31 MSK
+Showing nodes accounting for 127.21us, 100% of 127.21us total
+Dropped 11 nodes (cum <= 0.64us)
+Showing top 30 nodes out of 45
+      flat  flat%   sum%        cum   cum%
+   84.37us 66.32% 66.32%    84.37us 66.32%  runtime.unlock (partial-inline)
+   26.17us 20.57% 86.90%    26.17us 20.57%  sync.(*RWMutex).Unlock
+   16.67us 13.10%   100%    16.67us 13.10%  sync.(*RWMutex).RUnlock
+         0     0%   100%    11.63us  9.14%  runtime.findRunnable
+         0     0%   100%    36.71us 28.85%  runtime.forEachP (inline)
+         0     0%   100%    36.71us 28.85%  runtime.forEachPInternal
+         0     0%   100%    36.71us 28.85%  runtime.gcBgMarkWorker
+         0     0%   100%    36.71us 28.85%  runtime.gcMarkDone
+         0     0%   100%    36.21us 28.46%  runtime.gcMarkTermination
+         0     0%   100%    36.21us 28.46%  runtime.gcMarkTermination.forEachP.func7
+         0     0%   100%    11.71us  9.20%  runtime.goexit0
+         0     0%   100%     6.04us  4.75%  runtime.gopreempt_m (inline)
+         0     0%   100%     6.54us  5.14%  runtime.goschedImpl
+         0     0%   100%    41.12us 32.33%  runtime.mcall
+         0     0%   100%     6.04us  4.75%  runtime.morestack
+         0     0%   100%     6.04us  4.75%  runtime.newstack
+         0     0%   100%    28.92us 22.73%  runtime.park_m
+         0     0%   100%    29.12us 22.89%  runtime.resetspinning
+         0     0%   100%    11.50us  9.04%  runtime.runSafePointFn
+         0     0%   100%    40.75us 32.03%  runtime.schedule
+         0     0%   100%    37.21us 29.25%  runtime.systemstack
+         0     0%   100%    29.50us 23.19%  runtime.wakep
+         0     0%   100%    26.17us 20.57%  vaultdb/internal/core/executor.(*Executor).Run
+         0     0%   100%    26.17us 20.57%  vaultdb/internal/core/executor.(*Session).Execute
+         0     0%   100%    26.17us 20.57%  vaultdb/internal/core/executor.executeStatement
+         0     0%   100%    26.17us 20.57%  vaultdb/internal/core/executor/commands/sel.(*SelectCommand).Execute
+         0     0%   100%    26.17us 20.57%  vaultdb/internal/core/executor/commands/sel.(*SelectCommand).executeSimpleSelect
+         0     0%   100%    26.17us 20.57%  vaultdb/internal/core/executor/commands/sel.applyPushdownFilter
+         0     0%   100%    26.17us 20.57%  vaultdb/internal/core/executor/optimizer.(*Optimizer).OptimizePlan
+         0     0%   100%    26.17us 20.57%  vaultdb/internal/core/executor/optimizer.(*StatisticsCollector).GetTableStats

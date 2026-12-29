@@ -1,0 +1,7 @@
+=== RUN   TestPerformanceAudit
+2026/12/29 13:59:20 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/29 13:59:20 INFO WAL recovery: complete replayed=0 rolled_back=0
+SEED n=100000 ms=6077.83 writes=100011 bytes=10800685 syncs=1573
+DATA 100000,profile_parallel,2400,8,319035,475468,7991,3134.45,2384792,3141250,3777083,420961,58,2239292,21662256,37777336,96059392,0,0,0,0,0,0,542,542,2
+--- PASS: TestPerformanceAudit (10.62s)
+PASS

@@ -570,7 +570,7 @@ func fnBm25Score(args []interface{}, row storage.Row, schema *storage.TableSchem
 		return nil, fmt.Errorf("BM25_SCORE: column '%s' not found in table '%s'", colName, tableName)
 	}
 
-	allRows, err := ctx.Storage.ReadCurrentRows(dbName, tableName)
+	allRows, err := ctx.ReadVisibleRows(dbName, tableName)
 	if err != nil {
 		return nil, fmt.Errorf("BM25_SCORE: %w", err)
 	}

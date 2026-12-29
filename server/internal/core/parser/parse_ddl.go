@@ -39,14 +39,40 @@ func (p *sqlParser) parseCreatePolicy() (Statement, error) {
 	if err := p.consume(lexer.TOKEN_LPAREN, "'('"); err != nil {
 		return nil, err
 	}
+	start := p.current()
 	using, err := p.parseExpression()
 	if err != nil {
 		return nil, err
 	}
+	end := p.current()
 	if err := p.consume(lexer.TOKEN_RPAREN, "')'"); err != nil {
 		return nil, err
 	}
-	return &CreatePolicyStatement{Name: name, TableName: tableName, ToUser: user, Using: using}, nil
+	return &CreatePolicyStatement{
+		Name: name, TableName: tableName, ToUser: user, Using: using,
+		UsingSQL: p.policySource(start, end),
+	}, nil
+}
+
+// Keep the policy's SQL intact for persistence, including nested statements
+// which the display formatter summarizes.
+func (p *sqlParser) policySource(start, end lexer.Token) string {
+	line, column := 1, 1
+	begin := 0
+	for offset, ch := range p.source {
+		if line == start.Line && column == start.Col {
+			begin = offset
+		}
+		if line == end.Line && column == end.Col {
+			return strings.TrimSpace(p.source[begin:offset])
+		}
+		if ch == '\n' {
+			line, column = line+1, 1
+		} else {
+			column++
+		}
+	}
+	return ""
 }
 
 func (p *sqlParser) parseEnableRls() (Statement, error) {
@@ -178,7 +204,33 @@ func (p *sqlParser) parseVacuum() (Statement, error) {
 
 func (p *sqlParser) parseBegin() (Statement, error) {
 	p.advance()
-	return &BeginStatement{}, nil
+	consumeWord := func(word string) bool {
+		if p.current().Type != lexer.TOKEN_IDENT || !strings.EqualFold(p.current().Literal, word) {
+			return false
+		}
+		p.advance()
+		return true
+	}
+
+	consumeWord("TRANSACTION")
+	stmt := &BeginStatement{Isolation: IsolationRepeatableRead}
+	if !consumeWord("ISOLATION") {
+		return stmt, nil
+	}
+	if !consumeWord("LEVEL") {
+		return nil, fmt.Errorf("expected LEVEL after ISOLATION")
+	}
+	switch {
+	case consumeWord("SERIALIZABLE"):
+		stmt.Isolation = IsolationSerializable
+	case consumeWord("READ") && consumeWord("COMMITTED"):
+		stmt.Isolation = IsolationReadCommitted
+	case consumeWord("REPEATABLE") && consumeWord("READ"):
+		stmt.Isolation = IsolationRepeatableRead
+	default:
+		return nil, fmt.Errorf("expected READ COMMITTED, REPEATABLE READ, or SERIALIZABLE")
+	}
+	return stmt, nil
 }
 
 func (p *sqlParser) parseCommit() (Statement, error) {
@@ -700,159 +752,35 @@ func (p *sqlParser) parseCreateTable() (Statement, error) {
 
 	columns := make([]ColumnDef, 0, 8)
 	var fullTextColumns []string
+	var constraints []AlterAddConstraint
 	for {
 		// Handle comma separator (between columns or after inline constraint)
 		if p.current().Type == lexer.TOKEN_COMMA {
 			p.advance()
 		}
 
-		// Check for PRIMARY KEY table constraint: PRIMARY KEY(col)
-		if p.current().Type == lexer.TOKEN_PRIMARY {
-			p.advance() // PRIMARY
-			if err := p.consume(lexer.TOKEN_KEY, "KEY"); err != nil {
-				return nil, err
-			}
-			if err := p.consume(lexer.TOKEN_LPAREN, "'('"); err != nil {
-				return nil, err
-			}
-			// Consume column name(s) — for now, PRIMARY KEY on single column
-			for {
-				if _, err := p.consumeIdent("column name"); err != nil {
+		token := p.current()
+		word := strings.ToUpper(token.Literal)
+		if token.Type == lexer.TOKEN_PRIMARY || (token.Type == lexer.TOKEN_IDENT &&
+			(word == "CONSTRAINT" || (word == "FOREIGN" && p.peek().Type == lexer.TOKEN_KEY) ||
+				((word == "UNIQUE" || word == "CHECK") && p.peek().Type == lexer.TOKEN_LPAREN))) {
+			name := ""
+			if word == "CONSTRAINT" {
+				p.advance()
+				name, err = p.consumeIdent("constraint name")
+				if err != nil {
 					return nil, err
 				}
-				if p.current().Type == lexer.TOKEN_COMMA {
-					p.advance()
-					continue
-				}
-				break
 			}
-			if err := p.consume(lexer.TOKEN_RPAREN, "')'"); err != nil {
+			def, err := p.parseTableConstraint(name)
+			if err != nil {
 				return nil, err
 			}
-			if p.current().Type == lexer.TOKEN_COMMA {
-				continue // comma handled at loop start
+			constraints = append(constraints, *def)
+			if p.current().Type != lexer.TOKEN_COMMA && p.current().Type != lexer.TOKEN_RPAREN {
+				return nil, p.expectedError("',' or ')'", p.current())
 			}
-			if p.current().Type == lexer.TOKEN_RPAREN {
-				p.advance()
-				break
-			}
-			return nil, p.expectedError("',' or ')'", p.current())
-		}
-
-		// Check for UNIQUE table constraint: UNIQUE(col1, col2)
-		if p.current().Type == lexer.TOKEN_IDENT && strings.ToUpper(p.current().Literal) == "UNIQUE" && p.peek().Type == lexer.TOKEN_LPAREN {
-			p.advance() // UNIQUE
-			if err := p.consume(lexer.TOKEN_LPAREN, "'('"); err != nil {
-				return nil, err
-			}
-			// Skip column list
-			for {
-				if _, err := p.consumeIdent("column name"); err != nil {
-					return nil, err
-				}
-				if p.current().Type == lexer.TOKEN_COMMA {
-					p.advance()
-					continue
-				}
-				break
-			}
-			if err := p.consume(lexer.TOKEN_RPAREN, "')'"); err != nil {
-				return nil, err
-			}
-			if p.current().Type == lexer.TOKEN_COMMA {
-				continue // comma handled at loop start
-			}
-			if p.current().Type == lexer.TOKEN_RPAREN {
-				p.advance()
-				break
-			}
-			return nil, p.expectedError("',' or ')'", p.current())
-		}
-
-		// Check for FOREIGN KEY table constraint: FOREIGN KEY(col) REFERENCES table(col)
-		if p.current().Type == lexer.TOKEN_IDENT && strings.ToUpper(p.current().Literal) == "FOREIGN" && p.peek().Type == lexer.TOKEN_KEY {
-			p.advance() // FOREIGN
-			p.advance() // KEY
-			if err := p.consume(lexer.TOKEN_LPAREN, "'('"); err != nil {
-				return nil, err
-			}
-			// Skip local column list
-			for {
-				if _, err := p.consumeIdent("column name"); err != nil {
-					return nil, err
-				}
-				if p.current().Type == lexer.TOKEN_COMMA {
-					p.advance()
-					continue
-				}
-				break
-			}
-			if err := p.consume(lexer.TOKEN_RPAREN, "')'"); err != nil {
-				return nil, err
-			}
-			if err := p.consume(lexer.TOKEN_REFERENCES, "REFERENCES"); err != nil {
-				return nil, err
-			}
-			if _, err := p.consumeIdent("referenced table"); err != nil {
-				return nil, err
-			}
-			if err := p.consume(lexer.TOKEN_LPAREN, "'('"); err != nil {
-				return nil, err
-			}
-			// Skip referenced column list
-			for {
-				if _, err := p.consumeIdent("column name"); err != nil {
-					return nil, err
-				}
-				if p.current().Type == lexer.TOKEN_COMMA {
-					p.advance()
-					continue
-				}
-				break
-			}
-			if err := p.consume(lexer.TOKEN_RPAREN, "')'"); err != nil {
-				return nil, err
-			}
-			// Optional ON DELETE CASCADE
-			if p.current().Type == lexer.TOKEN_ON {
-				p.advance()
-				if p.current().Type == lexer.TOKEN_DELETE {
-					p.advance()
-					if p.current().Type == lexer.TOKEN_IDENT && strings.EqualFold(p.current().Literal, "CASCADE") {
-						p.advance()
-					}
-				}
-			}
-			if p.current().Type == lexer.TOKEN_COMMA {
-				continue // comma handled at loop start
-			}
-			if p.current().Type == lexer.TOKEN_RPAREN {
-				p.advance()
-				break
-			}
-			return nil, p.expectedError("',' or ')'", p.current())
-		}
-
-		// Check for CHECK table constraint: CHECK(expr)
-		if p.current().Type == lexer.TOKEN_IDENT && strings.ToUpper(p.current().Literal) == "CHECK" && p.peek().Type == lexer.TOKEN_LPAREN {
-			p.advance() // CHECK
-			if err := p.consume(lexer.TOKEN_LPAREN, "'('"); err != nil {
-				return nil, err
-			}
-			if _, err := p.parseExpression(); err != nil {
-				return nil, err
-			}
-			if err := p.consume(lexer.TOKEN_RPAREN, "')'"); err != nil {
-				return nil, err
-			}
-			if p.current().Type == lexer.TOKEN_COMMA {
-				continue // comma handled at loop start
-			}
-			if p.current().Type == lexer.TOKEN_RPAREN {
-				p.advance()
-				break
-			}
-			return nil, p.expectedError("',' or ')'", p.current())
+			continue
 		}
 
 		// Check for FULLTEXT table constraint: FULLTEXT(col1, col2)
@@ -910,6 +838,9 @@ func (p *sqlParser) parseCreateTable() (Statement, error) {
 			return nil, err
 		}
 		columns = append(columns, *col)
+		if col.Reference != nil {
+			constraints = append(constraints, *col.Reference)
+		}
 	}
 
 	if len(columns) == 0 {
@@ -934,7 +865,7 @@ func (p *sqlParser) parseCreateTable() (Statement, error) {
 		partitionBy = spec
 	}
 
-	return &CreateTableStatement{TableName: tableName, Columns: columns, IfNotExists: ifNotExists, Encrypted: encrypted, PartitionBy: partitionBy, FullTextColumns: fullTextColumns}, nil
+	return &CreateTableStatement{TableName: tableName, Columns: columns, IfNotExists: ifNotExists, Encrypted: encrypted, PartitionBy: partitionBy, FullTextColumns: fullTextColumns, Constraints: constraints}, nil
 }
 
 func (p *sqlParser) parseColumnDef() (*ColumnDef, error) {
@@ -1076,30 +1007,10 @@ func (p *sqlParser) parseColumnDef() (*ColumnDef, error) {
 		col.Encrypted = true
 	}
 
-	// Inline REFERENCES constraint: REFERENCES table(col) [ON DELETE CASCADE]
 	if p.current().Type == lexer.TOKEN_REFERENCES {
-		p.advance() // REFERENCES
-		if _, err := p.consumeIdent("referenced table"); err != nil {
+		col.Reference, err = p.parseReference("", []string{col.Name})
+		if err != nil {
 			return nil, err
-		}
-		if err := p.consume(lexer.TOKEN_LPAREN, "'('"); err != nil {
-			return nil, err
-		}
-		if _, err := p.consumeIdent("referenced column"); err != nil {
-			return nil, err
-		}
-		if err := p.consume(lexer.TOKEN_RPAREN, "')'"); err != nil {
-			return nil, err
-		}
-		// Optional ON DELETE CASCADE
-		if p.current().Type == lexer.TOKEN_ON {
-			p.advance()
-			if p.current().Type == lexer.TOKEN_DELETE {
-				p.advance()
-				if p.current().Type == lexer.TOKEN_IDENT && strings.EqualFold(p.current().Literal, "CASCADE") {
-					p.advance()
-				}
-			}
 		}
 	}
 
@@ -1325,92 +1236,11 @@ func (p *sqlParser) parseAlterTable() (Statement, error) {
 			if err != nil {
 				return nil, err
 			}
-			switch p.current().Type {
-			case lexer.TOKEN_IDENT:
-				keyword := strings.ToUpper(p.current().Literal)
-				if keyword == "UNIQUE" {
-					p.advance()
-					if err := p.consume(lexer.TOKEN_LPAREN, "'('"); err != nil {
-						return nil, err
-					}
-					cols, err := p.parseColumnList()
-					if err != nil {
-						return nil, err
-					}
-					if err := p.consume(lexer.TOKEN_RPAREN, "')'"); err != nil {
-						return nil, err
-					}
-					action = &AlterAddConstraint{Name: constraintName, Type: "UNIQUE", Columns: cols}
-				} else if keyword == "CHECK" {
-					p.advance()
-					if err := p.consume(lexer.TOKEN_LPAREN, "'('"); err != nil {
-						return nil, err
-					}
-					expr, err := p.parseExpression()
-					if err != nil {
-						return nil, err
-					}
-					if err := p.consume(lexer.TOKEN_RPAREN, "')'"); err != nil {
-						return nil, err
-					}
-					action = &AlterAddConstraint{Name: constraintName, Type: "CHECK", CheckExpr: FormatExpression(expr)}
-				} else if keyword == "FOREIGN" {
-					p.advance() // FOREIGN
-					if err := p.consume(lexer.TOKEN_KEY, "KEY"); err != nil {
-						return nil, err
-					}
-					if err := p.consume(lexer.TOKEN_LPAREN, "'('"); err != nil {
-						return nil, err
-					}
-					cols, err := p.parseColumnList()
-					if err != nil {
-						return nil, err
-					}
-					if err := p.consume(lexer.TOKEN_RPAREN, "')'"); err != nil {
-						return nil, err
-					}
-					if err := p.consume(lexer.TOKEN_REFERENCES, "REFERENCES"); err != nil {
-						return nil, err
-					}
-					refTable, err := p.consumeIdent("referenced table")
-					if err != nil {
-						return nil, err
-					}
-					if err := p.consume(lexer.TOKEN_LPAREN, "'('"); err != nil {
-						return nil, err
-					}
-					refCols, err := p.parseColumnList()
-					if err != nil {
-						return nil, err
-					}
-					if err := p.consume(lexer.TOKEN_RPAREN, "')'"); err != nil {
-						return nil, err
-					}
-					var onDeleteCascade bool
-					if p.current().Type == lexer.TOKEN_ON {
-						p.advance() // ON
-						if p.current().Type == lexer.TOKEN_DELETE {
-							p.advance() // DELETE
-							if strings.EqualFold(p.current().Literal, "CASCADE") {
-								p.advance() // CASCADE
-								onDeleteCascade = true
-							}
-						}
-					}
-					action = &AlterAddConstraint{
-						Name:            constraintName,
-						Type:            "FOREIGN_KEY",
-						Columns:         cols,
-						RefTable:        refTable,
-						RefCols:         refCols,
-						OnDeleteCascade: onDeleteCascade,
-					}
-				} else {
-					return nil, p.expectedError("UNIQUE, CHECK, or FOREIGN KEY", p.current())
-				}
-			default:
-				return nil, p.expectedError("UNIQUE, CHECK, or FOREIGN KEY", p.current())
+			def, err := p.parseTableConstraint(constraintName)
+			if err != nil {
+				return nil, err
 			}
+			action = def
 		} else {
 			col, err := p.parseColumnDef()
 			if err != nil {

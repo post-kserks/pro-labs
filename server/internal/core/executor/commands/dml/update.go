@@ -33,7 +33,7 @@ func (c *UpdateCommand) Execute(ctx *types.ExecutionContext) (*types.Result, err
 		}
 	}
 	activeTx := ctx.Session.GetActiveTx()
-	if activeTx != nil && activeTx.State == txmanager.TxActive {
+	if !ctx.InCommitApply && activeTx != nil && activeTx.State == txmanager.TxActive {
 		frozen, err := types.FreezeUpdate(c.stmt, ctx)
 		if err != nil {
 			return nil, err
@@ -43,17 +43,25 @@ func (c *UpdateCommand) Execute(ctx *types.ExecutionContext) (*types.Result, err
 		var oldIndices []int
 		if dbName != "" && ctx.Storage.TableExists(dbName, c.stmt.TableName) {
 			schema, err := ctx.Storage.GetTableSchema(dbName, c.stmt.TableName)
-			if err == nil {
-				types.EnsureColumnIndex(ctx, schema)
-				rows, err := ctx.Storage.ReadCurrentRows(dbName, c.stmt.TableName)
-				if err == nil {
-					for idx, row := range rows {
-						match, err := types.EvalExpr(frozen.Where, row, schema, ctx)
-						if err == nil && match {
-							oldRows = append(oldRows, row)
-							oldIndices = append(oldIndices, idx)
-						}
-					}
+			if err != nil {
+				return nil, err
+			}
+			rows, err := ctx.ReadVisibleRows(dbName, c.stmt.TableName)
+			if err != nil {
+				return nil, err
+			}
+			matches, err := types.PrepareMutationPredicate(ctx, dbName, c.stmt.TableName, schema, frozen.Where)
+			if err != nil {
+				return nil, err
+			}
+			for idx, row := range rows {
+				match, err := matches(row)
+				if err != nil {
+					return nil, err
+				}
+				if match {
+					oldRows = append(oldRows, row)
+					oldIndices = append(oldIndices, idx)
 				}
 			}
 		}
@@ -126,45 +134,17 @@ func (c *UpdateCommand) executeImmediateInner(ctx *types.ExecutionContext) (*typ
 	}
 	var matchedRows []storage.Row
 	var newValues []storage.Row
+	matches, err := types.PrepareMutationPredicate(ctx, dbName, c.stmt.TableName, schema, c.stmt.Where)
+	if err != nil {
+		return nil, err
+	}
 
 	affected, err := ctx.Storage.UpdateRowsVM(dbName, c.stmt.TableName, positions, func(rawTuple []byte) (bool, error) {
 		_, _, row, errRow := storage.DecodeRow(rawTuple, schema)
 		if errRow != nil {
 			return false, errRow
 		}
-		if schema.RLSEnabled && len(schema.Policies) > 0 {
-			visible := false
-			for _, policy := range schema.Policies {
-				if policy.UsingExpr == "" {
-					visible = true
-					break
-				}
-				expr, errExpr := parser.ParseExpression(policy.UsingExpr)
-				if errExpr != nil {
-					return false, fmt.Errorf("RLS policy '%s': invalid expression: %w", policy.Name, errExpr)
-				}
-				ok, errEval := types.EvalOperand(expr, row, schema, ctx)
-				if errEval != nil {
-					continue
-				}
-				if b, ok := ok.(bool); ok && b {
-					visible = true
-					break
-				}
-			}
-			if !visible {
-				return false, nil
-			}
-		}
-
-		if c.stmt.Where == nil {
-			return true, nil
-		}
-		match, errEval := types.EvalExpr(c.stmt.Where, row, schema, ctx)
-		if errEval != nil {
-			return false, errEval
-		}
-		return match, nil
+		return matches(row)
 	}, func(oldRow storage.Row) (storage.Row, error) {
 		newRow := make(storage.Row, len(oldRow))
 		copy(newRow, oldRow)
@@ -176,7 +156,10 @@ func (c *UpdateCommand) executeImmediateInner(ctx *types.ExecutionContext) (*typ
 			}
 			for ci, col := range schema.Columns {
 				if strings.EqualFold(col.Name, assign.Column) && ci < len(newRow) {
-					newRow[ci] = val
+					newRow[ci], errEval = types.NormalizeForColumn(val, col)
+					if errEval != nil {
+						return nil, fmt.Errorf("column '%s': %w", assign.Column, errEval)
+					}
 					break
 				}
 			}
@@ -199,7 +182,7 @@ func (c *UpdateCommand) executeImmediateInner(ctx *types.ExecutionContext) (*typ
 		if errFK := types.EnforceForeignKeysOnUpdate(ctx, dbName, c.stmt.TableName, indices, newRows); errFK != nil {
 			return errFK
 		}
-		if errUQ := enforceUniqueConstraintsOnUpdate(dbName, c.stmt.TableName, schema, indices, newRows, ctx); errUQ != nil {
+		if errUQ := enforceUniqueConstraintsReplacing(dbName, c.stmt.TableName, schema, matchedRows, newRows, ctx); errUQ != nil {
 			return errUQ
 		}
 		newValues = append(newValues, newRows...)

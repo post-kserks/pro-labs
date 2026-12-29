@@ -483,6 +483,12 @@ func evalCheckExprAST(expr parser.Expression, row storage.Row, schema *storage.T
 		if err != nil {
 			return false, err
 		}
+		switch e.Operator {
+		case "IS":
+			return left == nil, nil
+		case "IS NOT":
+			return left != nil, nil
+		}
 		return eval.CompareValues(left, right, e.Operator)
 	case *parser.AndExpr:
 		left, err := evalCheckExprAST(e.Left, row, schema)

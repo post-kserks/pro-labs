@@ -100,7 +100,8 @@ func fireTriggers(ctx *ExecutionContext, dbName, tableName, event string) {
 		err := executeTriggerBody(ctx, body)
 		ctx.SetTriggerDepth(ctx.TriggerDepth() - 1)
 		if err != nil {
-			_ = name // logged via slog in production
+			storage.FailWrite(ctx.Storage, fmt.Errorf("trigger %s: %w", name, err))
+			return
 		}
 	}
 }
@@ -110,6 +111,15 @@ func executeTriggerBody(ctx *ExecutionContext, body string) error {
 	if err != nil {
 		return fmt.Errorf("trigger body parse: %w", err)
 	}
+	switch stmt.(type) {
+	case *parser.SelectStatement, *parser.InsertStatement, *parser.UpdateStatement, *parser.DeleteStatement:
+	default:
+		return fmt.Errorf("unsupported trigger statement %s", stmt.StatementType())
+	}
+	// The outer writer already owns the publication and table locks.
+	previous := ctx.InCommitApply
+	ctx.InCommitApply = true
+	defer func() { ctx.InCommitApply = previous }()
 	_, err = ctx.RunSubquery.RunSubquery(ctx, stmt)
 	return err
 }

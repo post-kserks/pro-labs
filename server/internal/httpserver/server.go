@@ -18,10 +18,12 @@ import (
 	"vaultdb/internal/core/metrics"
 	"vaultdb/internal/core/storage"
 	"vaultdb/internal/core/txmanager"
+	"vaultdb/internal/core/wal"
 	"vaultdb/internal/pool"
 )
 
 type Config struct {
+	WAL                       *wal.WAL
 	Host                      string
 	Port                      int
 	MonitorPort               int
@@ -71,6 +73,7 @@ type Server struct {
 
 // sessionStore manages HTTP transaction sessions keyed by session ID.
 type sessionStore struct {
+	stopped  bool
 	mu       sync.Mutex
 	sessions map[string]*httpSessionEntry
 	stopOnce sync.Once
@@ -78,6 +81,9 @@ type sessionStore struct {
 }
 
 type httpSessionEntry struct {
+	busy    bool // protected by sessionStore.mu
+	release func(*executor.Session)
+
 	session    *executor.Session
 	database   string
 	lastAccess time.Time
@@ -112,8 +118,8 @@ func (ss *sessionStore) cleanup() {
 	defer ss.mu.Unlock()
 	now := time.Now()
 	for id, entry := range ss.sessions {
-		if now.Sub(entry.lastAccess) > sessionIdleTimeout {
-			entry.session.Close()
+		if !entry.busy && now.Sub(entry.lastAccess) > sessionIdleTimeout {
+			entry.close()
 			delete(ss.sessions, id)
 		}
 	}
@@ -130,9 +136,45 @@ func (ss *sessionStore) get(id string) *httpSessionEntry {
 	return entry
 }
 
+func (entry *httpSessionEntry) close() {
+	if entry.release != nil {
+		entry.session.Reset()
+		entry.release(entry.session)
+	} else {
+		entry.session.Close()
+	}
+}
+
+// lease prevents a concurrent statement or the sweeper from recycling an
+// HTTP transaction while it is in use. A terminal statement removes it.
+func (ss *sessionStore) lease(id string) (*httpSessionEntry, func()) {
+	ss.mu.Lock()
+	defer ss.mu.Unlock()
+	entry := ss.sessions[id]
+	if ss.stopped || entry == nil || entry.busy {
+		return nil, nil
+	}
+	entry.busy = true
+	return entry, func() {
+		ss.mu.Lock()
+		defer ss.mu.Unlock()
+		entry.busy = false
+		if ss.stopped && ss.sessions[id] == entry {
+			delete(ss.sessions, id)
+			entry.close()
+			return
+		}
+		entry.lastAccess = time.Now()
+	}
+}
+
 func (ss *sessionStore) put(id string, entry *httpSessionEntry) {
 	ss.mu.Lock()
 	defer ss.mu.Unlock()
+	if ss.stopped {
+		entry.close()
+		return
+	}
 	ss.sessions[id] = entry
 }
 
@@ -141,7 +183,7 @@ func (ss *sessionStore) remove(id string) {
 	defer ss.mu.Unlock()
 	entry, ok := ss.sessions[id]
 	if ok {
-		entry.session.Close()
+		entry.close()
 		delete(ss.sessions, id)
 	}
 }
@@ -149,6 +191,16 @@ func (ss *sessionStore) remove(id string) {
 func (ss *sessionStore) stop() {
 	ss.stopOnce.Do(func() {
 		close(ss.stopCh)
+		ss.mu.Lock()
+		defer ss.mu.Unlock()
+		ss.stopped = true
+		for id, entry := range ss.sessions {
+			if entry.busy {
+				continue // the owner will release its session when the request ends
+			}
+			entry.close()
+			delete(ss.sessions, id)
+		}
 	})
 }
 
@@ -203,6 +255,7 @@ func New(cfg Config) *Server {
 	if br == nil {
 		br = executor.NewBroadcaster()
 	}
+	cfg.TxManager, cfg.Metrics, cfg.Broadcaster = txm, m, br
 	return &Server{
 		cfg:       cfg,
 		startedAt: time.Now().UTC(),

@@ -1,0 +1,22 @@
+=== RUN   TestPerformanceAuditSessionSweeperSpin
+    performance_audit_test.go:106: sweeper remained active for 1.049857958s after closing the stale entry, including past the fresh entry's expiration
+--- PASS: TestPerformanceAuditSessionSweeperSpin (1.05s)
+PASS
+        1.47 real         1.04 user         0.01 sys
+            15220736  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1180  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                 138  signals received
+                   1  voluntary context switches
+                 738  involuntary context switches
+         25455188806  instructions retired
+          4253519433  cycles elapsed
+             7324176  peak memory footprint

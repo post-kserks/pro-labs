@@ -992,5 +992,51 @@ func (m *MockStorage) DeleteRowsVM(dbName, tableName string, positions []int, pr
 }
 
 func (m *MockStorage) UpdateRowsVM(dbName, tableName string, positions []int, matchFn func(rawTuple []byte) (bool, error), updateFn func(storage.Row) (storage.Row, error), validateFn func([]int, []storage.Row) error) (int, error) {
-	return 0, nil
+	rows := m.rows[dbName][tableName]
+	count := len(rows)
+	if positions != nil {
+		count = len(positions)
+	}
+	var selected []int
+	var updated []storage.Row
+	for i := 0; i < count; i++ {
+		pos := i
+		if positions != nil {
+			pos = positions[i]
+		}
+		if pos < 0 || pos >= len(rows) {
+			continue
+		}
+		if matchFn != nil {
+			tuple, err := storage.EncodeRow(0, 0, rows[pos])
+			if err != nil {
+				return 0, err
+			}
+			matches, err := matchFn(tuple)
+			if err != nil {
+				return 0, err
+			}
+			if !matches {
+				continue
+			}
+		}
+		row, err := updateFn(append(storage.Row(nil), rows[pos]...))
+		if err != nil {
+			return 0, err
+		}
+		selected = append(selected, pos)
+		updated = append(updated, row)
+	}
+	if len(selected) == 0 {
+		return 0, nil
+	}
+	if validateFn != nil {
+		if err := validateFn(selected, updated); err != nil {
+			return 0, err
+		}
+	}
+	return m.UpdateRowsDirect(dbName, tableName, selected, updated)
 }
+
+func (m *MockStorage) PageEngine() *storage.PageStorageEngine { return nil }
+func (m *MockStorage) SnapshotXID() uint64                    { return m.CurrentTxID() }

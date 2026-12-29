@@ -19,13 +19,6 @@ import (
 	"vaultdb/internal/core/storage"
 )
 
-// resultCache is a local interface for the result cache so we don't import root.
-type resultCache interface {
-	Get(key string) *types.Result
-	Put(key string, result *types.Result, tables map[string]bool)
-	Invalidate(tableName string)
-}
-
 func init() {
 	types.RegisterCommand("SELECT", func(stmt parser.Statement) types.Command {
 		return &SelectCommand{stmt: stmt.(*parser.SelectStatement)}
@@ -95,16 +88,8 @@ func (c *SelectCommand) Execute(ctx *types.ExecutionContext) (*types.Result, err
 		return c.fastPathSelect(ctx)
 	}
 
-	// Check result cache (only for simple SELECT, not CTEs or subqueries).
-	// Skip cache in transactions: it doesn't account for tx-overlay (Bug #1).
-	if rc, ok := ctx.Session.GetResultCache().(resultCache); ok && !ctx.Session.IsInTx() && c.stmt.TableName != "" && c.stmt.FromSubquery == nil && len(c.stmt.CTEs) == 0 {
-		dbName, err := types.RequireCurrentDB(ctx)
-		if err == nil {
-			cacheKey := types.ResultCacheKey(c.stmt, dbName)
-			if cached := rc.Get(cacheKey); cached != nil {
-				return cached, nil
-			}
-		}
+	if len(c.stmt.CTEs) > 0 {
+		return types.ExecuteSelectWithCTE(c.stmt, ctx)
 	}
 
 	if c.stmt.TableName == "" && c.stmt.FromSubquery == nil {
@@ -120,23 +105,9 @@ func (c *SelectCommand) Execute(ctx *types.ExecutionContext) (*types.Result, err
 		return nil, err
 	}
 
-	if len(c.stmt.CTEs) > 0 {
-		return c.executeWithCTE(ctx, dbName)
-	}
-
-	result, err := c.executeSimpleSelect(ctx, dbName)
-
-	// Cache the result (only successful SELECT without mutations). Don't cache
-	// results computed over tx-overlay (Bug #1).
-	if err == nil {
-		if rc, ok := ctx.Session.GetResultCache().(resultCache); ok && !ctx.Session.IsInTx() && result != nil {
-			cacheKey := types.ResultCacheKey(c.stmt, dbName)
-			tables := map[string]bool{c.stmt.TableName: true}
-			rc.Put(cacheKey, result, tables)
-		}
-	}
-
-	return result, err
+	// Result caching requires a complete query identity and shared dependency
+	// generations. Continue to reuse parsed statements and query plans.
+	return c.executeSimpleSelect(ctx, dbName)
 }
 
 // isSimpleSelect returns true when the query can use the fast path:
@@ -167,12 +138,15 @@ func (c *SelectCommand) fastPathSelect(ctx *types.ExecutionContext) (*types.Resu
 	if err != nil {
 		return nil, err
 	}
+	if err := c.checkRelation(ctx, dbName); err != nil {
+		return nil, err
+	}
 
 	if strings.EqualFold(dbName, "system") || strings.HasPrefix(strings.ToLower(c.stmt.TableName), "system.") {
 		return c.executeSimpleSelect(ctx, dbName)
 	}
 
-	if !ctx.Storage.TableExists(dbName, c.stmt.TableName) {
+	if !ctx.RelationExists(dbName, c.stmt.TableName) {
 		// Check if it's a view
 		viewQuery, viewErr := loadViewQueryWithCtx(ctx, dbName, c.stmt.TableName)
 		if viewErr != nil || viewQuery == "" {
@@ -182,15 +156,17 @@ func (c *SelectCommand) fastPathSelect(ctx *types.ExecutionContext) (*types.Resu
 		return c.executeSimpleSelect(ctx, dbName)
 	}
 
-	schema, err := ctx.Storage.GetTableSchema(dbName, c.stmt.TableName)
+	schema, err := ctx.RelationSchema(dbName, c.stmt.TableName)
 	if err != nil {
 		return nil, err
 	}
 	if c.stmt.Alias != "" {
-		schema.Name = c.stmt.Alias
+		aliasedSchema := *schema
+		aliasedSchema.Name = c.stmt.Alias
+		schema = &aliasedSchema
 	}
 
-	rows, err := ctx.Storage.ReadCurrentRows(dbName, c.stmt.TableName)
+	rows, err := ctx.ReadCurrentRelationRows(dbName, c.stmt.TableName)
 	if err != nil {
 		return nil, err
 	}
@@ -198,13 +174,6 @@ func (c *SelectCommand) fastPathSelect(ctx *types.ExecutionContext) (*types.Resu
 
 	// Apply RLS
 	rows, err = filterRowsWithRLS(rows, schema, ctx, dbName, c.stmt.TableName)
-	if err != nil {
-		return nil, err
-	}
-
-	// Apply optimizer predicate pushdown: filter rows early using per-table
-	// predicates before the full WHERE evaluation.
-	rows, err = applyPushdownFilter(dbName, c.stmt, c.stmt.TableName, rows, schema, ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -369,8 +338,14 @@ func (c *SelectCommand) fastPathSelect(ctx *types.ExecutionContext) (*types.Resu
 	}, nil
 }
 
-func (c *SelectCommand) executeWithCTE(ctx *types.ExecutionContext, dbName string) (*types.Result, error) {
-	return types.ExecuteSelectWithCTE(c.stmt, ctx)
+func (c *SelectCommand) checkRelation(ctx *types.ExecutionContext, db string) error {
+	if ctx.CTERelation(db, c.stmt.TableName) == nil {
+		return ctx.CheckRLSRecursion(db, c.stmt.TableName)
+	}
+	if c.stmt.AsOf != nil || c.stmt.ForUpdate || c.stmt.ForShare {
+		return fmt.Errorf("CTE '%s' has no row versions or locks", c.stmt.TableName)
+	}
+	return nil
 }
 
 func (c *SelectCommand) executeSystemViewResult(ctx *types.ExecutionContext, tableName string, rows []storage.Row, cols []string) (*types.Result, error) {
@@ -455,6 +430,9 @@ func (c *SelectCommand) executeSystemViewResult(ctx *types.ExecutionContext, tab
 }
 
 func (c *SelectCommand) executeSimpleSelect(ctx *types.ExecutionContext, dbName string) (*types.Result, error) {
+	if err := c.checkRelation(ctx, dbName); err != nil {
+		return nil, err
+	}
 	if strings.EqualFold(dbName, "system") || strings.HasPrefix(strings.ToLower(c.stmt.TableName), "system.") {
 		tblName := c.stmt.TableName
 		if strings.HasPrefix(strings.ToLower(tblName), "system.") {
@@ -499,7 +477,7 @@ func (c *SelectCommand) executeSimpleSelect(ctx *types.ExecutionContext, dbName 
 			return c.executeSystemViewResult(ctx, "pg_statistic", rows, cols)
 		}
 	}
-	if !ctx.Storage.TableExists(dbName, c.stmt.TableName) {
+	if !ctx.RelationExists(dbName, c.stmt.TableName) {
 		viewQuery, err := loadViewQueryWithCtx(ctx, dbName, c.stmt.TableName)
 		if err == nil && viewQuery != "" {
 			subStmt, err := parser.Parse(viewQuery)
@@ -652,12 +630,14 @@ func (c *SelectCommand) executeSimpleSelect(ctx *types.ExecutionContext, dbName 
 		return nil, fmt.Errorf("table '%s' does not exist", c.stmt.TableName)
 	}
 
-	mainSchema, err := ctx.Storage.GetTableSchema(dbName, c.stmt.TableName)
+	mainSchema, err := ctx.RelationSchema(dbName, c.stmt.TableName)
 	if err != nil {
 		return nil, err
 	}
 	if c.stmt.Alias != "" {
-		mainSchema.Name = c.stmt.Alias
+		aliasedSchema := *mainSchema
+		aliasedSchema.Name = c.stmt.Alias
+		mainSchema = &aliasedSchema
 	}
 
 	// If table is partitioned, read from all partitions and merge
@@ -665,32 +645,10 @@ func (c *SelectCommand) executeSimpleSelect(ctx *types.ExecutionContext, dbName 
 		return c.executePartitionedSelect(ctx, dbName, mainSchema)
 	}
 
-	var rows []storage.Row
 	var asOfNote string
 	var rowsScanned int
 
-	// Try index lookup (only for single table for now)
-	// Within a transaction we skip the index — it would bypass tx-overlay (Bug #1).
-	usedIndex := false
-	indexOnlyResult := false
-	if len(c.stmt.Joins) == 0 && c.stmt.Where != nil && c.stmt.AsOf == nil && !ctx.Session.IsInTx() && ctx.SnapshotTxID == 0 {
-		if positions, ok := tryIndexLookup(ctx, dbName, c.stmt.TableName, c.stmt.Where); ok {
-			// Check if we can use index-only scan
-			if storedCols, ok := tryIndexOnlyScan(ctx, dbName, c.stmt.TableName, c.stmt.Where, positions); ok {
-				rows, err = buildRowsFromStoredColumns(storedCols, c.stmt.Columns, mainSchema)
-				if err == nil {
-					usedIndex = true
-					indexOnlyResult = true
-				}
-			}
-			if !indexOnlyResult {
-				rows, err = ctx.Storage.ReadRowsByPositions(dbName, c.stmt.TableName, positions)
-				if err == nil {
-					usedIndex = true
-				}
-			}
-		}
-	}
+	rows, usedIndex := c.tryIndexLookup(ctx, dbName, mainSchema)
 
 	if !usedIndex {
 		if c.stmt.ForUpdate || c.stmt.ForShare {
@@ -699,7 +657,7 @@ func (c *SelectCommand) executeSimpleSelect(ctx *types.ExecutionContext, dbName 
 				mode = storage.LockModeUpdate
 			}
 			var compiledWhere []vm.OpCode
-			if c.stmt.Where != nil {
+			if c.stmt.Where != nil && ctx.TxSnapshot == nil {
 				compiledWhere, _ = vm.Compile(c.stmt.Where, mainSchema)
 			}
 			var predicate func(rawTuple []byte) (bool, error)
@@ -719,9 +677,19 @@ func (c *SelectCommand) executeSimpleSelect(ctx *types.ExecutionContext, dbName 
 					txID = activeTx.ID
 				}
 			}
-			rows, err = ctx.Storage.SelectForUpdateVM(dbName, c.stmt.TableName, predicate, txID, mode)
+			if engine := ctx.Storage.PageEngine(); engine != nil && ctx.TxSnapshot != nil {
+				rows, err = engine.SelectForUpdateAt(dbName, c.stmt.TableName, predicate, txID, *ctx.TxSnapshot, mode)
+			} else {
+				rows, err = ctx.Storage.SelectForUpdateVM(dbName, c.stmt.TableName, predicate, txID, mode)
+			}
 			if err != nil {
 				return nil, err
+			}
+			if ctx.TxSnapshot != nil {
+				rows, err = types.ApplyTxOverlay(ctx, dbName, c.stmt.TableName, rows)
+				if err != nil {
+					return nil, err
+				}
 			}
 		} else {
 			rows, asOfNote, err = c.resolveRows(ctx, dbName)
@@ -738,13 +706,6 @@ func (c *SelectCommand) executeSimpleSelect(ctx *types.ExecutionContext, dbName 
 		if err != nil {
 			return nil, err
 		}
-	}
-
-	// Apply optimizer predicate pushdown: filter main table rows early
-	// using per-table predicates before JOINs reduce row count further.
-	rows, err = applyPushdownFilter(dbName, c.stmt, c.stmt.TableName, rows, mainSchema, ctx)
-	if err != nil {
-		return nil, err
 	}
 
 	// Combined schema and rows for JOIN
@@ -767,14 +728,17 @@ func (c *SelectCommand) executeSimpleSelect(ctx *types.ExecutionContext, dbName 
 		ctx.FtsQuery = extractFtsQueryFromWhere(c.stmt.Where)
 	}
 
+	// On a single table evaluate WHERE once, with the same SQL semantics
+	// used before index creation. Retain the joined-schema VM path.
 	var compiledWhere []vm.OpCode
-	if c.stmt.Where != nil {
+	if len(c.stmt.Joins) > 0 && c.stmt.Where != nil {
 		compiledWhere, _ = vm.Compile(c.stmt.Where, combinedSchema)
 	}
 
-	// Filter rows (WHERE) — use parallel execution for large tables
 	var filtered []storage.Row
-	if parallel.ShouldUseParallel(ctx.Parallel, len(combinedRows), len(c.stmt.Joins) > 0, len(c.stmt.OrderBy) > 0) && c.stmt.Where != nil {
+	if c.stmt.Where == nil {
+		filtered = combinedRows
+	} else if !ctx.Session.IsInTx() && parallel.ShouldUseParallel(ctx.Parallel, len(combinedRows), len(c.stmt.Joins) > 0, len(c.stmt.OrderBy) > 0) && parallelIntComparison(c.stmt.Where, combinedSchema) {
 		pc := parallel.NewParallelCoordinator(ctx.Parallel.NumWorkers, sharedEvaluator)
 		filtered = pc.ParallelFilter(combinedRows, combinedSchema, c.stmt.Where, ctx)
 	} else {
@@ -870,7 +834,7 @@ func (c *SelectCommand) executeSimpleSelect(ctx *types.ExecutionContext, dbName 
 	}
 
 	resultRows := make([][]string, 0, len(filtered))
-	if parallel.ShouldUseParallel(ctx.Parallel, len(filtered), false, false) {
+	if !ctx.Session.IsInTx() && parallel.ShouldUseParallel(ctx.Parallel, len(filtered), false, false) {
 		pc := parallel.NewParallelCoordinator(ctx.Parallel.NumWorkers, sharedEvaluator)
 		resultRows = pc.ParallelProject(filtered, effectiveColumns, combinedSchema, ctx)
 	} else {
@@ -939,198 +903,43 @@ func (c *SelectCommand) executeSimpleSelect(ctx *types.ExecutionContext, dbName 
 	}, nil
 }
 
-var indexOperators = map[string]bool{
-	"=":  true,
-	">":  true,
-	"<":  true,
-	">=": true,
-	"<=": true,
-	"@@": true,
-	"@>": true,
-	"<@": true,
-	"?":  true,
+func (c *SelectCommand) tryIndexLookup(ctx *types.ExecutionContext, db string, schema *storage.TableSchema) ([]storage.Row, bool) {
+	if c.stmt.Where == nil || len(c.stmt.Joins) != 0 || c.stmt.ForUpdate || c.stmt.ForShare ||
+		c.stmt.AsOf != nil || ctx.Session.IsInTx() || ctx.TxSnapshot != nil || ctx.SnapshotTxID != 0 ||
+		schema.PartitionBy != nil || schema.RLSEnabled || ctx.CTERelation(db, c.stmt.TableName) != nil {
+		return nil, false
+	}
+	var oneKey [1]storage.ExactIndexKey
+	keys, ok := appendExactIndexKeys(oneKey[:0], c.stmt.Where)
+	if !ok {
+		return nil, false
+	}
+	return storage.ReadRowsByExactIndex(ctx.Storage, db, c.stmt.TableName, keys)
 }
 
-func tryIndexLookup(ctx *types.ExecutionContext, dbName, tableName string, where parser.Expression) ([]int, bool) {
-	// Handle both BinaryExpr and JSONAccess for index operators
-	var op string
-	var left parser.Expression
-	var right parser.Expression
-
-	switch e := where.(type) {
+func appendExactIndexKeys(keys []storage.ExactIndexKey, expr parser.Expression) ([]storage.ExactIndexKey, bool) {
+	switch e := expr.(type) {
 	case *parser.AndExpr:
-		if positions, ok := tryIndexLookup(ctx, dbName, tableName, e.Left); ok {
-			return positions, true
+		left, ok := appendExactIndexKeys(keys, e.Left)
+		if !ok {
+			return nil, false
 		}
-		if positions, ok := tryIndexLookup(ctx, dbName, tableName, e.Right); ok {
-			return positions, true
-		}
-		return nil, false
+		return appendExactIndexKeys(left, e.Right)
 	case *parser.BinaryExpr:
-		if !indexOperators[e.Operator] {
+		if e.Operator != "=" {
 			return nil, false
 		}
-		op = e.Operator
-		left = e.Left
-		right = e.Right
-	case *parser.JSONAccess:
-		if !indexOperators[e.Operator] {
+		col, ok := e.Left.(*parser.ColumnRef)
+		if !ok || col.Table != "" {
 			return nil, false
 		}
-		op = e.Operator
-		left = e.Expr
-		right = e.Argument
-	default:
-		return nil, false
-	}
-
-	col, ok := left.(*parser.ColumnRef)
-	if !ok {
-		return nil, false
-	}
-
-	// Range operators: > < >= <=
-	switch op {
-	case ">", "<", ">=", "<=":
-		val := types.ValueToString(types.EvalOperandRaw(right))
-		if val == "" {
-			return nil, false
-		}
-		var low, high string
-		switch op {
-		case ">":
-			low = val
-		case ">=":
-			low = val
-		case "<":
-			high = val
-		case "<=":
-			high = val
-		}
-		positions, ok := ctx.Storage.IndexRangeLookup(dbName, tableName, col.Name, low, high)
-		if !ok || len(positions) == 0 {
-			return nil, false
-		}
-		return positions, true
-	}
-
-	// Equality and other operators
-	switch op {
-	case "LIKE":
-		// LIKE '%pattern%' can use GIN index
-		val := types.ValueToString(types.EvalOperandRaw(right))
-		if val == "" || !strings.HasPrefix(val, "%") || !strings.HasSuffix(val, "%") {
-			return nil, false
-		}
-		pattern := val[1 : len(val)-1] // strip %%
-		if pattern == "" {
-			return nil, false
-		}
-		positions, ok := ctx.Storage.IndexFTSLookup(dbName, tableName, col.Name, pattern)
-		if !ok || len(positions) == 0 {
-			return nil, false
-		}
-		return positions, true
-	default:
-		queryVal := types.ValueToString(types.ParserValueToRaw(right))
-
-		if queryVal == "" {
-			return nil, false
-		}
-
-		positions, ok := ctx.Storage.IndexLookup(dbName, tableName, col.Name, queryVal)
-		if !ok || len(positions) == 0 {
-			return nil, false
-		}
-		return positions, true
-	}
-}
-
-// tryIndexOnlyScan attempts to retrieve stored columns from an index for index-only scan.
-func tryIndexOnlyScan(ctx *types.ExecutionContext, dbName, tableName string, where parser.Expression, positions []int) (map[int]map[string]interface{}, bool) {
-	// Handle both BinaryExpr and JSONAccess
-	var op string
-	var left parser.Expression
-
-	switch e := where.(type) {
-	case *parser.AndExpr:
-		if cols, ok := tryIndexOnlyScan(ctx, dbName, tableName, e.Left, positions); ok {
-			return cols, true
-		}
-		if cols, ok := tryIndexOnlyScan(ctx, dbName, tableName, e.Right, positions); ok {
-			return cols, true
-		}
-		return nil, false
-	case *parser.BinaryExpr:
-		op = e.Operator
-		left = e.Left
-	case *parser.JSONAccess:
-		op = e.Operator
-		left = e.Expr
-	default:
-		return nil, false
-	}
-
-	if !indexOperators[op] {
-		return nil, false
-	}
-	col, ok := left.(*parser.ColumnRef)
-	if !ok {
-		return nil, false
-	}
-
-	// Try to find a btree index with stored columns for this column
-	indexName, ok := ctx.Storage.FindIndexForColumn(dbName, tableName, col.Name)
-	if !ok {
-		return nil, false
-	}
-
-	// Get the index and check if it has stored columns
-	idx, ok := ctx.Storage.GetIndex(dbName, tableName, indexName)
-	if !ok {
-		return nil, false
-	}
-
-	if !idx.HasStoredColumns() {
-		return nil, false
-	}
-
-	// Collect stored columns for all positions
-	resultCols := make(map[int]map[string]interface{}, len(positions))
-	for _, pos := range positions {
-		if cols, ok := idx.GetStoredColumns(pos); ok {
-			resultCols[pos] = cols
+		literal := types.ParserValueToRaw(e.Right)
+		switch literal.(type) {
+		case int64, string:
+			return append(keys, storage.ExactIndexKey{Column: col.Name, Value: literal}), true
 		}
 	}
-
-	if len(resultCols) == 0 {
-		return nil, false
-	}
-
-	return resultCols, true
-}
-
-// buildRowsFromStoredColumns constructs storage.Row slices from index stored columns.
-func buildRowsFromStoredColumns(storedCols map[int]map[string]interface{}, selectCols []parser.SelectColumn, schema *storage.TableSchema) ([]storage.Row, error) {
-	// Build column name to index mapping
-	colIndex := make(map[string]int)
-	for i, col := range schema.Columns {
-		colIndex[col.Name] = i
-	}
-
-	// Build rows
-	rows := make([]storage.Row, 0, len(storedCols))
-	for _, cols := range storedCols {
-		row := make(storage.Row, len(schema.Columns))
-		for colName, val := range cols {
-			if idx, ok := colIndex[colName]; ok {
-				row[idx] = val
-			}
-		}
-		rows = append(rows, row)
-	}
-
-	return rows, nil
+	return nil, false
 }
 
 func (c *SelectCommand) executeDual(ctx *types.ExecutionContext) (*types.Result, error) {
@@ -1253,7 +1062,7 @@ func (c *SelectCommand) executePartitionedSelect(ctx *types.ExecutionContext, db
 		if !ctx.Storage.TableExists(dbName, part.TableName) {
 			continue
 		}
-		rows, err := ctx.Storage.ReadCurrentRows(dbName, part.TableName)
+		rows, err := ctx.ReadVisibleRows(dbName, part.TableName)
 		if err != nil {
 			return nil, fmt.Errorf("read partition '%s': %w", part.Name, err)
 		}
@@ -1269,12 +1078,6 @@ func (c *SelectCommand) executePartitionedSelect(ctx *types.ExecutionContext, db
 
 	// Apply RLS
 	allRows, err = filterRowsWithRLS(allRows, schema, ctx, dbName, c.stmt.TableName)
-	if err != nil {
-		return nil, err
-	}
-
-	// Apply optimizer predicate pushdown
-	allRows, err = applyPushdownFilter(dbName, c.stmt, c.stmt.TableName, allRows, schema, ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -1357,33 +1160,19 @@ func (c *SelectCommand) executePartitionedSelect(ctx *types.ExecutionContext, db
 
 // filterRowsWithRLS applies RLS USING policies to filter rows.
 func filterRowsWithRLS(rows []storage.Row, schema *storage.TableSchema, ctx *types.ExecutionContext, dbName, tableName string) ([]storage.Row, error) {
-	if !schema.RLSEnabled {
-		return rows, nil
+	predicate, err := types.PrepareRLSPredicate(ctx, dbName, tableName, schema)
+	if err != nil {
+		return nil, err
 	}
-	if len(schema.Policies) == 0 {
-		return nil, fmt.Errorf("RLS is enabled on table '%s' but no policies are defined", tableName)
+	if predicate == nil {
+		return rows, nil
 	}
 
 	filtered := make([]storage.Row, 0, len(rows))
 	for _, row := range rows {
-		visible := false
-		for _, policy := range schema.Policies {
-			if policy.UsingExpr == "" {
-				visible = true
-				break
-			}
-			expr, err := parser.ParseExpression(policy.UsingExpr)
-			if err != nil {
-				return nil, fmt.Errorf("RLS policy '%s': invalid expression: %w", policy.Name, err)
-			}
-			ok, err := types.EvalOperand(expr, row, schema, ctx)
-			if err != nil {
-				continue
-			}
-			if b, ok := ok.(bool); ok && b {
-				visible = true
-				break
-			}
+		visible, err := predicate(row)
+		if err != nil {
+			return nil, err
 		}
 		if visible {
 			filtered = append(filtered, row)
@@ -1392,65 +1181,42 @@ func filterRowsWithRLS(rows []storage.Row, schema *storage.TableSchema, ctx *typ
 	return filtered, nil
 }
 
-// applyPushdownFilter runs the optimizer on a cloned statement, extracts
-// TablePredicates, and filters the given rows.
-func applyPushdownFilter(dbName string, stmt *parser.SelectStatement, tableName string, rows []storage.Row, schema *storage.TableSchema, ctx *types.ExecutionContext) ([]storage.Row, error) {
-	if stmt.Where == nil || len(rows) == 0 {
-		return rows, nil
+// Single-source WHERE runs after access-path selection and RLS. Replanning
+// here used to sample the table and evaluate the same predicate twice.
+// Keep the full evaluator for expressions that can fail or need the session:
+// the parallel VM filter treats evaluation errors as non-matches.
+func parallelIntComparison(where parser.Expression, schema *storage.TableSchema) bool {
+	cmp, ok := where.(*parser.BinaryExpr)
+	if !ok {
+		return false
 	}
-
-	store := ctx.Storage
-	opt := optimizer.NewOptimizer(store)
-
-	clone := cloneSelectStatement(stmt)
-	plan, err := opt.OptimizePlan(dbName, clone)
-	if err != nil || plan == nil {
-		return rows, nil
+	switch cmp.Operator {
+	case "=", "!=", "<", ">", "<=", ">=":
+	default:
+		return false
 	}
-
-	pred, ok := plan.TablePredicates[tableName]
-	if !ok || pred == nil {
-		return rows, nil
+	col, ok := cmp.Left.(*parser.ColumnRef)
+	if !ok || col.Table != "" {
+		return false
 	}
-
-	types.EnsureColumnIndex(ctx, schema)
-
-	filtered := make([]storage.Row, 0, len(rows))
-	for _, row := range rows {
-		ok, err := types.EvalExpr(pred, row, schema, ctx)
-		if err != nil {
-			return nil, err
+	switch v := cmp.Right.(type) {
+	case parser.Value:
+		if v.Type != "int" {
+			return false
 		}
-		if ok {
-			filtered = append(filtered, row)
+	case *parser.Value:
+		if v == nil || v.Type != "int" {
+			return false
+		}
+	default:
+		return false
+	}
+	for _, def := range schema.Columns {
+		if strings.EqualFold(def.Name, col.Name) {
+			return strings.EqualFold(def.Type, "INT")
 		}
 	}
-	return filtered, nil
-}
-
-func cloneSelectStatement(stmt *parser.SelectStatement) *parser.SelectStatement {
-	clone := *stmt
-	if len(stmt.Joins) > 0 {
-		clone.Joins = make([]parser.JoinClause, len(stmt.Joins))
-		copy(clone.Joins, stmt.Joins)
-	}
-	if len(stmt.Columns) > 0 {
-		clone.Columns = make([]parser.SelectColumn, len(stmt.Columns))
-		copy(clone.Columns, stmt.Columns)
-	}
-	if len(stmt.GroupBy) > 0 {
-		clone.GroupBy = make([]parser.Expression, len(stmt.GroupBy))
-		copy(clone.GroupBy, stmt.GroupBy)
-	}
-	if len(stmt.OrderBy) > 0 {
-		clone.OrderBy = make([]parser.OrderItem, len(stmt.OrderBy))
-		copy(clone.OrderBy, stmt.OrderBy)
-	}
-	if len(stmt.DistinctOn) > 0 {
-		clone.DistinctOn = make([]parser.Expression, len(stmt.DistinctOn))
-		copy(clone.DistinctOn, stmt.DistinctOn)
-	}
-	return &clone
+	return false
 }
 
 // extractFtsQueryFromWhere walks a WHERE clause AST and returns the search

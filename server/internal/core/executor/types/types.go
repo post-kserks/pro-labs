@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+	"sync/atomic"
 
 	"vaultdb/internal/auth"
 	"vaultdb/internal/core/ai"
@@ -109,7 +110,9 @@ type ExecutionContext struct {
 
 	// SnapshotTxID enables snapshot isolation: when set, reads use this txID
 	// to determine visibility of rows (0 = current).
-	SnapshotTxID uint64
+	SnapshotTxID   uint64
+	TxSnapshot     *uint64
+	OverlayOpLimit *int
 
 	// OldRow/NewRow hold pre/post mutation rows for RETURNING clause
 	// with old.* / new.* syntax.
@@ -124,6 +127,10 @@ type ExecutionContext struct {
 
 	// triggerDepth tracks recursive trigger invocation depth.
 	triggerDepth int
+
+	rlsRelation *rlsRelation
+	rlsCycle    *atomic.Pointer[rlsCycleError]
+	cteScope    *cteScope
 
 	// FtsQuery holds the search query extracted from a WHERE ... FTS_MATCH/MATCH
 	// predicate.
@@ -150,6 +157,39 @@ func (ctx *ExecutionContext) TriggerDepth() int { return ctx.triggerDepth }
 
 // SetTriggerDepth sets the trigger invocation depth.
 func (ctx *ExecutionContext) SetTriggerDepth(d int) { ctx.triggerDepth = d }
+
+// ReadBaseRows reads committed rows from the statement's storage snapshot.
+func (ctx *ExecutionContext) ReadBaseRows(db, table string) ([]storage.Row, error) {
+	if !ctx.InCommitApply && ctx.TxSnapshot != nil {
+		if *ctx.TxSnapshot == 0 {
+			return nil, nil
+		}
+		return ctx.Storage.ReadRowsAsOf(db, table, *ctx.TxSnapshot)
+	}
+	if ctx.SnapshotTxID != 0 {
+		return ctx.Storage.ReadRowsAsOf(db, table, ctx.SnapshotTxID)
+	}
+	return ctx.Storage.ReadCurrentRows(db, table)
+}
+
+// ReadVisibleRows adds the buffered changes of the current logical transaction.
+func (ctx *ExecutionContext) ReadVisibleRows(db, table string) ([]storage.Row, error) {
+	if ctx.CTERelation(db, table) != nil {
+		return ctx.ReadCurrentRelationRows(db, table)
+	}
+	rows, err := ctx.ReadBaseRows(db, table)
+	if err != nil || ctx.InCommitApply || ctx.SnapshotTxID != 0 || ApplyTxOverlayFn == nil {
+		return rows, err
+	}
+	return ApplyTxOverlay(ctx, db, table, rows)
+}
+
+// FinishTransaction handles all terminal SQL transaction outcomes.
+func FinishTransaction(ctx *ExecutionContext, tx *txmanager.Transaction, committed bool) {
+	ctx.Storage.ReleaseRowLocks(tx.ID)
+	ctx.Session.GetTxManager().Finish(tx, ctx.Storage, committed)
+	ctx.Session.ClearActiveTx()
+}
 
 // ─── Command Registry ───────────────────────────────────────────────────────
 

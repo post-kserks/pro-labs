@@ -2,42 +2,46 @@ package wal
 
 import (
 	"encoding/json"
+	"errors"
 	"path/filepath"
+	"strings"
 	"sync"
-	"sync/atomic"
 	"testing"
+	"testing/synctest"
 	"time"
 )
 
 func TestWriteBehindBatching(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "wbb_batch.wal")
-	w, err := Open(path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer w.Close()
+	synctest.Test(t, func(t *testing.T) {
+		path := filepath.Join(t.TempDir(), "wbb_batch.wal")
+		w, err := Open(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer w.Close()
 
-	wbb := NewWriteBehindBuffer(w, 10, 1*time.Second)
-	defer wbb.Close()
+		wbb := NewWriteBehindBuffer(w, 10, 1*time.Second)
+		defer wbb.Close()
 
-	for i := 0; i < 10; i++ {
-		payload, _ := json.Marshal(map[string]interface{}{"i": i})
-		txID := w.nextTxID.Add(1)
-		rec := &WALRecord{TxID: txID}
-		rec.Data, _ = buildRecord(txID, OpInsert, payload, nil, nil)
-		wbb.Append(rec)
-	}
+		for i := 0; i < 10; i++ {
+			payload, _ := json.Marshal(map[string]interface{}{"i": i})
+			txID := w.nextTxID.Add(1)
+			rec := &WALRecord{TxID: txID}
+			rec.Data, _ = buildRecord(txID, OpInsert, payload, nil, nil)
+			wbb.Append(rec)
+		}
 
-	// Give the worker time to flush
-	time.Sleep(50 * time.Millisecond)
+		// The batch threshold should wake the worker before the timer fires.
+		synctest.Wait()
 
-	entries, err := w.Recover()
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(entries) != 10 {
-		t.Fatalf("expected 10 entries, got %d", len(entries))
-	}
+		entries, err := w.Recover()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(entries) != 10 {
+			t.Fatalf("expected 10 entries, got %d", len(entries))
+		}
+	})
 }
 
 func TestWriteBehindFlush(t *testing.T) {
@@ -60,7 +64,9 @@ func TestWriteBehindFlush(t *testing.T) {
 	}
 
 	// Explicit flush should write all pending records
-	wbb.Flush()
+	if err := wbb.Flush(); err != nil {
+		t.Fatal(err)
+	}
 
 	entries, err := w.Recover()
 	if err != nil {
@@ -68,6 +74,112 @@ func TestWriteBehindFlush(t *testing.T) {
 	}
 	if len(entries) != 5 {
 		t.Fatalf("expected 5 entries, got %d", len(entries))
+	}
+}
+
+type writeBehindSyncGate struct {
+	File
+	entered chan struct{}
+	release chan struct{}
+	once    sync.Once
+}
+
+func (f *writeBehindSyncGate) Sync() error {
+	f.once.Do(func() {
+		close(f.entered)
+		<-f.release
+	})
+	return f.File.Sync()
+}
+
+func TestWriteBehindFlushWaitsForInFlightBatch(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		w, err := Open(filepath.Join(t.TempDir(), "wbb_in_flight.wal"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer w.Close()
+		gate := &writeBehindSyncGate{File: w.file, entered: make(chan struct{}), release: make(chan struct{})}
+		w.file = gate
+		wbb := NewWriteBehindBuffer(w, 1, time.Hour)
+		defer wbb.Close()
+
+		data, err := buildRecord(1, OpInsert, []byte(`{"i":1}`), nil, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := wbb.Append(&WALRecord{TxID: 1, Data: data}); err != nil {
+			t.Fatal(err)
+		}
+		<-gate.entered
+
+		flushed := make(chan struct{})
+		go func() {
+			if err := wbb.Flush(); err != nil {
+				t.Errorf("Flush: %v", err)
+			}
+			close(flushed)
+		}()
+		synctest.Wait()
+		select {
+		case <-flushed:
+			t.Error("Flush returned while the background batch was still syncing")
+		default:
+		}
+		close(gate.release)
+		<-flushed
+		if unsynced := w.UnsyncedRecords(); unsynced != 0 {
+			t.Fatalf("Flush left %d records unsynced", unsynced)
+		}
+	})
+}
+
+func TestWriteBehindFailureRemainsObservable(t *testing.T) {
+	for _, operation := range []string{"write", "sync"} {
+		t.Run(operation, func(t *testing.T) {
+			w, file, _ := openWithCountingFile(t)
+			defer w.Close()
+			if operation == "write" {
+				file.failWriteAt = 0
+			} else {
+				file.syncErr = errors.New("injected sync failure")
+			}
+			w.EnableWriteBehind(100, time.Hour)
+			worker := w.writeBehind
+			if _, err := w.AppendWithWriteBehind(1, OpInsert, nil); err != nil {
+				t.Fatal(err)
+			}
+			_, first := w.Flush()
+			if first == nil || operation == "write" && !strings.Contains(first.Error(), "injected: disk full") ||
+				operation == "sync" && !errors.Is(first, file.syncErr) {
+				t.Fatalf("expected the injected %s error, got %v", operation, first)
+			}
+			if _, err := w.AppendWithWriteBehind(2, OpInsert, nil); !errors.Is(err, first) {
+				t.Errorf("WAL append returned %v, want %v", err, first)
+			}
+			for _, check := range []struct {
+				name string
+				err  error
+			}{
+				{"buffer flush", worker.Flush()},
+				{"buffer append", worker.Append(&WALRecord{})},
+				{"disable", w.DisableWriteBehind()},
+				{"buffer close", worker.Close()},
+			} {
+				if !errors.Is(check.err, first) {
+					t.Errorf("%s returned %v, want the first error %v", check.name, check.err, first)
+				}
+			}
+			if _, err := w.AppendWithWriteBehind(3, OpInsert, nil); !errors.Is(err, first) {
+				t.Errorf("WAL append after disable returned %v, want %v", err, first)
+			}
+			if err := w.Close(); !errors.Is(err, first) {
+				t.Errorf("WAL close returned %v, want %v", err, first)
+			}
+			if w.file != nil {
+				t.Error("WAL close did not release its file after write-behind failure")
+			}
+		})
 	}
 }
 
@@ -102,35 +214,38 @@ func TestWriteBehindCloseDrainsPending(t *testing.T) {
 }
 
 func TestWriteBehindTimeout(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "wbb_timeout.wal")
-	w, err := Open(path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer w.Close()
+	synctest.Test(t, func(t *testing.T) {
+		path := filepath.Join(t.TempDir(), "wbb_timeout.wal")
+		w, err := Open(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer w.Close()
 
-	wbb := NewWriteBehindBuffer(w, 100, 50*time.Millisecond) // large batch, short timeout
-	defer wbb.Close()
+		wbb := NewWriteBehindBuffer(w, 100, 50*time.Millisecond) // large batch, short timeout
+		defer wbb.Close()
 
-	// Append only 3 records — won't hit batch size
-	for i := 0; i < 3; i++ {
-		payload, _ := json.Marshal(map[string]interface{}{"i": i})
-		txID := w.nextTxID.Add(1)
-		rec := &WALRecord{TxID: txID}
-		rec.Data, _ = buildRecord(txID, OpInsert, payload, nil, nil)
-		wbb.Append(rec)
-	}
+		// Append only 3 records — won't hit batch size
+		for i := 0; i < 3; i++ {
+			payload, _ := json.Marshal(map[string]interface{}{"i": i})
+			txID := w.nextTxID.Add(1)
+			rec := &WALRecord{TxID: txID}
+			rec.Data, _ = buildRecord(txID, OpInsert, payload, nil, nil)
+			wbb.Append(rec)
+		}
 
-	// Wait for timeout flush
-	time.Sleep(200 * time.Millisecond)
+		// Advance the fake clock to the timeout and let the worker finish.
+		time.Sleep(50 * time.Millisecond)
+		synctest.Wait()
 
-	entries, err := w.Recover()
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(entries) != 3 {
-		t.Fatalf("expected 3 entries, got %d", len(entries))
-	}
+		entries, err := w.Recover()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(entries) != 3 {
+			t.Fatalf("expected 3 entries, got %d", len(entries))
+		}
+	})
 }
 
 func TestWriteBehindConcurrent(t *testing.T) {
@@ -145,7 +260,6 @@ func TestWriteBehindConcurrent(t *testing.T) {
 	defer wbb.Close()
 
 	var wg sync.WaitGroup
-	var count atomic.Int64
 	const goroutines = 8
 	const perGoroutine = 100
 
@@ -158,24 +272,43 @@ func TestWriteBehindConcurrent(t *testing.T) {
 				txID := w.nextTxID.Add(1)
 				rec := &WALRecord{TxID: txID}
 				rec.Data, _ = buildRecord(txID, OpInsert, payload, nil, nil)
-				wbb.Append(rec)
-				count.Add(1)
+				if err := wbb.Append(rec); err != nil {
+					t.Errorf("append record from producer %d: %v", g, err)
+					return
+				}
 			}
 		}()
 	}
 
 	wg.Wait()
 
-	// Let final flush complete
-	time.Sleep(200 * time.Millisecond)
+	if err := wbb.Flush(); err != nil {
+		t.Fatal(err)
+	}
 
 	entries, err := w.Recover()
 	if err != nil {
 		t.Fatal(err)
 	}
-	expected := int(count.Load())
+	expected := goroutines * perGoroutine
 	if len(entries) != expected {
 		t.Fatalf("expected %d entries, got %d", expected, len(entries))
+	}
+	var next [goroutines]int
+	for _, entry := range entries {
+		var payload struct{ G, I int }
+		if err := json.Unmarshal(entry.Payload, &payload); err != nil {
+			t.Fatal(err)
+		}
+		if payload.G < 0 || payload.G >= goroutines || payload.I != next[payload.G] {
+			t.Fatalf("out-of-order record from producer %d: %d (next per producer: %v)", payload.G, payload.I, next)
+		}
+		next[payload.G]++
+	}
+	for producer, count := range next {
+		if count != perGoroutine {
+			t.Errorf("producer %d: got %d records, want %d", producer, count, perGoroutine)
+		}
 	}
 }
 
@@ -198,7 +331,9 @@ func TestWriteBehindEnableDisable(t *testing.T) {
 		t.Errorf("txID = %d, want 1", txID)
 	}
 
-	time.Sleep(100 * time.Millisecond)
+	if err := w.DisableWriteBehind(); err != nil {
+		t.Fatal(err)
+	}
 
 	entries, err := w.Recover()
 	if err != nil {

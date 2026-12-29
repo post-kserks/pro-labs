@@ -176,6 +176,8 @@ type AdminEngine interface {
 // StorageEngine is the full abstraction used by executor.
 // It composes ReadOnlyEngine, WriteEngine, and AdminEngine for backward compatibility.
 type StorageEngine interface {
+	PageEngine() *PageStorageEngine
+	SnapshotXID() uint64
 	ReadOnlyEngine
 	WriteEngine
 	AdminEngine

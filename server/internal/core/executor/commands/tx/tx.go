@@ -54,7 +54,15 @@ func (c *BeginCommand) Execute(ctx *types.ExecutionContext) (*types.Result, erro
 		return nil, fmt.Errorf("transaction already active; COMMIT or ROLLBACK first")
 	}
 
-	ctx.Session.SetActiveTx(ctx.Session.GetTxManager().Begin())
+	level := txmanager.IsolationLevel(c.stmt.Isolation)
+	switch level {
+	case "":
+		level = txmanager.RepeatableRead
+	case txmanager.ReadCommitted, txmanager.RepeatableRead, txmanager.Serializable:
+	default:
+		return nil, fmt.Errorf("unsupported transaction isolation level %q", level)
+	}
+	ctx.Session.SetActiveTx(ctx.Session.GetTxManager().BeginAt(level, ctx.Storage.SnapshotXID()))
 
 	return &types.Result{
 		Type:    "message",
@@ -76,62 +84,27 @@ func (c *CommitCommand) Execute(ctx *types.ExecutionContext) (*types.Result, err
 		return nil, fmt.Errorf("no active transaction")
 	}
 
-	ops, err := tx.ReadOps()
-	if err != nil {
-		return nil, fmt.Errorf("read transaction ops: %w", err)
-	}
-	opsCount := len(ops)
-
-	var applied int
-	var applyErr error
-	commitErr := ctx.Session.GetTxManager().Commit(tx, func(pendingOps []txmanager.PendingOp) error {
-		ctx.InCommitApply = true
-		defer func() { ctx.InCommitApply = false }()
-		applied, applyErr = applyOps(ctx, pendingOps)
-		return applyErr
+	committed := false
+	defer func() { types.FinishTransaction(ctx, tx, committed) }()
+	opsCount := 0
+	err := ctx.Session.GetTxManager().ValidateAndApply(tx, func(ops []txmanager.PendingOp) error {
+		opsCount = len(ops)
+		return storage.AtomicWrite(ctx.Storage, tx.ID, ctx.Session.GetVariable("synchronous_commit") == "off", ctx.WAL, func(store storage.StorageEngine) error {
+			original := ctx.Storage
+			ctx.Storage = store
+			ctx.InCommitApply = true
+			defer func() { ctx.Storage = original; ctx.InCommitApply = false }()
+			_, err := applyOps(ctx, ops)
+			return err
+		})
 	})
-
-	if commitErr != nil && applyErr == nil {
-		return nil, commitErr
+	if err != nil {
+		return nil, err
 	}
-	if applyErr != nil {
-		undoOps := ops[:applied]
-		if undoErr := undoAppliedOps(ctx, undoOps); undoErr != nil {
-			slog.Error("could not undo partial commit, data may be inconsistent",
-				"xid", tx.ID, "error", undoErr)
-		}
-		tx.Rollback(ctx.Storage)
-		ctx.Session.ClearActiveTx()
-		if applied > 0 {
-			return nil, fmt.Errorf("commit failed after applying %d of %d operations; data may be partially updated: %w", applied, opsCount, applyErr)
-		}
-		return nil, fmt.Errorf("commit failed, no operations applied: %w", applyErr)
+	committed = true
+	if opsCount != 0 {
+		ctx.Session.GetTxManager().Publish(false)
 	}
-
-	if ctx.WAL != nil {
-		var err error
-		if ctx.Session.GetVariable("synchronous_commit") == "off" {
-			// Asynchronous commit: may be lost on crash, never waits for fsync.
-			_, err = ctx.WAL.AppendWithWriteBehind(tx.ID, wal.OpCommit, nil)
-		} else {
-			// synchronous_commit = on: the commit record (and every data record
-			// written before it) must be fsynced before COMMIT is acknowledged.
-			_, err = ctx.WAL.AppendCommitSync(tx.ID, nil)
-		}
-		if err != nil {
-			if undoErr := undoAppliedOps(ctx, ops); undoErr != nil {
-				slog.Error("could not undo applied ops after WAL commit failure, data may be inconsistent",
-					"xid", tx.ID, "error", undoErr)
-			}
-			tx.Rollback(ctx.Storage)
-			ctx.Session.ClearActiveTx()
-			return nil, fmt.Errorf("wal commit failed, transaction rolled back: %w", err)
-		}
-	}
-
-	ctx.Storage.ReleaseRowLocks(tx.ID)
-	tx.Rollback(ctx.Storage)
-	ctx.Session.ClearActiveTx()
 
 	return &types.Result{
 		Type:    "message",
@@ -157,7 +130,7 @@ func (c *RollbackCommand) Execute(ctx *types.ExecutionContext) (*types.Result, e
 	}
 	opsCount := len(ops)
 
-	if ctx.WAL != nil && opsCount > 0 {
+	if ctx.WAL != nil && opsCount > 0 && (ctx.Storage.PageEngine() == nil || ctx.Storage.PageEngine().Journal() == nil) {
 		// Use the transaction's own ID so recovery can match the abort to the
 		// transaction (Append would allocate a fresh, unrelated txID).
 		// No fsync needed: a lost abort record is equivalent to an abort.
@@ -166,9 +139,7 @@ func (c *RollbackCommand) Execute(ctx *types.ExecutionContext) (*types.Result, e
 		}
 	}
 
-	ctx.Storage.ReleaseRowLocks(tx.ID)
-	tx.Rollback(ctx.Storage)
-	ctx.Session.ClearActiveTx()
+	types.FinishTransaction(ctx, tx, false)
 	return &types.Result{
 		Type:    "message",
 		Message: fmt.Sprintf("Transaction rolled back (%d operations discarded).", opsCount),
@@ -323,6 +294,10 @@ func applyOps(ctx *types.ExecutionContext, ops []txmanager.PendingOp) (int, erro
 			if !ok {
 				return i, fmt.Errorf("op %d: invalid truncate payload type", i)
 			}
+			// A constraint may have been added after the statement was buffered.
+			if err := types.CheckReferencedTable(ctx.Storage, op.DB, op.Table, "", true); err != nil {
+				return i, err
+			}
 			rows, err := ctx.Storage.ReadCurrentRows(op.DB, op.Table)
 			if err != nil {
 				return i, err
@@ -337,7 +312,10 @@ func applyOps(ctx *types.ExecutionContext, ops []txmanager.PendingOp) (int, erro
 				}
 			}
 			ops[i].Row = rows
-			types.NotifyBroadcaster(ctx, op.DB, op.Table)
+			storage.AfterCommit(ctx.Storage, func() {
+				ctx.TxManager.BumpTableVersion(op.DB, op.Table)
+				types.NotifyBroadcaster(ctx, op.DB, op.Table)
+			})
 			ctx.Session.InvalidateResultCache(op.Table)
 			_ = stmt
 		}

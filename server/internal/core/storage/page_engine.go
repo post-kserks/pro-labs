@@ -1,6 +1,7 @@
 package storage
 
 import (
+	"bytes"
 	"context"
 	"encoding/binary"
 	"encoding/json"
@@ -10,6 +11,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"time"
 
@@ -39,6 +41,11 @@ type TxManager interface {
 //
 // Secondary indexes are supported (Hash, BTree, GIN, GiST).
 type PageStorageEngine struct {
+	// Writers spanning several catalog lock sections hold the read side.
+	// Order: checkpointMu, writeMu (for DML), then catalog / table locks.
+	checkpointMu sync.RWMutex
+	writeMu      sync.Mutex
+
 	mu      LWRLock
 	rootDir string
 
@@ -167,6 +174,8 @@ func NewPageStorageEngine(dataDir string, w *wal.WAL, txMgr TxManager, opts ...*
 		if err := json.Unmarshal(data, &e.catalog); err != nil {
 			return nil, fmt.Errorf("page engine: corrupt catalog %s: %w", catalogPath, err)
 		}
+	} else if !os.IsNotExist(err) {
+		return nil, fmt.Errorf("page engine: read catalog: %w", err)
 	}
 
 	// Load binary catalog for fast schema metadata lookups.
@@ -201,8 +210,17 @@ func NewPageStorageEngine(dataDir string, w *wal.WAL, txMgr TxManager, opts ...*
 }
 
 // RecoverFromWAL replays WAL on page engine startup.
-// Three phases: Analysis → Redo → Undo (as in PostgreSQL ARIES).
 func (e *PageStorageEngine) RecoverFromWAL() error {
+	return e.recoverFromWAL(nil, nil)
+}
+
+// The optional barriers allow crash tests to interrupt the actual replay.
+func (e *PageStorageEngine) recoverFromWAL(afterRedo, afterFirstUndo func()) error {
+	e.checkpointMu.Lock()
+	defer e.checkpointMu.Unlock()
+	if err := e.recoverHeapSwaps(); err != nil {
+		return fmt.Errorf("resolve heap swap: %w", err)
+	}
 	// Clean up any incomplete ALTER TABLE rewrites before WAL replay
 	e.recoverIncompleteRewrites()
 
@@ -210,7 +228,13 @@ func (e *PageStorageEngine) RecoverFromWAL() error {
 	e.recoverOrphanedVacuums()
 
 	if e.wal == nil {
-		return nil
+		if err := e.ensureAllTablesOpen(); err != nil {
+			return err
+		}
+		return e.restoreIndexes()
+	}
+	if err := e.wal.Err(); err != nil {
+		return err
 	}
 
 	// Phase 1: Analysis — determine which transactions are committed
@@ -237,40 +261,43 @@ func (e *PageStorageEngine) RecoverFromWAL() error {
 		"committed", len(committed),
 		"in_progress", len(inProgress))
 
-	// Ensure all tables on disk are opened so redo phase can find them.
-	// With write-back buffer pool, data may only exist in WAL, not on disk.
-	if err := e.ensureAllTablesOpen(); err != nil {
-		slog.Warn("failed to discover tables before WAL recovery", "error", err)
-	}
-
-	// Phase 2: Redo — replay ALL entries (both committed and in-progress)
+	// Replay opens each heap on demand. A schema write may restore missing
+	// metadata, and a legacy TRUNCATE may need to recreate segment zero.
 	if err := e.redoPhase(); err != nil {
 		return fmt.Errorf("wal redo: %w", err)
 	}
+	if err := e.ensureAllTablesOpen(); err != nil {
+		return fmt.Errorf("discover tables during WAL recovery: %w", err)
+	}
+	if afterRedo != nil {
+		afterRedo()
+	}
 
 	// Phase 3: Undo — roll back uncommitted transactions
-	if err := e.undoPhase(inProgress); err != nil {
+	if err := e.undoPhase(committed, afterFirstUndo); err != nil {
 		return fmt.Errorf("wal undo: %w", err)
 	}
 
-	// First invalidate buffer pool cached pages for all tables, and fsync heap files
-	e.mu.RLock()
+	// Redo and undo write the heap directly. Drop stale cached copies
+	// before using the same durability barrier as a regular checkpoint.
+	e.mu.Lock()
 	for _, t := range e.tables {
-		if e.bufPool != nil {
-			e.bufPool.InvalidateTableForce(t.tableID)
-		}
-		if t.heap != nil {
-			t.heap.InvalidatePageCount()
-			if err := t.heap.Sync(); err != nil {
-				e.mu.RUnlock()
-				return fmt.Errorf("heap sync during recovery: %w", err)
-			}
-		}
+		e.bufPool.InvalidateTableForce(t.tableID)
+		t.heap.InvalidatePageCount()
 	}
-	e.mu.RUnlock()
+	err = e.syncDataLocked()
+	e.mu.Unlock()
+	if err != nil {
+		return fmt.Errorf("sync data during recovery: %w", err)
+	}
 
 	// Recalculate catalog from actual table state to fix any inconsistencies
-	e.recalculateCatalog()
+	if err := e.recalculateCatalog(); err != nil {
+		return err
+	}
+	if err := e.restoreIndexes(); err != nil {
+		return err
+	}
 
 	// Write checkpoint record to WAL, then save catalog with LSN,
 	// then truncate WAL — same order as in doCheckpoint.
@@ -300,19 +327,14 @@ func (e *PageStorageEngine) RecoverFromWAL() error {
 
 // recalculateCatalog rebuilds catalog row counts from actual table state.
 // Called after WAL replay to fix any inconsistencies between catalog and heap.
-func (e *PageStorageEngine) recalculateCatalog() {
+func (e *PageStorageEngine) recalculateCatalog() error {
 	e.mu.Lock()
 	defer e.mu.Unlock()
-
-	// Ensure all tables on disk are opened in e.tables
-	if err := e.ensureAllTablesOpen(); err != nil {
-		slog.Warn("failed to discover tables for catalog recalculation", "error", err)
-	}
 
 	for key, t := range e.tables {
 		count := 0
 		if err := e.scanTuples(t, func(pid page.PageID, pg *page.Page, slot uint16, createdTx, deletedTx uint64, _ Row) (bool, error) {
-			slog.Info("recalculateCatalog tuple", "table", key, "slot", slot, "created", createdTx, "committed", e.txMgr != nil && e.txMgr.IsCommitted(createdTx))
+
 			if deletedTx == 0 {
 				if e.txMgr != nil && !e.txMgr.IsCommitted(createdTx) {
 					return false, nil
@@ -321,8 +343,7 @@ func (e *PageStorageEngine) recalculateCatalog() {
 			}
 			return false, nil
 		}); err != nil {
-			slog.Warn("failed to recalculate catalog", "table", key, "error", err)
-			continue
+			return fmt.Errorf("recalculate %s: %w", key, err)
 		}
 		e.catalog.RowCounts[key] = count
 		t.rowCount.Store(int64(count))
@@ -331,9 +352,17 @@ func (e *PageStorageEngine) recalculateCatalog() {
 		}
 	}
 
-	if err := e.saveCatalogLocked(); err != nil {
-		slog.Error("failed to save recalculated catalog", "error", err)
+	return nil
+}
+
+func (e *PageStorageEngine) restoreIndexes() error {
+	for key := range e.tables {
+		db, table, _ := strings.Cut(key, "/")
+		if err := e.loadIndexes(db, table); err != nil {
+			return fmt.Errorf("restore indexes for %s: %w", key, err)
+		}
 	}
+	return nil
 }
 
 // ensureAllTablesOpen discovers all tables on disk and opens them into e.tables.
@@ -343,13 +372,13 @@ func (e *PageStorageEngine) ensureAllTablesOpen() error {
 		return err
 	}
 	for _, dbEntry := range dbs {
-		if !dbEntry.IsDir() || strings.HasPrefix(dbEntry.Name(), "_") {
+		if !dbEntry.IsDir() {
 			continue
 		}
 		dbName := dbEntry.Name()
 		tables, err := os.ReadDir(e.dbPath(dbName))
 		if err != nil {
-			continue
+			return fmt.Errorf("discover tables in %s: %w", dbName, err)
 		}
 		for _, tblEntry := range tables {
 			if !tblEntry.IsDir() {
@@ -361,7 +390,7 @@ func (e *PageStorageEngine) ensureAllTablesOpen() error {
 				continue
 			}
 			if _, err := e.getTableLocked(dbName, tableName, true); err != nil {
-				slog.Warn("failed to open table for catalog recalculation", "db", dbName, "table", tableName, "error", err)
+				return fmt.Errorf("open table %s: %w", key, err)
 			}
 		}
 	}
@@ -369,7 +398,7 @@ func (e *PageStorageEngine) ensureAllTablesOpen() error {
 }
 
 func (e *PageStorageEngine) redoPhase() error {
-	return e.wal.Replay(func(entry wal.Entry) error {
+	return e.wal.ReplayCurrentHeaps(func(entry wal.Entry) error {
 		switch entry.OpType {
 		case wal.OpPageInsert:
 			decoded, err := wal.DecodeWALPayload(entry.Payload, entry.OpType)
@@ -414,32 +443,56 @@ func (e *PageStorageEngine) redoPhase() error {
 	})
 }
 
-func (e *PageStorageEngine) undoPhase(inProgress map[uint64]bool) error {
-	for xid := range inProgress {
-		if err := e.wal.ReplayTransaction(xid, func(entry wal.Entry) error {
-			switch entry.OpType {
-			case wal.OpPageInsert:
-				decoded, err := wal.DecodeWALPayload(entry.Payload, entry.OpType)
-				if err != nil {
-					return err
-				}
-				return e.undoInsert(decoded.(wal.WALPageInsertPayload), xid)
-			case wal.OpPageDelete:
-				decoded, err := wal.DecodeWALPayload(entry.Payload, entry.OpType)
-				if err != nil {
-					return err
-				}
-				return e.undoDelete(decoded.(wal.WALPageDeletePayload))
-			}
+// A logged abort does not prove that the compensating heap writes reached
+// disk. Treat both aborted and undecided physical records as losers, even
+// after a second crash during recovery. No new decision records are needed.
+func (e *PageStorageEngine) undoPhase(committed map[uint64]bool, afterFirstUndo func()) error {
+	return e.wal.ReplayCurrentHeaps(func(entry wal.Entry) error {
+		if committed[entry.TxID] {
 			return nil
-		}); err != nil {
-			return fmt.Errorf("undo transaction %d: %w", xid, err)
 		}
+		switch entry.OpType {
+		case wal.OpPageInsert:
+			decoded, err := wal.DecodeWALPayload(entry.Payload, entry.OpType)
+			if err != nil {
+				return err
+			}
+			if err := e.undoInsert(decoded.(wal.WALPageInsertPayload), entry.TxID); err != nil {
+				return err
+			}
+		case wal.OpPageDelete, wal.OpPageUpdateXMax:
+			decoded, err := wal.DecodeWALPayload(entry.Payload, entry.OpType)
+			if err != nil {
+				return err
+			}
+			if err := e.undoDelete(decoded.(wal.WALPageDeletePayload)); err != nil {
+				return err
+			}
+		default:
+			return nil
+		}
+		if afterFirstUndo != nil {
+			afterFirstUndo()
+			afterFirstUndo = nil
+		}
+		return nil
+	})
+}
 
-		// Record in WAL that the transaction was rolled back
-		e.wal.AppendWithTx(xid, wal.OpAbort, nil)
+// A skipped physical record could be the only copy of a committed row.
+// Any open error must stop recovery before the checkpoint retires the WAL.
+func (e *PageStorageEngine) replayTableLocked(db, table string) (*pageTable, error) {
+	if err := validateObjectName(db); err != nil {
+		return nil, err
 	}
-	return nil
+	if err := validateObjectName(table); err != nil {
+		return nil, err
+	}
+	t, err := e.getTableLocked(db, table, true)
+	if err != nil {
+		return nil, fmt.Errorf("open table %s/%s: %w", db, table, err)
+	}
+	return t, nil
 }
 
 func (e *PageStorageEngine) redoInsert(p wal.WALPageInsertPayload) error {
@@ -450,15 +503,27 @@ func (e *PageStorageEngine) redoInsert(p wal.WALPageInsertPayload) error {
 	defer e.mu.Unlock()
 
 	key := p.DB + "/" + p.Table
-	t, ok := e.tables[key]
-	if !ok {
-		return nil
+	t, err := e.replayTableLocked(p.DB, p.Table)
+	if err != nil {
+		return err
 	}
 
 	// Restore tuple on page
 	pid := page.PageID{TableID: t.tableID, SegmentNo: p.SegmentNo, PageNo: p.PageNo}
 	var pg page.Page
-	if err := t.heap.ReadPage(pid, &pg); err != nil {
+	count, err := t.heap.PageCount()
+	if err != nil {
+		return err
+	}
+	global := uint32(pid.SegmentNo)*page.PagesPerSegment + pid.PageNo
+	if global < count {
+		if err := t.heap.ReadPage(pid, &pg); err != nil {
+			return err
+		}
+	} else {
+		if global != count {
+			return fmt.Errorf("missing heap pages before %v", pid)
+		}
 		// Page does not exist — create a new one
 		newPid, newPg, err := t.heap.AllocatePage(page.PageTypeHeap)
 		if err != nil {
@@ -470,6 +535,11 @@ func (e *PageStorageEngine) redoInsert(p wal.WALPageInsertPayload) error {
 		pid = newPid
 	}
 
+	// An older engine may have set hint/HOT bits in the high XID bits.
+	if existing := pg.GetTuple(p.SlotNo); len(existing) >= 16 && len(p.TupleData) >= 16 &&
+		binary.LittleEndian.Uint64(existing)&TxIDMask == p.XID && bytes.Equal(existing[16:], p.TupleData[16:]) {
+		return nil
+	}
 	if err := pg.InsertTupleAt(p.SlotNo, p.TupleData); err != nil {
 		return err
 	}
@@ -494,9 +564,9 @@ func (e *PageStorageEngine) redoDelete(p wal.WALPageDeletePayload) error {
 	defer e.mu.Unlock()
 
 	key := p.DB + "/" + p.Table
-	t, ok := e.tables[key]
-	if !ok {
-		return nil
+	t, err := e.replayTableLocked(p.DB, p.Table)
+	if err != nil {
+		return err
 	}
 
 	// Mark tuple as deleted (set XMax)
@@ -530,26 +600,45 @@ func (e *PageStorageEngine) redoSchemaWrite(p wal.WALSchemaWritePayload) error {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 
-	return os.WriteFile(e.schemaPathFor(p.DB, p.Table), []byte(p.Schema), 0o600)
+	if err := validateObjectName(p.DB); err != nil {
+		return err
+	}
+	if err := validateObjectName(p.Table); err != nil {
+		return err
+	}
+	var schema TableSchema
+	if err := json.Unmarshal([]byte(p.Schema), &schema); err != nil {
+		return fmt.Errorf("invalid schema for %s/%s: %w", p.DB, p.Table, err)
+	}
+	if err := writeDurableFile(e.schemaPathFor(p.DB, p.Table), []byte(p.Schema)); err != nil {
+		return err
+	}
+	key := p.DB + "/" + p.Table
+	schema.Database, schema.Name = p.DB, p.Table
+	e.schemas[key] = &schema
+	if t := e.tables[key]; t != nil {
+		t.schema = &schema
+	}
+	return nil
 }
 
 func (e *PageStorageEngine) redoTruncateTable(p wal.WALTruncateTablePayload) error {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 
-	key := p.DB + "/" + p.Table
-	t, ok := e.tables[key]
-	if !ok {
-		// Table not loaded yet; catalog recalc will fix row counts
-		return nil
+	if err := validateObjectName(p.DB); err != nil {
+		return err
 	}
-
-	// Invalidate cached pages
-	e.bufPool.InvalidateTableForce(t.tableID)
-
-	// Close the heap
-	if err := t.heap.Close(); err != nil {
-		return fmt.Errorf("redo truncate: close heap: %w", err)
+	if err := validateObjectName(p.Table); err != nil {
+		return err
+	}
+	key := p.DB + "/" + p.Table
+	if t := e.tables[key]; t != nil {
+		e.bufPool.InvalidateTableForce(t.tableID)
+		if err := t.heap.Close(); err != nil {
+			return fmt.Errorf("redo truncate: close heap: %w", err)
+		}
+		delete(e.tables, key)
 	}
 
 	// Remove all segment files and recreate fresh heap
@@ -570,46 +659,21 @@ func (e *PageStorageEngine) redoTruncateTable(p wal.WALTruncateTablePayload) err
 	if err != nil {
 		return fmt.Errorf("redo truncate: create heap: %w", err)
 	}
-	t.heap = hf
-
+	if err := hf.Close(); err != nil {
+		return fmt.Errorf("redo truncate: close fresh heap: %w", err)
+	}
 	e.catalog.RowCounts[key] = 0
-	return nil
+	_, err = e.replayTableLocked(p.DB, p.Table)
+	return err
 }
 
 func (e *PageStorageEngine) replayFullPageImage(p wal.FullPageImagePayload) error {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 
-	key := p.DB + "/" + p.Table
-	t, ok := e.tables[key]
-	if !ok {
-		path := e.tablePath(p.DB, p.Table)
-		if _, err := os.Stat(path); err != nil {
-			return nil
-		}
-		hf, err := heap.OpenHeapFile(path)
-		if err != nil {
-			return nil
-		}
-		data, err := os.ReadFile(e.schemaPathFor(p.DB, p.Table))
-		if err != nil {
-			_ = hf.Close()
-			return nil
-		}
-		var schema TableSchema
-		if err := json.Unmarshal(data, &schema); err != nil {
-			_ = hf.Close()
-			return nil
-		}
-		tid := tableIDFromPath(path)
-		t = &pageTable{heap: hf, schema: &schema, tableID: tid}
-		if rc, ok := e.catalog.RowCounts[key]; ok {
-			t.rowCount.Store(int64(rc))
-		}
-		if lm, ok := e.catalog.LastModified[key]; ok {
-			t.lastTxID.Store(lm)
-		}
-		e.tables[key] = t
+	t, err := e.replayTableLocked(p.DB, p.Table)
+	if err != nil {
+		return err
 	}
 
 	if len(p.PageData) != page.PageSize {
@@ -658,7 +722,7 @@ func (e *PageStorageEngine) undoInsert(p wal.WALPageInsertPayload, xid uint64) e
 	}
 
 	tuple := pg.GetTuple(p.SlotNo)
-	if tuple == nil {
+	if len(tuple) < 16 || binary.LittleEndian.Uint64(tuple)&TxIDMask != xid {
 		return nil
 	}
 
@@ -698,7 +762,9 @@ func (e *PageStorageEngine) undoDelete(p wal.WALPageDeletePayload) error {
 	}
 
 	tuple := pg.GetTuple(p.SlotNo)
-	if tuple == nil {
+	// Do not resurrect a row inserted and deleted by the same loser, or
+	// overwrite a later successful deletion of this row.
+	if len(tuple) < 16 || binary.LittleEndian.Uint64(tuple[8:])&TxIDMask != p.XMax || binary.LittleEndian.Uint64(tuple)&TxIDMask == p.XMax {
 		return nil
 	}
 
@@ -714,19 +780,14 @@ func (e *PageStorageEngine) undoDelete(p wal.WALPageDeletePayload) error {
 	return nil
 }
 
-// CheckpointLoop runs in a background goroutine and periodically:
-// 1. Flushes WAL to disk (fsync)
-// 2. After successful WAL fsync — flushes dirty pages from buffer pool
-// 3. Writes a checkpoint record to WAL
+// CheckpointLoop periodically publishes a durable full checkpoint.
 func (e *PageStorageEngine) CheckpointLoop(ctx context.Context, interval time.Duration) {
 	ticker := time.NewTicker(interval)
 	defer ticker.Stop()
-
 	for {
 		select {
 		case <-ctx.Done():
-			// Final checkpoint on shutdown
-			e.doCheckpoint()
+			// Shutdown calls FinalCheckpoint after draining connections.
 			return
 		case <-ticker.C:
 			if err := e.doCheckpoint(); err != nil {
@@ -737,55 +798,84 @@ func (e *PageStorageEngine) CheckpointLoop(ctx context.Context, interval time.Du
 }
 
 func (e *PageStorageEngine) doCheckpoint() error {
-	if e.wal == nil {
-		return nil
-	}
+	return e.checkpoint(nil)
+}
 
-	// Step 1: fsync WAL — get current LSN
-	lsn, err := e.wal.Flush()
-	if err != nil {
-		return fmt.Errorf("checkpoint: wal flush: %w", err)
-	}
+// checkpoint deliberately stops writers. WAL record IDs are transaction IDs,
+// not offsets: a partial flush by ID cannot justify discarding the whole log.
+// afterFlush is a test barrier. It must not synchronously re-enter the engine.
+func (e *PageStorageEngine) checkpoint(afterFlush func()) error {
+	return e.checkpointWithSync(afterFlush, nil)
+}
 
-	// Step 2: flush dirty pages from buffer pool
+func (e *PageStorageEngine) checkpointWithSync(afterFlush func(), sync syncPath) error {
+	e.checkpointMu.Lock()
+	defer e.checkpointMu.Unlock()
 	e.mu.Lock()
-	if e.bufPool != nil {
-		if err := e.bufPool.FlushDirtyPagesUpToLSN(lsn); err != nil {
-			e.mu.Unlock()
-			return fmt.Errorf("checkpoint: flush dirty pages: %w", err)
+	defer e.mu.Unlock()
+	return e.checkpointLockedWithSync(afterFlush, sync)
+}
+
+func (e *PageStorageEngine) checkpointLocked(afterFlush func()) error {
+	return e.checkpointLockedWithSync(afterFlush, nil)
+}
+
+func (e *PageStorageEngine) checkpointLockedWithSync(afterFlush func(), sync syncPath) error {
+	if err := e.syncDataLockedWith(sync); err != nil {
+		return fmt.Errorf("checkpoint data: %w", err)
+	}
+	if afterFlush != nil {
+		afterFlush()
+	}
+	if e.wal != nil {
+		checkpointID, err := e.wal.WriteCheckpointRecord()
+		if err != nil {
+			return fmt.Errorf("checkpoint marker: %w", err)
 		}
+		e.catalog.CheckpointLSN = checkpointID
 	}
-	e.mu.Unlock()
-
-	// Step 3: write checkpoint record to WAL (before saving catalog).
-	// This guarantees that if a crash occurs between steps 3 and 4,
-	// recovery can find the checkpoint record in WAL.
-	// IMPORTANT: mu is not held — no WAL↔PageEngine deadlock:
-	// doCheckpoint: wal.mu (step 3) → mu (step 4), recovery: wal.mu → mu.
-	checkpointLSN, err := e.wal.WriteCheckpointRecord()
-	if err != nil {
-		return fmt.Errorf("checkpoint: write checkpoint record: %w", err)
-	}
-
-	// Step 4: save catalog with CheckpointLSN.
-	// Now recovery can determine checkpoint LSN from the catalog.
-	// Also flushes any deferred DML catalog changes (catalogDirty).
-	e.mu.Lock()
-	e.catalog.CheckpointLSN = checkpointLSN
-	if err := e.saveCatalogLocked(); err != nil {
-		e.mu.Unlock()
-		return fmt.Errorf("checkpoint: save catalog: %w", err)
+	if err := e.saveCatalogLockedWith(sync); err != nil {
+		return fmt.Errorf("checkpoint catalog: %w", err)
 	}
 	e.catalogDirty = false
 	e.catalogMutationCount = 0
-	e.mu.Unlock()
-
-	// Step 5: truncate WAL — all dirty pages flushed, catalog saved
-	if err := e.wal.TruncateWAL(); err != nil {
-		return fmt.Errorf("checkpoint: truncate wal: %w", err)
+	if e.wal != nil {
+		if err := e.wal.TruncateWAL(); err != nil {
+			return fmt.Errorf("checkpoint truncate: %w", err)
+		}
 	}
-
 	return nil
+}
+
+// FlushAll syncs the WAL before writing pages. mmap writes still need a
+// separate heap sync. Keep the WAL on any failure, including a pinned page.
+func (e *PageStorageEngine) syncDataLocked() error {
+	return e.syncDataLockedWith(nil)
+}
+
+func (e *PageStorageEngine) syncDataLockedWith(sync syncPath) error {
+	if err := e.bufPool.FlushAll(); err != nil {
+		return err
+	}
+	dbDirs := make(map[string]struct{})
+	for key, t := range e.tables {
+		if err := t.heap.SyncSegments(sync); err != nil {
+			return fmt.Errorf("heap %s: %w", key, err)
+		}
+		tableDir := filepath.Join(e.rootDir, key)
+		if err := syncDirectoryWith(tableDir, sync); err != nil {
+			return err
+		}
+		dbDirs[filepath.Dir(tableDir)] = struct{}{}
+	}
+	// Persist table directory entries as well as the contents of the tables.
+	// The catalog publish syncs rootDir; its own entry lives in dataDir.
+	for dbDir := range dbDirs {
+		if err := syncDirectoryWith(dbDir, sync); err != nil {
+			return err
+		}
+	}
+	return syncDirectoryWith(filepath.Dir(e.rootDir), sync)
 }
 
 func (e *PageStorageEngine) catalogPath() string {
@@ -829,26 +919,27 @@ func (e *PageStorageEngine) unpinPage(pid page.PageID, dirty bool) {
 // saveCatalogLocked saves the catalog; called under write lock.
 // Saves both JSON (backward compat) and binary (fast read) formats.
 func (e *PageStorageEngine) saveCatalogLocked() error {
+	return e.saveCatalogLockedWith(nil)
+}
+
+func (e *PageStorageEngine) saveCatalogLockedWith(sync syncPath) error {
+	// Recovery may have advanced only the in-memory counter. Persist the high
+	// water mark before retiring the WAL, or the next reopen can hide replayed rows.
+	e.catalog.CurrentTxID = max(e.catalog.CurrentTxID, e.txCounter.Load())
 	data, err := json.MarshalIndent(&e.catalog, "", "  ")
 	if err != nil {
 		return err
 	}
-	tmp := e.catalogPath() + ".tmp"
-	if err := os.WriteFile(tmp, data, 0o600); err != nil {
+	// Write the derived schema cache first. The JSON file publishes the
+	// checkpoint only after both temporary files have been synced.
+	binData, err := MarshalCatalog(&e.catalog, e.schemas)
+	if err != nil {
 		return err
 	}
-	if err := os.Rename(tmp, e.catalogPath()); err != nil {
+	if err := writeDurableFileWith(e.catalogBinaryPath(), binData, sync); err != nil {
 		return err
 	}
-
-	// Save binary catalog alongside JSON.
-	if binData, err := MarshalCatalog(&e.catalog, e.schemas); err == nil {
-		binTmp := e.catalogBinaryPath() + ".tmp"
-		if err := os.WriteFile(binTmp, binData, 0o600); err == nil {
-			_ = os.Rename(binTmp, e.catalogBinaryPath())
-		}
-	}
-	return nil
+	return writeDurableFileWith(e.catalogPath(), data, sync)
 }
 
 // markCatalogDirty marks the catalog as needing a disk flush. Called under e.mu
@@ -939,17 +1030,28 @@ func (e *PageStorageEngine) DropDatabase(name string) error {
 	if err := validateObjectName(name); err != nil {
 		return err
 	}
+	e.checkpointMu.Lock()
+	defer e.checkpointMu.Unlock()
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	if _, err := os.Stat(e.dbPath(name)); err != nil {
 		return fmt.Errorf("database '%s' does not exist", name)
 	}
+	// Retire physical WAL records before the same path can be reused.
+	if e.wal != nil {
+		if err := e.checkpointLocked(nil); err != nil {
+			return err
+		}
+	}
 	prefix := name + "/"
 	for key, t := range e.tables {
 		if strings.HasPrefix(key, prefix) {
+			t.mu.Lock()
 			e.bufPool.InvalidateTableForce(t.tableID)
-			if err := t.heap.Close(); err != nil {
-				slog.Warn("failed to close heap during drop database", "key", key, "error", err)
+			err := t.heap.Close()
+			t.mu.Unlock()
+			if err != nil {
+				return err
 			}
 			delete(e.tables, key)
 			delete(e.schemas, key)
@@ -1020,6 +1122,7 @@ func (e *PageStorageEngine) CreateTable(dbName string, schema TableSchema) error
 		return err
 	}
 
+	hf.SetTDEEngine(e.tde)
 	schema.Database = dbName
 	if schema.CreatedAt.IsZero() {
 		schema.CreatedAt = time.Now()
@@ -1072,7 +1175,10 @@ func (e *PageStorageEngine) writeSchemaLocked(db, table string, schema *TableSch
 			return err
 		}
 	}
-	return os.WriteFile(e.schemaPathFor(db, table), data, 0o600)
+	if err := writeDurableFile(e.schemaPathFor(db, table), data); err != nil {
+		return err
+	}
+	return syncDirectory(e.dbPath(db))
 }
 
 // getTableForLock returns a table with the per-table mutex held.
@@ -1139,6 +1245,9 @@ func (e *PageStorageEngine) getOrCreateTable(db, table string) (*pageTable, erro
 			e.mu.Unlock()
 			return nil, err
 		}
+		// A crash can publish the directory rename before the schema refresh.
+		schema.Database, schema.Name = db, table
+		hf.SetTDEEngine(e.tde)
 		tid := tableIDFromPath(path)
 		t = &pageTable{heap: hf, schema: &schema, tableID: tid}
 		if rc, ok := e.catalog.RowCounts[key]; ok {
@@ -1183,6 +1292,9 @@ func (e *PageStorageEngine) getTableLocked(db, table string, cache bool) (*pageT
 		return nil, err
 	}
 
+	// A crash can publish the directory rename before the schema refresh.
+	schema.Database, schema.Name = db, table
+	hf.SetTDEEngine(e.tde)
 	tid := tableIDFromPath(path)
 	t := &pageTable{heap: hf, schema: &schema, tableID: tid}
 	if rc, ok := e.catalog.RowCounts[key]; ok {
@@ -1194,9 +1306,6 @@ func (e *PageStorageEngine) getTableLocked(db, table string, cache bool) (*pageT
 	if cache {
 		e.tables[key] = t
 		e.schemas[key] = t.schema
-	}
-	if e.tde != nil {
-		hf.SetTDEEngine(e.tde)
 	}
 	return t, nil
 }
@@ -1220,22 +1329,42 @@ func (e *PageStorageEngine) DropTable(dbName, tableName string) error {
 	if err := validateObjectName(tableName); err != nil {
 		return err
 	}
+	e.checkpointMu.Lock()
+	defer e.checkpointMu.Unlock()
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	key := dbName + "/" + tableName
-	if t, ok := e.tables[key]; ok {
-		e.bufPool.InvalidateTableForce(t.tableID)
-		if err := t.heap.Close(); err != nil {
-			slog.Warn("failed to close heap during drop table", "key", key, "error", err)
-		}
-		delete(e.tables, key)
-		delete(e.schemas, key)
-	}
 	path := e.tablePath(dbName, tableName)
 	if _, err := os.Stat(path); err != nil {
 		return fmt.Errorf("table '%s' does not exist", tableName)
 	}
+	t := e.tables[key]
+	if t != nil {
+		t.mu.Lock()
+		defer t.mu.Unlock()
+	}
+	// The WAL identifies heaps by name. Do not replay old slots into a
+	// table subsequently created under the same name.
+	if e.wal != nil {
+		if err := e.checkpointLocked(nil); err != nil {
+			return err
+		}
+	}
+	if t != nil {
+		e.bufPool.InvalidateTableForce(t.tableID)
+		if err := t.heap.Close(); err != nil {
+			return err
+		}
+		delete(e.tables, key)
+		delete(e.schemas, key)
+	}
 	if err := os.RemoveAll(path); err != nil {
+		return err
+	}
+	e.indexesMu.Lock()
+	delete(e.indexes, key)
+	e.indexesMu.Unlock()
+	if err := syncDirectory(e.dbPath(dbName)); err != nil {
 		return err
 	}
 	delete(e.catalog.LastModified, key)

@@ -1,0 +1,42 @@
+File: audit
+Type: cpu
+Time: 2026-12-29 13:59:29 MSK
+Duration: 1.11s, Total samples = 1.03s (92.84%)
+Showing nodes accounting for 0.24s, 23.30% of 1.03s total
+Showing top 35 nodes out of 143
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      0.52s 50.49%  testing.tRunner
+         0     0%     0%      0.52s 50.49%  vaultdb/internal/core/executor.(*Executor).Run
+         0     0%     0%      0.52s 50.49%  vaultdb/internal/core/executor.(*Session).Execute
+         0     0%     0%      0.52s 50.49%  vaultdb/internal/core/executor.executeStatement
+         0     0%     0%      0.52s 50.49%  vaultdb/internal/core/executor.executeStatement.func1
+         0     0%     0%      0.52s 50.49%  vaultdb/internal/core/executor.mutateUnderTableLock
+         0     0%     0%      0.52s 50.49%  vaultdb/internal/core/executor/commands/dml.(*UpdateCommand).Execute
+         0     0%     0%      0.52s 50.49%  vaultdb/internal/core/executor/commands/dml.(*UpdateCommand).ExecuteImmediate
+         0     0%     0%      0.52s 50.49%  vaultdb/internal/core/executor/commands/dml.(*UpdateCommand).ExecuteImmediate.func1
+         0     0%     0%      0.52s 50.49%  vaultdb/internal/core/executor/commands/dml.(*UpdateCommand).executeImmediateInner
+         0     0%     0%      0.52s 50.49%  vaultdb/internal/core/executor/types.MutateUnderTableLock (inline)
+         0     0%     0%      0.52s 50.49%  vaultdb/internal/core/storage.AtomicWrite
+         0     0%     0%      0.52s 50.49%  vaultdb/internal/core/storage_test.(*rig).profiles
+         0     0%     0%      0.52s 50.49%  vaultdb/internal/core/storage_test.(*rig).profiles.func2
+         0     0%     0%      0.52s 50.49%  vaultdb/internal/core/storage_test.(*rig).profiles.func5
+         0     0%     0%      0.52s 50.49%  vaultdb/internal/core/storage_test.(*rig).query
+         0     0%     0%      0.52s 50.49%  vaultdb/internal/core/storage_test.TestPerformanceAudit
+         0     0%     0%      0.48s 46.60%  vaultdb/internal/core/storage.(*PageStorageEngine).rebuildPositions
+         0     0%     0%      0.48s 46.60%  vaultdb/internal/core/storage.(*writeBatch).UpdateRowsVM
+         0     0%     0%      0.47s 45.63%  vaultdb/internal/core/index.(*BTreeIndex).Rebuild
+         0     0%     0%      0.33s 32.04%  runtime.systemstack
+     0.03s  2.91%  2.91%      0.19s 18.45%  github.com/google/btree.items[go.shape.interface { Less bool }].find
+         0     0%  2.91%      0.17s 16.50%  runtime.(*mheap).alloc.func1
+         0     0%  2.91%      0.17s 16.50%  runtime.(*mheap).allocSpan
+         0     0%  2.91%      0.17s 16.50%  sort.Slice
+         0     0%  2.91%      0.17s 16.50%  sort.pdqsort_func
+     0.16s 15.53% 18.45%      0.16s 15.53%  runtime.madvise
+         0     0% 18.45%      0.16s 15.53%  runtime.sysUsed (inline)
+         0     0% 18.45%      0.16s 15.53%  runtime.sysUsedOS (inline)
+     0.02s  1.94% 20.39%      0.15s 14.56%  sort.Search (inline)
+         0     0% 20.39%      0.13s 12.62%  github.com/google/btree.(*BTree).ReplaceOrInsert (inline)
+         0     0% 20.39%      0.13s 12.62%  github.com/google/btree.(*BTreeG[go.shape.interface { Less(github.com/google/btree.Item) bool }]).ReplaceOrInsert
+     0.01s  0.97% 21.36%      0.13s 12.62%  github.com/google/btree.init.func1
+     0.01s  0.97% 22.33%      0.13s 12.62%  github.com/google/btree.items[go.shape.interface { Less bool }].find.func1 (inline)
+     0.01s  0.97% 23.30%      0.12s 11.65%  github.com/google/btree.(*node[go.shape.interface { Less(github.com/google/btree.Item) bool }]).insert

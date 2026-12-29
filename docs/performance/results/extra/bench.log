@@ -1,0 +1,29 @@
+2026/12/29 13:59:07 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/29 13:59:07 INFO WAL recovery: complete replayed=0 rolled_back=0
+SEED n=10000 ms=736.11 writes=10002 bytes=1080307 syncs=157
+goos: darwin
+goarch: arm64
+pkg: vaultdb/internal/core/storage
+cpu: Apple M4
+BenchmarkAudit/parse-4         	  396062	       831.0 ns/op	    1152 B/op	      21 allocs/op
+BenchmarkAudit/parse-4         	  499654	       786.5 ns/op	    1152 B/op	      21 allocs/op
+BenchmarkAudit/parse-4         	  475510	       764.5 ns/op	    1152 B/op	      21 allocs/op
+BenchmarkAudit/cached_parse-4  	28599800	        12.73 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAudit/cached_parse-4  	28705464	        12.64 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAudit/cached_parse-4  	28799329	        12.69 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAudit/scan-4          	     290	   1244230 ns/op	 2416133 B/op	   47692 allocs/op
+BenchmarkAudit/scan-4          	     290	   1445427 ns/op	 2415852 B/op	   47692 allocs/op
+BenchmarkAudit/scan-4          	     289	   1241831 ns/op	 2415855 B/op	   47692 allocs/op
+BenchmarkAudit/index-4         	    1132	    314708 ns/op	  473861 B/op	    7929 allocs/op
+BenchmarkAudit/index-4         	    1143	    314109 ns/op	  473716 B/op	    7929 allocs/op
+BenchmarkAudit/index-4         	    1143	    314124 ns/op	  473717 B/op	    7929 allocs/op
+BenchmarkAudit/btree_only-4    	 2922252	       121.7 ns/op	      72 B/op	       4 allocs/op
+BenchmarkAudit/btree_only-4    	 2987340	       120.3 ns/op	      72 B/op	       4 allocs/op
+BenchmarkAudit/btree_only-4    	 2989989	       120.1 ns/op	      72 B/op	       4 allocs/op
+BenchmarkAudit/group-4         	     254	   1407955 ns/op	 2659370 B/op	   31529 allocs/op
+BenchmarkAudit/group-4         	     252	   1417904 ns/op	 2659361 B/op	   31529 allocs/op
+BenchmarkAudit/group-4         	     254	   1415594 ns/op	 2659329 B/op	   31529 allocs/op
+BenchmarkAudit/hash_join-4     	     420	    864768 ns/op	 1663576 B/op	   30272 allocs/op
+BenchmarkAudit/hash_join-4     	     416	    851437 ns/op	 1663550 B/op	   30272 allocs/op
+BenchmarkAudit/hash_join-4     	     427	    848307 ns/op	 1663581 B/op	   30272 allocs/op
+PASS

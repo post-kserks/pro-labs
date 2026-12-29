@@ -1,0 +1,31 @@
+=== RUN   TestPerformanceAuditSessionSweeperSpin
+=== RUN   TestPerformanceAuditSessionSweeperSpin/empty
+=== RUN   TestPerformanceAuditSessionSweeperSpin/one
+=== RUN   TestPerformanceAuditSessionSweeperSpin/full
+=== RUN   TestPerformanceAuditSessionSweeperSpin/mixed
+=== RUN   TestPerformanceAuditSessionSweeperSpin/expired
+--- PASS: TestPerformanceAuditSessionSweeperSpin (1.00s)
+    --- PASS: TestPerformanceAuditSessionSweeperSpin/empty (0.00s)
+    --- PASS: TestPerformanceAuditSessionSweeperSpin/one (0.00s)
+    --- PASS: TestPerformanceAuditSessionSweeperSpin/full (0.00s)
+    --- PASS: TestPerformanceAuditSessionSweeperSpin/mixed (1.00s)
+    --- PASS: TestPerformanceAuditSessionSweeperSpin/expired (0.00s)
+PASS
+        1.33 real         0.00 user         0.01 sys
+            15269888  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1185  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   2  signals received
+                   0  voluntary context switches
+                 260  involuntary context switches
+            67310030  instructions retired
+            43527480  cycles elapsed
+             7635496  peak memory footprint

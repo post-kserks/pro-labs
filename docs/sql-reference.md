@@ -35,13 +35,13 @@ Immediately terminates the active running query and session identified by `<sess
 ### SET SESSION (synchronous_commit)
 
 ```sql
-SET synchronous_commit = 'off'; -- Enables asynchronous write-behind WAL buffering & group commit
-SET synchronous_commit = 'on';  -- Forces synchronous fsync per transaction commit (default)
+SET synchronous_commit = 'off'; -- A commit can return before the next WAL Sync
+SET synchronous_commit = 'on';  -- Waits for WAL Sync (default)
 ```
 
 Controls transaction commit durability semantics:
 - `'on'` (default): `COMMIT` synchronously flushes WAL records to disk with `fsync` before returning success.
-- `'off'`: `COMMIT` queues records into an in-memory write-behind buffer (`AppendWithWriteBehind`), enabling non-blocking asynchronous WAL flushes and group commits for maximum OLTP throughput.
+- `'off'`: `COMMIT` does not wait for Sync. Pending work waits for the next Sync; there is no timer.
 
 ### DYNAMIC DATA MASKING (DDM)
 
@@ -109,6 +109,29 @@ CREATE TABLE users (
 - `GENERATED ALWAYS AS (expr) STORED` — computed columns
 - `GENERATED ALWAYS AS IDENTITY` — PostgreSQL-compatible identity column
 
+### Table constraints and foreign keys
+
+```sql
+CREATE TABLE owners (
+    region INT, code INT, PRIMARY KEY (region, code)
+);
+CREATE TABLE records (
+    id INT PRIMARY KEY, area INT, owner_id INT, qty INT,
+    CONSTRAINT fk_owner FOREIGN KEY (area, owner_id)
+        REFERENCES owners (region, code) ON DELETE RESTRICT,
+    UNIQUE (area, qty), CHECK (qty > 0)
+);
+CREATE TABLE details (
+    item INT REFERENCES records (id) ON DELETE CASCADE
+);
+```
+
+New foreign keys require matching column types and a primary or unique key on the parent. A child key containing NULL is exempt from the lookup. Parent updates must preserve all referenced keys. A DELETE defaults to RESTRICT and supports ON DELETE CASCADE. Only rows directly selected by DELETE contribute to its affected count.
+
+TRUNCATE rejects a table referenced by another table, even when the referencing table is empty. Dropping or renaming a referenced table or column can also be rejected. Dropping the last unique index that supports a reference fails. CHECK expressions must use the supported row-local predicates. ADD CONSTRAINT validates the existing rows before publishing the schema. Table-level constraints on partitioned tables are unsupported.
+
+For databases created by older releases, compare each stored table definition to the original DDL before enabling writes. Older versions could accept declarations without saving them. Check for duplicate and orphan rows on a backup before adding missing constraints. See the [stabilization notes](remediation/STATUS.md).
+
 ### ALTER TABLE
 
 ```sql
@@ -117,6 +140,8 @@ ALTER TABLE users DROP COLUMN phone;
 ALTER TABLE users RENAME COLUMN name TO full_name;
 ALTER TABLE users RENAME TO customers;
 ```
+
+Adding a NOT NULL column to a populated table requires a non-NULL default. The default also applies to subsequent inserts that omit the column. Dropping part of a composite primary key is rejected.
 
 ### CREATE INDEX
 
@@ -200,13 +225,13 @@ INSERT INTO users VALUES (2, 'Bob', 'bob@example.com', 25, CURRENT_TIMESTAMP);
 
 ### INSERT OR REPLACE
 
-If a row with the same PRIMARY KEY exists, it is replaced entirely:
+For an existing primary key, this form updates columns whose proposed values are non-NULL. Defaults can also supply proposed values.
 
 ```sql
 INSERT OR REPLACE INTO users (id, name) VALUES (1, 'Alice Updated');
 ```
 
-This is equivalent to:
+To specify exactly which column to update, use an explicit assignment.
 
 ```sql
 INSERT INTO users (id, name) VALUES (1, 'Alice Updated')

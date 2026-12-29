@@ -1,0 +1,19 @@
+Tue Dec 29 10:58:35 UTC 2026
+hw.memsize: 17179869184
+hw.ncpu: 10
+machdep.cpu.brand_string: Apple M4
+ProductName:		macOS
+ProductVersion:		27.2.1
+BuildVersion:		26B131
+go version go1.26.10 darwin/arm64
+arm64
+darwin
+1
+Note: No thermal warning level has been recorded
+Note: No performance warning level has been recorded
+Note: No CPU power status has been recorded
+Now drawing from 'Battery Power'
+ -InternalBattery-0	64%; discharging; 4:39 remaining present: true
+vm.swapusage: total = 2048.00M  used = 668.88M  free = 1379.12M  (encrypted)
+Filesystem      Size    Used   Avail Capacity iused ifree %iused  Mounted on
+/dev/disk3s5   460Gi   185Gi   250Gi    43%    2.0M  2.6G    0%   /System/Volumes/Data
