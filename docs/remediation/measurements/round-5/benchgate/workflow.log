@@ -1,0 +1,4 @@
+YAML, Bash и JavaScript PASS
+Workflow outcome=ok, запуск сравнения один, отчёт совпал с выводом
+Workflow outcome=regression, запуск сравнения один, отчёт совпал с выводом
+Workflow outcome=invalid, запуск сравнения один, отчёт совпал с выводом

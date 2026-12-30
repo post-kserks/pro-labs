@@ -3,7 +3,14 @@ server:
   port: 5432
   http_port: 8080
   monitor_port: 5433
-  # Максимальный размер одного запроса по TCP-протоколу
+  # Для TLS раскомментируйте весь вложенный блок и задайте реальные пути.
+  # tls:
+  #   enabled: true
+  #   cert_file: /certs/server.pem
+  #   key_file: /certs/server-key.pem
+  #   min_version: "1.3"
+  #   enforce: true
+  # Максимальный размер JSON-тела HTTP-запроса
   max_request_size_bytes: 67108864  # 64 МБ
   live_queries:
     # Размер буфера канала каждой подписки
@@ -16,26 +23,15 @@ server:
     block_timeout_s: 5
 
 storage:
-  # page — бинарное страничное хранилище (по умолчанию, рекомендуется)
-  # json — хранилище на JSON-файлах (legacy, для совместимости)
-  # Примечание: вторичные индексы пока поддерживаются только в json engine
+  # Сервер всегда использует страничное хранилище.
   engine: "page"
   data_dir: /data
 
 auth:
   enabled: true
   # Allow localhost requests without authentication (default: true).
-  # Set to false in production to require tokens for all connections.
+  # Set to false to require tokens in local authentication tests.
   localhost_bypass: true
-
-# TLS configuration.
-# tls:
-#   enabled: true
-#   cert_file: /path/to/cert.pem
-#   key_file: /path/to/key.pem
-#   min_version: "1.2"
-#   enforce: true          # Reject non-TLS connections
-#   redirect_http: true    # Auto redirect HTTP to HTTPS
 
 # Внешний embedding-провайдер для SEMANTIC_MATCH и AI_EMBED.
 # Если секция не заполнена, SEMANTIC_MATCH возвращает понятную ошибку.

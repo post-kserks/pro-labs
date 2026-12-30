@@ -1,0 +1,295 @@
+package storage
+
+import (
+	"bytes"
+	"context"
+	"errors"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"reflect"
+	"strings"
+	"testing"
+	"time"
+
+	"vaultdb/internal/core/storage/page"
+	"vaultdb/internal/core/wal"
+)
+
+func requireW3(t *testing.T, err error) {
+	t.Helper()
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestW3PinnedDirtyPageFlushAndEviction(t *testing.T) {
+	hf := setupHeapFile(t)
+	bp := NewBufferPool(1)
+	w, err := wal.Open(filepath.Join(t.TempDir(), "pool.wal"))
+	requireW3(t, err)
+	t.Cleanup(func() { requireW3(t, w.Close()) })
+	bp.SetWAL(w)
+
+	pid, before := dirtyPage(t, bp, hf)
+	keys := bp.CollectDirtyPages(1)
+	if len(keys) != 1 || keys[0].PageID != pid {
+		t.Fatalf("dirty page not selected: %v", keys)
+	}
+	pinned, _, err := bp.FetchPage(pid, hf)
+	requireW3(t, err)
+	if _, err := pinned.InsertTuple([]byte("newer version after batch selection")); err != nil {
+		t.Fatal(err)
+	}
+	next, _, err := hf.AllocatePage(page.PageTypeHeap)
+	requireW3(t, err)
+	if got := bp.CollectDirtyPages(1); len(got) != 0 {
+		t.Fatalf("pinned page selected: %v", got)
+	}
+	if err := bp.FlushPage(keys[0].DB, keys[0].Table, pid); !errors.Is(err, ErrPagePinned) {
+		t.Fatalf("stale batch lost pin protection: %v", err)
+	}
+	if err := bp.FlushDirtyPagesUpToLSN(1); !errors.Is(err, ErrPagePinned) {
+		t.Fatalf("bounded flush lost pin protection: %v", err)
+	}
+	if err := bp.FlushAll(); !errors.Is(err, ErrPagePinned) {
+		t.Fatalf("full flush lost pin protection: %v", err)
+	}
+	if _, _, err := bp.FetchPage(next, hf); err == nil || !strings.Contains(err.Error(), "all pages pinned") {
+		t.Fatalf("eviction ignored pin: %v", err)
+	}
+	var persisted page.Page
+	requireW3(t, hf.ReadPage(pid, &persisted))
+	if persisted != *before || bp.Stats().DirtyCount != 1 {
+		t.Fatal("flush or eviction changed the dirty pinned page")
+	}
+
+	bp.UnpinPageDirty(pid, 2)
+	// A stale batch limit must not write or clear the newer dirty version.
+	requireW3(t, bp.FlushDirtyPagesUpToLSN(1))
+	requireW3(t, hf.ReadPage(pid, &persisted))
+	if persisted != *before || bp.Stats().DirtyCount != 1 {
+		t.Fatal("stale flush limit consumed the newer dirty version")
+	}
+	requireW3(t, bp.FlushAll())
+	requireW3(t, hf.Sync())
+	requireW3(t, hf.ReadPage(pid, &persisted))
+	if got := string(persisted.GetTuple(1)); got != "newer version after batch selection" || bp.Stats().DirtyCount != 0 {
+		t.Fatalf("flush after unpin: newest tuple %q, stats %+v", got, bp.Stats())
+	}
+}
+
+type checkpointW3File struct {
+	*os.File
+	syncError error
+	failed    int
+}
+
+func (f *checkpointW3File) Sync() error {
+	if f.syncError != nil {
+		f.failed++
+		return f.syncError
+	}
+	return f.File.Sync()
+}
+
+func TestW3ReverseXIDCheckpointFailure(t *testing.T) {
+	const dirEnv = "VAULTDB_W3_CHECKPOINT_DIR"
+	const faultEnv = "VAULTDB_W3_CHECKPOINT_FAULT"
+	if dir := os.Getenv(dirEnv); dir != "" {
+		runW3ReverseXIDFailure(t, dir, os.Getenv(faultEnv))
+		os.Exit(76) // Stop before graceful Close can write dirty buffers.
+	}
+
+	for _, fault := range []string{"pinned_dirty", "write_page", "wal_sync"} {
+		t.Run(fault, func(t *testing.T) {
+			dir := t.TempDir()
+			e := checkpointDB(t, dir)
+			requireW3(t, e.CreateDatabase("demo"))
+			seed := make(map[string]uint64)
+			for _, name := range []string{"items", "orders"} {
+				requireW3(t, e.CreateTable("demo", TableSchema{Name: name, Columns: []ColumnSchema{
+					{Name: "id", Type: "INT", PrimaryKey: true},
+					{Name: "qty", Type: "INT"},
+				}}))
+				requireW3(t, e.CreateIndexUnique("demo", name, name+"_qty", "qty", "btree"))
+				n, err := e.InsertRows("demo", name, []Row{{int64(1), int64(10)}})
+				if err != nil || n != 1 {
+					t.Fatalf("seed %s: %d %v", name, n, err)
+				}
+				seed[name] = e.SnapshotXID()
+			}
+			requireW3(t, e.doCheckpoint())
+			requireW3(t, e.Close())
+
+			ctx, cancel := context.WithTimeout(t.Context(), 15*time.Second)
+			defer cancel()
+			cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestW3ReverseXIDCheckpointFailure$", "-test.v")
+			cmd.Env = append(os.Environ(), dirEnv+"="+dir, faultEnv+"="+fault)
+			out, err := cmd.CombinedOutput()
+			if cmd.ProcessState == nil || cmd.ProcessState.ExitCode() != 76 {
+				t.Fatalf("checkpoint fault child: %v\n%s", err, out)
+			}
+			t.Logf("%s", out)
+
+			for attempt := 1; attempt <= 2; attempt++ {
+				t.Run(fmt.Sprintf("reopen_%d", attempt), func(t *testing.T) {
+					e := checkpointDB(t, dir)
+					t.Cleanup(func() { requireW3(t, e.Close()) })
+					assertCheckpointRows(t, e, "items", map[int64]int64{1: 10, 2: 20, 3: 30, 4: 40})
+					assertCheckpointRows(t, e, "orders", map[int64]int64{1: 10, 5: 50})
+					low, high, loser := seed["orders"]+1, seed["orders"]+2, seed["orders"]+3
+					checkW3History(t, e, "items", []VersionedRow{
+						{seed["items"], 0, Row{int64(1), int64(10)}},
+						{low, 0, Row{int64(2), int64(20)}},
+						{high, 0, Row{int64(3), int64(30)}},
+						{low, 0, Row{int64(4), int64(40)}},
+						{loser, loser, Row{int64(6), int64(60)}},
+					})
+					checkW3History(t, e, "orders", []VersionedRow{
+						{seed["orders"], 0, Row{int64(1), int64(10)}},
+						{low, 0, Row{int64(5), int64(50)}},
+					})
+					for _, col := range []struct{ name, key string }{{"id", "6"}, {"qty", "60"}} {
+						if positions, ok := e.IndexLookup("demo", "items", col.name, col.key); ok || len(positions) != 0 {
+							t.Fatalf("loser %s=%s retained in index: %v", col.name, col.key, positions)
+						}
+					}
+				})
+			}
+		})
+	}
+}
+
+func readW3File(t *testing.T, path string) []byte {
+	t.Helper()
+	data, err := os.ReadFile(path)
+	requireW3(t, err)
+	return data
+}
+
+func runW3ReverseXIDFailure(t *testing.T, dir, fault string) {
+	t.Helper()
+	walPath := filepath.Join(dir, "checkpoint.wal")
+	f, err := os.OpenFile(walPath, os.O_RDWR, 0600)
+	requireW3(t, err)
+	file := &checkpointW3File{File: f}
+	w, err := wal.OpenFile(walPath, file)
+	requireW3(t, err)
+	e, err := NewPageStorageEngine(dir, w, newTestTxManager())
+	requireW3(t, err)
+	requireW3(t, e.RecoverFromWAL())
+	itemsPath := filepath.Join(e.tablePath("demo", "items"), "0000.heap")
+	ordersPath := filepath.Join(e.tablePath("demo", "orders"), "0000.heap")
+	oldItems, oldOrders := readW3File(t, itemsPath), readW3File(t, ordersPath)
+	oldJSON, oldBin := readW3File(t, e.catalogPath()), readW3File(t, e.catalogBinaryPath())
+
+	// AtomicWrite assigns durable XIDs in publication order. Use the same
+	// row-write and journal primitives to build a valid legacy reverse order.
+	insert := func(name string, xid uint64, id int64) {
+		t.Helper()
+		n, err := e.insertRowsInternal("demo", name, xid, []Row{{id, id * 10}}, true)
+		if err != nil || n != 1 {
+			t.Fatalf("insert %s under XID %d: %d %v", name, xid, n, err)
+		}
+	}
+	low, high, loser := e.nextTxID(), e.nextTxID(), e.nextTxID()
+	insert("items", low, 2)
+	insert("items", high, 3)
+	_, err = w.AppendCommitSync(high, nil)
+	requireW3(t, err)
+	insert("items", low, 4)
+	insert("orders", low, 5)
+	_, err = w.AppendCommitSync(low, nil)
+	requireW3(t, err)
+	insert("items", loser, 6)
+	_, err = w.Flush()
+	requireW3(t, err)
+	pending := readPendingWAL(t, dir)
+	records, err := w.Recover()
+	requireW3(t, err)
+	wantXIDs := []uint64{low, high, high, low, low, low, loser}
+	wantOps := []byte{wal.OpPageInsert, wal.OpPageInsert, wal.OpCommit, wal.OpPageInsert, wal.OpPageInsert, wal.OpCommit, wal.OpPageInsert}
+	if len(records) != len(wantOps) {
+		t.Fatalf("WAL records %d, want %d", len(records), len(wantOps))
+	}
+	for i, entry := range records {
+		if entry.TxID != wantXIDs[i] || entry.OpType != wantOps[i] {
+			t.Fatalf("WAL record %d: XID/opcode %d/%d, want %d/%d", i, entry.TxID, entry.OpType, wantXIDs[i], wantOps[i])
+		}
+	}
+
+	items, orders := e.tables["demo/items"], e.tables["demo/orders"]
+	itemsPID, ordersPID := items.pageIDAt(0), orders.pageIDAt(0)
+	failure := errors.New("injected WAL file Sync failure")
+	wantDirty := 2
+	switch fault {
+	case "pinned_dirty":
+		_, _, err = e.bufPool.FetchPage(itemsPID, items.heap)
+		requireW3(t, err)
+	case "write_page":
+		// The first cached page is still writable. The second page goes through
+		// the real HeapFile.WritePage closed-handle error after writing the first.
+		if e.bufPool.cache[itemsPID] >= e.bufPool.cache[ordersPID] {
+			t.Fatal("fixture requires items flushed before orders")
+		}
+		requireW3(t, orders.heap.Close())
+		wantDirty = 1
+	case "wal_sync":
+		file.syncError = failure
+	default:
+		t.Fatalf("unknown fault %q", fault)
+	}
+	err = e.doCheckpoint()
+	switch fault {
+	case "pinned_dirty":
+		if !errors.Is(err, ErrPagePinned) {
+			t.Fatalf("checkpoint should stop at the pinned buffer: %v", err)
+		}
+	case "write_page":
+		if err == nil || !strings.Contains(err.Error(), "FlushAll: heap file is closed") {
+			t.Fatalf("checkpoint should fail in WritePage: %v", err)
+		}
+	case "wal_sync":
+		if file.failed != 1 || !errors.Is(err, failure) {
+			t.Fatalf("checkpoint should fail once in WAL Sync: %d hits, %v", file.failed, err)
+		}
+	}
+	if stats := e.bufPool.Stats(); stats.DirtyCount != wantDirty {
+		t.Fatalf("dirty pages after %s: %+v, want %d dirty", fault, stats, wantDirty)
+	}
+	ordersEntry := e.bufPool.buffers[e.bufPool.cache[ordersPID]]
+	if !ordersEntry.dirty || ordersEntry.lastModifiedLSN != low {
+		t.Fatalf("dirty lower-XID page did not survive %s", fault)
+	}
+	itemsWrote := !bytes.Equal(oldItems, readW3File(t, itemsPath))
+	if itemsWrote != (fault == "write_page") || !bytes.Equal(oldOrders, readW3File(t, ordersPath)) {
+		t.Fatalf("unexpected heap state after %s, items wrote %t", fault, itemsWrote)
+	}
+	if !bytes.Equal(pending, readPendingWAL(t, dir)) ||
+		!bytes.Equal(oldJSON, readW3File(t, e.catalogPath())) ||
+		!bytes.Equal(oldBin, readW3File(t, e.catalogBinaryPath())) {
+		t.Fatal("failed checkpoint changed the WAL or published the catalog")
+	}
+	t.Logf("commit order %d then %d; undecided %d; %d WAL records preserved; %d dirty pages retained; error %v",
+		high, low, loser, len(records), wantDirty, err)
+}
+
+func checkW3History(t *testing.T, e *PageStorageEngine, table string, want []VersionedRow) {
+	t.Helper()
+	history, err := e.AllRowHistory("demo", table)
+	requireW3(t, err)
+	if !reflect.DeepEqual(history, want) {
+		t.Fatalf("%s history %v, want %v", table, history, want)
+	}
+	for position, row := range want {
+		if row.DeletedTx != 0 {
+			continue
+		}
+		key := fmt.Sprint(row.Data[1])
+		if got, ok := e.IndexLookup("demo", table, "qty", key); !ok || !reflect.DeepEqual(got, []int{position}) {
+			t.Fatalf("%s unique qty %s: %v, want [%d]", table, key, got, position)
+		}
+	}
+}

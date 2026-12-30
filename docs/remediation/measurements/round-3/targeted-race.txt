@@ -1,0 +1,5 @@
+ok  	vaultdb/internal/httpserver	2.047s
+ok  	vaultdb/internal/protocol/pgwire	1.327s
+ok  	vaultdb/internal/core/executor/eval	1.252s
+ok  	vaultdb/internal/core/storage	3.389s
+ok  	vaultdb/internal/core/executor	4.275s

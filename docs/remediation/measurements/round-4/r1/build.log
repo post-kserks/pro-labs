@@ -1,0 +1,3 @@
+mkdir -p build
+cd server && go build -trimpath -ldflags="-s -w -X main.version=2.1.0 -X main.buildDate=2026-12-30T07:11:01Z" -o ../build/vaultdb-server ./cmd/vaultdb-server
+7ca069e699dcd6b3cbe20400f2e7ca8b18ea6e3bbf492d8917345f230e86a67f  build/vaultdb-server

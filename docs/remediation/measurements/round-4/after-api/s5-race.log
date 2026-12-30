@@ -1,0 +1,68 @@
+=== RUN   TestIndexNumericRangeMatchesScan
+--- PASS: TestIndexNumericRangeMatchesScan (0.21s)
+=== RUN   TestS5IndependentExtra
+=== RUN   TestS5IndependentExtra/indexed=false
+=== RUN   TestS5IndependentExtra/indexed=true
+--- PASS: TestS5IndependentExtra (0.20s)
+    --- PASS: TestS5IndependentExtra/indexed=false (0.09s)
+    --- PASS: TestS5IndependentExtra/indexed=true (0.11s)
+=== RUN   TestS5CoveredRangeFallback
+--- PASS: TestS5CoveredRangeFallback (0.10s)
+=== RUN   TestS5TypedDirectDML
+=== RUN   TestS5TypedDirectDML/INT
+=== RUN   TestS5TypedDirectDML/BIGINT
+=== RUN   TestS5TypedDirectDML/FLOAT
+=== RUN   TestS5TypedDirectDML/NUMERIC
+=== RUN   TestS5TypedDirectDML/DECIMAL
+--- PASS: TestS5TypedDirectDML (0.66s)
+    --- PASS: TestS5TypedDirectDML/INT (0.14s)
+    --- PASS: TestS5TypedDirectDML/BIGINT (0.13s)
+    --- PASS: TestS5TypedDirectDML/FLOAT (0.13s)
+    --- PASS: TestS5TypedDirectDML/NUMERIC (0.14s)
+    --- PASS: TestS5TypedDirectDML/DECIMAL (0.12s)
+=== RUN   TestIndexNumericRangeMatchesScan
+--- PASS: TestIndexNumericRangeMatchesScan (0.22s)
+=== RUN   TestS5IndependentExtra
+=== RUN   TestS5IndependentExtra/indexed=false
+=== RUN   TestS5IndependentExtra/indexed=true
+--- PASS: TestS5IndependentExtra (0.21s)
+    --- PASS: TestS5IndependentExtra/indexed=false (0.10s)
+    --- PASS: TestS5IndependentExtra/indexed=true (0.11s)
+=== RUN   TestS5CoveredRangeFallback
+--- PASS: TestS5CoveredRangeFallback (0.11s)
+=== RUN   TestS5TypedDirectDML
+=== RUN   TestS5TypedDirectDML/INT
+=== RUN   TestS5TypedDirectDML/BIGINT
+=== RUN   TestS5TypedDirectDML/FLOAT
+=== RUN   TestS5TypedDirectDML/NUMERIC
+=== RUN   TestS5TypedDirectDML/DECIMAL
+--- PASS: TestS5TypedDirectDML (0.64s)
+    --- PASS: TestS5TypedDirectDML/INT (0.13s)
+    --- PASS: TestS5TypedDirectDML/BIGINT (0.13s)
+    --- PASS: TestS5TypedDirectDML/FLOAT (0.13s)
+    --- PASS: TestS5TypedDirectDML/NUMERIC (0.13s)
+    --- PASS: TestS5TypedDirectDML/DECIMAL (0.13s)
+=== RUN   TestIndexNumericRangeMatchesScan
+--- PASS: TestIndexNumericRangeMatchesScan (0.22s)
+=== RUN   TestS5IndependentExtra
+=== RUN   TestS5IndependentExtra/indexed=false
+=== RUN   TestS5IndependentExtra/indexed=true
+--- PASS: TestS5IndependentExtra (0.21s)
+    --- PASS: TestS5IndependentExtra/indexed=false (0.09s)
+    --- PASS: TestS5IndependentExtra/indexed=true (0.11s)
+=== RUN   TestS5CoveredRangeFallback
+--- PASS: TestS5CoveredRangeFallback (0.10s)
+=== RUN   TestS5TypedDirectDML
+=== RUN   TestS5TypedDirectDML/INT
+=== RUN   TestS5TypedDirectDML/BIGINT
+=== RUN   TestS5TypedDirectDML/FLOAT
+=== RUN   TestS5TypedDirectDML/NUMERIC
+=== RUN   TestS5TypedDirectDML/DECIMAL
+--- PASS: TestS5TypedDirectDML (0.64s)
+    --- PASS: TestS5TypedDirectDML/INT (0.13s)
+    --- PASS: TestS5TypedDirectDML/BIGINT (0.13s)
+    --- PASS: TestS5TypedDirectDML/FLOAT (0.12s)
+    --- PASS: TestS5TypedDirectDML/NUMERIC (0.13s)
+    --- PASS: TestS5TypedDirectDML/DECIMAL (0.14s)
+PASS
+ok  	vaultdb/internal/core/executor	4.810s

@@ -166,6 +166,15 @@ func (c *SelectCommand) executeWithStats(ctx *types.ExecutionContext) (*PlanStat
 		return nil, nil, err
 	}
 
+	if schema.RLSEnabled {
+		if len(c.stmt.Joins) == 0 {
+			rows = rlsCandidates(rows, schema, c.stmt.Where)
+		}
+		rows, err = types.FilterRowsWithRLS(rows, schema, ctx, dbName, c.stmt.TableName)
+		if err != nil {
+			return nil, nil, err
+		}
+	}
 	// Filter rows (WHERE)
 	filtered := make([]storage.Row, 0, len(rows))
 	for _, row := range rows {
@@ -332,8 +341,21 @@ func (c *HistoryCommand) Execute(ctx *types.ExecutionContext) (*types.Result, er
 	histSchema.Columns = append(histSchema.Columns, schema.Columns...)
 	colIdx := eval.BuildColumnIndex(histSchema)
 
+	visible, err := types.PrepareRLSPredicate(ctx, dbName, c.stmt.TableName, schema, "SELECT")
+	if err != nil {
+		return nil, err
+	}
 	var filteredRows [][]string
 	for _, version := range history {
+		if visible != nil {
+			ok, err := visible(version.Data)
+			if err != nil {
+				return nil, err
+			}
+			if !ok {
+				continue
+			}
+		}
 		// Build eval row: created_tx, deleted_tx, data...
 		evalRow := make(storage.Row, 0, 2+len(version.Data))
 		evalRow = append(evalRow, int64(version.CreatedTx))

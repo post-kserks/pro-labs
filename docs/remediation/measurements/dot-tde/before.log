@@ -1,0 +1,71 @@
+=== RUN   TestEncryptionRuntimeRejectsUnsupportedMode
+=== RUN   TestEncryptionRuntimeRejectsUnsupportedMode/enabled
+    encryption_runtime_test.go:43: expected explicit early refusal for encryption.enabled: signal: killed; WARNING: TLS is disabled — server is running on plain HTTP. Enable tls.enabled in production.
+        WARNING: localhost auth bypass is enabled — disable in production (auth.localhost_bypass: false)
+        {"time":"2026-12-30T16:26:33.948592+03:00","level":"INFO","msg":"starting vaultdb server","version":"2.1.0","build_date":"unknown","host":"127.0.0.1","port":53735,"http_port":53736,"monitor_port":53737,"data_dir":"/var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/TestEncryptionRuntimeRejectsUnsupportedModeenabled1644925965/001/data","config":"/var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/TestEncryptionRuntimeRejectsUnsupportedModeenabled1644925965/001/vaultdb.yaml"}
+        {"time":"2026-12-30T16:26:33.950163+03:00","level":"INFO","msg":"WAL recovery: analysis complete","committed":0,"in_progress":0}
+        {"time":"2026-12-30T16:26:33.986342+03:00","level":"INFO","msg":"WAL recovery: complete","replayed":0,"rolled_back":0}
+        {"time":"2026-12-30T16:26:33.986404+03:00","level":"INFO","msg":"using page-based storage engine"}
+        {"time":"2026-12-30T16:26:34.021633+03:00","level":"WARN","msg":"VAULTDB_AUTH_SECRET not set — using ephemeral secret (tokens invalidated on restart)"}
+        {"time":"2026-12-30T16:26:34.021673+03:00","level":"INFO","msg":"AI embedder not configured; SEMANTIC_MATCH and AI_EMBED will return a configuration error"}
+        {"time":"2026-12-30T16:26:34.022143+03:00","level":"WARN","msg":"SECURITY WARNING: TLS is disabled — auth tokens are transmitted in plaintext. Enable TLS (tls.cert_file + tls.key_file) in production."}
+        {"time":"2026-12-30T16:26:34.022416+03:00","level":"INFO","msg":"PGWireServer started","addr":"127.0.0.1:53735","tls":false,"max_connections":1000}
+    encryption_runtime_test.go:46: unsupported encryption opened storage: <nil>
+    encryption_runtime_test.go:54: health-check should reject same configuration: exit status 1; WARNING: TLS is disabled — server is running on plain HTTP. Enable tls.enabled in production.
+        WARNING: localhost auth bypass is enabled — disable in production (auth.localhost_bypass: false)
+        health check failed: Get "https://127.0.0.1:53737/health": dial tcp 127.0.0.1:53737: connect: connection refused
+=== RUN   TestEncryptionRuntimeRejectsUnsupportedMode/catalog
+    encryption_runtime_test.go:43: expected explicit early refusal for encryption.encrypt_catalog: signal: killed; WARNING: TLS is disabled — server is running on plain HTTP. Enable tls.enabled in production.
+        WARNING: localhost auth bypass is enabled — disable in production (auth.localhost_bypass: false)
+        {"time":"2026-12-30T16:26:35.503074+03:00","level":"INFO","msg":"starting vaultdb server","version":"2.1.0","build_date":"unknown","host":"127.0.0.1","port":53744,"http_port":53745,"monitor_port":53746,"data_dir":"/var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/TestEncryptionRuntimeRejectsUnsupportedModecatalog240047948/001/data","config":"/var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/TestEncryptionRuntimeRejectsUnsupportedModecatalog240047948/001/vaultdb.yaml"}
+        {"time":"2026-12-30T16:26:35.503991+03:00","level":"INFO","msg":"WAL recovery: analysis complete","committed":0,"in_progress":0}
+        {"time":"2026-12-30T16:26:35.535335+03:00","level":"INFO","msg":"WAL recovery: complete","replayed":0,"rolled_back":0}
+        {"time":"2026-12-30T16:26:35.535354+03:00","level":"INFO","msg":"using page-based storage engine"}
+        {"time":"2026-12-30T16:26:35.567305+03:00","level":"WARN","msg":"VAULTDB_AUTH_SECRET not set — using ephemeral secret (tokens invalidated on restart)"}
+        {"time":"2026-12-30T16:26:35.567318+03:00","level":"INFO","msg":"AI embedder not configured; SEMANTIC_MATCH and AI_EMBED will return a configuration error"}
+        {"time":"2026-12-30T16:26:35.567405+03:00","level":"INFO","msg":"PGWireServer started","addr":"127.0.0.1:53744","tls":false,"max_connections":1000}
+        {"time":"2026-12-30T16:26:35.567422+03:00","level":"WARN","msg":"SECURITY WARNING: TLS is disabled — auth tokens are transmitted in plaintext. Enable TLS (tls.cert_file + tls.key_file) in production."}
+    encryption_runtime_test.go:46: unsupported encryption opened storage: <nil>
+    encryption_runtime_test.go:54: health-check should reject same configuration: exit status 1; WARNING: TLS is disabled — server is running on plain HTTP. Enable tls.enabled in production.
+        WARNING: localhost auth bypass is enabled — disable in production (auth.localhost_bypass: false)
+        health check failed: Get "https://127.0.0.1:53746/health": dial tcp 127.0.0.1:53746: connect: connection refused
+=== RUN   TestEncryptionRuntimeRejectsUnsupportedMode/wal
+    encryption_runtime_test.go:43: expected explicit early refusal for encryption.encrypt_wal: signal: killed; WARNING: TLS is disabled — server is running on plain HTTP. Enable tls.enabled in production.
+        WARNING: localhost auth bypass is enabled — disable in production (auth.localhost_bypass: false)
+        {"time":"2026-12-30T16:26:37.526954+03:00","level":"INFO","msg":"starting vaultdb server","version":"2.1.0","build_date":"unknown","host":"127.0.0.1","port":53759,"http_port":53760,"monitor_port":53761,"data_dir":"/var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/TestEncryptionRuntimeRejectsUnsupportedModewal636624876/001/data","config":"/var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/TestEncryptionRuntimeRejectsUnsupportedModewal636624876/001/vaultdb.yaml"}
+        {"time":"2026-12-30T16:26:37.527943+03:00","level":"INFO","msg":"WAL recovery: analysis complete","committed":0,"in_progress":0}
+        {"time":"2026-12-30T16:26:37.557029+03:00","level":"INFO","msg":"WAL recovery: complete","replayed":0,"rolled_back":0}
+        {"time":"2026-12-30T16:26:37.557044+03:00","level":"INFO","msg":"using page-based storage engine"}
+        {"time":"2026-12-30T16:26:37.591064+03:00","level":"WARN","msg":"VAULTDB_AUTH_SECRET not set — using ephemeral secret (tokens invalidated on restart)"}
+        {"time":"2026-12-30T16:26:37.591076+03:00","level":"INFO","msg":"AI embedder not configured; SEMANTIC_MATCH and AI_EMBED will return a configuration error"}
+        {"time":"2026-12-30T16:26:37.591169+03:00","level":"WARN","msg":"SECURITY WARNING: TLS is disabled — auth tokens are transmitted in plaintext. Enable TLS (tls.cert_file + tls.key_file) in production."}
+        {"time":"2026-12-30T16:26:37.591239+03:00","level":"INFO","msg":"PGWireServer started","addr":"127.0.0.1:53759","tls":false,"max_connections":1000}
+    encryption_runtime_test.go:46: unsupported encryption opened storage: <nil>
+    encryption_runtime_test.go:54: health-check should reject same configuration: exit status 1; WARNING: TLS is disabled — server is running on plain HTTP. Enable tls.enabled in production.
+        WARNING: localhost auth bypass is enabled — disable in production (auth.localhost_bypass: false)
+        health check failed: Get "https://127.0.0.1:53761/health": dial tcp 127.0.0.1:53761: connect: connection refused
+=== RUN   TestEncryptionRuntimeRejectsUnsupportedMode/enabled-off-scope
+    encryption_runtime_test.go:43: expected explicit early refusal for encryption.enabled: signal: killed; WARNING: TLS is disabled — server is running on plain HTTP. Enable tls.enabled in production.
+        WARNING: localhost auth bypass is enabled — disable in production (auth.localhost_bypass: false)
+        {"time":"2026-12-30T16:26:39.548913+03:00","level":"INFO","msg":"starting vaultdb server","version":"2.1.0","build_date":"unknown","host":"127.0.0.1","port":53764,"http_port":53765,"monitor_port":53766,"data_dir":"/var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/TestEncryptionRuntimeRejectsUnsupportedModeenabled-off-scope16170976/001/data","config":"/var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/TestEncryptionRuntimeRejectsUnsupportedModeenabled-off-scope16170976/001/vaultdb.yaml"}
+        {"time":"2026-12-30T16:26:39.549879+03:00","level":"INFO","msg":"WAL recovery: analysis complete","committed":0,"in_progress":0}
+        {"time":"2026-12-30T16:26:39.604736+03:00","level":"INFO","msg":"WAL recovery: complete","replayed":0,"rolled_back":0}
+        {"time":"2026-12-30T16:26:39.604769+03:00","level":"INFO","msg":"using page-based storage engine"}
+        {"time":"2026-12-30T16:26:39.641649+03:00","level":"WARN","msg":"VAULTDB_AUTH_SECRET not set — using ephemeral secret (tokens invalidated on restart)"}
+        {"time":"2026-12-30T16:26:39.641664+03:00","level":"INFO","msg":"AI embedder not configured; SEMANTIC_MATCH and AI_EMBED will return a configuration error"}
+        {"time":"2026-12-30T16:26:39.641727+03:00","level":"WARN","msg":"SECURITY WARNING: TLS is disabled — auth tokens are transmitted in plaintext. Enable TLS (tls.cert_file + tls.key_file) in production."}
+        {"time":"2026-12-30T16:26:39.64178+03:00","level":"INFO","msg":"PGWireServer started","addr":"127.0.0.1:53764","tls":false,"max_connections":1000}
+    encryption_runtime_test.go:46: unsupported encryption opened storage: <nil>
+    encryption_runtime_test.go:54: health-check should reject same configuration: exit status 1; WARNING: TLS is disabled — server is running on plain HTTP. Enable tls.enabled in production.
+        WARNING: localhost auth bypass is enabled — disable in production (auth.localhost_bypass: false)
+        health check failed: Get "https://127.0.0.1:53766/health": dial tcp 127.0.0.1:53766: connect: connection refused
+=== RUN   TestEncryptionRuntimeRejectsUnsupportedMode/disabled-mode-still-starts
+--- FAIL: TestEncryptionRuntimeRejectsUnsupportedMode (8.58s)
+    --- FAIL: TestEncryptionRuntimeRejectsUnsupportedMode/enabled (2.02s)
+    --- FAIL: TestEncryptionRuntimeRejectsUnsupportedMode/catalog (2.03s)
+    --- FAIL: TestEncryptionRuntimeRejectsUnsupportedMode/wal (2.02s)
+    --- FAIL: TestEncryptionRuntimeRejectsUnsupportedMode/enabled-off-scope (2.03s)
+    --- PASS: TestEncryptionRuntimeRejectsUnsupportedMode/disabled-mode-still-starts (0.12s)
+FAIL
+FAIL	vaultdb/cmd/vaultdb-server	9.400s
+FAIL

@@ -1,0 +1,418 @@
+=== RUN   TestAcceptanceEmbeddedInterruptedStatementPreservesTx
+2026/12/30 10:09:12 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:09:12 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:09:12 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 10:09:12 INFO WAL recovery: complete replayed=3 rolled_back=1
+--- PASS: TestAcceptanceEmbeddedInterruptedStatementPreservesTx (0.27s)
+=== RUN   TestAcceptanceEmbeddedInterruptedStatementPreservesTx
+2026/12/30 10:09:12 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:09:12 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:09:12 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 10:09:12 INFO WAL recovery: complete replayed=3 rolled_back=1
+--- PASS: TestAcceptanceEmbeddedInterruptedStatementPreservesTx (0.23s)
+=== RUN   TestAcceptanceEmbeddedInterruptedStatementPreservesTx
+2026/12/30 10:09:12 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:09:12 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:09:12 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 10:09:13 INFO WAL recovery: complete replayed=3 rolled_back=1
+--- PASS: TestAcceptanceEmbeddedInterruptedStatementPreservesTx (0.21s)
+PASS
+ok  	vaultdb	1.966s
+=== RUN   TestHTTPLeaseDisconnectDuringCommit
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=false
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=false/reopen_1
+2026/12/30 10:09:13 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:09:13 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=false/reopen_2
+2026/12/30 10:09:13 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:09:13 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=true
+2026/12/30 10:09:13 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+2026/12/30 10:09:13 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=true/reopen_1
+2026/12/30 10:09:13 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:09:13 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=true/reopen_2
+2026/12/30 10:09:13 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:09:13 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=false
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=false/reopen_1
+2026/12/30 10:09:13 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:09:13 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=false/reopen_2
+2026/12/30 10:09:13 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:09:13 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=true
+2026/12/30 10:09:13 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+2026/12/30 10:09:13 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=true/reopen_1
+2026/12/30 10:09:13 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:09:13 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=true/reopen_2
+2026/12/30 10:09:13 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:09:13 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=false
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=false/reopen_1
+2026/12/30 10:09:13 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:09:13 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=false/reopen_2
+2026/12/30 10:09:13 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:09:13 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=true
+2026/12/30 10:09:13 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+2026/12/30 10:09:13 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=true/reopen_1
+2026/12/30 10:09:13 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:09:13 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=true/reopen_2
+2026/12/30 10:09:13 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:09:13 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=false
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=false/reopen_1
+2026/12/30 10:09:13 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:09:14 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=false/reopen_2
+2026/12/30 10:09:14 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:09:14 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=true
+2026/12/30 10:09:14 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+2026/12/30 10:09:14 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=true/reopen_1
+2026/12/30 10:09:14 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:09:14 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=true/reopen_2
+2026/12/30 10:09:14 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:09:14 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestHTTPLeaseDisconnectDuringCommit (1.08s)
+    --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=false (0.14s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=false/reopen_1 (0.04s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=false/reopen_2 (0.03s)
+    --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=true (0.12s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=true/reopen_1 (0.04s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=true/reopen_2 (0.03s)
+    --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=false (0.13s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=false/reopen_1 (0.04s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=false/reopen_2 (0.03s)
+    --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=true (0.13s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=true/reopen_1 (0.05s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=true/reopen_2 (0.03s)
+    --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=false (0.15s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=false/reopen_1 (0.04s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=false/reopen_2 (0.03s)
+    --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=true (0.13s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=true/reopen_1 (0.05s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=true/reopen_2 (0.04s)
+    --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=false (0.14s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=false/reopen_1 (0.04s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=false/reopen_2 (0.03s)
+    --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=true (0.14s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=true/reopen_1 (0.06s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=true/reopen_2 (0.03s)
+=== RUN   TestHTTPTransactionReleasesPoolLease
+--- PASS: TestHTTPTransactionReleasesPoolLease (0.07s)
+=== RUN   TestQueryParamPlaceholderInsideString
+--- PASS: TestQueryParamPlaceholderInsideString (0.08s)
+=== RUN   TestAcceptanceHTTPStreamBeginReturnsLeaseID
+--- PASS: TestAcceptanceHTTPStreamBeginReturnsLeaseID (0.10s)
+=== RUN   TestAcceptanceHTTPSessionTerminationAndReuse
+=== RUN   TestAcceptanceHTTPSessionTerminationAndReuse//api/query/sql_error
+2026/12/30 10:09:14 WARN storage error error="table 'missing_items' does not exist"
+=== RUN   TestAcceptanceHTTPSessionTerminationAndReuse//api/query/query_timeout
+2026/12/30 10:09:15 WARN storage error error="context deadline exceeded"
+=== RUN   TestAcceptanceHTTPSessionTerminationAndReuse//api/query/idle_expiry
+=== RUN   TestAcceptanceHTTPSessionTerminationAndReuse//api/query/stream/sql_error
+2026/12/30 10:09:15 WARN storage error error="table 'missing_items' does not exist"
+=== RUN   TestAcceptanceHTTPSessionTerminationAndReuse//api/query/stream/query_timeout
+2026/12/30 10:09:16 WARN storage error error="context deadline exceeded"
+=== RUN   TestAcceptanceHTTPSessionTerminationAndReuse//api/query/stream/idle_expiry
+--- PASS: TestAcceptanceHTTPSessionTerminationAndReuse (2.66s)
+    --- PASS: TestAcceptanceHTTPSessionTerminationAndReuse//api/query/sql_error (0.11s)
+    --- PASS: TestAcceptanceHTTPSessionTerminationAndReuse//api/query/query_timeout (1.11s)
+    --- PASS: TestAcceptanceHTTPSessionTerminationAndReuse//api/query/idle_expiry (0.11s)
+    --- PASS: TestAcceptanceHTTPSessionTerminationAndReuse//api/query/stream/sql_error (0.11s)
+    --- PASS: TestAcceptanceHTTPSessionTerminationAndReuse//api/query/stream/query_timeout (1.11s)
+    --- PASS: TestAcceptanceHTTPSessionTerminationAndReuse//api/query/stream/idle_expiry (0.11s)
+=== RUN   TestAcceptanceHTTPShutdownWithExhaustedPool
+2026/12/30 10:09:17 WARN SECURITY WARNING: TLS is disabled — auth tokens are transmitted in plaintext. Enable TLS (tls.cert_file + tls.key_file) in production.
+2026/12/30 10:09:19 WARN storage error error="context deadline exceeded"
+--- PASS: TestAcceptanceHTTPShutdownWithExhaustedPool (2.25s)
+=== RUN   TestHTTPInvalidSQLReleasesOwnedLease
+=== RUN   TestHTTPInvalidSQLReleasesOwnedLease//api/query/SELECT_(
+=== RUN   TestHTTPInvalidSQLReleasesOwnedLease//api/query/stream/SELECT_(
+=== RUN   TestHTTPInvalidSQLReleasesOwnedLease//api/query/stream/SELECT_id_FROM_items_WHERE_id_=_$1
+=== RUN   TestHTTPInvalidSQLReleasesOwnedLease//api/query/SELECT_id_FROM_items_WHERE_id_=_$2
+--- PASS: TestHTTPInvalidSQLReleasesOwnedLease (0.42s)
+    --- PASS: TestHTTPInvalidSQLReleasesOwnedLease//api/query/SELECT_( (0.11s)
+    --- PASS: TestHTTPInvalidSQLReleasesOwnedLease//api/query/stream/SELECT_( (0.10s)
+    --- PASS: TestHTTPInvalidSQLReleasesOwnedLease//api/query/stream/SELECT_id_FROM_items_WHERE_id_=_$1 (0.11s)
+    --- PASS: TestHTTPInvalidSQLReleasesOwnedLease//api/query/SELECT_id_FROM_items_WHERE_id_=_$2 (0.10s)
+=== RUN   TestHTTPStreamBeginFlushFailure
+--- PASS: TestHTTPStreamBeginFlushFailure (0.11s)
+=== RUN   TestHTTPDrainJoinsHandlerAfterTimeout
+--- PASS: TestHTTPDrainJoinsHandlerAfterTimeout (0.00s)
+=== RUN   TestHTTPLeaseDisconnectDuringCommit
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=false
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=false/reopen_1
+2026/12/30 10:09:19 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:09:19 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=false/reopen_2
+2026/12/30 10:09:20 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:09:20 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=true
+2026/12/30 10:09:20 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+2026/12/30 10:09:20 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=true/reopen_1
+2026/12/30 10:09:20 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:09:20 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=true/reopen_2
+2026/12/30 10:09:20 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:09:20 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=false
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=false/reopen_1
+2026/12/30 10:09:20 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:09:20 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=false/reopen_2
+2026/12/30 10:09:20 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:09:20 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=true
+2026/12/30 10:09:20 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+2026/12/30 10:09:20 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=true/reopen_1
+2026/12/30 10:09:20 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:09:20 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=true/reopen_2
+2026/12/30 10:09:20 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:09:20 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=false
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=false/reopen_1
+2026/12/30 10:09:20 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:09:20 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=false/reopen_2
+2026/12/30 10:09:20 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:09:20 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=true
+2026/12/30 10:09:20 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+2026/12/30 10:09:20 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=true/reopen_1
+2026/12/30 10:09:20 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:09:20 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=true/reopen_2
+2026/12/30 10:09:20 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:09:20 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=false
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=false/reopen_1
+2026/12/30 10:09:20 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:09:20 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=false/reopen_2
+2026/12/30 10:09:20 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:09:20 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=true
+2026/12/30 10:09:20 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+2026/12/30 10:09:20 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=true/reopen_1
+2026/12/30 10:09:20 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:09:20 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=true/reopen_2
+2026/12/30 10:09:20 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:09:20 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestHTTPLeaseDisconnectDuringCommit (1.03s)
+    --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=false (0.14s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=false/reopen_1 (0.04s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=false/reopen_2 (0.03s)
+    --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=true (0.13s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=true/reopen_1 (0.05s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=true/reopen_2 (0.03s)
+    --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=false (0.14s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=false/reopen_1 (0.04s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=false/reopen_2 (0.03s)
+    --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=true (0.13s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=true/reopen_1 (0.05s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=true/reopen_2 (0.03s)
+    --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=false (0.14s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=false/reopen_1 (0.04s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=false/reopen_2 (0.03s)
+    --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=true (0.12s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=true/reopen_1 (0.04s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=true/reopen_2 (0.03s)
+    --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=false (0.12s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=false/reopen_1 (0.03s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=false/reopen_2 (0.03s)
+    --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=true (0.11s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=true/reopen_1 (0.04s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=true/reopen_2 (0.03s)
+=== RUN   TestHTTPTransactionReleasesPoolLease
+--- PASS: TestHTTPTransactionReleasesPoolLease (0.06s)
+=== RUN   TestQueryParamPlaceholderInsideString
+--- PASS: TestQueryParamPlaceholderInsideString (0.07s)
+=== RUN   TestAcceptanceHTTPStreamBeginReturnsLeaseID
+--- PASS: TestAcceptanceHTTPStreamBeginReturnsLeaseID (0.10s)
+=== RUN   TestAcceptanceHTTPSessionTerminationAndReuse
+=== RUN   TestAcceptanceHTTPSessionTerminationAndReuse//api/query/sql_error
+2026/12/30 10:09:21 WARN storage error error="table 'missing_items' does not exist"
+=== RUN   TestAcceptanceHTTPSessionTerminationAndReuse//api/query/query_timeout
+2026/12/30 10:09:22 WARN storage error error="context deadline exceeded"
+=== RUN   TestAcceptanceHTTPSessionTerminationAndReuse//api/query/idle_expiry
+=== RUN   TestAcceptanceHTTPSessionTerminationAndReuse//api/query/stream/sql_error
+2026/12/30 10:09:22 WARN storage error error="table 'missing_items' does not exist"
+=== RUN   TestAcceptanceHTTPSessionTerminationAndReuse//api/query/stream/query_timeout
+2026/12/30 10:09:23 WARN storage error error="context deadline exceeded"
+=== RUN   TestAcceptanceHTTPSessionTerminationAndReuse//api/query/stream/idle_expiry
+--- PASS: TestAcceptanceHTTPSessionTerminationAndReuse (2.66s)
+    --- PASS: TestAcceptanceHTTPSessionTerminationAndReuse//api/query/sql_error (0.10s)
+    --- PASS: TestAcceptanceHTTPSessionTerminationAndReuse//api/query/query_timeout (1.12s)
+    --- PASS: TestAcceptanceHTTPSessionTerminationAndReuse//api/query/idle_expiry (0.11s)
+    --- PASS: TestAcceptanceHTTPSessionTerminationAndReuse//api/query/stream/sql_error (0.11s)
+    --- PASS: TestAcceptanceHTTPSessionTerminationAndReuse//api/query/stream/query_timeout (1.11s)
+    --- PASS: TestAcceptanceHTTPSessionTerminationAndReuse//api/query/stream/idle_expiry (0.10s)
+=== RUN   TestAcceptanceHTTPShutdownWithExhaustedPool
+2026/12/30 10:09:23 WARN SECURITY WARNING: TLS is disabled — auth tokens are transmitted in plaintext. Enable TLS (tls.cert_file + tls.key_file) in production.
+2026/12/30 10:09:25 WARN storage error error="context deadline exceeded"
+--- PASS: TestAcceptanceHTTPShutdownWithExhaustedPool (2.24s)
+=== RUN   TestHTTPInvalidSQLReleasesOwnedLease
+=== RUN   TestHTTPInvalidSQLReleasesOwnedLease//api/query/SELECT_(
+=== RUN   TestHTTPInvalidSQLReleasesOwnedLease//api/query/stream/SELECT_(
+=== RUN   TestHTTPInvalidSQLReleasesOwnedLease//api/query/stream/SELECT_id_FROM_items_WHERE_id_=_$1
+=== RUN   TestHTTPInvalidSQLReleasesOwnedLease//api/query/SELECT_id_FROM_items_WHERE_id_=_$2
+--- PASS: TestHTTPInvalidSQLReleasesOwnedLease (0.42s)
+    --- PASS: TestHTTPInvalidSQLReleasesOwnedLease//api/query/SELECT_( (0.10s)
+    --- PASS: TestHTTPInvalidSQLReleasesOwnedLease//api/query/stream/SELECT_( (0.11s)
+    --- PASS: TestHTTPInvalidSQLReleasesOwnedLease//api/query/stream/SELECT_id_FROM_items_WHERE_id_=_$1 (0.10s)
+    --- PASS: TestHTTPInvalidSQLReleasesOwnedLease//api/query/SELECT_id_FROM_items_WHERE_id_=_$2 (0.11s)
+=== RUN   TestHTTPStreamBeginFlushFailure
+--- PASS: TestHTTPStreamBeginFlushFailure (0.11s)
+=== RUN   TestHTTPDrainJoinsHandlerAfterTimeout
+--- PASS: TestHTTPDrainJoinsHandlerAfterTimeout (0.00s)
+=== RUN   TestHTTPLeaseDisconnectDuringCommit
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=false
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=false/reopen_1
+2026/12/30 10:09:26 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:09:26 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=false/reopen_2
+2026/12/30 10:09:26 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:09:26 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=true
+2026/12/30 10:09:26 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+2026/12/30 10:09:26 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=true/reopen_1
+2026/12/30 10:09:26 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:09:26 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=true/reopen_2
+2026/12/30 10:09:26 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:09:26 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=false
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=false/reopen_1
+2026/12/30 10:09:26 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:09:26 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=false/reopen_2
+2026/12/30 10:09:26 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:09:26 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=true
+2026/12/30 10:09:27 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+2026/12/30 10:09:27 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=true/reopen_1
+2026/12/30 10:09:27 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:09:27 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=true/reopen_2
+2026/12/30 10:09:27 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:09:27 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=false
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=false/reopen_1
+2026/12/30 10:09:27 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:09:27 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=false/reopen_2
+2026/12/30 10:09:27 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:09:27 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=true
+2026/12/30 10:09:27 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+2026/12/30 10:09:27 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=true/reopen_1
+2026/12/30 10:09:27 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:09:27 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=true/reopen_2
+2026/12/30 10:09:27 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:09:27 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=false
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=false/reopen_1
+2026/12/30 10:09:27 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:09:27 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=false/reopen_2
+2026/12/30 10:09:27 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:09:27 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=true
+2026/12/30 10:09:27 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+2026/12/30 10:09:27 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=true/reopen_1
+2026/12/30 10:09:27 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:09:27 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=true/reopen_2
+2026/12/30 10:09:27 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:09:27 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestHTTPLeaseDisconnectDuringCommit (1.09s)
+    --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=false (0.14s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=false/reopen_1 (0.04s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=false/reopen_2 (0.03s)
+    --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=true (0.13s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=true/reopen_1 (0.05s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=true/reopen_2 (0.03s)
+    --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=false (0.14s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=false/reopen_1 (0.04s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=false/reopen_2 (0.03s)
+    --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=true (0.13s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=true/reopen_1 (0.05s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=true/reopen_2 (0.03s)
+    --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=false (0.14s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=false/reopen_1 (0.04s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=false/reopen_2 (0.03s)
+    --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=true (0.13s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=true/reopen_1 (0.05s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=true/reopen_2 (0.03s)
+    --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=false (0.16s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=false/reopen_1 (0.04s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=false/reopen_2 (0.03s)
+    --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=true (0.12s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=true/reopen_1 (0.04s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=true/reopen_2 (0.03s)
+=== RUN   TestHTTPTransactionReleasesPoolLease
+--- PASS: TestHTTPTransactionReleasesPoolLease (0.07s)
+=== RUN   TestQueryParamPlaceholderInsideString
+--- PASS: TestQueryParamPlaceholderInsideString (0.08s)
+=== RUN   TestAcceptanceHTTPStreamBeginReturnsLeaseID
+--- PASS: TestAcceptanceHTTPStreamBeginReturnsLeaseID (0.11s)
+=== RUN   TestAcceptanceHTTPSessionTerminationAndReuse
+=== RUN   TestAcceptanceHTTPSessionTerminationAndReuse//api/query/sql_error
+2026/12/30 10:09:28 WARN storage error error="table 'missing_items' does not exist"
+=== RUN   TestAcceptanceHTTPSessionTerminationAndReuse//api/query/query_timeout
+2026/12/30 10:09:29 WARN storage error error="context deadline exceeded"
+=== RUN   TestAcceptanceHTTPSessionTerminationAndReuse//api/query/idle_expiry
+=== RUN   TestAcceptanceHTTPSessionTerminationAndReuse//api/query/stream/sql_error
+2026/12/30 10:09:29 WARN storage error error="table 'missing_items' does not exist"
+=== RUN   TestAcceptanceHTTPSessionTerminationAndReuse//api/query/stream/query_timeout
+2026/12/30 10:09:30 WARN storage error error="context deadline exceeded"
+=== RUN   TestAcceptanceHTTPSessionTerminationAndReuse//api/query/stream/idle_expiry
+--- PASS: TestAcceptanceHTTPSessionTerminationAndReuse (2.68s)
+    --- PASS: TestAcceptanceHTTPSessionTerminationAndReuse//api/query/sql_error (0.11s)
+    --- PASS: TestAcceptanceHTTPSessionTerminationAndReuse//api/query/query_timeout (1.11s)
+    --- PASS: TestAcceptanceHTTPSessionTerminationAndReuse//api/query/idle_expiry (0.11s)
+    --- PASS: TestAcceptanceHTTPSessionTerminationAndReuse//api/query/stream/sql_error (0.11s)
+    --- PASS: TestAcceptanceHTTPSessionTerminationAndReuse//api/query/stream/query_timeout (1.12s)
+    --- PASS: TestAcceptanceHTTPSessionTerminationAndReuse//api/query/stream/idle_expiry (0.11s)
+=== RUN   TestAcceptanceHTTPShutdownWithExhaustedPool
+2026/12/30 10:09:30 WARN SECURITY WARNING: TLS is disabled — auth tokens are transmitted in plaintext. Enable TLS (tls.cert_file + tls.key_file) in production.
+2026/12/30 10:09:32 WARN storage error error="context deadline exceeded"
+--- PASS: TestAcceptanceHTTPShutdownWithExhaustedPool (2.19s)
+=== RUN   TestHTTPInvalidSQLReleasesOwnedLease
+=== RUN   TestHTTPInvalidSQLReleasesOwnedLease//api/query/SELECT_(
+=== RUN   TestHTTPInvalidSQLReleasesOwnedLease//api/query/stream/SELECT_(
+=== RUN   TestHTTPInvalidSQLReleasesOwnedLease//api/query/stream/SELECT_id_FROM_items_WHERE_id_=_$1
+=== RUN   TestHTTPInvalidSQLReleasesOwnedLease//api/query/SELECT_id_FROM_items_WHERE_id_=_$2
+--- PASS: TestHTTPInvalidSQLReleasesOwnedLease (0.44s)
+    --- PASS: TestHTTPInvalidSQLReleasesOwnedLease//api/query/SELECT_( (0.11s)
+    --- PASS: TestHTTPInvalidSQLReleasesOwnedLease//api/query/stream/SELECT_( (0.11s)
+    --- PASS: TestHTTPInvalidSQLReleasesOwnedLease//api/query/stream/SELECT_id_FROM_items_WHERE_id_=_$1 (0.11s)
+    --- PASS: TestHTTPInvalidSQLReleasesOwnedLease//api/query/SELECT_id_FROM_items_WHERE_id_=_$2 (0.11s)
+=== RUN   TestHTTPStreamBeginFlushFailure
+--- PASS: TestHTTPStreamBeginFlushFailure (0.11s)
+=== RUN   TestHTTPDrainJoinsHandlerAfterTimeout
+--- PASS: TestHTTPDrainJoinsHandlerAfterTimeout (0.00s)
+PASS
+ok  	vaultdb/internal/httpserver	21.571s

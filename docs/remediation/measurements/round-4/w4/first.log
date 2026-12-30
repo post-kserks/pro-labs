@@ -1,0 +1,136 @@
+=== RUN   TestAtomicAsyncCrashBoundary
+=== RUN   TestAtomicAsyncCrashBoundary/explicit=false/before-decision
+2026/12/30 10:05:39 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:05:39 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:05:39 INFO WAL recovery: analysis complete committed=1 in_progress=1
+2026/12/30 10:05:39 INFO WAL recovery: complete replayed=1 rolled_back=1
+2026/12/30 10:05:39 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:05:39 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestAtomicAsyncCrashBoundary/explicit=false/after-ack
+2026/12/30 10:05:39 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:05:39 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:05:39 INFO WAL recovery: analysis complete committed=2 in_progress=0
+2026/12/30 10:05:39 INFO WAL recovery: complete replayed=2 rolled_back=0
+2026/12/30 10:05:39 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:05:40 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestAtomicAsyncCrashBoundary/explicit=false/lose-tail
+2026/12/30 10:05:40 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:05:40 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:05:40 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:05:40 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 10:05:40 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:05:40 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestAtomicAsyncCrashBoundary/explicit=false/lose-decision
+2026/12/30 10:05:40 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:05:40 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:05:40 INFO WAL recovery: analysis complete committed=1 in_progress=1
+2026/12/30 10:05:40 INFO WAL recovery: complete replayed=1 rolled_back=1
+2026/12/30 10:05:40 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:05:40 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestAtomicAsyncCrashBoundary/explicit=false/later-sync
+2026/12/30 10:05:40 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:05:40 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:05:41 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 10:05:41 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 10:05:41 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:05:41 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestAtomicAsyncCrashBoundary/explicit=true/before-decision
+2026/12/30 10:05:41 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:05:41 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:05:41 INFO WAL recovery: analysis complete committed=1 in_progress=1
+2026/12/30 10:05:41 INFO WAL recovery: complete replayed=1 rolled_back=1
+2026/12/30 10:05:41 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:05:41 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestAtomicAsyncCrashBoundary/explicit=true/after-ack
+2026/12/30 10:05:41 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:05:41 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:05:41 INFO WAL recovery: analysis complete committed=2 in_progress=0
+2026/12/30 10:05:41 INFO WAL recovery: complete replayed=2 rolled_back=0
+2026/12/30 10:05:41 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:05:41 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestAtomicAsyncCrashBoundary/explicit=true/lose-tail
+2026/12/30 10:05:41 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:05:41 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:05:42 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:05:42 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 10:05:42 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:05:42 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestAtomicAsyncCrashBoundary/explicit=true/lose-decision
+2026/12/30 10:05:42 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:05:42 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:05:42 INFO WAL recovery: analysis complete committed=1 in_progress=1
+2026/12/30 10:05:42 INFO WAL recovery: complete replayed=1 rolled_back=1
+2026/12/30 10:05:42 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:05:42 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestAtomicAsyncCrashBoundary/explicit=true/later-sync
+2026/12/30 10:05:42 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:05:42 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:05:42 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 10:05:42 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 10:05:42 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:05:42 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestAtomicAsyncCrashBoundary (3.36s)
+    --- PASS: TestAtomicAsyncCrashBoundary/explicit=false/before-decision (0.41s)
+    --- PASS: TestAtomicAsyncCrashBoundary/explicit=false/after-ack (0.47s)
+    --- PASS: TestAtomicAsyncCrashBoundary/explicit=false/lose-tail (0.40s)
+    --- PASS: TestAtomicAsyncCrashBoundary/explicit=false/lose-decision (0.36s)
+    --- PASS: TestAtomicAsyncCrashBoundary/explicit=false/later-sync (0.41s)
+    --- PASS: TestAtomicAsyncCrashBoundary/explicit=true/before-decision (0.36s)
+    --- PASS: TestAtomicAsyncCrashBoundary/explicit=true/after-ack (0.27s)
+    --- PASS: TestAtomicAsyncCrashBoundary/explicit=true/lose-tail (0.23s)
+    --- PASS: TestAtomicAsyncCrashBoundary/explicit=true/lose-decision (0.22s)
+    --- PASS: TestAtomicAsyncCrashBoundary/explicit=true/later-sync (0.22s)
+=== RUN   TestAtomicAsyncBatchSync
+=== RUN   TestAtomicAsyncBatchSync/explicit=false/fail=false
+2026/12/30 10:05:42 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:05:42 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:05:42 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 10:05:42 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 10:05:42 INFO WAL recovery: analysis complete committed=2 in_progress=0
+2026/12/30 10:05:42 INFO WAL recovery: complete replayed=2 rolled_back=0
+2026/12/30 10:05:42 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:05:42 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestAtomicAsyncBatchSync/explicit=false/fail=true
+2026/12/30 10:05:42 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:05:42 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:05:42 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 10:05:42 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 10:05:42 INFO WAL recovery: analysis complete committed=2 in_progress=0
+2026/12/30 10:05:43 INFO WAL recovery: complete replayed=2 rolled_back=0
+2026/12/30 10:05:43 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:05:43 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestAtomicAsyncBatchSync/explicit=true/fail=false
+2026/12/30 10:05:43 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:05:43 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:05:43 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 10:05:43 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 10:05:43 INFO WAL recovery: analysis complete committed=2 in_progress=0
+2026/12/30 10:05:43 INFO WAL recovery: complete replayed=2 rolled_back=0
+2026/12/30 10:05:43 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:05:43 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestAtomicAsyncBatchSync/explicit=true/fail=true
+2026/12/30 10:05:43 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:05:43 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:05:43 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 10:05:43 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 10:05:43 INFO WAL recovery: analysis complete committed=2 in_progress=0
+2026/12/30 10:05:43 INFO WAL recovery: complete replayed=2 rolled_back=0
+2026/12/30 10:05:43 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:05:43 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestAtomicAsyncBatchSync (1.03s)
+    --- PASS: TestAtomicAsyncBatchSync/explicit=false/fail=false (0.28s)
+    --- PASS: TestAtomicAsyncBatchSync/explicit=false/fail=true (0.24s)
+    --- PASS: TestAtomicAsyncBatchSync/explicit=true/fail=false (0.29s)
+    --- PASS: TestAtomicAsyncBatchSync/explicit=true/fail=true (0.23s)
+=== RUN   TestAtomicAsyncCloseSyncFailure
+2026/12/30 10:05:43 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:05:43 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:05:43 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 10:05:43 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 10:05:43 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:05:43 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 10:05:43 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:05:43 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestAtomicAsyncCloseSyncFailure (0.22s)
+PASS
+ok  	vaultdb/internal/core/executor/commands/tx	4.862s

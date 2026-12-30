@@ -91,7 +91,7 @@ CREATE TABLE users (
 - `INT` — 64-bit integer
 - `BIGINT` — 64-bit integer (alias for INT)
 - `FLOAT` — 64-bit floating point
-- `NUMERIC(p, s)` — arbitrary precision decimal
+- `NUMERIC` — alias for FLOAT; explicit precision/scale syntax is unsupported
 - `VARCHAR(n)` — variable-length string with optional max length
 - `TEXT` — unlimited text
 - `BOOL` — boolean (true/false)
@@ -171,7 +171,7 @@ CREATE TABLE articles (
 );
 
 -- Or inline column constraint
-CREATE TABLE articles (
+CREATE TABLE articles_inline (
     id INT PRIMARY KEY,
     content TEXT FULLTEXT
 );
@@ -179,17 +179,17 @@ CREATE TABLE articles (
 
 ### Table Partitioning
 
-VaultDB supports `RANGE` partitioning (`PARTITION BY RANGE (col)` with `VALUES FROM (...) TO (...)` and `VALUES LESS THAN (...)`) and `HASH` partitioning (`PARTITION BY HASH (col)` with `PARTITIONS n`), with predicate-based partition pruning (`internal/core/storage/partition.go`).
+VaultDB supports `RANGE` partitioning (`PARTITION BY RANGE (col)` with `VALUES LESS THAN (...)`) and `HASH` partitioning (`PARTITION BY HASH (col)` with `PARTITIONS n`), with predicate-based partition pruning (`internal/core/storage/partition.go`).
 
 ```sql
--- RANGE partitioning with VALUES FROM (...) TO (...)
+-- RANGE partitioning with upper bounds
 CREATE TABLE orders (
     id INT,
     order_date DATE,
     amount FLOAT
 ) PARTITION BY RANGE (order_date) (
-    PARTITION p2023 VALUES FROM ('2023-01-01') TO ('2024-01-01'),
-    PARTITION p2024 VALUES FROM ('2024-01-01') TO ('2025-01-01')
+    PARTITION p2023 VALUES LESS THAN ('2024-01-01'),
+    PARTITION p2024 VALUES LESS THAN ('2025-01-01')
 );
 
 -- HASH partitioning
@@ -264,16 +264,16 @@ DELETE FROM users WHERE age < 18;
 
 ### COPY
 
-Import and export data from/to files.
+Import or export files using server-side paths relative to its data directory. Use SQL COPY only in trusted evaluation environments. Authorization and path confinement remain under acceptance.
 
 ```sql
 -- COPY FROM
-COPY users FROM '/path/to/users.csv' WITH (FORMAT CSV, HEADER true);
-COPY users FROM '/path/to/data.jsonl' WITH (FORMAT JSON);
+COPY users FROM 'users.csv' WITH (FORMAT CSV, HEADER true);
+COPY users FROM 'data.jsonl' WITH (FORMAT JSON);
 
 -- COPY TO
-COPY users TO '/path/to/output.csv' WITH (FORMAT CSV);
-COPY users TO '/path/to/output.jsonl' WITH (FORMAT JSON);
+COPY users TO 'output.csv' WITH (FORMAT CSV);
+COPY users TO 'output.jsonl' WITH (FORMAT JSON);
 ```
 
 **Options:**
@@ -322,13 +322,15 @@ SELECT * FROM documents WHERE content FTS_MATCH 'search terms';
 SELECT * FROM documents WHERE content @@ 'search terms';
 
 -- BM25 scoring
-SELECT id, title, bm25_score(documents, content, 'search terms') AS score
+SELECT id, title, bm25_score('documents', 'content', 'search terms') AS score
 FROM documents
 WHERE content FTS_MATCH 'search terms'
 ORDER BY score DESC;
 ```
 
 ### JSONB Operators in WHERE
+
+The predicates below expect non-NULL JSON objects in the selected column. On NULL input, containment/key tests can return an execution error; use a non-null data contract until NULL semantics are corrected.
 
 ```sql
 -- -> operator (get JSON element)
@@ -444,26 +446,27 @@ UPDATE accounts SET balance = balance - 100 WHERE id = 1;
 UPDATE accounts SET balance = balance + 100 WHERE id = 2;
 COMMIT;
 
--- Or rollback on error:
+-- In a separate transaction, discard uncommitted changes:
+BEGIN;
 ROLLBACK;
 ```
 
-**Note:** Transactions are supported over both TCP (port 5432) and HTTP API (via session tracking).
+**Note:** Transactions are supported over both PGWire (port 5432) and HTTP API (via session tracking).
 
 ---
+
+## Row-level security
+
+```sql
+ENABLE RLS ON users;
+CREATE POLICY reader_list ON users FOR SELECT TO reader USING (id = 1);
+```
+
+The example assumes the `reader` role exists. See [policy evaluation and migration](security.md#row-level-and-column-level-policies) for operation scope, legacy schema handling and client limitations.
 
 ## Triggers
 
-```sql
-CREATE TRIGGER log_changes
-AFTER INSERT ON users
-BEGIN
-    INSERT INTO audit_log (table_name, action, row_id)
-    VALUES ('users', 'INSERT', NEW.id);
-END;
-```
-
----
+See [Triggers](triggers.md) for executable syntax and the supported trigger body.
 
 ## Views
 
@@ -524,7 +527,7 @@ DROP VIEW active_users;
 
 ### Semantic Search
 
-- `SEMANTIC_MATCH(column, 'search query')` — vector similarity search (requires AI embedding provider)
+- `column SEMANTIC_MATCH 'search query'` — similarity predicate with configured embeddings for text operands
 - `AI_EMBED('text')` — generate embedding vector
 
 ---
@@ -559,13 +562,7 @@ SHOW INDEXES ON users;
 SHOW ENCRYPTION STATUS;
 ```
 
-`SHOW ENCRYPTION STATUS` displays encryption information for the current database:
-- `database` — database name
-- `encrypted` — yes/no
-- `algorithm` — encryption algorithm (e.g., AES-256-GCM)
-- `key_source` — key source type (passphrase, os_keychain, kms)
-
----
+The encryption status command shows runtime engine state. The server does not activate at-rest encryption from YAML. See [Encryption](encryption.md).
 
 ## VERIFY AUDIT LOG
 
@@ -576,7 +573,7 @@ VERIFY AUDIT LOG;
 -- Output: "Audit chain intact: 48392 entries verified, no tampering detected."
 ```
 
-Checks that each audit log entry's hash chain is unbroken and no entries have been modified or removed.
+Checks the available audit entries against their stored chain. Restart and audit acceptance remain open.
 
 ---
 
@@ -591,8 +588,7 @@ REVOKE TOKEN 'vdb_sk_your_token_here';
 
 **Notes:**
 - Revoked tokens are rejected by the authentication manager
-- Token revocation is immediate and permanent
-- Revoked tokens are cleaned up after 24 hours
+- Restart persistence is under acceptance.
 - Requires admin privileges to execute
 
 ---
@@ -602,19 +598,19 @@ REVOKE TOKEN 'vdb_sk_your_token_here';
 Perform conditional INSERT or UPDATE based on a source dataset.
 
 ```sql
-MERGE INTO target t
-USING source s
-ON t.id = s.id
-WHEN MATCHED THEN UPDATE SET t.name = s.name
+MERGE INTO target
+USING source AS s
+ON target.id = s.id
+WHEN MATCHED THEN UPDATE SET name = s.name
 WHEN NOT MATCHED THEN INSERT (id, name) VALUES (s.id, s.name);
 ```
 
 ### MERGE with VALUES source
 
 ```sql
-MERGE INTO documents d
+MERGE INTO documents
 USING (VALUES (1, 'DOC-001', 'Report')) AS src(id, doc_number, title)
-ON d.doc_number = src.doc_number
+ON documents.doc_number = src.doc_number
 WHEN MATCHED THEN UPDATE SET title = src.title
 WHEN NOT MATCHED THEN INSERT (id, doc_number, title) VALUES (src.id, src.doc_number, src.title);
 ```
@@ -669,13 +665,13 @@ Create stored functions with a minimal PL/pgSQL interpreter:
 
 ```sql
 -- Simple function
-CREATE FUNCTION add(a INT, b INT) RETURNS INT AS $$
+CREATE FUNCTION my_sum(a INT, b INT) RETURNS INT AS $$
 BEGIN
   RETURN a + b;
 END;
 $$ LANGUAGE plpgsql;
 
-SELECT add(2, 3);  -- returns 5
+SELECT my_sum(2, 3);  -- returns 5
 
 -- Function with variables
 CREATE FUNCTION double_value(x INT) RETURNS INT AS $$
@@ -688,11 +684,11 @@ END;
 $$ LANGUAGE plpgsql;
 
 -- Function with RETURN QUERY
-CREATE FUNCTION top_scorers(min_score INT) RETURNS TABLE(name TEXT, score INT) AS $$
+CREATE FUNCTION top_scorers(min_score INT) RETURNS SETOF TEXT AS $$
 BEGIN
-  RETURN QUERY SELECT name, score FROM players WHERE score >= min_score;
+  RETURN QUERY SELECT name FROM players WHERE score >= min_score ORDER BY name;
 END;
 $$ LANGUAGE plpgsql;
 ```
 
-**Supported constructs:** DECLARE blocks, BEGIN/END, RETURN expression, variable assignment (:=), RETURN QUERY SELECT.
+**Supported subset:** DECLARE blocks, BEGIN/END, RETURN expression, variable assignment (:=), RETURN QUERY SELECT with a scalar/SETOF return declaration; RETURNS TABLE and a function in FROM are not supported.

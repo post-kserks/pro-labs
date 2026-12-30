@@ -1,0 +1,13 @@
+12:13:02 start visibility/race
+12:13:34 end ../docs/remediation/measurements/round-5/visibility/race.log exit=0
+12:13:34 start w3/recheck
+12:13:42 end ../docs/remediation/measurements/round-5/w3/recheck.log exit=1
+12:14:39 start w3/ordered
+12:14:49 end ../docs/remediation/measurements/round-5/w3/ordered.log exit=0
+12:14:49 start w3/ddl-recheck
+12:14:53 end ../docs/remediation/measurements/round-5/w3/ddl-recheck.log exit=0
+12:14:53 start core-race
+12:16:35 end ../docs/remediation/measurements/round-5/core-race.log exit=0
+12:16:35 start clients
+12:17:18 end ../docs/remediation/measurements/round-5/clients.log exit=0
+FINGERPRINT_MATCH

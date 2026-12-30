@@ -1,0 +1,6 @@
+=== RUN   TestTLSRuntimeYAML
+    tls_runtime_test.go:184: TLS query: 0 can't scan into dest[0] (col: column1): cannot scan text (OID 25) in text format into *int
+--- FAIL: TestTLSRuntimeYAML (0.86s)
+FAIL
+FAIL	vaultdb/cmd/vaultdb-server	1.148s
+FAIL

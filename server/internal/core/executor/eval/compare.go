@@ -15,6 +15,11 @@ func ValuesEqual(a, b storage.Value) bool {
 	if a == nil || b == nil {
 		return false
 	}
+	if ai, ok := a.(int64); ok {
+		if bi, ok := b.(int64); ok {
+			return ai == bi
+		}
+	}
 	if af, aok := ToFloat(a); aok {
 		if bf, bok := ToFloat(b); bok {
 			return af == bf
@@ -28,11 +33,6 @@ func ValuesEqual(a, b storage.Value) bool {
 	if ab, ok := a.(bool); ok {
 		if bb, ok := b.(bool); ok {
 			return ab == bb
-		}
-	}
-	if ai, ok := a.(int64); ok {
-		if bi, ok := b.(int64); ok {
-			return ai == bi
 		}
 	}
 	if af, ok := a.(float64); ok {

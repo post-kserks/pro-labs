@@ -1,0 +1,64 @@
+=== RUN   TestSQLRoleCanonicalPermissions
+    sql_role_regression_test.go:15: writer denied declared permission CREATE_TABLE
+    sql_role_regression_test.go:15: writer denied declared permission DROP_TABLE
+    sql_role_regression_test.go:15: writer denied declared permission ALTER_TABLE
+    sql_role_regression_test.go:15: writer denied declared permission CREATE_INDEX
+    sql_role_regression_test.go:15: writer denied declared permission DROP_INDEX
+    sql_role_regression_test.go:24: role writer denied transaction control BEGIN
+    sql_role_regression_test.go:24: role reader denied transaction control BEGIN
+    sql_role_regression_test.go:24: role writer denied transaction control COMMIT
+    sql_role_regression_test.go:24: role reader denied transaction control COMMIT
+    sql_role_regression_test.go:24: role writer denied transaction control ROLLBACK
+    sql_role_regression_test.go:24: role reader denied transaction control ROLLBACK
+    sql_role_regression_test.go:24: role writer denied transaction control SAVEPOINT
+    sql_role_regression_test.go:24: role reader denied transaction control SAVEPOINT
+    sql_role_regression_test.go:24: role writer denied transaction control ROLLBACK_TO_SAVEPOINT
+    sql_role_regression_test.go:24: role reader denied transaction control ROLLBACK_TO_SAVEPOINT
+    sql_role_regression_test.go:24: role writer denied transaction control RELEASE_SAVEPOINT
+    sql_role_regression_test.go:24: role reader denied transaction control RELEASE_SAVEPOINT
+    sql_role_regression_test.go:41: explicit global grant did not match AST operation
+    sql_role_regression_test.go:48: unknown identity inherited empty-role grants
+    sql_role_regression_test.go:48: unknown identity inherited empty-role grants
+    sql_role_regression_test.go:57: revoked token still authorized after registration
+--- FAIL: TestSQLRoleCanonicalPermissions (0.00s)
+FAIL
+FAIL	vaultdb/internal/auth	0.103s
+=== RUN   TestSQLRoleHTTPTransactionAndDDL
+=== RUN   TestSQLRoleHTTPTransactionAndDDL/reader_still_cannot_modify_schema_or_data
+2026/12/30 18:07:13 WARN storage error error="permission denied: role \"reader\" cannot execute CREATE_TABLE"
+2026/12/30 18:07:13 WARN storage error error="permission denied: role \"reader\" cannot execute DROP_TABLE"
+2026/12/30 18:07:13 WARN storage error error="permission denied: role \"reader\" cannot execute ALTER_TABLE"
+2026/12/30 18:07:13 WARN storage error error="permission denied: role \"reader\" cannot execute CREATE_INDEX"
+2026/12/30 18:07:13 WARN storage error error="permission denied: role \"reader\" cannot execute INSERT"
+2026/12/30 18:07:13 WARN storage error error="permission denied: role \"reader\" cannot execute CREATE_ROLE"
+=== RUN   TestSQLRoleHTTPTransactionAndDDL/writer_cannot_administer
+2026/12/30 18:07:13 WARN storage error error="permission denied: role \"writer\" cannot execute CREATE_DATABASE"
+2026/12/30 18:07:13 WARN storage error error="permission denied: role \"writer\" cannot execute CREATE_ROLE"
+2026/12/30 18:07:13 WARN storage error error="permission denied: role \"writer\" cannot execute CREATE_VIEW"
+2026/12/30 18:07:13 WARN storage error error="permission denied: role \"writer\" cannot execute CREATE_TRIGGER"
+=== RUN   TestSQLRoleHTTPTransactionAndDDL/writer_DDL_and_transaction
+2026/12/30 18:07:13 WARN storage error error="permission denied: role \"writer\" cannot execute CREATE_TABLE"
+    sql_role_regression_test.go:66: w CREATE TABLE roles_t (id INT): 400 {"error_code":3004,"message":"permission denied: role \"writer\" cannot execute CREATE_TABLE","status":"error"}
+=== RUN   TestSQLRoleHTTPTransactionAndDDL/reader_can_transact_but_cannot_write
+2026/12/30 18:07:13 WARN storage error error="permission denied: role \"reader\" cannot execute BEGIN"
+    sql_role_regression_test.go:85: r BEGIN: 400 {"error_code":3004,"message":"permission denied: role \"reader\" cannot execute BEGIN","status":"error"}
+--- FAIL: TestSQLRoleHTTPTransactionAndDDL (0.10s)
+    --- PASS: TestSQLRoleHTTPTransactionAndDDL/reader_still_cannot_modify_schema_or_data (0.00s)
+    --- PASS: TestSQLRoleHTTPTransactionAndDDL/writer_cannot_administer (0.00s)
+    --- FAIL: TestSQLRoleHTTPTransactionAndDDL/writer_DDL_and_transaction (0.00s)
+    --- FAIL: TestSQLRoleHTTPTransactionAndDDL/reader_can_transact_but_cannot_write (0.00s)
+FAIL
+FAIL	vaultdb/internal/httpserver	0.430s
+=== RUN   TestSQLRolePGWireTransactionAndDDL
+2026/12/30 18:07:13 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestSQLRolePGWireTransactionAndDDL/writer
+    sql_role_regression_test.go:46: CREATE TABLE rbac_t (id INT): ERROR: permission denied: role "" cannot execute CREATE_TABLE (SQLSTATE XX000)
+=== RUN   TestSQLRolePGWireTransactionAndDDL/reader
+    sql_role_regression_test.go:64: BEGIN: ERROR: permission denied: role "" cannot execute BEGIN (SQLSTATE XX000)
+2026/12/30 18:07:13 INFO PGWireServer stopped
+--- FAIL: TestSQLRolePGWireTransactionAndDDL (0.03s)
+    --- FAIL: TestSQLRolePGWireTransactionAndDDL/writer (0.00s)
+    --- FAIL: TestSQLRolePGWireTransactionAndDDL/reader (0.00s)
+FAIL
+FAIL	vaultdb/internal/protocol/pgwire	0.306s
+FAIL

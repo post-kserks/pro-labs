@@ -51,23 +51,20 @@ func cacheKey(text string) string {
 func (c *CachedEmbedder) Embed(ctx context.Context, text string) ([]float64, error) {
 	key := cacheKey(text)
 
-	c.mu.RLock()
+	// Updating LRU order and removing expired entries are writes. Perform
+	// lookup, validation and removal under the same exclusive lock, otherwise
+	// another goroutine may replace the element between lookup and eviction.
+	c.mu.Lock()
 	if elem, ok := c.cache[key]; ok {
 		entry := elem.Value.(*cacheEntry)
 		if c.ttl == 0 || time.Since(entry.createdAt) < c.ttl {
 			c.lru.MoveToFront(elem)
-			c.mu.RUnlock()
+			c.mu.Unlock()
 			return entry.value, nil
 		}
-		c.mu.RUnlock()
-
-		// Expired — evict under write lock
-		c.mu.Lock()
 		c.removeEntry(elem)
-		c.mu.Unlock()
-	} else {
-		c.mu.RUnlock()
 	}
+	c.mu.Unlock()
 
 	vec, err := c.inner.Embed(ctx, text)
 	if err != nil {

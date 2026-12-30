@@ -25,7 +25,7 @@ COMMIT;
 
 ## HTTP sessions
 
-Send `BEGIN` to the query endpoint with the database and retain the returned `session_id`. Include the same database and ID in subsequent requests, including COMMIT or ROLLBACK. For example, the JSON request bodies are:
+Send `BEGIN` to the query endpoint with the database and retain the returned `session_id`. On the SSE endpoint, read this field from the final `done` event. Include the same database and ID in subsequent requests, including COMMIT or ROLLBACK. For example, the JSON request bodies are:
 
 ```json
 {"database":"testdb","query":"BEGIN;"}

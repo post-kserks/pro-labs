@@ -7,6 +7,8 @@ on:
       - 'server/internal/tls/**'
       - 'server/cmd/vaultdb-server/**'
       - 'Dockerfile'
+      - '.github/workflows/testssl.yml'
+      - 'tools/security/check_tls_report.py'
   schedule:
     # Weekly on Monday at 3 AM
     - cron: '0 3 * * 1'
@@ -23,21 +25,29 @@ jobs:
 
       - name: Start server with TLS
         run: |
+          set -euo pipefail
+          certs=$(mktemp -d "$RUNNER_TEMP/vaultdb-tls.XXXXXXXX")
+          echo "TLS_TEMP=$certs" >> "$GITHUB_ENV"
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 \
+            -subj '/CN=localhost' -addext 'subjectAltName=IP:127.0.0.1,DNS:localhost' \
+            -keyout "$certs/server.key" -out "$certs/server.crt"
           docker run -d --name vaultdb-tls \
-            -p 15432:5432 -p 18080:8080 -p 15433:5433 \
-            -e VAULTDB_AUTH_ENABLED=false \
-            -e VAULTDB_TLS_CERT=/etc/ssl/certs/server.crt \
-            -e VAULTDB_TLS_KEY=/etc/ssl/certs/server.key \
-            vaultdb-tls-test
+            -p 127.0.0.1:15433:5433 \
+            --mount "type=bind,src=$certs,dst=/tls,readonly" \
+            vaultdb-tls-test --host 0.0.0.0 --data /data --monitor-port 5433 \
+            --tls-cert /tls/server.crt --tls-key /tls/server.key
 
-          # Wait for server
-          for i in $(seq 1 30); do
-            if docker exec vaultdb-tls wget -qO /dev/null http://localhost:5433/health 2>/dev/null; then
-              echo "Server ready"
-              break
+          # The scratch image has no wget or shell. Check the real listener
+          # from the runner, validating the temporary certificate and IP SAN.
+          for i in {1..30}; do
+            if curl --silent --fail --max-time 2 --noproxy '*' \
+              --cacert "$certs/server.crt" https://127.0.0.1:15433/health >/dev/null; then
+              exit 0
             fi
             sleep 1
           done
+          echo "VaultDB HTTPS health check failed" >&2
+          exit 1
 
       - name: Install testssl.sh
         run: |
@@ -47,25 +57,14 @@ jobs:
       - name: Run testssl.sh
         run: |
           /tmp/testssl/testssl.sh \
-            --severity HIGH \
             --protocols \
             --vulnerable \
             --quiet \
             --jsonfile testssl-results.json \
-            127.0.0.1:15433 || true
+            127.0.0.1:15433
 
       - name: Check results
-        run: |
-          # Fail if any CRITICAL or HIGH vulnerabilities found
-          if grep -q '"severity"\s*:\s*"CRITICAL"' testssl-results.json 2>/dev/null; then
-            echo "FAIL: Critical TLS vulnerability found"
-            exit 1
-          fi
-          if grep -q '"severity"\s*:\s*"HIGH"' testssl-results.json 2>/dev/null; then
-            echo "FAIL: High TLS vulnerability found"
-            exit 1
-          fi
-          echo "PASS: No critical or high TLS vulnerabilities"
+        run: python3 tools/security/check_tls_report.py testssl-results.json
 
       - name: Upload results
         if: always()
@@ -73,7 +72,13 @@ jobs:
         with:
           name: testssl-results
           path: testssl-results.json
+          if-no-files-found: error
 
       - name: Cleanup
         if: always()
-        run: docker rm -f vaultdb-tls || true
+        run: |
+          docker rm -fv vaultdb-tls || true
+          if [[ -n "${TLS_TEMP:-}" && "$TLS_TEMP" == "$RUNNER_TEMP"/vaultdb-tls.* ]]; then
+            rm -f -- "$TLS_TEMP/server.key" "$TLS_TEMP/server.crt"
+            rmdir -- "$TLS_TEMP"
+          fi

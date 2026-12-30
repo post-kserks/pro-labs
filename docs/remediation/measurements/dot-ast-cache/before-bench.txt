@@ -1,0 +1,40 @@
+goos: darwin
+goarch: arm64
+pkg: vaultdb/internal/core/executor
+cpu: Apple M4
+BenchmarkASTCacheScaling/parallel_1-4         	 1330437	       109.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkASTCacheScaling/parallel_1000-4      	  132472	      1001 ns/op	       0 B/op	       0 allocs/op
+BenchmarkASTCacheScaling/parallel_10000-4     	   17402	     12101 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: vaultdb/internal/core/executor
+cpu: Apple M4
+BenchmarkASTCacheScaling/parallel_1-4         	 1325029	       110.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkASTCacheScaling/parallel_1000-4      	  129022	      1032 ns/op	       0 B/op	       0 allocs/op
+BenchmarkASTCacheScaling/parallel_10000-4     	   16978	     10155 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: vaultdb/internal/core/executor
+cpu: Apple M4
+BenchmarkASTCacheScaling/parallel_1-4         	 1308183	       109.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkASTCacheScaling/parallel_1000-4      	  153861	       984.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkASTCacheScaling/parallel_10000-4     	   15236	     10550 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: vaultdb/internal/core/executor
+cpu: Apple M4
+BenchmarkASTCacheScaling/parallel_1-4         	 1327310	       108.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkASTCacheScaling/parallel_1000-4      	  125274	      1001 ns/op	       0 B/op	       0 allocs/op
+BenchmarkASTCacheScaling/parallel_10000-4     	   15591	      8880 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: vaultdb/internal/core/executor
+cpu: Apple M4
+BenchmarkASTCacheScaling/parallel_1-4         	 1351875	       108.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkASTCacheScaling/parallel_1000-4      	  136323	      1035 ns/op	       0 B/op	       0 allocs/op
+BenchmarkASTCacheScaling/parallel_10000-4     	   18865	     12548 ns/op	       0 B/op	       0 allocs/op
+PASS

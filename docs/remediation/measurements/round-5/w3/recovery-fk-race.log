@@ -1,0 +1,139 @@
+source before: 478 c7ad91469ecc558bb608a9f345179d1cd7b2379eaf8e1d1132b2bb774e60fdf2
+fixture SHA256: acd2a0ca52824340d8b65572a80bbe9387cda0cb3aefe42e9355a11d87c70d89
+go version go1.26.10 darwin/arm64
+go test -p 2 -overlay /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-w3-overlay-6f_1zxoe/overlay.json -race -count=3 -timeout=2m -v -run ^(TestW7W8RecoveryFKCaseAlias|TestW7W8RecoveryCompositeFKNull|TestW7W8RecoveryFKLoserUndoneBeforeValidation)$ ./internal/core/storage
+=== RUN   TestW7W8RecoveryFKCaseAlias
+2026/12/30 15:13:03 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:03 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:03 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:03 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestW7W8RecoveryFKCaseAlias/reopen_1
+2026/12/30 15:13:03 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:03 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestW7W8RecoveryFKCaseAlias/reopen_2
+2026/12/30 15:13:03 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:03 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestW7W8RecoveryFKCaseAlias (0.36s)
+    --- PASS: TestW7W8RecoveryFKCaseAlias/reopen_1 (0.06s)
+    --- PASS: TestW7W8RecoveryFKCaseAlias/reopen_2 (0.07s)
+=== RUN   TestW7W8RecoveryCompositeFKNull
+2026/12/30 15:13:03 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:03 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestW7W8RecoveryCompositeFKNull/reopen_1
+2026/12/30 15:13:03 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:13:04 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestW7W8RecoveryCompositeFKNull/reopen_2
+2026/12/30 15:13:04 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:04 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestW7W8RecoveryCompositeFKNull/committed_mixed_parent_pair
+2026/12/30 15:13:04 INFO WAL recovery: analysis complete committed=1 in_progress=0
+--- PASS: TestW7W8RecoveryCompositeFKNull (0.31s)
+    --- PASS: TestW7W8RecoveryCompositeFKNull/reopen_1 (0.04s)
+    --- PASS: TestW7W8RecoveryCompositeFKNull/reopen_2 (0.03s)
+    --- PASS: TestW7W8RecoveryCompositeFKNull/committed_mixed_parent_pair (0.05s)
+=== RUN   TestW7W8RecoveryFKLoserUndoneBeforeValidation
+2026/12/30 15:13:04 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:04 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:04 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:13:04 INFO WAL recovery: complete replayed=0 rolled_back=1
+    recovery_fk_test.go:265: crash child exited with an undecided invalid FK; row was physically live immediately before undo, XID 3
+=== RUN   TestW7W8RecoveryFKLoserUndoneBeforeValidation/reopen_1
+2026/12/30 15:13:04 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:04 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestW7W8RecoveryFKLoserUndoneBeforeValidation/reopen_2
+2026/12/30 15:13:04 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:04 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestW7W8RecoveryFKLoserUndoneBeforeValidation (0.33s)
+    --- PASS: TestW7W8RecoveryFKLoserUndoneBeforeValidation/reopen_1 (0.03s)
+    --- PASS: TestW7W8RecoveryFKLoserUndoneBeforeValidation/reopen_2 (0.03s)
+=== RUN   TestW7W8RecoveryFKCaseAlias
+2026/12/30 15:13:04 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:04 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:04 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:04 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestW7W8RecoveryFKCaseAlias/reopen_1
+2026/12/30 15:13:04 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:04 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestW7W8RecoveryFKCaseAlias/reopen_2
+2026/12/30 15:13:04 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:04 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestW7W8RecoveryFKCaseAlias (0.32s)
+    --- PASS: TestW7W8RecoveryFKCaseAlias/reopen_1 (0.03s)
+    --- PASS: TestW7W8RecoveryFKCaseAlias/reopen_2 (0.04s)
+=== RUN   TestW7W8RecoveryCompositeFKNull
+2026/12/30 15:13:04 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:04 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestW7W8RecoveryCompositeFKNull/reopen_1
+2026/12/30 15:13:04 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:13:04 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestW7W8RecoveryCompositeFKNull/reopen_2
+2026/12/30 15:13:04 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:04 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestW7W8RecoveryCompositeFKNull/committed_mixed_parent_pair
+2026/12/30 15:13:05 INFO WAL recovery: analysis complete committed=1 in_progress=0
+--- PASS: TestW7W8RecoveryCompositeFKNull (0.26s)
+    --- PASS: TestW7W8RecoveryCompositeFKNull/reopen_1 (0.06s)
+    --- PASS: TestW7W8RecoveryCompositeFKNull/reopen_2 (0.03s)
+    --- PASS: TestW7W8RecoveryCompositeFKNull/committed_mixed_parent_pair (0.02s)
+=== RUN   TestW7W8RecoveryFKLoserUndoneBeforeValidation
+2026/12/30 15:13:05 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:05 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:05 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:13:05 INFO WAL recovery: complete replayed=0 rolled_back=1
+    recovery_fk_test.go:265: crash child exited with an undecided invalid FK; row was physically live immediately before undo, XID 3
+=== RUN   TestW7W8RecoveryFKLoserUndoneBeforeValidation/reopen_1
+2026/12/30 15:13:05 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:05 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestW7W8RecoveryFKLoserUndoneBeforeValidation/reopen_2
+2026/12/30 15:13:05 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:05 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestW7W8RecoveryFKLoserUndoneBeforeValidation (0.31s)
+    --- PASS: TestW7W8RecoveryFKLoserUndoneBeforeValidation/reopen_1 (0.03s)
+    --- PASS: TestW7W8RecoveryFKLoserUndoneBeforeValidation/reopen_2 (0.03s)
+=== RUN   TestW7W8RecoveryFKCaseAlias
+2026/12/30 15:13:05 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:05 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:05 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:05 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestW7W8RecoveryFKCaseAlias/reopen_1
+2026/12/30 15:13:05 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:05 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestW7W8RecoveryFKCaseAlias/reopen_2
+2026/12/30 15:13:05 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:05 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestW7W8RecoveryFKCaseAlias (0.66s)
+    --- PASS: TestW7W8RecoveryFKCaseAlias/reopen_1 (0.09s)
+    --- PASS: TestW7W8RecoveryFKCaseAlias/reopen_2 (0.10s)
+=== RUN   TestW7W8RecoveryCompositeFKNull
+2026/12/30 15:13:05 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:06 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestW7W8RecoveryCompositeFKNull/reopen_1
+2026/12/30 15:13:06 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:13:06 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestW7W8RecoveryCompositeFKNull/reopen_2
+2026/12/30 15:13:06 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:06 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestW7W8RecoveryCompositeFKNull/committed_mixed_parent_pair
+2026/12/30 15:13:06 INFO WAL recovery: analysis complete committed=1 in_progress=0
+--- PASS: TestW7W8RecoveryCompositeFKNull (0.41s)
+    --- PASS: TestW7W8RecoveryCompositeFKNull/reopen_1 (0.07s)
+    --- PASS: TestW7W8RecoveryCompositeFKNull/reopen_2 (0.06s)
+    --- PASS: TestW7W8RecoveryCompositeFKNull/committed_mixed_parent_pair (0.04s)
+=== RUN   TestW7W8RecoveryFKLoserUndoneBeforeValidation
+2026/12/30 15:13:06 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:06 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:06 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:13:06 INFO WAL recovery: complete replayed=0 rolled_back=1
+    recovery_fk_test.go:265: crash child exited with an undecided invalid FK; row was physically live immediately before undo, XID 3
+=== RUN   TestW7W8RecoveryFKLoserUndoneBeforeValidation/reopen_1
+2026/12/30 15:13:06 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:06 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestW7W8RecoveryFKLoserUndoneBeforeValidation/reopen_2
+2026/12/30 15:13:06 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:06 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestW7W8RecoveryFKLoserUndoneBeforeValidation (0.38s)
+    --- PASS: TestW7W8RecoveryFKLoserUndoneBeforeValidation/reopen_1 (0.04s)
+    --- PASS: TestW7W8RecoveryFKLoserUndoneBeforeValidation/reopen_2 (0.03s)
+PASS
+ok  	vaultdb/internal/core/storage	4.598s
+source after: 478 c7ad91469ecc558bb608a9f345179d1cd7b2379eaf8e1d1132b2bb774e60fdf2

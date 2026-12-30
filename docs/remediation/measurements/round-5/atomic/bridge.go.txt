@@ -1,0 +1,6 @@
+package storage
+
+// Diagnostic bridge to the existing test barrier. Does not change the path to checkpoint.
+func (e *PageStorageEngine) RoundFourBarrier(afterFlush func()) error {
+	return e.checkpoint(afterFlush)
+}

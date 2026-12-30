@@ -1,0 +1,38 @@
+=== RUN   TestEncryptionRuntimeRejectsUnsupportedMode
+=== RUN   TestEncryptionRuntimeRejectsUnsupportedMode/enabled
+=== RUN   TestEncryptionRuntimeRejectsUnsupportedMode/catalog
+=== RUN   TestEncryptionRuntimeRejectsUnsupportedMode/wal
+=== RUN   TestEncryptionRuntimeRejectsUnsupportedMode/enabled-off-scope
+=== RUN   TestEncryptionRuntimeRejectsUnsupportedMode/disabled-mode-still-starts
+--- PASS: TestEncryptionRuntimeRejectsUnsupportedMode (1.17s)
+    --- PASS: TestEncryptionRuntimeRejectsUnsupportedMode/enabled (0.38s)
+    --- PASS: TestEncryptionRuntimeRejectsUnsupportedMode/catalog (0.02s)
+    --- PASS: TestEncryptionRuntimeRejectsUnsupportedMode/wal (0.01s)
+    --- PASS: TestEncryptionRuntimeRejectsUnsupportedMode/enabled-off-scope (0.01s)
+    --- PASS: TestEncryptionRuntimeRejectsUnsupportedMode/disabled-mode-still-starts (0.11s)
+=== RUN   TestEncryptionRuntimeRejectsUnsupportedMode
+=== RUN   TestEncryptionRuntimeRejectsUnsupportedMode/enabled
+=== RUN   TestEncryptionRuntimeRejectsUnsupportedMode/catalog
+=== RUN   TestEncryptionRuntimeRejectsUnsupportedMode/wal
+=== RUN   TestEncryptionRuntimeRejectsUnsupportedMode/enabled-off-scope
+=== RUN   TestEncryptionRuntimeRejectsUnsupportedMode/disabled-mode-still-starts
+--- PASS: TestEncryptionRuntimeRejectsUnsupportedMode (0.70s)
+    --- PASS: TestEncryptionRuntimeRejectsUnsupportedMode/enabled (0.22s)
+    --- PASS: TestEncryptionRuntimeRejectsUnsupportedMode/catalog (0.01s)
+    --- PASS: TestEncryptionRuntimeRejectsUnsupportedMode/wal (0.01s)
+    --- PASS: TestEncryptionRuntimeRejectsUnsupportedMode/enabled-off-scope (0.01s)
+    --- PASS: TestEncryptionRuntimeRejectsUnsupportedMode/disabled-mode-still-starts (0.11s)
+=== RUN   TestEncryptionRuntimeRejectsUnsupportedMode
+=== RUN   TestEncryptionRuntimeRejectsUnsupportedMode/enabled
+=== RUN   TestEncryptionRuntimeRejectsUnsupportedMode/catalog
+=== RUN   TestEncryptionRuntimeRejectsUnsupportedMode/wal
+=== RUN   TestEncryptionRuntimeRejectsUnsupportedMode/enabled-off-scope
+=== RUN   TestEncryptionRuntimeRejectsUnsupportedMode/disabled-mode-still-starts
+--- PASS: TestEncryptionRuntimeRejectsUnsupportedMode (0.69s)
+    --- PASS: TestEncryptionRuntimeRejectsUnsupportedMode/enabled (0.21s)
+    --- PASS: TestEncryptionRuntimeRejectsUnsupportedMode/catalog (0.01s)
+    --- PASS: TestEncryptionRuntimeRejectsUnsupportedMode/wal (0.01s)
+    --- PASS: TestEncryptionRuntimeRejectsUnsupportedMode/enabled-off-scope (0.01s)
+    --- PASS: TestEncryptionRuntimeRejectsUnsupportedMode/disabled-mode-still-starts (0.11s)
+PASS
+ok  	vaultdb/cmd/vaultdb-server	3.897s

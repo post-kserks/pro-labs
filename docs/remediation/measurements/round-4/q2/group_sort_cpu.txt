@@ -1,0 +1,37 @@
+File: audit
+Type: cpu
+Time: 2026-12-30 05:14:07 MSK
+Duration: 1.12s, Total samples = 920ms (82.25%)
+Showing nodes accounting for 920ms, 100% of 920ms total
+Showing top 30 nodes out of 106
+      flat  flat%   sum%        cum   cum%
+     160ms 17.39% 17.39%      160ms 17.39%  runtime.pthread_cond_signal
+     100ms 10.87% 28.26%      100ms 10.87%  runtime.memmove
+      90ms  9.78% 38.04%      280ms 30.43%  internal/reflectlite.typedmemmove
+      90ms  9.78% 47.83%      190ms 20.65%  runtime.typedmemmove
+      70ms  7.61% 55.43%       70ms  7.61%  runtime.pthread_cond_wait
+      70ms  7.61% 63.04%      120ms 13.04%  vaultdb/internal/core/executor/commands/sel.(*SelectCommand).applyOrderBy.func1
+      60ms  6.52% 69.57%       60ms  6.52%  runtime.usleep
+      50ms  5.43% 75.00%       50ms  5.43%  vaultdb/internal/core/executor/eval.CompareOrdering
+      40ms  4.35% 79.35%      320ms 34.78%  internal/reflectlite.Swapper.func9
+      40ms  4.35% 83.70%       40ms  4.35%  runtime.madvise
+      40ms  4.35% 88.04%       40ms  4.35%  runtime.pthread_kill
+      30ms  3.26% 91.30%      450ms 48.91%  sort.symMerge_func
+      20ms  2.17% 93.48%      330ms 35.87%  sort.rotate_func
+      10ms  1.09% 94.57%       10ms  1.09%  aeshashbody
+      10ms  1.09% 95.65%       10ms  1.09%  internal/runtime/maps.(*Map).directoryIndex
+      10ms  1.09% 96.74%       10ms  1.09%  runtime.memclrNoHeapPointers
+      10ms  1.09% 97.83%       10ms  1.09%  runtime.scanObjectsSmall
+      10ms  1.09% 98.91%      310ms 33.70%  sort.swapRange_func (inline)
+      10ms  1.09%   100%       10ms  1.09%  strings.EqualFold
+         0     0%   100%       10ms  1.09%  internal/runtime/maps.(*Map).getWithoutKeySmallFastStr
+         0     0%   100%      190ms 20.65%  reflect.typedmemmove (inline)
+         0     0%   100%       10ms  1.09%  runtime.(*gcControllerState).enlistWorker
+         0     0%   100%       10ms  1.09%  runtime.(*mcache).nextFree
+         0     0%   100%       10ms  1.09%  runtime.(*mcache).refill
+         0     0%   100%       10ms  1.09%  runtime.(*mcentral).cacheSpan
+         0     0%   100%       10ms  1.09%  runtime.(*mcentral).grow
+         0     0%   100%       40ms  4.35%  runtime.(*mheap).alloc.func1
+         0     0%   100%       40ms  4.35%  runtime.(*mheap).allocSpan
+         0     0%   100%       10ms  1.09%  runtime.(*mspan).initHeapBits
+         0     0%   100%      130ms 14.13%  runtime.findRunnable

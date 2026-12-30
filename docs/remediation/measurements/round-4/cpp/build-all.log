@@ -1,0 +1,109 @@
+[  1%] Building CXX object _deps/ftxui-build/CMakeFiles/screen.dir/src/ftxui/screen/box.cpp.o
+[  5%] Built target vaultdb
+[  6%] Building CXX object _deps/ftxui-build/CMakeFiles/screen.dir/src/ftxui/screen/color.cpp.o
+[  7%] Building CXX object CMakeFiles/vaultdb-shell.dir/shell/main.cpp.o
+[  7%] Building CXX object _deps/ftxui-build/CMakeFiles/screen.dir/src/ftxui/screen/color_info.cpp.o
+[  8%] Building CXX object CMakeFiles/vaultdb-shell.dir/shell/renderer.cpp.o
+[  9%] Building CXX object _deps/ftxui-build/CMakeFiles/screen.dir/src/ftxui/screen/screen.cpp.o
+[ 10%] Linking CXX executable vaultdb-shell
+[ 10%] Built target vaultdb-shell
+[ 12%] Built target vaultdb-tests
+[ 13%] Building CXX object _deps/ftxui-build/CMakeFiles/screen.dir/src/ftxui/screen/string.cpp.o
+[ 14%] Building CXX object _deps/ftxui-build/CMakeFiles/screen.dir/src/ftxui/screen/terminal.cpp.o
+[ 15%] Linking CXX static library libftxui-screen.a
+[ 15%] Built target screen
+[ 17%] Building CXX object _deps/ftxui-build/CMakeFiles/dom.dir/src/ftxui/dom/automerge.cpp.o
+[ 17%] Building CXX object _deps/ftxui-build/CMakeFiles/dom.dir/src/ftxui/dom/blink.cpp.o
+[ 17%] Building CXX object _deps/ftxui-build/CMakeFiles/dom.dir/src/ftxui/dom/bold.cpp.o
+[ 18%] Building CXX object _deps/ftxui-build/CMakeFiles/dom.dir/src/ftxui/dom/hyperlink.cpp.o
+[ 19%] Building CXX object _deps/ftxui-build/CMakeFiles/dom.dir/src/ftxui/dom/border.cpp.o
+[ 20%] Building CXX object _deps/ftxui-build/CMakeFiles/dom.dir/src/ftxui/dom/box_helper.cpp.o
+[ 21%] Building CXX object _deps/ftxui-build/CMakeFiles/dom.dir/src/ftxui/dom/canvas.cpp.o
+[ 22%] Building CXX object _deps/ftxui-build/CMakeFiles/dom.dir/src/ftxui/dom/clear_under.cpp.o
+[ 23%] Building CXX object _deps/ftxui-build/CMakeFiles/dom.dir/src/ftxui/dom/color.cpp.o
+[ 24%] Building CXX object _deps/ftxui-build/CMakeFiles/dom.dir/src/ftxui/dom/composite_decorator.cpp.o
+[ 25%] Building CXX object _deps/ftxui-build/CMakeFiles/dom.dir/src/ftxui/dom/dbox.cpp.o
+[ 26%] Building CXX object _deps/ftxui-build/CMakeFiles/dom.dir/src/ftxui/dom/dim.cpp.o
+[ 27%] Building CXX object _deps/ftxui-build/CMakeFiles/dom.dir/src/ftxui/dom/flex.cpp.o
+[ 28%] Building CXX object _deps/ftxui-build/CMakeFiles/dom.dir/src/ftxui/dom/flexbox.cpp.o
+[ 29%] Building CXX object _deps/ftxui-build/CMakeFiles/dom.dir/src/ftxui/dom/flexbox_config.cpp.o
+[ 29%] Building CXX object _deps/ftxui-build/CMakeFiles/dom.dir/src/ftxui/dom/flexbox_helper.cpp.o
+[ 30%] Building CXX object _deps/ftxui-build/CMakeFiles/dom.dir/src/ftxui/dom/focus.cpp.o
+[ 31%] Building CXX object _deps/ftxui-build/CMakeFiles/dom.dir/src/ftxui/dom/frame.cpp.o
+[ 32%] Building CXX object _deps/ftxui-build/CMakeFiles/dom.dir/src/ftxui/dom/gauge.cpp.o
+[ 33%] Building CXX object _deps/ftxui-build/CMakeFiles/dom.dir/src/ftxui/dom/graph.cpp.o
+[ 34%] Building CXX object _deps/ftxui-build/CMakeFiles/dom.dir/src/ftxui/dom/gridbox.cpp.o
+[ 35%] Building CXX object _deps/ftxui-build/CMakeFiles/dom.dir/src/ftxui/dom/hbox.cpp.o
+[ 36%] Building CXX object _deps/ftxui-build/CMakeFiles/dom.dir/src/ftxui/dom/inverted.cpp.o
+[ 37%] Building CXX object _deps/ftxui-build/CMakeFiles/dom.dir/src/ftxui/dom/linear_gradient.cpp.o
+[ 38%] Building CXX object _deps/ftxui-build/CMakeFiles/dom.dir/src/ftxui/dom/node.cpp.o
+[ 39%] Building CXX object _deps/ftxui-build/CMakeFiles/dom.dir/src/ftxui/dom/node_decorator.cpp.o
+[ 40%] Building CXX object _deps/ftxui-build/CMakeFiles/dom.dir/src/ftxui/dom/paragraph.cpp.o
+[ 41%] Building CXX object _deps/ftxui-build/CMakeFiles/dom.dir/src/ftxui/dom/reflect.cpp.o
+[ 42%] Building CXX object _deps/ftxui-build/CMakeFiles/dom.dir/src/ftxui/dom/scroll_indicator.cpp.o
+[ 42%] Building CXX object _deps/ftxui-build/CMakeFiles/dom.dir/src/ftxui/dom/separator.cpp.o
+[ 43%] Building CXX object _deps/ftxui-build/CMakeFiles/dom.dir/src/ftxui/dom/size.cpp.o
+[ 44%] Building CXX object _deps/ftxui-build/CMakeFiles/dom.dir/src/ftxui/dom/spinner.cpp.o
+[ 45%] Building CXX object _deps/ftxui-build/CMakeFiles/dom.dir/src/ftxui/dom/strikethrough.cpp.o
+[ 46%] Building CXX object _deps/ftxui-build/CMakeFiles/dom.dir/src/ftxui/dom/table.cpp.o
+[ 47%] Building CXX object _deps/ftxui-build/CMakeFiles/dom.dir/src/ftxui/dom/text.cpp.o
+[ 48%] Building CXX object _deps/ftxui-build/CMakeFiles/dom.dir/src/ftxui/dom/underlined.cpp.o
+[ 49%] Building CXX object _deps/ftxui-build/CMakeFiles/dom.dir/src/ftxui/dom/underlined_double.cpp.o
+[ 50%] Building CXX object _deps/ftxui-build/CMakeFiles/dom.dir/src/ftxui/dom/util.cpp.o
+[ 51%] Building CXX object _deps/ftxui-build/CMakeFiles/dom.dir/src/ftxui/dom/vbox.cpp.o
+[ 52%] Linking CXX static library libftxui-dom.a
+[ 52%] Built target dom
+[ 52%] Building CXX object _deps/ftxui-build/CMakeFiles/component.dir/src/ftxui/component/animation.cpp.o
+[ 53%] Building CXX object _deps/ftxui-build/CMakeFiles/component.dir/src/ftxui/component/button.cpp.o
+[ 54%] Building CXX object _deps/ftxui-build/CMakeFiles/component.dir/src/ftxui/component/catch_event.cpp.o
+[ 55%] Building CXX object _deps/ftxui-build/CMakeFiles/component.dir/src/ftxui/component/checkbox.cpp.o
+[ 56%] Building CXX object _deps/ftxui-build/CMakeFiles/component.dir/src/ftxui/component/collapsible.cpp.o
+[ 57%] Building CXX object _deps/ftxui-build/CMakeFiles/component.dir/src/ftxui/component/component.cpp.o
+[ 58%] Building CXX object _deps/ftxui-build/CMakeFiles/component.dir/src/ftxui/component/component_options.cpp.o
+[ 59%] Building CXX object _deps/ftxui-build/CMakeFiles/component.dir/src/ftxui/component/container.cpp.o
+[ 60%] Building CXX object _deps/ftxui-build/CMakeFiles/component.dir/src/ftxui/component/dropdown.cpp.o
+[ 61%] Building CXX object _deps/ftxui-build/CMakeFiles/component.dir/src/ftxui/component/event.cpp.o
+[ 62%] Building CXX object _deps/ftxui-build/CMakeFiles/component.dir/src/ftxui/component/hoverable.cpp.o
+[ 63%] Building CXX object _deps/ftxui-build/CMakeFiles/component.dir/src/ftxui/component/input.cpp.o
+[ 64%] Building CXX object _deps/ftxui-build/CMakeFiles/component.dir/src/ftxui/component/loop.cpp.o
+[ 64%] Building CXX object _deps/ftxui-build/CMakeFiles/component.dir/src/ftxui/component/maybe.cpp.o
+[ 65%] Building CXX object _deps/ftxui-build/CMakeFiles/component.dir/src/ftxui/component/menu.cpp.o
+[ 66%] Building CXX object _deps/ftxui-build/CMakeFiles/component.dir/src/ftxui/component/modal.cpp.o
+[ 67%] Building CXX object _deps/ftxui-build/CMakeFiles/component.dir/src/ftxui/component/radiobox.cpp.o
+[ 68%] Building CXX object _deps/ftxui-build/CMakeFiles/component.dir/src/ftxui/component/renderer.cpp.o
+[ 69%] Building CXX object _deps/ftxui-build/CMakeFiles/component.dir/src/ftxui/component/resizable_split.cpp.o
+[ 70%] Building CXX object _deps/ftxui-build/CMakeFiles/component.dir/src/ftxui/component/screen_interactive.cpp.o
+[ 71%] Building CXX object _deps/ftxui-build/CMakeFiles/component.dir/src/ftxui/component/slider.cpp.o
+[ 72%] Building CXX object _deps/ftxui-build/CMakeFiles/component.dir/src/ftxui/component/terminal_input_parser.cpp.o
+[ 73%] Building CXX object _deps/ftxui-build/CMakeFiles/component.dir/src/ftxui/component/util.cpp.o
+[ 74%] Building CXX object _deps/ftxui-build/CMakeFiles/component.dir/src/ftxui/component/window.cpp.o
+[ 75%] Linking CXX static library libftxui-component.a
+[ 75%] Built target component
+[ 77%] Building CXX object tui/CMakeFiles/vaultdb-tui.dir/main.cpp.o
+[ 77%] Building CXX object tui/CMakeFiles/vaultdb-tui.dir/app/app.cpp.o
+[ 78%] Building CXX object tui/CMakeFiles/vaultdb-tui.dir/screens/splash_screen.cpp.o
+[ 79%] Building CXX object tui/CMakeFiles/vaultdb-tui.dir/screens/main_screen.cpp.o
+[ 80%] Building CXX object tui/CMakeFiles/vaultdb-tui.dir/screens/connection_error.cpp.o
+[ 81%] Building CXX object tui/CMakeFiles/vaultdb-tui.dir/panels/header.cpp.o
+[ 82%] Building CXX object tui/CMakeFiles/vaultdb-tui.dir/panels/status_bar.cpp.o
+[ 83%] Building CXX object tui/CMakeFiles/vaultdb-tui.dir/panels/navigator.cpp.o
+[ 84%] Building CXX object tui/CMakeFiles/vaultdb-tui.dir/panels/editor.cpp.o
+[ 85%] Building CXX object tui/CMakeFiles/vaultdb-tui.dir/panels/results.cpp.o
+[ 86%] Building CXX object tui/CMakeFiles/vaultdb-tui.dir/dialogs/create_db_dialog.cpp.o
+[ 87%] Building CXX object tui/CMakeFiles/vaultdb-tui.dir/dialogs/create_table_dialog.cpp.o
+[ 87%] Building CXX object tui/CMakeFiles/vaultdb-tui.dir/dialogs/confirm_dialog.cpp.o
+[ 89%] Building CXX object tui/CMakeFiles/vaultdb-tui.dir/dialogs/help_screen.cpp.o
+[ 89%] Building CXX object tui/CMakeFiles/vaultdb-tui.dir/dialogs/history_screen.cpp.o
+[ 90%] Building CXX object tui/CMakeFiles/vaultdb-tui.dir/components/table_view.cpp.o
+[ 91%] Building CXX object tui/CMakeFiles/vaultdb-tui.dir/components/row_detail.cpp.o
+[ 92%] Building CXX object tui/CMakeFiles/vaultdb-tui.dir/components/tree_view.cpp.o
+[ 93%] Building CXX object tui/CMakeFiles/vaultdb-tui.dir/components/autocomplete_popup.cpp.o
+[ 94%] Building CXX object tui/CMakeFiles/vaultdb-tui.dir/logic/highlighter.cpp.o
+[ 95%] Building CXX object tui/CMakeFiles/vaultdb-tui.dir/logic/autocomplete.cpp.o
+[ 96%] Building CXX object tui/CMakeFiles/vaultdb-tui.dir/logic/history.cpp.o
+[ 97%] Building CXX object tui/CMakeFiles/vaultdb-tui.dir/logic/config.cpp.o
+[ 98%] Building CXX object tui/CMakeFiles/vaultdb-tui.dir/utils/string_utils.cpp.o
+[ 99%] Building CXX object tui/CMakeFiles/vaultdb-tui.dir/utils/csv_exporter.cpp.o
+[100%] Linking CXX executable vaultdb-tui
+ld: warning: ignoring duplicate libraries: '../_deps/ftxui-build/libftxui-dom.a', '../_deps/ftxui-build/libftxui-screen.a'
+[100%] Built target vaultdb-tui

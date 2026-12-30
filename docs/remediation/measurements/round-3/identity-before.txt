@@ -1,0 +1,5 @@
+--- FAIL: TestBufferTableIdentity (0.14s)
+    buffer_identity_test.go:57: new page {96063036 0 0} already cached
+FAIL
+FAIL	vaultdb/internal/core/storage	0.403s
+FAIL

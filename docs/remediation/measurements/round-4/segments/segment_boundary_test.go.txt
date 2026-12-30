@@ -1,0 +1,182 @@
+package storage
+
+import (
+	"bytes"
+	"context"
+	"errors"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"reflect"
+	"strconv"
+	"strings"
+	"testing"
+	"time"
+
+	"vaultdb/internal/core/storage/page"
+)
+
+// Fill a real first segment with valid, empty heap pages. Sparse zeroes fail
+// checksum verification. Neither the engine's geometry nor recovery is mocked.
+func TestSegmentBoundaryCheckpointAndRewrite(t *testing.T) {
+	const key = "VAULTDB_SEGMENT_FIXTURE"
+	const stage = "VAULTDB_SEGMENT_STEP"
+	check := func(err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	row := func(id int64) Row { return Row{id, strings.Repeat(strconv.FormatInt(id, 10), 5000)} }
+	if dir := os.Getenv(key); dir != "" {
+		e := checkpointDB(t, dir)
+		switch os.Getenv(stage) {
+		case "checkpoint":
+			n, err := e.InsertRows("demo", "items", []Row{row(1), row(2)})
+			check(err)
+			if n != 2 {
+				t.Fatalf("wrote %d committed", n)
+			}
+			n, err = e.InsertRowsUncommitted("demo", "items", []Row{row(3)})
+			check(err)
+			if n != 1 {
+				t.Fatal("missing pending row")
+			}
+			_, err = e.wal.Flush()
+			check(err)
+			prefix := readPendingWAL(t, dir)
+			fault := errors.New("fail Sync of segment one")
+			synced := false
+			err = e.checkpointWithSync(nil, func(path string, sync func() error) error {
+				switch filepath.Base(path) {
+				case "0000.heap":
+					if err := sync(); err != nil {
+						return err
+					}
+					synced = true
+					return nil
+				case "0001.heap":
+					if !synced {
+						t.Fatal("first segment not synced")
+					}
+					return fault
+				}
+				return sync()
+			})
+			if !errors.Is(err, fault) || !bytes.HasPrefix(readPendingWAL(t, dir), prefix) {
+				t.Fatalf("checkpoint fault lost pending WAL: %v", err)
+			}
+			os.Exit(73)
+		case "rewrite":
+			err := e.alterTableDropColumn("demo", "items", "payload", heapInstallHooks{reached: func(p heapInstallPhase) {
+				if p == heapBeforeOldRemoval {
+					os.Exit(73)
+				}
+			}})
+			t.Fatalf("rewrite barrier missed: %v", err)
+		}
+		t.Fatal("unknown child stage")
+	}
+	dir := t.TempDir()
+	e := checkpointDB(t, dir)
+	check(e.CreateDatabase("demo"))
+	check(e.CreateTable("demo", TableSchema{Name: "items", Columns: []ColumnSchema{{Name: "id", Type: "INT"}, {Name: "payload", Type: "TEXT"}}}))
+	check(e.CreateIndexUnique("demo", "items", "items_id", "id", "BTREE"))
+	check(e.doCheckpoint())
+	live := e.tablePath("demo", "items")
+	check(e.Close())
+	path := filepath.Join(live, "0000.heap")
+	file, err := os.OpenFile(path, os.O_WRONLY, 0)
+	check(err)
+	var empty page.Page
+	empty.Init(page.PageTypeHeap)
+	empty.SetChecksum()
+	batch := bytes.Repeat(empty[:], 128)
+	for offset := 0; offset < page.MaxSegmentSize; offset += len(batch) {
+		n, err := file.Write(batch)
+		check(err)
+		if n != len(batch) {
+			t.Fatal("short seed write")
+		}
+	}
+	check(file.Sync())
+	check(file.Close())
+	size := func(dir string, seg int, want int64) {
+		t.Helper()
+		st, err := os.Stat(filepath.Join(dir, fmt.Sprintf("%04d.heap", seg)))
+		check(err)
+		if st.Size() != want {
+			t.Fatalf("segment %d size %d want %d", seg, st.Size(), want)
+		}
+	}
+	size(live, 0, page.MaxSegmentSize)
+	crash := func(step string) {
+		t.Helper()
+		ctx, cancel := context.WithTimeout(t.Context(), 2*time.Minute)
+		defer cancel()
+		cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestSegmentBoundaryCheckpointAndRewrite$", "-test.v")
+		cmd.Env = append(os.Environ(), key+"="+dir, stage+"="+step)
+		out, err := cmd.CombinedOutput()
+		if cmd.ProcessState == nil || cmd.ProcessState.ExitCode() != 73 {
+			t.Fatalf("%s child: %v\n%s", step, err, out)
+		}
+		t.Logf("crash after %s barrier", step)
+	}
+	crash("checkpoint")
+	size(live, 0, page.MaxSegmentSize)
+	size(live, 1, 2*page.PageSize)
+	readPendingWAL(t, dir)
+	verify := func(wide bool) {
+		for attempt := 1; attempt <= 2; attempt++ {
+			e := checkpointDB(t, dir)
+			want := []Row{{int64(1)}, {int64(2)}}
+			if wide {
+				want = []Row{row(1), row(2)}
+			}
+			got, err := e.ReadCurrentRows("demo", "items")
+			check(err)
+			if !reflect.DeepEqual(got, want) {
+				t.Fatalf("wide=%t reopen %d: unexpected contents (%d rows)", wide, attempt, len(got))
+			}
+			if n, err := e.CountRows("demo", "items"); err != nil || n != 2 {
+				t.Fatalf("count=%d error=%v", n, err)
+			}
+			for id := 1; id <= 3; id++ {
+				pos, ok := e.IndexLookup("demo", "items", "id", strconv.Itoa(id))
+				if id <= 2 && (!ok || !reflect.DeepEqual(pos, []int{id - 1})) || id == 3 && len(pos) > 0 {
+					t.Fatalf("id=%d positions=%v ok=%t", id, pos, ok)
+				}
+			}
+			if wide {
+				table, err := e.getOrCreateTable("demo", "items")
+				check(err)
+				addrs, err := e.ensurePosDirectory(table)
+				check(err)
+				if len(addrs) != 2 || addrs[0].segmentNo != 0 || addrs[0].pageNo != page.PagesPerSegment-1 || addrs[1].segmentNo != 1 || addrs[1].pageNo != 0 {
+					t.Fatalf("wrong boundary addresses: %v", addrs)
+				}
+				history, err := e.AllRowHistory("demo", "items")
+				check(err)
+				if len(history) != 3 || history[2].CreatedTx == 0 || history[2].CreatedTx != history[2].DeletedTx || !reflect.DeepEqual(history[2].Data, row(3)) {
+					t.Fatal("pending row was not undone")
+				}
+				snap, err := e.ReadRowsAsOf("demo", "items", history[0].CreatedTx)
+				check(err)
+				if !reflect.DeepEqual(snap, want) {
+					t.Fatal("committed snapshot disagrees")
+				}
+			}
+			check(e.Close())
+			t.Logf("wide=%t reopen=%d verified two committed rows and unique index", wide, attempt)
+		}
+	}
+	verify(true)
+	crash("rewrite")
+	size(live+previousHeap, 0, page.MaxSegmentSize)
+	size(live+previousHeap, 1, 2*page.PageSize)
+	size(live, 0, page.PageSize)
+	checkHeapSwapPath(t, filepath.Join(live, "0001.heap"), false)
+	verify(false)
+	checkHeapSwapPath(t, live+previousHeap, false)
+}

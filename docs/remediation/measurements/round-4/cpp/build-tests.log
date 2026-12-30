@@ -1,0 +1,9 @@
+[ 33%] Building CXX object CMakeFiles/vaultdb.dir/lib/src/connection.cpp.o
+[ 33%] Building CXX object CMakeFiles/vaultdb.dir/lib/src/result.cpp.o
+[ 50%] Building CXX object CMakeFiles/vaultdb.dir/lib/src/json_utils.cpp.o
+[ 66%] Linking CXX shared library libvaultdb.dylib
+[ 66%] Built target vaultdb
+[100%] Building CXX object tests/CMakeFiles/vaultdb-tests.dir/test_string_utils.cpp.o
+[100%] Building CXX object tests/CMakeFiles/vaultdb-tests.dir/test_json_utils.cpp.o
+[100%] Linking CXX executable vaultdb-tests
+[100%] Built target vaultdb-tests

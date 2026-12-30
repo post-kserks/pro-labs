@@ -1,0 +1,54 @@
+stable: expected=0 actual=0 OK
+  PASS: No regressions exceeding 10%
+threshold: expected=0 actual=0 OK
+  PASS: No regressions exceeding 10%
+time-regression: expected=1 actual=1 OK
+  REGRESSION: Select/rows=a,b-4 regressed by 25.00% (threshold: 10%)
+  FAIL: Benchmark regression detected exceeding 10%
+bytes-regression: expected=1 actual=1 OK
+  REGRESSION: Select/rows=a,b-4 regressed by 100.00% (threshold: 10%)
+  FAIL: Benchmark regression detected exceeding 10%
+allocs-regression: expected=1 actual=1 OK
+  REGRESSION: Select/rows=a,b-4 regressed by 25.00% (threshold: 10%)
+  FAIL: Benchmark regression detected exceeding 10%
+improvement: expected=0 actual=0 OK
+  PASS: No regressions exceeding 10%
+noise-and-geomean: expected=0 actual=0 OK
+  geomean                                                                                              350.0n                                                                    550.0n        +57.14%
+  PASS: No regressions exceeding 10%
+partial-match: expected=0 actual=0 OK
+  PASS: No regressions exceeding 10%
+no-overlap: expected=2 actual=0 MISMATCH
+  PASS: No regressions exceeding 10%
+disjoint-units: expected=2 actual=0 MISMATCH
+  PASS: No regressions exceeding 10%
+metadata-mismatch: expected=2 actual=0 MISMATCH
+  PASS: No regressions exceeding 10%
+empty-candidate: expected=2 actual=0 MISMATCH
+  PASS: No regressions exceeding 10%
+two-empty-inputs: expected=2 actual=0 MISMATCH
+  PASS: No regressions exceeding 10%
+malformed-only: expected=2 actual=0 MISMATCH
+  /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-benchgate-vf2qeugn/candidate data.txt:5: parsing measurement: invalid syntax
+  PASS: No regressions exceeding 10%
+mixed-malformed: expected=2 actual=0 MISMATCH
+  /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-benchgate-vf2qeugn/candidate data.txt:12: parsing measurement: invalid syntax
+  PASS: No regressions exceeding 10%
+zero-to-zero: expected=0 actual=0 OK
+  PASS: No regressions exceeding 10%
+zero-to-positive: expected=2 actual=0 MISMATCH
+  PASS: No regressions exceeding 10%
+custom-threshold: expected=1 actual=1 OK
+  REGRESSION: Select/rows=a,b-4 regressed by 1.00% (threshold: 0.5%)
+  FAIL: Benchmark regression detected exceeding 0.5%
+invalid-threshold: expected=2 actual=1 MISMATCH
+  REGRESSION: Select/rows=a,b-4 regressed by 1.00% (threshold: nonnumeric%)
+  FAIL: Benchmark regression detected exceeding nonnumeric%
+tool-failure: expected=2 actual=0 MISMATCH
+  PASS: No regressions exceeding 10%
+malformed-csv: expected=2 actual=0 MISMATCH
+  PASS: No regressions exceeding 10%
+truncated-comparison: expected=2 actual=0 MISMATCH
+  PASS: No regressions exceeding 10%
+only-geomean: expected=2 actual=0 MISMATCH
+  PASS: No regressions exceeding 10%

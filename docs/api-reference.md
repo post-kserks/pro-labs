@@ -1,6 +1,6 @@
 # HTTP API Reference
 
-VaultDB exposes a REST API on port 8080 (configurable). All endpoints accept and return JSON.
+VaultDB exposes its HTTP API on port 8080 by default. Use `Content-Type: application/json` for JSON POST requests. Routes may reply with JSON, SSE, HTML, text or Prometheus metrics.
 
 ## Base URL
 
@@ -10,7 +10,7 @@ http://localhost:8080
 
 ## Authentication
 
-All API endpoints require authentication (unless `auth.enabled: false`):
+Authenticated API routes accept either of these headers:
 
 ```
 Authorization: Bearer vdb_sk_your_token_here
@@ -22,7 +22,7 @@ or
 X-VaultDB-Token: vdb_sk_your_token_here
 ```
 
-Localhost requests bypass authentication.
+Authentication can be disabled. With auth enabled, `auth.localhost_bypass` defaults to true. Health and readiness are public on both listeners, including when authorization is required for queries.
 
 ---
 
@@ -35,17 +35,16 @@ Execute a single SQL statement.
 ```json
 {
   "database": "mydb",
-  "query": "SELECT * FROM users WHERE age > 25;",
-  "params": ["param1", "param2"],
-  "session_id": "optional-session-id"
+  "query": "SELECT * FROM users WHERE age > $1;",
+  "params": ["20"]
 }
 ```
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `database` | string | Yes | Database name (use `""` for DDL like CREATE DATABASE) |
+| `database` | string | No | Database name (use `""` for DDL like CREATE DATABASE) |
 | `query` | string | Yes | SQL statement |
-| `params` | array | No | Positional parameters for `$1`, `$2`, ... |
+| `params` | array of strings | No | Positional parameters for `$1`, `$2`, ... |
 | `session_id` | string | No | Session ID for transaction support. Omit for stateless requests. |
 
 ### Response (SELECT)
@@ -53,14 +52,14 @@ Execute a single SQL statement.
 ```json
 {
   "status": "ok",
-  "type": "select",
+  "type": "rows",
   "columns": ["id", "name", "age"],
   "rows": [
     [1, "Alice", 30],
     [2, "Bob", 25]
   ],
   "affected": 0,
-  "duration_ms": 1.23,
+  "duration_ms": 1,
   "session_id": "session-id-if-used"
 }
 ```
@@ -70,10 +69,11 @@ Execute a single SQL statement.
 ```json
 {
   "status": "ok",
-  "type": "insert",
+  "type": "affected",
+  "columns": [],
+  "rows": [],
   "affected": 3,
-  "message": "inserted 3 rows",
-  "duration_ms": 0.5
+  "duration_ms": 0
 }
 ```
 
@@ -95,7 +95,7 @@ Execute a single SQL statement.
 | 3002 | Parse error |
 | 3003 | Unknown column |
 | 3004 | Storage error |
-| 3005 | Transaction unsupported over HTTP |
+| 3005 | Transaction session ID missing or unknown |
 | 3006 | Rate limited |
 | 3007 | NOT NULL constraint violation |
 | 3008 | Type mismatch |
@@ -115,7 +115,7 @@ Execute a query and stream results via Server-Sent Events (SSE).
 
 ### Request
 
-Same fields as `/api/query` except `params` (parameterized queries not supported in stream mode).
+Send `query`, optional `database` and optional `session_id`. The stream request does not bind `params`. It executes the SQL statement before emitting events for the materialized result.
 
 ### Response
 
@@ -132,49 +132,36 @@ event: row
 data: ["2","Bob","25"]
 
 event: done
-data: {"affected":0,"duration_ms":1.5}
+data: {}
 ```
+
+Rows are sent as string arrays. A SQL failure before the SSE response can produce an HTTP error. With an existing session ID the stream endpoint can execute statements within the transaction. For a successful `BEGIN`, the terminal event contains `data: {"session_id":"RETURNED_ID"}`. Keep that ID and the same bearer token for subsequent statements and the final COMMIT or ROLLBACK. Other successful statements still send `data: {}` in the terminal event. A detected write or flush failure delivering a new lease releases it. A response lost after successful delivery to the transport can leave the lease idle until expiry.
 
 ---
 
-## POST /api/transaction
+## Transactions over HTTP
 
-Execute transaction control commands.
-
-### Request
+Use `POST /api/query` to create a transaction session. Send the first body without a session ID and read the generated `session_id` from the response. Submit later statements and the final control command with that ID. A rejected SQL statement, including a parse error or missing required parameter on the JSON endpoint, ends the idle transaction owned by that caller. Malformed JSON cannot establish ownership. Extra JSON parameters are tolerated for compatibility.
 
 ```json
-{
-  "database": "mydb",
-  "action": "begin"
-}
+{"database":"mydb","query":"BEGIN;"}
 ```
-
-**Actions**: `begin`, `commit`, `rollback`
-
-### Session-based Transactions
-
-For multi-statement transactions over HTTP, use the `session_id` field in `/api/query`:
 
 ```json
-// Step 1: Begin transaction
-{"database": "mydb", "query": "BEGIN", "session_id": "sess-123"}
-
-// Step 2: Execute queries in the same session
-{"database": "mydb", "query": "INSERT INTO users VALUES (1, 'Alice')", "session_id": "sess-123"}
-{"database": "mydb", "query": "UPDATE accounts SET balance = balance - 100", "session_id": "sess-123"}
-
-// Step 3: Commit
-{"database": "mydb", "query": "COMMIT", "session_id": "sess-123"}
+{"database":"mydb","query":"INSERT INTO users VALUES (1, 'Alice', 30);","session_id":"RETURNED_ID"}
 ```
 
-Sessions expire after 5 minutes of inactivity.
+```json
+{"database":"mydb","query":"COMMIT;","session_id":"RETURNED_ID"}
+```
 
----
+Sessions expire after five minutes of inactivity. Errors can end a session. Treat session IDs as sensitive because the current ownership check has open acceptance criteria. A dropped connection during COMMIT can leave the outcome unknown. See [Transactions](transactions.md).
+
+`POST /api/transaction` accepts `database` and `action` (`begin`, `commit` or `rollback`) and uses a fresh session per request. It cannot continue a prior command's transaction.
 
 ## POST /api/batch
 
-Execute multiple queries sequentially.
+Execute multiple queries sequentially in independent sessions. Per-item failures are returned in `results`; the batch can succeed partially. Transaction control is rejected in this endpoint.
 
 ### Request
 
@@ -196,7 +183,7 @@ Execute multiple queries sequentially.
   "results": [
     {"status": "ok", "type": "insert", "affected": 1},
     {"status": "ok", "type": "insert", "affected": 1},
-    {"status": "ok", "type": "select", "columns": ["id","name"], "rows": [["1","Alice"],["2","Bob"]]}
+    {"status": "ok", "type": "rows", "columns": ["id","name"], "rows": [[1,"Alice"],[2,"Bob"]]}
   ]
 }
 ```
@@ -211,7 +198,6 @@ List all databases.
 
 ```json
 {
-  "status": "ok",
   "databases": [
     {"name": "mydb"},
     {"name": "analytics"},
@@ -230,7 +216,6 @@ List tables in a database.
 
 ```json
 {
-  "status": "ok",
   "tables": [
     {"name": "users", "row_count": 1000, "created_at": "2026-07-01T10:00:00Z"},
     {"name": "orders", "row_count": 5000, "created_at": "2026-07-01T10:05:00Z"}
@@ -248,8 +233,8 @@ Get table schema.
 
 ```json
 {
-  "status": "ok",
-  "table": "users",
+  "name": "users",
+  "database": "mydb",
   "columns": [
     {"name": "id", "type": "INT", "primary_key": true},
     {"name": "name", "type": "TEXT", "not_null": true},
@@ -278,21 +263,11 @@ Filter by column values using operators:
 
 ### Response
 
-```json
-{
-  "status": "ok",
-  "rows": [
-    {"id": 1, "name": "Alice", "email": "alice@example.com"},
-    {"id": 2, "name": "Bob", "email": "bob@example.com"}
-  ]
-}
-```
-
----
+This route serializes the executor result directly. Its field names include `Type`, `Columns` and `Rows`, with string-valued row cells.
 
 ## POST /api/databases/{db}/tables/{table}/data
 
-Insert rows.
+Insert a JSON array using a typed SQL INSERT through the executor. The regression test [TestRESTTableInsertUsesSQLConstraints](../server/internal/httpserver/transaction_owner_test.go) checks the corrected CHECK constraint path. Objects must match the target schema; missing keys are supplied as NULL and unknown columns are rejected. Wider equivalence of every constraint, RLS policy, and client encoding remains under acceptance.
 
 ### Request
 
@@ -307,7 +282,6 @@ Insert rows.
 
 ```json
 {
-  "status": "ok",
   "message": "inserted 2 rows"
 }
 ```
@@ -333,24 +307,11 @@ Subscribe to live query updates via SSE.
 
 ### Response
 
-SSE stream with initial snapshot followed by incremental updates:
-
-```
-event: snapshot
-data: {"columns":["id","name"],"rows":[["1","Alice"]]}
-
-event: row
-data: {"op":"insert","row":["2","Bob"]}
-
-event: row
-data: {"op":"update","row":["1","Alice Jr."]}
-```
-
----
+The response uses unnamed SSE messages (`data: <JSON>`) for the initial query result and subsequent broadcasts. The initial result serializes the executor result, with fields such as `Type`, `Columns` and `Rows`. Delivery depends on the configured buffer and drop policy. Authorization and event filtering across pushed updates remain under acceptance.
 
 ## GET /health
 
-Liveness probe.
+Liveness reports HTTP 200 with a JSON status of `ok` or `degraded`. On port 8080 the unauthenticated response contains only `status` when auth is enabled. The monitor on port 5433 returns details without a token.
 
 ### Response
 
@@ -365,7 +326,7 @@ Liveness probe.
   "checks": {
     "storage": {"status": "pass"},
     "wal": {"status": "pass"},
-    "session_pool": {"status": "pass", "active": 1, "idle": 9, "max": 10}
+    "session_pool": {"status": "pass", "active": 1, "idle": 9, "max": 100}
   }
 }
 ```
@@ -386,103 +347,17 @@ Prometheus metrics endpoint. See [Monitoring](monitoring.md) for details.
 
 ## GET /dashboard
 
-Inline HTML dashboard (single-file SPA). Requires authentication.
+Inline HTML scaffold on the API listener. The auth middleware applies when enabled. The referenced JavaScript route `/dashboard.js` is missing (HTTP 404), so the Refresh button and displayed metrics are not a working interactive UI. The separate Vite bundle builds but is not mounted by this server.
 
 ---
 
-## Admin Endpoints
+## Admin routes
 
-Admin endpoints require admin privileges and are used for security and management operations.
+Both routes use authentication middleware. Their URL prefix is separate from application routes. The current handlers do not independently enforce an admin role.
 
-### POST /admin/revoke-token
+- `POST /admin/revoke-token` requires enabled authentication and a valid admin token, including on loopback. It accepts `{"token":"TOKEN"}` and returns `{"status":"ok","message":"token revoked"}`. Disabled authentication or non-admin role returns 403; missing/invalid token returns 401 when authentication is enabled. Revocation across restart remains under acceptance.
+- `GET /admin/security-status` requires an admin token when authentication is enabled, including on loopback. It returns uptime, Go version and static security status fields. The route does not query CI, verify the audit chain or report working TDE.
 
-Revokes an authentication token, preventing it from being used for future requests.
+## POST /api/v2/handshake
 
-#### Request
-
-```json
-{
-  "token": "vdb_sk_token_to_revoke"
-}
-```
-
-#### Response
-
-```json
-{
-  "status": "ok",
-  "message": "Token revoked successfully"
-}
-```
-
-**Notes:**
-- Requires admin privileges
-- Revoked tokens are immediately rejected
-- Token revocation is permanent
-- Revoked tokens are cleaned up after 24 hours
-
-### GET /admin/security-status
-
-Returns security-related metrics and status information.
-
-#### Response
-
-```json
-{
-  "status": "ok",
-  "encryption": {
-    "enabled": true,
-    "algorithm": "AES-256-GCM",
-    "key_source": "passphrase",
-    "databases_encrypted": 3
-  },
-  "authentication": {
-    "enabled": true,
-    "active_tokens": 5,
-    "revoked_tokens": 2
-  },
-  "audit_log": {
-    "enabled": true,
-    "total_entries": 15000,
-    "chain_intact": true
-  }
-}
-```
-
-**Notes:**
-- Requires admin privileges
-- Provides encryption status across databases
-- Shows authentication token metrics
-- Verifies audit log integrity
-
----
-
-## Protocol v2
-
-VaultDB supports Protocol v2 with enhanced features. See [TCP Protocol](tcp-protocol.md) for details.
-
-### Key Features
-
-- **Handshake negotiation**: Client and server negotiate protocol version
-- **Typed parameters**: Support for parameterized queries with type information
-- **Time travel queries**: Read data as of a specific timestamp or snapshot
-- **Isolation levels**: Specify transaction isolation level per request
-- **Prepared statements**: Server-side prepared statement support
-
-### Handshake
-
-After TCP connect, send a handshake message:
-
-```json
-{"type": "handshake", "client_version": "2.0", "client_name": "my-app", "supported_features": ["time_travel", "transactions"]}
-```
-
-Server responds:
-
-```json
-{"type": "handshake", "protocol_version": "2.0", "server": "VaultDB", "server_version": "2.1.0", "supported_features": ["time_travel", "transactions", "prepared_statements"]}
-```
-
-### Backward Compatibility
-
-If no handshake is sent, the server operates in v1 compatibility mode.
+This optional HTTP route accepts a JSON handshake request with `type`, `client_version` and `client_name`. It replies with metadata including `protocol_version`, `server_version` and `supported_features`. These fields describe the protocol schema. They do not activate a transport or settings. See [Wire Protocol](tcp-protocol.md) for the actual TCP listener.

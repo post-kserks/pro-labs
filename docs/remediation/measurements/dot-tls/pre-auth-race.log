@@ -1,0 +1,8 @@
+=== RUN   TestHandshakeRequireTLSRejectsBeforePassword
+--- PASS: TestHandshakeRequireTLSRejectsBeforePassword (0.00s)
+=== RUN   TestHandshakeRequireTLSRejectsBeforePassword
+--- PASS: TestHandshakeRequireTLSRejectsBeforePassword (0.00s)
+=== RUN   TestHandshakeRequireTLSRejectsBeforePassword
+--- PASS: TestHandshakeRequireTLSRejectsBeforePassword (0.00s)
+PASS
+ok  	vaultdb/internal/protocol/pgwire	1.336s

@@ -1,0 +1,124 @@
+package httpserver
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"net/http/httptrace"
+	"strings"
+	"testing"
+	"time"
+
+	"vaultdb/internal/testutil"
+)
+
+func TestRoundFiveHTTPOff(t *testing.T) {
+	for _, path := range []string{"/api/query", "/api/query/stream"} {
+		t.Run(strings.TrimPrefix(path, "/api/"), func(t *testing.T) {
+			dir := t.TempDir()
+			store, manager, journal, file, closeStore := testutil.OpenCommitTestDatabaseAt(t, dir)
+			srv := New(Config{Storage: store, TxManager: manager, WAL: journal, Auth: mustAuth(t, false, nil), SessionPoolMaxOpen: 1, SessionPoolMaxIdle: 1})
+			t.Cleanup(srv.sessionPool.Close)
+			t.Cleanup(srv.sessions.stop)
+			server := httptest.NewServer(srv.apiMux())
+			t.Cleanup(server.Close)
+			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+			defer cancel()
+
+			request := func(sql, id string, firstByte chan struct{}) (string, error) {
+				requestCtx := ctx
+				if firstByte != nil {
+					requestCtx = httptrace.WithClientTrace(ctx, &httptrace.ClientTrace{GotFirstResponseByte: func() { firstByte <- struct{}{} }})
+				}
+				req, err := http.NewRequestWithContext(requestCtx, http.MethodPost, server.URL+path, strings.NewReader(acceptanceHTTPBody(sql, id)))
+				if err != nil {
+					return "", err
+				}
+				req.Header.Set("Content-Type", "application/json")
+				response, err := server.Client().Do(req)
+				if err != nil {
+					return "", err
+				}
+				defer response.Body.Close()
+				body, err := io.ReadAll(response.Body)
+				if err != nil {
+					return "", err
+				}
+				if response.StatusCode != http.StatusOK {
+					return "", fmt.Errorf("%s: HTTP %d %s", sql, response.StatusCode, body)
+				}
+				done := string(body)
+				if path == "/api/query/stream" {
+					_, after, ok := strings.Cut(done, "event: done\ndata: ")
+					if !ok {
+						return "", fmt.Errorf("%s: missing SSE completion: %s", sql, body)
+					}
+					done, _, _ = strings.Cut(after, "\n\n")
+				}
+				var result struct {
+					ID     string `json:"session_id"`
+					Status string `json:"status"`
+				}
+				if err := json.Unmarshal([]byte(done), &result); err != nil || (path == "/api/query" && result.Status != "ok") {
+					return "", fmt.Errorf("%s: invalid completion %q, error %v", sql, done, err)
+				}
+				return result.ID, nil
+			}
+			setup := func(sql, id string) string {
+				t.Helper()
+				key, err := request(sql, id, nil)
+				if err != nil {
+					t.Fatal(err)
+				}
+				return key
+			}
+			write := func(sql, id string, firstByte chan struct{}) func() error {
+				return func() error { _, err := request(sql, id, firstByte); return err }
+			}
+			setup("CREATE TABLE items (id INT PRIMARY KEY)", "")
+			probe := testutil.NewOffWALProbe(t, journal, file, "testdb")
+			const setOff = "SET synchronous_commit = 'off'"
+			stage := func(id int) string {
+				t.Helper()
+				key := setup("BEGIN", "")
+				if key == "" {
+					t.Fatal("BEGIN returned no session ID")
+				}
+				setup(setOff, key)
+				setup(fmt.Sprintf("INSERT INTO items VALUES (%d)", id), key)
+				return key
+			}
+			first := stage(1)
+			probe.Require(t, 0, 0)
+			probe.BelowThreshold(t, 1, write("COMMIT", first, nil))
+			if _, err := request("COMMIT", first, nil); err == nil || !strings.Contains(err.Error(), "unknown session_id") {
+				t.Fatalf("repeated COMMIT: %v", err)
+			}
+			second := stage(2)
+			probe.Require(t, 1, 2)
+			firstByte := make(chan struct{}, 1)
+			probe.WaitsForSync(t, 2, firstByte, write("COMMIT", second, firstByte))
+
+			// With pool size one, the same storage session can be reused. SET
+			// without session_id nevertheless does not carry to a later request.
+			setup(setOff, "")
+			probe.Require(t, 2, 0)
+			firstByte = make(chan struct{}, 1)
+			probe.WaitsForSync(t, 3, firstByte, write("INSERT INTO items VALUES (3)", "", firstByte))
+			probe.BelowThreshold(t, 4, write("COMMIT", stage(4), nil))
+			server.Close()
+			srv.sessions.stop()
+			srv.sessionPool.Close()
+			if err := closeStore(); err != nil {
+				t.Fatal(err)
+			}
+			if pending := journal.UnsyncedRecords(); pending != 0 {
+				t.Fatalf("Close left %d records pending", pending)
+			}
+			testutil.RequireOffCommitReopens(t, dir)
+		})
+	}
+}

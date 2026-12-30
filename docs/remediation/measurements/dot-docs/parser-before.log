@@ -1,0 +1,270 @@
+=== RUN   TestDocumentationSQLParsing
+PARSE_OK ai.md:56/1/1 SELECT
+PARSE_OK ai.md:65/2/1 SELECT
+PARSE_OK ai.md:72/3/1 CREATE_TABLE
+PARSE_OK ai.md:72/3/2 INSERT
+PARSE_OK ai.md:72/3/3 INSERT
+PARSE_OK ai.md:91/4/1 SELECT
+PARSE_OK configuration.md:101/1/1 SET_VARIABLE
+PARSE_OK data-types.md:37/1/1 CREATE_TABLE
+PARSE_OK data-types.md:37/1/2 INSERT
+PARSE_OK data-types.md:37/1/3 INSERT
+PARSE_OK data-types.md:53/2/1 CREATE_TABLE
+PARSE_OK data-types.md:64/3/1 CREATE_TABLE
+PARSE_OK data-types.md:64/3/2 INSERT
+PARSE_OK data-types.md:64/3/3 INSERT
+PARSE_FAIL data-types.md:64/3/4 "INSERT INTO measurements VALUES (3, 1e10);"
+PARSE_FAIL data-types.md:81/4/1 "CREATE TABLE prices (\n    id INT,\n    amount NUMERIC(15, 2)\n);"
+PARSE_OK data-types.md:81/4/2 INSERT
+PARSE_OK data-types.md:96/5/1 CREATE_TABLE
+PARSE_OK data-types.md:96/5/2 INSERT
+PARSE_OK data-types.md:96/5/3 INSERT
+PARSE_OK data-types.md:112/6/1 CREATE_TABLE
+PARSE_OK data-types.md:112/6/2 INSERT
+PARSE_OK data-types.md:128/7/1 CREATE_TABLE
+PARSE_OK data-types.md:128/7/2 INSERT
+PARSE_OK data-types.md:128/7/3 INSERT
+PARSE_OK data-types.md:144/8/1 CREATE_TABLE
+PARSE_OK data-types.md:144/8/2 INSERT
+PARSE_OK data-types.md:162/9/1 INSERT
+PARSE_OK data-types.md:170/10/1 CREATE_TABLE
+PARSE_OK data-types.md:170/10/2 INSERT
+PARSE_OK data-types.md:170/10/3 INSERT
+PARSE_OK data-types.md:189/11/1 CREATE_TABLE
+PARSE_OK data-types.md:189/11/2 INSERT
+PARSE_OK data-types.md:189/11/3 INSERT
+PARSE_OK data-types.md:203/12/1 CREATE_TABLE
+PARSE_OK data-types.md:203/12/2 INSERT
+PARSE_OK data-types.md:203/12/3 INSERT
+PARSE_OK data-types.md:217/13/1 CREATE_TABLE
+PARSE_OK data-types.md:217/13/2 INSERT
+PARSE_OK data-types.md:228/14/1 SELECT
+PARSE_OK data-types.md:228/14/2 SELECT
+PARSE_OK data-types.md:238/15/1 SELECT
+PARSE_OK data-types.md:238/15/2 SELECT
+PARSE_OK data-types.md:238/15/3 SELECT
+PARSE_FAIL data-types.md:248/16/1 "CREATE TABLE tags (\n    id INT,\n    labels ARRAY\n);"
+PARSE_OK data-types.md:248/16/2 INSERT
+PARSE_OK data-types.md:259/17/1 SELECT
+PARSE_OK data-types.md:259/17/2 SELECT
+PARSE_OK data-types.md:259/17/3 SELECT
+PARSE_OK data-types.md:259/17/4 SELECT
+PARSE_OK data-types.md:259/17/5 SELECT
+PARSE_OK data-types.md:271/18/1 CREATE_TABLE
+PARSE_OK data-types.md:271/18/2 INSERT
+PARSE_FAIL data-types.md:286/19/1 "CREATE TABLE events (\n    id INT,\n    payload FLEXIBLE\n);"
+PARSE_OK data-types.md:286/19/2 INSERT
+PARSE_FAIL data-types.md:299/20/1 "CREATE TABLE orders (\n    id INT,\n    status ENUM\n);"
+PARSE_OK data-types.md:312/21/1 CREATE_TABLE
+PARSE_OK data-types.md:326/22/1 CREATE_TABLE
+PARSE_OK data-types.md:326/22/2 CREATE_TABLE
+PARSE_OK data-types.md:343/23/1 CREATE_TABLE
+PARSE_OK data-types.md:354/24/1 CREATE_TABLE
+PARSE_OK data-types.md:365/25/1 CREATE_TABLE
+PARSE_OK data-types.md:365/25/2 CREATE_TABLE
+PARSE_OK data-types.md:382/26/1 CREATE_TABLE
+PARSE_OK data-types.md:382/26/2 INSERT
+PARSE_OK data-types.md:382/26/3 SELECT
+PARSE_OK data-types.md:398/27/1 CREATE_TABLE
+PARSE_OK data-types.md:398/27/2 DROP_TABLE
+PARSE_OK data-types.md:409/28/1 SELECT
+PARSE_OK data-types.md:409/28/2 SELECT
+PARSE_OK data-types.md:409/28/3 SELECT
+PARSE_OK data-types.md:409/28/4 SELECT
+PARSE_FAIL functions.md:138/1/1 "SELECT '2026-07-01'::TIMESTAMP + INTERVAL '7 days';"
+PARSE_FAIL functions.md:138/1/2 "SELECT NOW() - INTERVAL '1 month';"
+PARSE_OK functions.md:138/1/3 SELECT
+PARSE_FAIL functions.md:179/2/1 "SELECT SUM(sales) OVER (ORDER BY date) FROM orders;"
+PARSE_FAIL functions.md:179/2/2 "SELECT SUM(sales) OVER (\n    ORDER BY date\n    ROWS BETWEEN 2 PRECEDING AND 2 FOLLOWING\n) FROM orders;"
+PARSE_OK functions.md:179/2/3 SELECT
+PARSE_OK functions.md:247/3/1 CREATE_FUNCTION
+PARSE_OK functions.md:247/3/2 SELECT
+PARSE_OK functions.md:261/4/1 CREATE_FUNCTION
+PARSE_OK functions.md:261/4/2 SELECT
+PARSE_FAIL functions.md:261/4/3 "CREATE FUNCTION get_top_orders(min_amount FLOAT) RETURNS TABLE(id INT, amount FLOAT)\nLANGUAGE plpgsql\nAS $$\nBEGIN\n    RETURN QUERY SELECT id, amount FROM orders WHERE amount >= min_amount ORDER BY amount DESC;\nEND;\n$$;"
+PARSE_FAIL functions.md:261/4/4 "SELECT * FROM get_top_orders(100.0);"
+PARSE_OK functions.md:296/5/1 CREATE_FUNCTION
+PARSE_OK functions.md:296/5/2 SELECT
+PARSE_OK indexes.md:7/1/1 CREATE_INDEX
+PARSE_OK indexes.md:7/1/2 CREATE_INDEX
+PARSE_OK indexes.md:7/1/3 CREATE_INDEX
+PARSE_OK indexes.md:7/1/4 CREATE_INDEX
+PARSE_OK indexes.md:7/1/5 CREATE_INDEX
+PARSE_OK indexes.md:7/1/6 CREATE_INDEX
+PARSE_OK indexes.md:29/2/1 DROP_INDEX
+PARSE_FAIL indexes.md:35/3/1 "SHOW INDEXES;"
+PARSE_OK indexes.md:56/4/1 CREATE_INDEX
+PARSE_OK indexes.md:56/4/2 SELECT
+PARSE_OK indexes.md:56/4/3 SELECT
+PARSE_OK indexes.md:56/4/4 SELECT
+PARSE_OK indexes.md:88/5/1 CREATE_INDEX
+PARSE_OK indexes.md:88/5/2 SELECT
+PARSE_OK indexes.md:121/6/1 CREATE_INDEX
+PARSE_OK indexes.md:121/6/2 SELECT
+PARSE_OK indexes.md:121/6/3 SELECT
+PARSE_OK indexes.md:136/7/1 CREATE_INDEX
+PARSE_OK indexes.md:136/7/2 SELECT
+PARSE_OK indexes.md:136/7/3 SELECT
+PARSE_OK indexes.md:168/8/1 CREATE_INDEX
+PARSE_FAIL indexes.md:168/8/2 "SELECT * FROM events WHERE time_range && '[100, 200]';"
+PARSE_OK indexes.md:203/9/1 CREATE_INDEX
+PARSE_OK indexes.md:203/9/2 SELECT
+PARSE_OK indexes.md:203/9/3 SELECT
+PARSE_OK indexes.md:241/10/1 EXPLAIN
+PARSE_OK optimizer.md:9/1/1 EXPLAIN
+PARSE_OK security.md:29/1/1 CREATE_POLICY
+PARSE_OK sequences.md:9/1/1 CREATE_TABLE
+PARSE_OK sequences.md:9/1/2 INSERT
+PARSE_OK sequences.md:9/1/3 INSERT
+PARSE_OK sql-reference.md:13/1/1 CREATE_DATABASE
+PARSE_OK sql-reference.md:19/2/1 ANALYZE
+PARSE_OK sql-reference.md:19/2/2 ANALYZE
+PARSE_OK sql-reference.md:19/2/3 VACUUM
+PARSE_OK sql-reference.md:29/3/1 KILL
+PARSE_OK sql-reference.md:37/4/1 SET_VARIABLE
+PARSE_OK sql-reference.md:37/4/2 SET_VARIABLE
+PARSE_OK sql-reference.md:58/6/1 SELECT
+PARSE_OK sql-reference.md:58/6/2 SELECT
+PARSE_OK sql-reference.md:58/6/3 SELECT
+PARSE_OK sql-reference.md:74/7/1 DROP_DATABASE
+PARSE_OK sql-reference.md:80/8/1 CREATE_TABLE
+PARSE_OK sql-reference.md:114/9/1 CREATE_TABLE
+PARSE_OK sql-reference.md:114/9/2 CREATE_TABLE
+PARSE_OK sql-reference.md:114/9/3 CREATE_TABLE
+PARSE_OK sql-reference.md:137/10/1 ALTER_TABLE
+PARSE_OK sql-reference.md:137/10/2 ALTER_TABLE
+PARSE_OK sql-reference.md:137/10/3 ALTER_TABLE
+PARSE_OK sql-reference.md:137/10/4 ALTER_TABLE
+PARSE_OK sql-reference.md:148/11/1 CREATE_INDEX
+PARSE_OK sql-reference.md:148/11/2 CREATE_INDEX
+PARSE_OK sql-reference.md:148/11/3 DROP_INDEX
+PARSE_OK sql-reference.md:156/12/1 CREATE_INDEX
+PARSE_OK sql-reference.md:164/13/1 CREATE_TABLE
+PARSE_OK sql-reference.md:164/13/2 CREATE_TABLE
+PARSE_FAIL sql-reference.md:184/14/1 "CREATE TABLE orders (\n    id INT,\n    order_date DATE,\n    amount FLOAT\n) PARTITION BY RANGE (order_date) (\n    PARTITION p2023 VALUES FROM ('2023-01-01') TO ('2024-01-01'),\n    PARTITION p2024 VALUES FROM ('2024-01-01') TO ('2025-01-01')\n);"
+PARSE_OK sql-reference.md:184/14/2 CREATE_TABLE
+PARSE_OK sql-reference.md:204/15/1 DROP_TABLE
+PARSE_OK sql-reference.md:210/16/1 CREATE_TABLE
+PARSE_OK sql-reference.md:210/16/2 DROP_TABLE
+PARSE_OK sql-reference.md:221/17/1 INSERT
+PARSE_OK sql-reference.md:221/17/2 INSERT
+PARSE_OK sql-reference.md:230/18/1 INSERT
+PARSE_OK sql-reference.md:236/19/1 INSERT
+PARSE_OK sql-reference.md:243/20/1 INSERT
+PARSE_OK sql-reference.md:243/20/2 INSERT
+PARSE_OK sql-reference.md:253/21/1 UPDATE
+PARSE_OK sql-reference.md:253/21/2 UPDATE
+PARSE_OK sql-reference.md:260/22/1 DELETE
+PARSE_OK sql-reference.md:260/22/2 DELETE
+PARSE_OK sql-reference.md:269/23/1 COPY
+PARSE_OK sql-reference.md:269/23/2 COPY
+PARSE_OK sql-reference.md:269/23/3 COPY
+PARSE_OK sql-reference.md:269/23/4 COPY
+PARSE_OK sql-reference.md:290/24/1 SELECT
+PARSE_OK sql-reference.md:290/24/2 SELECT
+PARSE_OK sql-reference.md:290/24/3 SELECT
+PARSE_OK sql-reference.md:298/25/1 SELECT
+PARSE_OK sql-reference.md:308/26/1 SELECT
+PARSE_OK sql-reference.md:308/26/2 SELECT
+PARSE_OK sql-reference.md:308/26/3 SELECT
+PARSE_OK sql-reference.md:308/26/4 SELECT
+PARSE_OK sql-reference.md:308/26/5 SELECT
+PARSE_OK sql-reference.md:308/26/6 SELECT
+PARSE_OK sql-reference.md:319/27/1 SELECT
+PARSE_OK sql-reference.md:319/27/2 SELECT
+PARSE_OK sql-reference.md:319/27/3 SELECT
+PARSE_OK sql-reference.md:333/28/1 SELECT
+PARSE_OK sql-reference.md:333/28/2 SELECT
+PARSE_OK sql-reference.md:333/28/3 SELECT
+PARSE_OK sql-reference.md:333/28/4 SELECT
+PARSE_OK sql-reference.md:349/29/1 SELECT
+PARSE_OK sql-reference.md:349/29/2 SELECT
+PARSE_OK sql-reference.md:356/30/1 SELECT
+PARSE_OK sql-reference.md:356/30/2 SELECT
+PARSE_OK sql-reference.md:363/31/1 SELECT
+PARSE_OK sql-reference.md:369/32/1 SELECT
+PARSE_OK sql-reference.md:369/32/2 SELECT
+PARSE_OK sql-reference.md:369/32/3 SELECT
+PARSE_OK sql-reference.md:385/33/1 SELECT
+PARSE_OK sql-reference.md:385/33/2 SELECT
+PARSE_OK sql-reference.md:385/33/3 SELECT
+PARSE_OK sql-reference.md:385/33/4 SELECT
+PARSE_OK sql-reference.md:394/34/1 SELECT
+PARSE_OK sql-reference.md:394/34/2 SELECT
+PARSE_OK sql-reference.md:394/34/3 SELECT
+PARSE_OK sql-reference.md:402/35/1 CTE
+PARSE_OK sql-reference.md:415/36/1 CTE
+PARSE_OK sql-reference.md:424/37/1 SELECT
+PARSE_OK sql-reference.md:424/37/2 SELECT
+PARSE_OK sql-reference.md:431/38/1 EXPLAIN
+PARSE_OK sql-reference.md:431/38/2 EXPLAIN
+PARSE_OK sql-reference.md:440/39/1 BEGIN
+PARSE_OK sql-reference.md:440/39/2 INSERT
+PARSE_OK sql-reference.md:440/39/3 UPDATE
+PARSE_OK sql-reference.md:440/39/4 UPDATE
+PARSE_OK sql-reference.md:440/39/5 COMMIT
+PARSE_OK sql-reference.md:440/39/6 ROLLBACK
+PARSE_OK sql-reference.md:457/40/1 ENABLE_RLS
+PARSE_OK sql-reference.md:457/40/2 CREATE_POLICY
+PARSE_OK sql-reference.md:470/41/1 CREATE_VIEW
+PARSE_OK sql-reference.md:470/41/2 SELECT
+PARSE_OK sql-reference.md:470/41/3 DROP_VIEW
+PARSE_OK sql-reference.md:534/42/1 USE_DATABASE
+PARSE_OK sql-reference.md:544/43/1 DESCRIBE_TABLE
+PARSE_OK sql-reference.md:544/43/2 DESCRIBE_TABLE
+PARSE_OK sql-reference.md:555/44/1 SHOW_DATABASES
+PARSE_OK sql-reference.md:555/44/2 SHOW_TABLES
+PARSE_OK sql-reference.md:555/44/3 SHOW_INDEXES
+PARSE_OK sql-reference.md:555/44/4 SHOW_ENCRYPTION_STATUS
+PARSE_OK sql-reference.md:568/45/1 VERIFY_AUDIT_LOG
+PARSE_OK sql-reference.md:581/46/1 REVOKE_TOKEN
+PARSE_FAIL sql-reference.md:597/47/1 "MERGE INTO target t\nUSING source s\nON t.id = s.id\nWHEN MATCHED THEN UPDATE SET t.name = s.name\nWHEN NOT MATCHED THEN INSERT (id, name) VALUES (s.id, s.name);"
+PARSE_FAIL sql-reference.md:607/48/1 "MERGE INTO documents d\nUSING (VALUES (1, 'DOC-001', 'Report')) AS src(id, doc_number, title)\nON d.doc_number = src.doc_number\nWHEN MATCHED THEN UPDATE SET title = src.title\nWHEN NOT MATCHED THEN INSERT (id, doc_number, title) VALUES (src.id, src.doc_number, src.title);"
+PARSE_OK sql-reference.md:621/49/1 TRUNCATE
+PARSE_OK sql-reference.md:631/50/1 BEGIN
+PARSE_OK sql-reference.md:631/50/2 INSERT
+PARSE_OK sql-reference.md:631/50/3 SAVEPOINT
+PARSE_OK sql-reference.md:631/50/4 INSERT
+PARSE_OK sql-reference.md:631/50/5 ROLLBACK_TO_SAVEPOINT
+PARSE_OK sql-reference.md:631/50/6 COMMIT
+PARSE_OK sql-reference.md:646/51/1 HISTORY
+PARSE_OK sql-reference.md:646/51/2 HISTORY
+PARSE_OK sql-reference.md:646/51/3 HISTORY
+PARSE_FAIL sql-reference.md:663/52/1 "CREATE FUNCTION add(a INT, b INT) RETURNS INT AS $$\nBEGIN\n  RETURN a + b;\nEND;\n$$ LANGUAGE plpgsql;"
+PARSE_FAIL sql-reference.md:663/52/2 "SELECT add(2, 3);"
+PARSE_OK sql-reference.md:663/52/3 CREATE_FUNCTION
+PARSE_FAIL sql-reference.md:663/52/4 "CREATE FUNCTION top_scorers(min_score INT) RETURNS TABLE(name TEXT, score INT) AS $$\nBEGIN\n  RETURN QUERY SELECT name, score FROM players WHERE score >= min_score;\nEND;\n$$ LANGUAGE plpgsql;"
+PARSE_OK storage.md:125/1/1 CREATE_TABLE
+PARSE_OK storage.md:141/2/1 CREATE_TABLE
+PARSE_OK transactions.md:5/1/1 BEGIN
+PARSE_OK transactions.md:5/1/2 INSERT
+PARSE_OK transactions.md:5/1/3 SELECT
+PARSE_OK transactions.md:5/1/4 COMMIT
+PARSE_OK transactions.md:20/2/1 BEGIN
+PARSE_OK transactions.md:20/2/2 SELECT
+PARSE_OK transactions.md:20/2/3 COMMIT
+PARSE_OK triggers.md:5/1/1 CREATE_TABLE
+PARSE_OK triggers.md:5/1/2 CREATE_TABLE
+PARSE_OK triggers.md:5/1/3 CREATE_TRIGGER
+PARSE_OK triggers.md:5/1/4 DROP_TRIGGER
+PARSE_FAIL udf.md:11/1/1 "CREATE FUNCTION double_value(x INT) RETURNS INT AS\n    SELECT x * 2;"
+PARSE_OK udf.md:18/2/1 SELECT
+PARSE_OK udf.md:18/2/2 SELECT
+PARSE_OK udf.md:25/3/1 DROP_FUNCTION
+PARSE_OK udf.md:35/4/1 CREATE_FUNCTION
+PARSE_OK udf.md:51/5/1 SELECT
+PARSE_FAIL udf.md:71/6/1 "CREATE FUNCTION calculate_total(price NUMERIC, quantity INT) RETURNS NUMERIC AS $$\nDECLARE\n    subtotal NUMERIC;\n    tax_rate NUMERIC;\n    total NUMERIC;\nBEGIN\n    subtotal := price * quantity;\n    tax_rate := 0.15;\n    total := subtotal + (subtotal * tax_rate);\n    RETURN total;\nEND;\n$$ LANGUAGE plpgsql;"
+PARSE_FAIL udf.md:90/7/1 "CREATE FUNCTION get_active_users(min_score INT) RETURNS TABLE(id INT, name TEXT, score INT) AS $$\nBEGIN\n    RETURN QUERY SELECT id, name, score FROM users WHERE score >= min_score AND status = 'active';\nEND;\n$$ LANGUAGE plpgsql;"
+PARSE_FAIL udf.md:110/8/1 "CREATE PROCEDURE update_status(user_id INT, new_status TEXT) AS\n    UPDATE users SET status = new_status WHERE id = user_id;"
+PARSE_OK udf.md:110/8/2 INSERT
+PARSE_OK udf.md:118/9/1 CALL_PROCEDURE
+PARSE_OK udf.md:124/10/1 DROP_PROCEDURE
+PARSE_FAIL udf.md:132/11/1 "CREATE FUNCTION get_user_name(user_id INT) RETURNS TEXT AS\n    SELECT name FROM users WHERE id = $1;"
+PARSE_OK views.md:7/1/1 CREATE_VIEW
+PARSE_OK views.md:16/2/1 SELECT
+PARSE_OK views.md:22/3/1 DROP_VIEW
+TOTAL 264 PARSED 240 FAILED 24
+--- FAIL: TestDocumentationSQLParsing (0.00s)
+FAIL
+FAIL	vaultdb/internal/core/parser	0.703s
+FAIL

@@ -14,6 +14,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
+	"unique"
 
 	"vaultdb/internal/core/crypto"
 	"vaultdb/internal/core/index"
@@ -91,14 +92,31 @@ type PageSlot struct {
 	Slot uint16
 }
 
+// A position directory belongs to a single table. Store only coordinates
+// local to that heap, and bind its complete in-memory identity on access.
+type tupleAddress struct {
+	pageNo    uint32
+	segmentNo uint16
+	slot      uint16
+}
+
+func addressOf(pid page.PageID, slot uint16) tupleAddress {
+	return tupleAddress{pageNo: pid.PageNo, segmentNo: pid.SegmentNo, slot: slot}
+}
+
+func (addr tupleAddress) resolve(t *pageTable) PageSlot {
+	return PageSlot{PID: page.PageID{HeapKey: t.heapKey, TableID: t.tableID, SegmentNo: addr.segmentNo, PageNo: addr.pageNo}, Slot: addr.slot}
+}
+
 type pageTable struct {
 	heap    *heap.HeapFile
 	schema  *TableSchema
 	tableID uint32
+	heapKey unique.Handle[string]
 	mu      LWRLock // per-table lock
 
 	posMu             LWRLock
-	posDirectory      []PageSlot
+	posDirectory      []tupleAddress
 	posDirectoryValid bool
 
 	// Per-table atomic counters. Updated by DML operations without e.mu,
@@ -218,7 +236,8 @@ func (e *PageStorageEngine) RecoverFromWAL() error {
 func (e *PageStorageEngine) recoverFromWAL(afterRedo, afterFirstUndo func()) error {
 	e.checkpointMu.Lock()
 	defer e.checkpointMu.Unlock()
-	if err := e.recoverHeapSwaps(); err != nil {
+	previous, err := e.recoverHeapSwaps()
+	if err != nil {
 		return fmt.Errorf("resolve heap swap: %w", err)
 	}
 	// Clean up any incomplete ALTER TABLE rewrites before WAL replay
@@ -228,10 +247,13 @@ func (e *PageStorageEngine) recoverFromWAL(afterRedo, afterFirstUndo func()) err
 	e.recoverOrphanedVacuums()
 
 	if e.wal == nil {
-		if err := e.ensureAllTablesOpen(); err != nil {
+		if err := e.ensureAllTablesOpen(previous); err != nil {
 			return err
 		}
-		return e.restoreIndexes()
+		if err := e.validateRowsAndRestoreIndexes(); err != nil {
+			return err
+		}
+		return retirePreviousHeaps(previous)
 	}
 	if err := e.wal.Err(); err != nil {
 		return err
@@ -266,7 +288,7 @@ func (e *PageStorageEngine) recoverFromWAL(afterRedo, afterFirstUndo func()) err
 	if err := e.redoPhase(); err != nil {
 		return fmt.Errorf("wal redo: %w", err)
 	}
-	if err := e.ensureAllTablesOpen(); err != nil {
+	if err := e.ensureAllTablesOpen(previous); err != nil {
 		return fmt.Errorf("discover tables during WAL recovery: %w", err)
 	}
 	if afterRedo != nil {
@@ -282,7 +304,7 @@ func (e *PageStorageEngine) recoverFromWAL(afterRedo, afterFirstUndo func()) err
 	// before using the same durability barrier as a regular checkpoint.
 	e.mu.Lock()
 	for _, t := range e.tables {
-		e.bufPool.InvalidateTableForce(t.tableID)
+		e.bufPool.invalidateHeap(t.tableID, t.heapKey, true)
 		t.heap.InvalidatePageCount()
 	}
 	err = e.syncDataLocked()
@@ -295,7 +317,7 @@ func (e *PageStorageEngine) recoverFromWAL(afterRedo, afterFirstUndo func()) err
 	if err := e.recalculateCatalog(); err != nil {
 		return err
 	}
-	if err := e.restoreIndexes(); err != nil {
+	if err := e.validateRowsAndRestoreIndexes(); err != nil {
 		return err
 	}
 
@@ -316,6 +338,9 @@ func (e *PageStorageEngine) recoverFromWAL(afterRedo, afterFirstUndo func()) err
 
 	if err := e.wal.TruncateWAL(); err != nil {
 		return fmt.Errorf("checkpoint: truncate wal after recovery: %w", err)
+	}
+	if err := retirePreviousHeaps(previous); err != nil {
+		return err
 	}
 
 	slog.Info("WAL recovery: complete",
@@ -355,7 +380,10 @@ func (e *PageStorageEngine) recalculateCatalog() error {
 	return nil
 }
 
-func (e *PageStorageEngine) restoreIndexes() error {
+func (e *PageStorageEngine) validateRowsAndRestoreIndexes() error {
+	if err := e.validateRecoveredRows(); err != nil {
+		return err
+	}
 	for key := range e.tables {
 		db, table, _ := strings.Cut(key, "/")
 		if err := e.loadIndexes(db, table); err != nil {
@@ -366,7 +394,7 @@ func (e *PageStorageEngine) restoreIndexes() error {
 }
 
 // ensureAllTablesOpen discovers all tables on disk and opens them into e.tables.
-func (e *PageStorageEngine) ensureAllTablesOpen() error {
+func (e *PageStorageEngine) ensureAllTablesOpen(previous map[string]struct{}) error {
 	dbs, err := os.ReadDir(e.rootDir)
 	if err != nil {
 		return err
@@ -385,6 +413,9 @@ func (e *PageStorageEngine) ensureAllTablesOpen() error {
 				continue
 			}
 			tableName := tblEntry.Name()
+			if _, ok := previous[e.tablePath(dbName, tableName)]; ok {
+				continue
+			}
 			key := dbName + "/" + tableName
 			if _, ok := e.tables[key]; ok {
 				continue
@@ -394,7 +425,7 @@ func (e *PageStorageEngine) ensureAllTablesOpen() error {
 			}
 		}
 	}
-	return nil
+	return e.validateRecoveredConstraints()
 }
 
 func (e *PageStorageEngine) redoPhase() error {
@@ -509,7 +540,7 @@ func (e *PageStorageEngine) redoInsert(p wal.WALPageInsertPayload) error {
 	}
 
 	// Restore tuple on page
-	pid := page.PageID{TableID: t.tableID, SegmentNo: p.SegmentNo, PageNo: p.PageNo}
+	pid := page.PageID{HeapKey: t.heapKey, TableID: t.tableID, SegmentNo: p.SegmentNo, PageNo: p.PageNo}
 	var pg page.Page
 	count, err := t.heap.PageCount()
 	if err != nil {
@@ -530,7 +561,7 @@ func (e *PageStorageEngine) redoInsert(p wal.WALPageInsertPayload) error {
 			return err
 		}
 		// Fix TableID: AllocatePage doesn't know about tableID
-		newPid.TableID = t.tableID
+		newPid.TableID, newPid.HeapKey = t.tableID, t.heapKey
 		pg = *newPg
 		pid = newPid
 	}
@@ -570,7 +601,7 @@ func (e *PageStorageEngine) redoDelete(p wal.WALPageDeletePayload) error {
 	}
 
 	// Mark tuple as deleted (set XMax)
-	pid := page.PageID{TableID: t.tableID, SegmentNo: p.SegmentNo, PageNo: p.PageNo}
+	pid := page.PageID{HeapKey: t.heapKey, TableID: t.tableID, SegmentNo: p.SegmentNo, PageNo: p.PageNo}
 	var pg page.Page
 	if err := t.heap.ReadPage(pid, &pg); err != nil {
 		return err
@@ -634,7 +665,7 @@ func (e *PageStorageEngine) redoTruncateTable(p wal.WALTruncateTablePayload) err
 	}
 	key := p.DB + "/" + p.Table
 	if t := e.tables[key]; t != nil {
-		e.bufPool.InvalidateTableForce(t.tableID)
+		e.bufPool.invalidateHeap(t.tableID, t.heapKey, true)
 		if err := t.heap.Close(); err != nil {
 			return fmt.Errorf("redo truncate: close heap: %w", err)
 		}
@@ -680,7 +711,7 @@ func (e *PageStorageEngine) replayFullPageImage(p wal.FullPageImagePayload) erro
 		return fmt.Errorf("full page image: invalid page data size %d (expected %d)", len(p.PageData), page.PageSize)
 	}
 
-	pid := page.PageID{TableID: t.tableID, SegmentNo: p.SegmentNo, PageNo: p.PageNo}
+	pid := page.PageID{HeapKey: t.heapKey, TableID: t.tableID, SegmentNo: p.SegmentNo, PageNo: p.PageNo}
 	var pg page.Page
 	copy(pg[:], p.PageData)
 
@@ -715,7 +746,7 @@ func (e *PageStorageEngine) undoInsert(p wal.WALPageInsertPayload, xid uint64) e
 	}
 
 	// Undo INSERT = mark tuple as dead (XMax = xid)
-	pid := page.PageID{TableID: t.tableID, SegmentNo: p.SegmentNo, PageNo: p.PageNo}
+	pid := page.PageID{HeapKey: t.heapKey, TableID: t.tableID, SegmentNo: p.SegmentNo, PageNo: p.PageNo}
 	var pg page.Page
 	if err := t.heap.ReadPage(pid, &pg); err != nil {
 		return err
@@ -755,7 +786,7 @@ func (e *PageStorageEngine) undoDelete(p wal.WALPageDeletePayload) error {
 	}
 
 	// Undo DELETE = clear XMax (restore tuple)
-	pid := page.PageID{TableID: t.tableID, SegmentNo: p.SegmentNo, PageNo: p.PageNo}
+	pid := page.PageID{HeapKey: t.heapKey, TableID: t.tableID, SegmentNo: p.SegmentNo, PageNo: p.PageNo}
 	var pg page.Page
 	if err := t.heap.ReadPage(pid, &pg); err != nil {
 		return err
@@ -1047,7 +1078,7 @@ func (e *PageStorageEngine) DropDatabase(name string) error {
 	for key, t := range e.tables {
 		if strings.HasPrefix(key, prefix) {
 			t.mu.Lock()
-			e.bufPool.InvalidateTableForce(t.tableID)
+			e.bufPool.invalidateHeap(t.tableID, t.heapKey, true)
 			err := t.heap.Close()
 			t.mu.Unlock()
 			if err != nil {
@@ -1134,8 +1165,8 @@ func (e *PageStorageEngine) CreateTable(dbName string, schema TableSchema) error
 
 	key := dbName + "/" + schema.Name
 	tid := tableIDFromPath(path)
-	e.bufPool.InvalidateTable(tid)
-	pt := &pageTable{heap: hf, schema: &schema, tableID: tid}
+	e.bufPool.invalidateHeap(tid, unique.Make(path), false)
+	pt := &pageTable{heap: hf, schema: &schema, tableID: tid, heapKey: unique.Make(path)}
 	pt.rowCount.Store(0)
 	pt.lastTxID.Store(0)
 	e.tables[key] = pt
@@ -1249,7 +1280,7 @@ func (e *PageStorageEngine) getOrCreateTable(db, table string) (*pageTable, erro
 		schema.Database, schema.Name = db, table
 		hf.SetTDEEngine(e.tde)
 		tid := tableIDFromPath(path)
-		t = &pageTable{heap: hf, schema: &schema, tableID: tid}
+		t = &pageTable{heap: hf, schema: &schema, tableID: tid, heapKey: unique.Make(path)}
 		if rc, ok := e.catalog.RowCounts[key]; ok {
 			t.rowCount.Store(int64(rc))
 		}
@@ -1296,7 +1327,7 @@ func (e *PageStorageEngine) getTableLocked(db, table string, cache bool) (*pageT
 	schema.Database, schema.Name = db, table
 	hf.SetTDEEngine(e.tde)
 	tid := tableIDFromPath(path)
-	t := &pageTable{heap: hf, schema: &schema, tableID: tid}
+	t := &pageTable{heap: hf, schema: &schema, tableID: tid, heapKey: unique.Make(path)}
 	if rc, ok := e.catalog.RowCounts[key]; ok {
 		t.rowCount.Store(int64(rc))
 	}
@@ -1351,7 +1382,7 @@ func (e *PageStorageEngine) DropTable(dbName, tableName string) error {
 		}
 	}
 	if t != nil {
-		e.bufPool.InvalidateTableForce(t.tableID)
+		e.bufPool.invalidateHeap(t.tableID, t.heapKey, true)
 		if err := t.heap.Close(); err != nil {
 			return err
 		}

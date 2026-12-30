@@ -3,27 +3,15 @@ package eval
 import (
 	"fmt"
 	"math"
-	"strconv"
 	"strings"
 	"time"
+
+	"vaultdb/internal/core/scalar"
 )
 
 // ParseTimestamp attempts to parse a string as a timestamp in various formats.
 func ParseTimestamp(s string) (time.Time, error) {
-	formats := []string{
-		time.RFC3339,
-		"2006-01-02T15:04:05",
-		"2006-01-02 15:04:05",
-		"2006-01-02",
-		"01/02/2006 15:04:05",
-		"01/02/2006",
-	}
-	for _, layout := range formats {
-		if t, err := time.Parse(layout, s); err == nil {
-			return t, nil
-		}
-	}
-	return time.Time{}, fmt.Errorf("cannot parse timestamp %q", s)
+	return scalar.ParseTimestamp(s)
 }
 
 // SqlToGoLayout converts SQL date format to Go layout.
@@ -49,75 +37,12 @@ func SqlToGoLayout(layout string) string {
 
 // IsIntervalString checks if a string is a SQL interval.
 func IsIntervalString(s string) bool {
-	s = strings.TrimSpace(s)
-	s = strings.ToUpper(s)
-	return strings.Contains(s, "INTERVAL") || strings.HasSuffix(s, "DAYS") ||
-		strings.HasSuffix(s, "HOURS") || strings.HasSuffix(s, "MINUTES") ||
-		strings.HasSuffix(s, "SECONDS") || strings.HasSuffix(s, "MONTHS") ||
-		strings.HasSuffix(s, "YEARS")
+	return scalar.IsIntervalString(s)
 }
 
 // EvalDateInterval computes date interval arithmetic.
 func EvalDateInterval(dateStr, intervalStr, op string) (interface{}, error) {
-	t, err := ParseTimestamp(dateStr)
-	if err != nil {
-		return nil, fmt.Errorf("date interval: %w", err)
-	}
-	intervalStr = strings.TrimSpace(intervalStr)
-	intervalStr = strings.TrimPrefix(strings.ToUpper(intervalStr), "INTERVAL")
-	intervalStr = strings.TrimSpace(intervalStr)
-	intervalStr = strings.Trim(intervalStr, "'\"")
-
-	amount := 1
-	parts := strings.Fields(intervalStr)
-	if len(parts) >= 2 {
-		if n, err := strconv.Atoi(parts[0]); err == nil {
-			amount = n
-		}
-	}
-	unit := strings.TrimSuffix(strings.ToUpper(parts[len(parts)-1]), "S")
-
-	switch op {
-	case "+":
-		switch unit {
-		case "DAY":
-			t = t.AddDate(0, 0, amount)
-		case "HOUR":
-			t = t.Add(time.Duration(amount) * time.Hour)
-		case "MINUTE":
-			t = t.Add(time.Duration(amount) * time.Minute)
-		case "SECOND":
-			t = t.Add(time.Duration(amount) * time.Second)
-		case "MONTH":
-			t = t.AddDate(0, amount, 0)
-		case "YEAR":
-			t = t.AddDate(amount, 0, 0)
-		case "WEEK":
-			t = t.AddDate(0, 0, amount*7)
-		default:
-			return nil, fmt.Errorf("unknown interval unit: %s", unit)
-		}
-	case "-":
-		switch unit {
-		case "DAY":
-			t = t.AddDate(0, 0, -amount)
-		case "HOUR":
-			t = t.Add(-time.Duration(amount) * time.Hour)
-		case "MINUTE":
-			t = t.Add(-time.Duration(amount) * time.Minute)
-		case "SECOND":
-			t = t.Add(-time.Duration(amount) * time.Second)
-		case "MONTH":
-			t = t.AddDate(0, -amount, 0)
-		case "YEAR":
-			t = t.AddDate(-amount, 0, 0)
-		case "WEEK":
-			t = t.AddDate(0, 0, -amount*7)
-		default:
-			return nil, fmt.Errorf("unknown interval unit: %s", unit)
-		}
-	}
-	return t.Format(time.RFC3339), nil
+	return scalar.EvalDateInterval(dateStr, intervalStr, op)
 }
 
 // FnNow returns the current time.

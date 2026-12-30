@@ -360,6 +360,9 @@ func (c *AlterTableCommand) Execute(ctx *types.ExecutionContext) (*types.Result,
 				if constraint.Type == "CHECK" {
 					return validateAddedCheck(constraint, schema, rows)
 				}
+				if _, err := distinctConstraintColumns(schema, constraint.Columns, constraint.Name); err != nil {
+					return err
+				}
 				return types.ValidateForeignKeyRows(constraint, schema, rows, refSchema, refRows)
 			})
 			if err != nil {

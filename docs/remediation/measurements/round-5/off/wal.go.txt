@@ -1,0 +1,155 @@
+package testutil
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+	"testing"
+	"time"
+
+	"vaultdb/internal/core/executor"
+	"vaultdb/internal/core/wal"
+)
+
+// OffWALProbe measures only the SQL records appended after fixture setup.
+type OffWALProbe struct {
+	journal *wal.WAL
+	file    *CommitWALFile
+	base    int
+	db      string
+}
+
+func NewOffWALProbe(t *testing.T, journal *wal.WAL, file *CommitWALFile, database string) OffWALProbe {
+	t.Helper()
+	if _, err := journal.Flush(); err != nil {
+		t.Fatal(err)
+	}
+	base, err := journal.Recover()
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Each INSERT in this fixture has one data record and one decision.
+	journal.SyncBatchSize = 4
+	return OffWALProbe{journal, file, len(base), database}
+}
+
+func (p OffWALProbe) Require(t *testing.T, groups int, unsynced uint64) {
+	t.Helper()
+	if got := p.journal.UnsyncedRecords(); got != unsynced {
+		t.Fatalf("after %d groups, unsynced=%d, want %d", groups, got, unsynced)
+	}
+	p.requireGroups(t, p.journal, groups)
+}
+
+func (p OffWALProbe) requireGroups(t *testing.T, journal *wal.WAL, groups int) {
+	t.Helper()
+	records, err := journal.Recover()
+	if err != nil || len(records) != p.base+groups*2 {
+		t.Fatalf("records=%d, want %d including setup, error=%v", len(records), p.base+groups*2, err)
+	}
+	var previous uint64
+	for i := p.base; i < len(records); i += 2 {
+		insert, commit := records[i], records[i+1]
+		if insert.OpType != wal.OpPageInsert || commit.OpType != wal.OpCommit || insert.TxID != commit.TxID || insert.TxID <= previous {
+			t.Fatalf("invalid insert/decision order or XID at %d: %+v %+v", i, insert, commit)
+		}
+		decoded, err := wal.DecodeWALPayload(insert.Payload, insert.OpType)
+		row, ok := decoded.(wal.WALPageInsertPayload)
+		if err != nil || !ok || row.DB != p.db || row.Table != "items" || row.XID != insert.TxID {
+			t.Fatalf("unexpected insert payload at %d: %+v, error %v", i, decoded, err)
+		}
+		previous = insert.TxID
+	}
+}
+
+func (p OffWALProbe) BelowThreshold(t *testing.T, groups int, call func() error) {
+	t.Helper()
+	entered, release := p.file.BlockNextSync(nil)
+	defer release()
+	done := make(chan error, 1)
+	go func() { done <- call() }()
+	select {
+	case <-entered:
+		release()
+		<-done
+		t.Fatal("off commit waited for Sync below the threshold")
+	case err := <-done:
+		if err != nil {
+			t.Fatal(err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("off commit did not return below the threshold")
+	}
+	p.Require(t, groups, 2)
+}
+
+func (p OffWALProbe) WaitsForSync(t *testing.T, groups int, response <-chan struct{}, call func() error) {
+	t.Helper()
+	entered, release := p.file.BlockNextSync(nil)
+	defer release()
+	done := make(chan error, 1)
+	go func() { done <- call() }()
+	select {
+	case <-entered:
+	case <-response:
+		t.Fatal("response started before Sync")
+	case err := <-done:
+		t.Fatalf("returned without attempting Sync: %v", err)
+	case <-time.After(5 * time.Second):
+		t.Fatal("commit did not reach Sync")
+	}
+	// Read through a separate file descriptor while the live journal's lock
+	// may be held by the writer. Closing the copy cannot Sync the live file.
+	data, err := os.ReadFile(p.file.Name())
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(t.TempDir(), "at-sync.wal")
+	if err := os.WriteFile(path, data, 0600); err != nil {
+		t.Fatal(err)
+	}
+	copyWAL, err := wal.Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer copyWAL.Close()
+	p.requireGroups(t, copyWAL, groups)
+	select {
+	case <-response:
+		t.Fatal("response started while Sync was blocked")
+	case err := <-done:
+		t.Fatalf("returned while Sync was blocked: %v", err)
+	case <-time.After(30 * time.Millisecond):
+	}
+	release()
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Fatal(err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("commit did not return after Sync")
+	}
+	p.Require(t, groups, 0)
+}
+
+func RequireOffCommitReopens(t *testing.T, dir string) {
+	t.Helper()
+	for attempt := 1; attempt <= 2; attempt++ {
+		t.Run(fmt.Sprintf("reopen_%d", attempt), func(t *testing.T) {
+			store, manager, journal := ReopenCommitTestDatabase(t, dir)
+			session := executor.NewSession(store, nil, manager, nil)
+			session.SetCurrentDatabase("testdb")
+			session.SetWAL(journal)
+			defer session.Close()
+			for _, tc := range []struct{ sql, want string }{
+				{"SELECT id FROM items ORDER BY id", "[[1] [2] [3] [4]]"},
+				{"SELECT id FROM items WHERE id = 4", "[[4]]"},
+			} {
+				if result := executor.ExecuteSQL(t, session, tc.sql); fmt.Sprint(result.Rows) != tc.want {
+					t.Fatalf("%s: rows=%v want %s", tc.sql, result.Rows, tc.want)
+				}
+			}
+		})
+	}
+}

@@ -1,0 +1,9 @@
+verify server
+all modules verified
+verify client/go
+all modules verified
+verify tools/benchmark
+vaultdb v0.0.0: missing ziphash: open hash: no such file or directory
+verify blocked or failed: tools/benchmark
+verify tools/sqlfuzz
+all modules verified

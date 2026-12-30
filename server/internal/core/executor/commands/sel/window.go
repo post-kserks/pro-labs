@@ -14,10 +14,12 @@ import (
 
 // windowPartitionData holds pre-computed values for a partition to avoid O(n²) rescans.
 type windowPartitionData struct {
-	ranks         []int64
-	denseRanks    []int64
-	evaluatedArgs []interface{}
-	prefixSums    []float64
+	ranks              []int64
+	denseRanks         []int64
+	evaluatedArgs      []interface{}
+	prefixSums         []float64
+	fullAggregateReady bool
+	fullAggregate      interface{}
 }
 
 func (c *SelectCommand) extractWindowFunctions() []*parser.WindowFunctionExpr {
@@ -155,6 +157,14 @@ func (c *SelectCommand) preComputePartition(wf *parser.WindowFunctionExpr, parti
 		}
 
 	case "COUNT", "SUM", "AVG", "MIN", "MAX":
+		// A full, invariant frame with a simple argument has the same
+		// result for every row. Use the ordinary SQL accumulator once,
+		// including its NULL and result-type semantics.
+		if cacheFullPartitionAggregate(wf) {
+			pd.fullAggregate = aggregateWindowRows(name, wf, partitionIndices, allRows, schema, ctx)
+			pd.fullAggregateReady = true
+			return pd
+		}
 		pd.evaluatedArgs = make([]interface{}, n)
 		pd.prefixSums = make([]float64, n)
 		for i, idx := range partitionIndices {
@@ -188,6 +198,31 @@ func (c *SelectCommand) preComputePartition(wf *parser.WindowFunctionExpr, parti
 	}
 
 	return pd
+}
+
+// Only cache simple, non-volatile arguments in an invariant full frame.
+// Running/sliding/RANGE frames and complex expressions retain their existing
+// path until their ordering, error and expression semantics are checked.
+func cacheFullPartitionAggregate(wf *parser.WindowFunctionExpr) bool {
+	frame := wf.Over.Frame
+	if frame == nil {
+		if len(wf.Over.OrderBy) != 0 {
+			return false
+		}
+	} else if frame.Mode != "ROWS" || frame.StartType != "UNBOUNDED PRECEDING" || frame.EndType != "UNBOUNDED FOLLOWING" {
+		return false
+	}
+	if len(wf.Args) == 0 {
+		return true
+	}
+	if len(wf.Args) != 1 {
+		return false
+	}
+	switch wf.Args[0].(type) {
+	case *parser.ColumnRef, parser.Value, *parser.Value:
+		return true
+	}
+	return false
 }
 
 func isRunningFrame(frame *parser.FrameSpec, currentPos, partitionSize int, hasOrderBy bool) (start, end int, ok bool) {
@@ -372,6 +407,9 @@ func (c *SelectCommand) computeWindowAggregate(wf *parser.WindowFunctionExpr, pa
 	name := strings.ToUpper(wf.FuncName)
 	partitionSize := len(partitionIndices)
 	hasOrderBy := len(wf.Over.OrderBy) > 0
+	if pd != nil && pd.fullAggregateReady {
+		return pd.fullAggregate, nil
+	}
 
 	if pd != nil && pd.evaluatedArgs != nil {
 		start, end, ok := isRunningFrame(wf.Over.Frame, currentPosInPartition, partitionSize, hasOrderBy)
@@ -386,6 +424,10 @@ func (c *SelectCommand) computeWindowAggregate(wf *parser.WindowFunctionExpr, pa
 
 	// Fallback: compute from frame indices directly.
 	frameIndices := c.getFrameIndices(partitionIndices, currentPosInPartition, wf.Over.Frame, hasOrderBy)
+	return aggregateWindowRows(name, wf, frameIndices, allRows, schema, ctx), nil
+}
+
+func aggregateWindowRows(name string, wf *parser.WindowFunctionExpr, frameIndices []int, allRows []storage.Row, schema *storage.TableSchema, ctx *types.ExecutionContext) interface{} {
 	agg := eval.NewAggregator(name, false)
 	for _, idx := range frameIndices {
 		var val interface{}
@@ -405,7 +447,7 @@ func (c *SelectCommand) computeWindowAggregate(wf *parser.WindowFunctionExpr, pa
 		}
 		agg.Add(nil, val)
 	}
-	return agg.Result(), nil
+	return agg.Result()
 }
 
 func aggregateFromPrefix(name string, pd *windowPartitionData, start, end int) interface{} {

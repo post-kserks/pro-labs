@@ -1,0 +1,544 @@
+--- a/server/internal/core/parser/parser.go
++++ b/server/internal/core/parser/parser.go
+@@ -43,6 +43,15 @@
+ 
+ // ParseExpression parses a standalone SQL expression (no statement wrapper).
+ func ParseExpression(expr string) (Expression, error) {
++	return parseExpressionText(expr, false)
++}
++
++// ParseCompleteExpression rejects trailing tokens after a standalone expression.
++func ParseCompleteExpression(expr string) (Expression, error) {
++	return parseExpressionText(expr, true)
++}
++
++func parseExpressionText(expr string, complete bool) (Expression, error) {
+ 	if strings.TrimSpace(expr) == "" {
+ 		return nil, fmt.Errorf("empty expression")
+ 	}
+@@ -59,7 +68,14 @@
+ 		}
+ 	}
+ 	p := &sqlParser{tokens: tokens}
+-	return p.parseExpression()
++	parsed, err := p.parseExpression()
++	if err != nil {
++		return nil, err
++	}
++	if next := p.current(); complete && next.Type != lexer.TOKEN_EOF {
++		return nil, fmt.Errorf("unexpected token %q after expression", next.Literal)
++	}
++	return parsed, nil
+ }
+ 
+ // FormatExpression converts a parsed expression back to a SQL string.
+--- a/server/internal/core/executor/commands/ddl/check_constraint.go
++++ b/server/internal/core/executor/commands/ddl/check_constraint.go
+@@ -10,7 +10,7 @@
+ )
+ 
+ func validateAddedCheck(check storage.TableConstraint, schema *storage.TableSchema, rows []storage.Row) error {
+-	expr, err := parser.ParseExpression(check.Expr)
++	expr, err := parser.ParseCompleteExpression(check.Expr)
+ 	if err != nil {
+ 		return fmt.Errorf("CHECK constraint %q: %w", check.Name, err)
+ 	}
+--- a/server/internal/core/executor/commands/ddl/dependencies.go
++++ b/server/internal/core/executor/commands/ddl/dependencies.go
+@@ -36,17 +36,10 @@
+ 		}
+ 		names[strings.ToLower(name)] = true
+ 		spec := storage.TableConstraint{Name: name, Type: def.Type, Columns: append([]string(nil), def.Columns...), RefTable: def.RefTable, RefCols: append([]string(nil), def.RefCols...), Expr: def.CheckExpr, OnDeleteCascade: def.OnDeleteCascade}
+-		pos, err := storage.UniqueColumnPositions(schema, spec.Columns)
++		pos, err := distinctConstraintColumns(schema, spec.Columns, name)
+ 		if err != nil {
+ 			return err
+ 		}
+-		used := map[int]bool{}
+-		for _, p := range pos {
+-			if used[p] {
+-				return fmt.Errorf("duplicate column in constraint %q", name)
+-			}
+-			used[p] = true
+-		}
+ 		switch spec.Type {
+ 		case "PRIMARY_KEY":
+ 			if hasPrimary {
+@@ -94,6 +87,21 @@
+ 	return nil
+ }
+ 
++func distinctConstraintColumns(schema *storage.TableSchema, columns []string, name string) ([]int, error) {
++	positions, err := storage.UniqueColumnPositions(schema, columns)
++	if err != nil {
++		return nil, err
++	}
++	used := make(map[int]bool, len(positions))
++	for _, position := range positions {
++		if used[position] {
++			return nil, fmt.Errorf("duplicate column in constraint %q", name)
++		}
++		used[position] = true
++	}
++	return positions, nil
++}
++
+ func requireReferenceKey(store storage.StorageEngine, parent *storage.TableSchema, columns []string, creating bool, excluded string) error {
+ 	if parent.PartitionBy != nil {
+ 		return fmt.Errorf("foreign key to partitioned table %q is unsupported", parent.Name)
+--- a/server/internal/core/executor/commands/ddl/table.go
++++ b/server/internal/core/executor/commands/ddl/table.go
+@@ -360,6 +360,9 @@
+ 				if constraint.Type == "CHECK" {
+ 					return validateAddedCheck(constraint, schema, rows)
+ 				}
++				if _, err := distinctConstraintColumns(schema, constraint.Columns, constraint.Name); err != nil {
++					return err
++				}
+ 				return types.ValidateForeignKeyRows(constraint, schema, rows, refSchema, refRows)
+ 			})
+ 			if err != nil {
+--- /dev/null
++++ b/server/internal/core/executor/constraint_definition_publication_test.go
+@@ -0,0 +1,102 @@
++package executor
++
++import (
++	"strings"
++	"testing"
++
++	"vaultdb/internal/core/storage"
++	"vaultdb/internal/core/txmanager"
++)
++
++func TestDDLRejectsUnpublishableConstraintDefinitions(t *testing.T) {
++	session := setupSession(t)
++	defer session.Close()
++	executeSQL(t, session, "CREATE TABLE parents (a INT, b INT, PRIMARY KEY (a, b))")
++	executeSQL(t, session, "CREATE TABLE items (id INT, parent_id INT)")
++	for _, sql := range []string{
++		"CREATE TABLE bad_check (qty INT, CHECK (qty > 0 garbage))",
++		"ALTER TABLE items ADD CONSTRAINT bad_check CHECK (id > 0 garbage)",
++	} {
++		if _, err := session.Parse(sql); err == nil {
++			t.Errorf("parser accepted CHECK with trailing tokens: %q", sql)
++		}
++	}
++	for _, tc := range []struct{ sql, why string }{
++		{"CREATE TABLE bad_fk (parent_id INT, FOREIGN KEY (parent_id, PARENT_ID) REFERENCES parents (a, b))", "duplicate column"},
++		{"ALTER TABLE items ADD CONSTRAINT bad_fk FOREIGN KEY (parent_id, PARENT_ID) REFERENCES parents (a, b)", "duplicate column"},
++		{"CREATE TABLE bad_ref (id INT, parent_id INT, FOREIGN KEY (id, parent_id) REFERENCES parents (a, A))", "requires a primary or unique key"},
++		{"ALTER TABLE items ADD CONSTRAINT bad_ref FOREIGN KEY (id, parent_id) REFERENCES parents (a, A)", "requires a primary or unique key"},
++	} {
++		statement, err := session.Parse(tc.sql)
++		if err != nil {
++			t.Fatalf("unexpected parser failure for %q: %v", tc.sql, err)
++		}
++		if _, err = session.Execute(statement); err == nil || !strings.Contains(err.Error(), tc.why) {
++			t.Errorf("expect DDL rejection %q for %q, got %v", tc.why, tc.sql, err)
++		}
++	}
++	store := session.Storage()
++	for _, name := range []string{"bad_check", "bad_fk", "bad_ref"} {
++		if store.TableExists("mydb", name) {
++			t.Errorf("published table %q after rejected DDL", name)
++		}
++	}
++	schema, err := store.GetTableSchema("mydb", "items")
++	if err != nil || len(schema.Constraints) != 0 {
++		t.Fatalf("child schema changed after rejected ALTER: %+v, %v", schema, err)
++	}
++	executeSQL(t, session, "ALTER TABLE items ADD CONSTRAINT valid_fk FOREIGN KEY (id, parent_id) REFERENCES parents (a, b)")
++}
++
++func TestRecoveryKeepsUsableLegacyForeignKeyWithRepeatedChildColumn(t *testing.T) {
++	dir := t.TempDir()
++	open := func() (*Session, *storage.PageStorageEngine) {
++		t.Helper()
++		manager := txmanager.NewManager()
++		engine, err := storage.NewPageStorageEngine(dir, nil, manager)
++		if err != nil {
++			t.Fatal(err)
++		}
++		if err := engine.RecoverFromWAL(); err != nil {
++			engine.Close()
++			t.Fatal(err)
++		}
++		return NewSession(engine, nil, manager, nil), engine
++	}
++	session, engine := open()
++	executeSQL(t, session, "CREATE DATABASE demo")
++	executeSQL(t, session, "USE demo")
++	executeSQL(t, session, "CREATE TABLE parents (a INT, b INT, PRIMARY KEY (a, b))")
++	executeSQL(t, session, "INSERT INTO parents VALUES (7, 7), (8, 9)")
++	// Older ALTER could persist repeated child columns. The DML still
++	// binds this key as (parent_id, parent_id) to the composite parent key.
++	err := engine.CreateTable("demo", storage.TableSchema{
++		Name: "items", Columns: []storage.ColumnSchema{{Name: "parent_id", Type: "INT"}},
++		Constraints: []storage.TableConstraint{{
++			Name: "legacy_fk", Type: "FOREIGN_KEY", Columns: []string{"parent_id", "parent_id"},
++			RefTable: "parents", RefCols: []string{"a", "b"},
++		}},
++	})
++	if err != nil {
++		t.Fatal(err)
++	}
++	session.Close()
++	if err := engine.Close(); err != nil {
++		t.Fatal(err)
++	}
++
++	session, engine = open()
++	executeSQL(t, session, "USE demo")
++	executeSQL(t, session, "INSERT INTO items VALUES (7)")
++	executeSQLExpectError(t, session, "INSERT INTO items VALUES (8)")
++	session.Close()
++	if err := engine.Close(); err != nil {
++		t.Fatal(err)
++	}
++
++	session, engine = open()
++	defer session.Close()
++	defer engine.Close()
++	executeSQL(t, session, "USE demo")
++	expectIsolationRows(t, session, "SELECT parent_id FROM items", [][]string{{"7"}})
++}
+--- a/server/internal/core/storage/page_engine.go
++++ b/server/internal/core/storage/page_engine.go
+@@ -422,7 +422,7 @@
+ 			}
+ 		}
+ 	}
+-	return nil
++	return e.validateRecoveredConstraints()
+ }
+ 
+ func (e *PageStorageEngine) redoPhase() error {
+--- /dev/null
++++ b/server/internal/core/storage/recovery_constraints.go
+@@ -0,0 +1,141 @@
++package storage
++
++import (
++	"fmt"
++	"strings"
++
++	"vaultdb/internal/core/parser"
++)
++
++// Validate definitions against the catalog after schema replay and discovery.
++// Legacy CHECK expressions use the row-local evaluator, including its
++// function and cast operands, so the rules for new DDL are more restrictive.
++func (e *PageStorageEngine) validateRecoveredConstraints() error {
++	for key, table := range e.tables {
++		schema := table.schema
++		for _, constraint := range schema.Constraints {
++			var err error
++			switch constraint.Type {
++			case "CHECK":
++				var expr parser.Expression
++				expr, err = parser.ParseCompleteExpression(constraint.Expr)
++				if err == nil {
++					err = bindRecoveredCheck(expr, schema, true)
++				}
++			case "FOREIGN_KEY":
++				err = e.validateRecoveredForeignKey(constraint, schema)
++			}
++			if err != nil {
++				return fmt.Errorf("%s constraint %q on %s: %w", constraint.Type, constraint.Name, key, err)
++			}
++		}
++	}
++	return nil
++}
++
++func (e *PageStorageEngine) validateRecoveredForeignKey(fk TableConstraint, child *TableSchema) error {
++	if len(fk.Columns) == 0 || len(fk.Columns) != len(fk.RefCols) {
++		return fmt.Errorf("incompatible column lists")
++	}
++	childPositions, err := UniqueColumnPositions(child, fk.Columns)
++	if err != nil {
++		return err
++	}
++	if err := validateObjectName(fk.RefTable); err != nil {
++		return err
++	}
++	parent := e.tables[child.Database+"/"+fk.RefTable]
++	if parent == nil {
++		// Respect the filesystem's identifier case rules used at DML time.
++		rawParent, err := e.getTableLocked(child.Database, fk.RefTable, false)
++		if err != nil {
++			return fmt.Errorf("referenced table %q: %w", fk.RefTable, err)
++		}
++		if err := rawParent.heap.Close(); err != nil {
++			return fmt.Errorf("close referenced table %q: %w", fk.RefTable, err)
++		}
++		parent = rawParent
++	}
++	parentPositions, err := UniqueColumnPositions(parent.schema, fk.RefCols)
++	if err != nil {
++		return err
++	}
++	for i, childPosition := range childPositions {
++		childCol, parentCol := child.Columns[childPosition], parent.schema.Columns[parentPositions[i]]
++		if !strings.EqualFold(childCol.Type, parentCol.Type) {
++			return fmt.Errorf("incompatible column types for %q and %q", childCol.Name, parentCol.Name)
++		}
++	}
++	return nil
++}
++
++func bindRecoveredCheck(expr parser.Expression, schema *TableSchema, predicate bool) error {
++	var operands []parser.Expression
++	switch node := expr.(type) {
++	case *parser.BinaryExpr:
++		if predicate {
++			switch node.Operator {
++			case "+", "-", "*", "/":
++				return fmt.Errorf("CHECK expression must be a predicate")
++			}
++		}
++		operands = []parser.Expression{node.Left, node.Right}
++	case *parser.AndExpr:
++		return bindRecoveredCheckOperands(schema, predicate, node.Left, node.Right)
++	case *parser.OrExpr:
++		return bindRecoveredCheckOperands(schema, predicate, node.Left, node.Right)
++	case *parser.NotExpr:
++		return bindRecoveredCheck(node.Expr, schema, predicate)
++	case *parser.InExpr:
++		operands = append([]parser.Expression{node.Left}, node.Right...)
++	case *parser.BetweenExpr:
++		operands = []parser.Expression{node.Expr, node.Lower, node.Upper}
++	case *parser.FunctionCall:
++		operands = node.Args
++	default:
++		if predicate {
++			return fmt.Errorf("CHECK expression must be a predicate, got %T", expr)
++		}
++		return bindRecoveredCheckValue(expr, schema)
++	}
++	return bindRecoveredCheckOperands(schema, false, operands...)
++}
++
++func bindRecoveredCheckOperands(schema *TableSchema, predicate bool, operands ...parser.Expression) error {
++	for _, operand := range operands {
++		if err := bindRecoveredCheck(operand, schema, predicate); err != nil {
++			return err
++		}
++	}
++	return nil
++}
++
++func bindRecoveredCheckValue(expr parser.Expression, schema *TableSchema) error {
++	switch node := expr.(type) {
++	case nil, parser.Value, *parser.Value:
++		return nil
++	case *parser.ColumnRef:
++		// The legacy evaluator falls back to the local name when a
++		// qualifier no longer matches, for example after table rename.
++		_, err := UniqueColumnPositions(schema, []string{node.Name})
++		return err
++	case *parser.CastExpr:
++		return bindRecoveredCheck(node.Expr, schema, false)
++	case *parser.CaseExpr:
++		if err := bindRecoveredCheckOperands(schema, false, node.Base, node.Else); err != nil {
++			return err
++		}
++		for _, arm := range node.Whens {
++			if err := bindRecoveredCheckOperands(schema, false, arm.Condition, arm.Result); err != nil {
++				return err
++			}
++		}
++		return nil
++	case *parser.JsonPathExpr:
++		return bindRecoveredCheck(node.Left, schema, false)
++	case *parser.JSONAccess:
++		return bindRecoveredCheckOperands(schema, false, node.Expr, node.Argument)
++	default:
++		return fmt.Errorf("unsupported CHECK operand %T", expr)
++	}
++}
+--- /dev/null
++++ b/server/internal/core/storage/recovery_constraints_test.go
+@@ -0,0 +1,181 @@
++package storage
++
++import (
++	"bytes"
++	"encoding/json"
++	"fmt"
++	"os"
++	"path/filepath"
++	"reflect"
++	"strings"
++	"testing"
++
++	"vaultdb/internal/core/wal"
++)
++
++func TestRecoveryRetainsWALOnInvalidConstraintDefinitions(t *testing.T) {
++	for _, tc := range []struct {
++		name, reason string
++		corrupt      func(*TableSchema)
++	}{
++		{"check_unknown_column", "missing_qty", func(schema *TableSchema) {
++			schema.Constraints[1].Expr = "ABS(missing_qty) > 0"
++		}},
++		{"check_nonpredicate", "predicate", func(schema *TableSchema) {
++			schema.Constraints[1].Expr = "qty + 1"
++		}},
++		{"check_trailing_tokens", "after expression", func(schema *TableSchema) {
++			schema.Constraints[1].Expr = "qty > 0 qty"
++		}},
++		{"fk_unknown_column", "missing_id", func(schema *TableSchema) {
++			schema.Constraints[0].Columns = []string{"missing_id"}
++		}},
++		{"fk_unknown_parent", "missing_parent", func(schema *TableSchema) {
++			schema.Constraints[0].RefTable = "missing_parent"
++		}},
++		{"fk_unknown_parent_column", "missing_parent_id", func(schema *TableSchema) {
++			schema.Constraints[0].RefCols = []string{"missing_parent_id"}
++		}},
++		{"fk_incompatible_type", "incompatible column types", func(schema *TableSchema) {
++			schema.Constraints[0].RefCols = []string{"label"}
++		}},
++		{"fk_incompatible_arity", "incompatible column lists", func(schema *TableSchema) {
++			schema.Constraints[0].RefCols = []string{"id", "label"}
++		}},
++	} {
++		t.Run(tc.name, func(t *testing.T) {
++			dir := t.TempDir()
++			live, history := seedHeapSwap(t, dir, "add_constraint")
++			e := checkpointDB(t, dir)
++			// Discovery opens the parent after the child (items, then parent).
++			assertHeapSwapOK(t, e.CreateTable(heapSwapDB, TableSchema{Name: "parent", Columns: []ColumnSchema{
++				{Name: "id", Type: "INT", PrimaryKey: true},
++				{Name: "qty", Type: "INT"},
++				{Name: "label", Type: "TEXT"},
++			}}))
++			_, err := e.InsertRows(heapSwapDB, "parent", []Row{{int64(1), int64(10), "one"}, {int64(2), int64(20), "two"}, {int64(3), int64(30), "three"}})
++			assertHeapSwapOK(t, err)
++			fk := TableConstraint{
++				Name: "items_parent", Type: "FOREIGN_KEY", Columns: []string{"ID"},
++				RefTable: "parent", RefCols: []string{"ID"},
++			}
++			assertHeapSwapOK(t, e.AlterTableAddConstraint(heapSwapDB, heapSwapTable, fk,
++				func(_ *TableSchema, rows []Row, ref *TableSchema, parents []Row) error {
++					if len(rows) != 2 || ref.Name != "parent" || len(parents) != 3 {
++						return fmt.Errorf("unexpected FK fixture: rows=%v parents=%v", rows, parents)
++					}
++					return nil
++				}))
++			assertHeapSwapOK(t, e.Close())
++
++			crashDuringHeapSwap(t, dir, "add_constraint", heapBeforeOldRemoval)
++			journal, err := wal.Open(filepath.Join(dir, "checkpoint.wal"))
++			assertHeapSwapOK(t, err)
++			// Only the WAL contains this committed row.
++			logRecoveryRow(t, journal, heapSwapDB, heapSwapTable, 100, 3, 3, true)
++			assertHeapSwapOK(t, journal.Close())
++
++			path := filepath.Join(live, "_schema.json")
++			data, err := os.ReadFile(path)
++			assertHeapSwapOK(t, err)
++			var original TableSchema
++			assertHeapSwapOK(t, json.Unmarshal(data, &original))
++			if len(original.Constraints) != 2 || original.Constraints[0].Name != fk.Name || !reflect.DeepEqual(original.Constraints[1], positiveQuantityConstraint()) {
++				t.Fatalf("unexpected fixture constraints: %+v", original.Constraints)
++			}
++			// A persisted legacy expression can use a function as an operand.
++			original.Constraints[1].Expr = "ABS(qty) > 0"
++			repaired, err := json.Marshal(original)
++			assertHeapSwapOK(t, err)
++			var broken TableSchema
++			assertHeapSwapOK(t, json.Unmarshal(repaired, &broken))
++			tc.corrupt(&broken)
++			data, err = json.Marshal(broken)
++			assertHeapSwapOK(t, err)
++			assertHeapSwapOK(t, writeDurableFile(path, data))
++			previous := live + previousHeap
++			previousSchemaPath := filepath.Join(previous, "_schema.json")
++			previousSchema, err := os.ReadFile(previousSchemaPath)
++			assertHeapSwapOK(t, err)
++			walBefore := readPendingWAL(t, dir)
++
++			e = openBeforeReplay(t, dir)
++			err = e.RecoverFromWAL()
++			assertHeapSwapOK(t, e.Close())
++			if err == nil || !strings.Contains(err.Error(), "demo/items") || !strings.Contains(err.Error(), tc.reason) {
++				t.Errorf("want recovery error for demo/items containing %q, got %v", tc.reason, err)
++			}
++			walAfter, err := os.ReadFile(filepath.Join(dir, "checkpoint.wal"))
++			assertHeapSwapOK(t, err)
++			if !bytes.Equal(walBefore, walAfter) {
++				t.Error("recovery modified WAL after seeing an invalid constraint definition")
++			}
++			previousAfter, err := os.ReadFile(previousSchemaPath)
++			if err != nil || !bytes.Equal(previousSchema, previousAfter) {
++				t.Errorf("recovery modified previous schema after seeing an invalid constraint definition: %v", err)
++			}
++			if t.Failed() {
++				return
++			}
++
++			assertHeapSwapOK(t, writeDurableFile(path, repaired))
++			for range 2 {
++				e = checkpointDB(t, dir)
++				schema, err := e.GetTableSchema(heapSwapDB, heapSwapTable)
++				assertHeapSwapOK(t, err)
++				if !reflect.DeepEqual(schema.Constraints, original.Constraints) {
++					t.Fatalf("reopened with unexpected constraints: %+v", schema.Constraints)
++				}
++				rows, err := e.ReadCurrentRows(heapSwapDB, heapSwapTable)
++				assertHeapSwapOK(t, err)
++				if want := []Row{{int64(1), int64(11)}, {int64(2), int64(20)}, {int64(3), int64(30)}}; !reflect.DeepEqual(rows, want) {
++					t.Fatalf("recovered rows: %v, want %v", rows, want)
++				}
++				versions, err := e.RowHistory(heapSwapDB, heapSwapTable, int64(1))
++				assertHeapSwapOK(t, err)
++				if !reflect.DeepEqual(versions, history) {
++					t.Fatalf("row history changed: %v, want %v", versions, history)
++				}
++				positions, ok := e.IndexLookup(heapSwapDB, heapSwapTable, "qty", "30")
++				if !ok || !reflect.DeepEqual(positions, []int{2}) {
++					t.Fatalf("recovered index positions: %v, found %t", positions, ok)
++				}
++				assertHeapSwapOK(t, e.Close())
++				checkHeapSwapPath(t, previous, false)
++			}
++		})
++	}
++}
++
++func TestRecoveryValidatesConstraintDefinitionsAfterSchemaReplay(t *testing.T) {
++	dir := t.TempDir()
++	e := checkpointDB(t, dir)
++	seedCheckpoint(t, e)
++	assertHeapSwapOK(t, e.doCheckpoint())
++	schema, err := e.GetTableSchema("demo", "items")
++	assertHeapSwapOK(t, err)
++	want := positiveQuantityConstraint()
++	schema.Constraints = []TableConstraint{want}
++	repaired, err := json.Marshal(schema)
++	assertHeapSwapOK(t, err)
++
++	// A durable schema record must be able to replace invalid on-disk
++	// metadata before recovery checks the final constraint definitions.
++	_, err = e.wal.Append(wal.OpSchemaWrite, wal.WALSchemaWritePayload{DB: "demo", Table: "items", Schema: string(repaired)})
++	assertHeapSwapOK(t, err)
++	assertHeapSwapOK(t, e.Close())
++	schema.Constraints[0].Expr = "unknown_qty > 0"
++	broken, err := json.Marshal(schema)
++	assertHeapSwapOK(t, err)
++	assertHeapSwapOK(t, writeDurableFile(e.schemaPathFor("demo", "items"), broken))
++
++	for range 2 {
++		e = checkpointDB(t, dir)
++		schema, err := e.GetTableSchema("demo", "items")
++		assertHeapSwapOK(t, err)
++		if !reflect.DeepEqual(schema.Constraints, []TableConstraint{want}) {
++			t.Fatalf("replayed constraints: %+v", schema.Constraints)
++		}
++		assertHeapSwapOK(t, e.Close())
++	}
++}

@@ -1,0 +1,7 @@
+[  9%] Built target vaultdb
+[ 10%] Built target screen
+[ 12%] Built target vaultdb-tests
+[ 15%] Built target vaultdb-shell
+[ 52%] Built target dom
+[ 75%] Built target component
+[100%] Built target vaultdb-tui

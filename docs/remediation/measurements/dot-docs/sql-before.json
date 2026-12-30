@@ -1,0 +1,1850 @@
+[
+  {
+    "file": "ai.md",
+    "block": 1,
+    "line": 56,
+    "index": 1,
+    "sql": "SELECT AI_EMBED('VaultDB is a SQL database');"
+  },
+  {
+    "file": "ai.md",
+    "block": 2,
+    "line": 65,
+    "index": 1,
+    "sql": "SELECT * FROM articles\nWHERE content SEMANTIC_MATCH 'database indexing techniques';"
+  },
+  {
+    "file": "ai.md",
+    "block": 3,
+    "line": 72,
+    "index": 1,
+    "sql": "CREATE TABLE articles (\n    id INT AUTO_INCREMENT PRIMARY KEY,\n    title TEXT,\n    content TEXT,\n    embedding VECTOR\n);"
+  },
+  {
+    "file": "ai.md",
+    "block": 3,
+    "line": 72,
+    "index": 2,
+    "sql": "INSERT INTO articles (title, content, embedding)\nVALUES ('B-tree Indexes', 'B-tree indexes are...', '[0.1, 0.2]');"
+  },
+  {
+    "file": "ai.md",
+    "block": 3,
+    "line": 72,
+    "index": 3,
+    "sql": "INSERT INTO articles (title, content, embedding)\nVALUES ('Hash Indexes', 'Hash indexes provide...', AI_EMBED('Hash indexes provide fast equality lookups'));"
+  },
+  {
+    "file": "ai.md",
+    "block": 4,
+    "line": 91,
+    "index": 1,
+    "sql": "SELECT id, title\nFROM articles\nWHERE content SEMANTIC_MATCH 'how to speed up queries'\nORDER BY id\nLIMIT 5;"
+  },
+  {
+    "file": "configuration.md",
+    "block": 1,
+    "line": 101,
+    "index": 1,
+    "sql": "SET synchronous_commit = 'off';"
+  },
+  {
+    "file": "data-types.md",
+    "block": 1,
+    "line": 37,
+    "index": 1,
+    "sql": "CREATE TABLE products (\n    id INT PRIMARY KEY,\n    quantity INT\n);"
+  },
+  {
+    "file": "data-types.md",
+    "block": 1,
+    "line": 37,
+    "index": 2,
+    "sql": "INSERT INTO products VALUES (1, 100);"
+  },
+  {
+    "file": "data-types.md",
+    "block": 1,
+    "line": 37,
+    "index": 3,
+    "sql": "INSERT INTO products VALUES (2, -50);"
+  },
+  {
+    "file": "data-types.md",
+    "block": 2,
+    "line": 53,
+    "index": 1,
+    "sql": "CREATE TABLE events (\n    id BIGINT PRIMARY KEY,\n    payload TEXT\n);"
+  },
+  {
+    "file": "data-types.md",
+    "block": 3,
+    "line": 64,
+    "index": 1,
+    "sql": "CREATE TABLE measurements (\n    id INT,\n    value FLOAT\n);"
+  },
+  {
+    "file": "data-types.md",
+    "block": 3,
+    "line": 64,
+    "index": 2,
+    "sql": "INSERT INTO measurements VALUES (1, 3.14159);"
+  },
+  {
+    "file": "data-types.md",
+    "block": 3,
+    "line": 64,
+    "index": 3,
+    "sql": "INSERT INTO measurements VALUES (2, -0.001);"
+  },
+  {
+    "file": "data-types.md",
+    "block": 3,
+    "line": 64,
+    "index": 4,
+    "sql": "INSERT INTO measurements VALUES (3, 1e10);"
+  },
+  {
+    "file": "data-types.md",
+    "block": 4,
+    "line": 81,
+    "index": 1,
+    "sql": "CREATE TABLE prices (\n    id INT,\n    amount NUMERIC(15, 2)\n);"
+  },
+  {
+    "file": "data-types.md",
+    "block": 4,
+    "line": 81,
+    "index": 2,
+    "sql": "INSERT INTO prices VALUES (1, '1234567890123.45');"
+  },
+  {
+    "file": "data-types.md",
+    "block": 5,
+    "line": 96,
+    "index": 1,
+    "sql": "CREATE TABLE flags (\n    id INT,\n    enabled BOOL\n);"
+  },
+  {
+    "file": "data-types.md",
+    "block": 5,
+    "line": 96,
+    "index": 2,
+    "sql": "INSERT INTO flags VALUES (1, true);"
+  },
+  {
+    "file": "data-types.md",
+    "block": 5,
+    "line": 96,
+    "index": 3,
+    "sql": "INSERT INTO flags VALUES (2, false);"
+  },
+  {
+    "file": "data-types.md",
+    "block": 6,
+    "line": 112,
+    "index": 1,
+    "sql": "CREATE TABLE articles (\n    id INT,\n    title TEXT,\n    body TEXT\n);"
+  },
+  {
+    "file": "data-types.md",
+    "block": 6,
+    "line": 112,
+    "index": 2,
+    "sql": "INSERT INTO articles VALUES (1, 'Hello', 'World');"
+  },
+  {
+    "file": "data-types.md",
+    "block": 7,
+    "line": 128,
+    "index": 1,
+    "sql": "CREATE TABLE users (\n    username VARCHAR(50) NOT NULL,\n    email VARCHAR(255)\n);"
+  },
+  {
+    "file": "data-types.md",
+    "block": 7,
+    "line": 128,
+    "index": 2,
+    "sql": "INSERT INTO users VALUES ('alice', 'alice@example.com');"
+  },
+  {
+    "file": "data-types.md",
+    "block": 7,
+    "line": 128,
+    "index": 3,
+    "sql": "INSERT INTO users VALUES ('a_very_long_name...', 'x');"
+  },
+  {
+    "file": "data-types.md",
+    "block": 8,
+    "line": 144,
+    "index": 1,
+    "sql": "CREATE TABLE events (\n    id INT,\n    event_date DATE\n);"
+  },
+  {
+    "file": "data-types.md",
+    "block": 8,
+    "line": 144,
+    "index": 2,
+    "sql": "INSERT INTO events VALUES (1, '2026-07-01');"
+  },
+  {
+    "file": "data-types.md",
+    "block": 9,
+    "line": 162,
+    "index": 1,
+    "sql": "INSERT INTO events VALUES (1, '14:30:00');"
+  },
+  {
+    "file": "data-types.md",
+    "block": 10,
+    "line": 170,
+    "index": 1,
+    "sql": "CREATE TABLE logs (\n    id INT,\n    created_at TIMESTAMP\n);"
+  },
+  {
+    "file": "data-types.md",
+    "block": 10,
+    "line": 170,
+    "index": 2,
+    "sql": "INSERT INTO logs VALUES (1, '2026-07-01T14:30:00Z');"
+  },
+  {
+    "file": "data-types.md",
+    "block": 10,
+    "line": 170,
+    "index": 3,
+    "sql": "INSERT INTO logs VALUES (2, '2026-07-01T14:30:00+03:00');"
+  },
+  {
+    "file": "data-types.md",
+    "block": 11,
+    "line": 189,
+    "index": 1,
+    "sql": "CREATE TABLE events (\n    id INT,\n    created_at TIMESTAMPTZ\n);"
+  },
+  {
+    "file": "data-types.md",
+    "block": 11,
+    "line": 189,
+    "index": 2,
+    "sql": "INSERT INTO events VALUES (1, '2026-07-01T14:30:00+03:00');"
+  },
+  {
+    "file": "data-types.md",
+    "block": 11,
+    "line": 189,
+    "index": 3,
+    "sql": "INSERT INTO events VALUES (2, '2026-07-01T14:30:00Z');"
+  },
+  {
+    "file": "data-types.md",
+    "block": 12,
+    "line": 203,
+    "index": 1,
+    "sql": "CREATE TABLE prices (\n    id INT,\n    amount DECIMAL\n);"
+  },
+  {
+    "file": "data-types.md",
+    "block": 12,
+    "line": 203,
+    "index": 2,
+    "sql": "INSERT INTO prices VALUES (1, '19.99');"
+  },
+  {
+    "file": "data-types.md",
+    "block": 12,
+    "line": 203,
+    "index": 3,
+    "sql": "INSERT INTO prices VALUES (2, '0.001');"
+  },
+  {
+    "file": "data-types.md",
+    "block": 13,
+    "line": 217,
+    "index": 1,
+    "sql": "CREATE TABLE configs (\n    id INT,\n    settings JSONB\n);"
+  },
+  {
+    "file": "data-types.md",
+    "block": 13,
+    "line": 217,
+    "index": 2,
+    "sql": "INSERT INTO configs VALUES (1, '{\"theme\": \"dark\", \"notifications\": true}');"
+  },
+  {
+    "file": "data-types.md",
+    "block": 14,
+    "line": 228,
+    "index": 1,
+    "sql": "SELECT settings->'theme' FROM configs;"
+  },
+  {
+    "file": "data-types.md",
+    "block": 14,
+    "line": 228,
+    "index": 2,
+    "sql": "SELECT settings->>'theme' FROM configs;"
+  },
+  {
+    "file": "data-types.md",
+    "block": 15,
+    "line": 238,
+    "index": 1,
+    "sql": "SELECT JSON_EXTRACT('{\"a\": {\"b\": 1}}', 'a', 'b');"
+  },
+  {
+    "file": "data-types.md",
+    "block": 15,
+    "line": 238,
+    "index": 2,
+    "sql": "SELECT JSONB_TYPEOF('{\"a\": 1}');"
+  },
+  {
+    "file": "data-types.md",
+    "block": 15,
+    "line": 238,
+    "index": 3,
+    "sql": "SELECT JSONB_ARRAY_LENGTH('[1,2,3]');"
+  },
+  {
+    "file": "data-types.md",
+    "block": 16,
+    "line": 248,
+    "index": 1,
+    "sql": "CREATE TABLE tags (\n    id INT,\n    labels ARRAY\n);"
+  },
+  {
+    "file": "data-types.md",
+    "block": 16,
+    "line": 248,
+    "index": 2,
+    "sql": "INSERT INTO tags VALUES (1, '[\"go\", \"database\", \"sql\"]');"
+  },
+  {
+    "file": "data-types.md",
+    "block": 17,
+    "line": 259,
+    "index": 1,
+    "sql": "SELECT ARRAY_LENGTH('[1,2,3]');"
+  },
+  {
+    "file": "data-types.md",
+    "block": 17,
+    "line": 259,
+    "index": 2,
+    "sql": "SELECT ARRAY_CONTAINS('[1,2,3]', '2');"
+  },
+  {
+    "file": "data-types.md",
+    "block": 17,
+    "line": 259,
+    "index": 3,
+    "sql": "SELECT ARRAY_APPEND('[1,2]', '3');"
+  },
+  {
+    "file": "data-types.md",
+    "block": 17,
+    "line": 259,
+    "index": 4,
+    "sql": "SELECT ARRAY_SLICE('[1,2,3,4]', 1, 2);"
+  },
+  {
+    "file": "data-types.md",
+    "block": 17,
+    "line": 259,
+    "index": 5,
+    "sql": "SELECT ARRAY_TO_STRING('[\"a\",\"b\"]', ',');"
+  },
+  {
+    "file": "data-types.md",
+    "block": 18,
+    "line": 271,
+    "index": 1,
+    "sql": "CREATE TABLE embeddings (\n    id INT,\n    embedding VECTOR\n);"
+  },
+  {
+    "file": "data-types.md",
+    "block": 18,
+    "line": 271,
+    "index": 2,
+    "sql": "INSERT INTO embeddings VALUES (1, '[0.1, 0.2, 0.3, 0.4]');"
+  },
+  {
+    "file": "data-types.md",
+    "block": 19,
+    "line": 286,
+    "index": 1,
+    "sql": "CREATE TABLE events (\n    id INT,\n    payload FLEXIBLE\n);"
+  },
+  {
+    "file": "data-types.md",
+    "block": 19,
+    "line": 286,
+    "index": 2,
+    "sql": "INSERT INTO events VALUES (1, '{\"type\": \"click\", \"x\": 100, \"y\": 200}');"
+  },
+  {
+    "file": "data-types.md",
+    "block": 20,
+    "line": 299,
+    "index": 1,
+    "sql": "CREATE TABLE orders (\n    id INT,\n    status ENUM\n);"
+  },
+  {
+    "file": "data-types.md",
+    "block": 21,
+    "line": 312,
+    "index": 1,
+    "sql": "CREATE TABLE users (\n    id SERIAL PRIMARY KEY,\n    name TEXT\n);"
+  },
+  {
+    "file": "data-types.md",
+    "block": 22,
+    "line": 326,
+    "index": 1,
+    "sql": "CREATE TABLE users (\n    id INT AUTO_INCREMENT PRIMARY KEY,\n    name TEXT\n);"
+  },
+  {
+    "file": "data-types.md",
+    "block": 22,
+    "line": 326,
+    "index": 2,
+    "sql": "CREATE TABLE users (\n    id INT PRIMARY KEY AUTO_INCREMENT,\n    name TEXT\n);"
+  },
+  {
+    "file": "data-types.md",
+    "block": 23,
+    "line": 343,
+    "index": 1,
+    "sql": "CREATE TABLE users (\n    id INT PRIMARY KEY,\n    email TEXT UNIQUE\n);"
+  },
+  {
+    "file": "data-types.md",
+    "block": 24,
+    "line": 354,
+    "index": 1,
+    "sql": "CREATE TABLE users (\n    id INT PRIMARY KEY,\n    name TEXT NOT NULL\n);"
+  },
+  {
+    "file": "data-types.md",
+    "block": 25,
+    "line": 365,
+    "index": 1,
+    "sql": "CREATE TABLE users (\n    id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    name TEXT\n);"
+  },
+  {
+    "file": "data-types.md",
+    "block": 25,
+    "line": 365,
+    "index": 2,
+    "sql": "CREATE TABLE users (\n    id INT GENERATED BY DEFAULT AS IDENTITY,\n    name TEXT\n);"
+  },
+  {
+    "file": "data-types.md",
+    "block": 26,
+    "line": 382,
+    "index": 1,
+    "sql": "CREATE TABLE products (\n    id INT PRIMARY KEY,\n    price INT,\n    quantity INT,\n    total INT GENERATED ALWAYS AS (price * quantity) STORED\n);"
+  },
+  {
+    "file": "data-types.md",
+    "block": 26,
+    "line": 382,
+    "index": 2,
+    "sql": "INSERT INTO products (id, price, quantity) VALUES (1, 10, 5);"
+  },
+  {
+    "file": "data-types.md",
+    "block": 26,
+    "line": 382,
+    "index": 3,
+    "sql": "SELECT total FROM products WHERE id = 1;"
+  },
+  {
+    "file": "data-types.md",
+    "block": 27,
+    "line": 398,
+    "index": 1,
+    "sql": "CREATE TABLE IF NOT EXISTS users (id INT PRIMARY KEY);"
+  },
+  {
+    "file": "data-types.md",
+    "block": 27,
+    "line": 398,
+    "index": 2,
+    "sql": "DROP TABLE IF EXISTS users;"
+  },
+  {
+    "file": "data-types.md",
+    "block": 28,
+    "line": 409,
+    "index": 1,
+    "sql": "SELECT CAST(42 AS TEXT);"
+  },
+  {
+    "file": "data-types.md",
+    "block": 28,
+    "line": 409,
+    "index": 2,
+    "sql": "SELECT CAST('3.14' AS FLOAT);"
+  },
+  {
+    "file": "data-types.md",
+    "block": 28,
+    "line": 409,
+    "index": 3,
+    "sql": "SELECT CAST(1 AS BOOL);"
+  },
+  {
+    "file": "data-types.md",
+    "block": 28,
+    "line": 409,
+    "index": 4,
+    "sql": "SELECT CAST('2026-07-01' AS TIMESTAMP);"
+  },
+  {
+    "file": "functions.md",
+    "block": 1,
+    "line": 138,
+    "index": 1,
+    "sql": "SELECT '2026-07-01'::TIMESTAMP + INTERVAL '7 days';"
+  },
+  {
+    "file": "functions.md",
+    "block": 1,
+    "line": 138,
+    "index": 2,
+    "sql": "SELECT NOW() - INTERVAL '1 month';"
+  },
+  {
+    "file": "functions.md",
+    "block": 1,
+    "line": 138,
+    "index": 3,
+    "sql": "SELECT DATE_ADD('2026-01-01', 3, 'MONTH');"
+  },
+  {
+    "file": "functions.md",
+    "block": 2,
+    "line": 179,
+    "index": 1,
+    "sql": "SELECT SUM(sales) OVER (ORDER BY date) FROM orders;"
+  },
+  {
+    "file": "functions.md",
+    "block": 2,
+    "line": 179,
+    "index": 2,
+    "sql": "SELECT SUM(sales) OVER (\n    ORDER BY date\n    ROWS BETWEEN 2 PRECEDING AND 2 FOLLOWING\n) FROM orders;"
+  },
+  {
+    "file": "functions.md",
+    "block": 2,
+    "line": 179,
+    "index": 3,
+    "sql": "SELECT name, SUM(sales) OVER (PARTITION BY region) FROM orders;"
+  },
+  {
+    "file": "functions.md",
+    "block": 3,
+    "line": 247,
+    "index": 1,
+    "sql": "CREATE FUNCTION get_user_email(user_id INT) RETURNS TEXT\nLANGUAGE SQL\nAS $$\n    SELECT email FROM users WHERE id = user_id;\n$$;"
+  },
+  {
+    "file": "functions.md",
+    "block": 3,
+    "line": 247,
+    "index": 2,
+    "sql": "SELECT get_user_email(1);"
+  },
+  {
+    "file": "functions.md",
+    "block": 4,
+    "line": 261,
+    "index": 1,
+    "sql": "CREATE FUNCTION calculate_bonus(salary FLOAT, rating FLOAT) RETURNS FLOAT\nLANGUAGE plpgsql\nAS $$\nDECLARE\n    bonus_multiplier FLOAT;\n    result FLOAT;\nBEGIN\n    bonus_multiplier := rating * 0.1;\n    result := salary * bonus_multiplier;\n    RETURN result;\nEND;\n$$;"
+  },
+  {
+    "file": "functions.md",
+    "block": 4,
+    "line": 261,
+    "index": 2,
+    "sql": "SELECT calculate_bonus(50000.0, 1.5);"
+  },
+  {
+    "file": "functions.md",
+    "block": 4,
+    "line": 261,
+    "index": 3,
+    "sql": "CREATE FUNCTION get_top_orders(min_amount FLOAT) RETURNS TABLE(id INT, amount FLOAT)\nLANGUAGE plpgsql\nAS $$\nBEGIN\n    RETURN QUERY SELECT id, amount FROM orders WHERE amount >= min_amount ORDER BY amount DESC;\nEND;\n$$;"
+  },
+  {
+    "file": "functions.md",
+    "block": 4,
+    "line": 261,
+    "index": 4,
+    "sql": "SELECT * FROM get_top_orders(100.0);"
+  },
+  {
+    "file": "functions.md",
+    "block": 5,
+    "line": 296,
+    "index": 1,
+    "sql": "CREATE FUNCTION hash_pii(value TEXT) RETURNS TEXT\nLANGUAGE WASM\nAS 'plugins/hash_pii.wasm'\nWITH (memory_limit = '16MB', timeout = '100ms');"
+  },
+  {
+    "file": "functions.md",
+    "block": 5,
+    "line": 296,
+    "index": 2,
+    "sql": "SELECT hash_pii(email) FROM users;"
+  },
+  {
+    "file": "indexes.md",
+    "block": 1,
+    "line": 7,
+    "index": 1,
+    "sql": "CREATE INDEX idx_users_email ON users (email);"
+  },
+  {
+    "file": "indexes.md",
+    "block": 1,
+    "line": 7,
+    "index": 2,
+    "sql": "CREATE INDEX idx_users_email ON users USING HASH (email);"
+  },
+  {
+    "file": "indexes.md",
+    "block": 1,
+    "line": 7,
+    "index": 3,
+    "sql": "CREATE INDEX idx_articles_body ON articles USING GIN (body);"
+  },
+  {
+    "file": "indexes.md",
+    "block": 1,
+    "line": 7,
+    "index": 4,
+    "sql": "CREATE INDEX idx_events_time ON events USING GiST (created_at);"
+  },
+  {
+    "file": "indexes.md",
+    "block": 1,
+    "line": 7,
+    "index": 5,
+    "sql": "CREATE INDEX idx_orders_customer_date ON orders (customer_id, order_date);"
+  },
+  {
+    "file": "indexes.md",
+    "block": 1,
+    "line": 7,
+    "index": 6,
+    "sql": "CREATE UNIQUE INDEX idx_users_email_unique ON users (email);"
+  },
+  {
+    "file": "indexes.md",
+    "block": 2,
+    "line": 29,
+    "index": 1,
+    "sql": "DROP INDEX idx_users_email;"
+  },
+  {
+    "file": "indexes.md",
+    "block": 3,
+    "line": 35,
+    "index": 1,
+    "sql": "SHOW INDEXES;"
+  },
+  {
+    "file": "indexes.md",
+    "block": 4,
+    "line": 56,
+    "index": 1,
+    "sql": "CREATE INDEX idx_users_email ON users (email);"
+  },
+  {
+    "file": "indexes.md",
+    "block": 4,
+    "line": 56,
+    "index": 2,
+    "sql": "SELECT * FROM users WHERE email = 'alice@example.com';"
+  },
+  {
+    "file": "indexes.md",
+    "block": 4,
+    "line": 56,
+    "index": 3,
+    "sql": "SELECT * FROM users WHERE age > 25 AND age < 50;"
+  },
+  {
+    "file": "indexes.md",
+    "block": 4,
+    "line": 56,
+    "index": 4,
+    "sql": "SELECT * FROM users ORDER BY email;"
+  },
+  {
+    "file": "indexes.md",
+    "block": 5,
+    "line": 88,
+    "index": 1,
+    "sql": "CREATE INDEX idx_users_id ON users USING HASH (id);"
+  },
+  {
+    "file": "indexes.md",
+    "block": 5,
+    "line": 88,
+    "index": 2,
+    "sql": "SELECT * FROM users WHERE id = 42;"
+  },
+  {
+    "file": "indexes.md",
+    "block": 6,
+    "line": 121,
+    "index": 1,
+    "sql": "CREATE INDEX idx_articles_body ON articles USING GIN (body);"
+  },
+  {
+    "file": "indexes.md",
+    "block": 6,
+    "line": 121,
+    "index": 2,
+    "sql": "SELECT * FROM articles WHERE body LIKE '%database%';"
+  },
+  {
+    "file": "indexes.md",
+    "block": 6,
+    "line": 121,
+    "index": 3,
+    "sql": "SELECT * FROM articles WHERE body LIKE '%sql%index%';"
+  },
+  {
+    "file": "indexes.md",
+    "block": 7,
+    "line": 136,
+    "index": 1,
+    "sql": "CREATE INDEX idx_configs ON configs USING GIN (settings);"
+  },
+  {
+    "file": "indexes.md",
+    "block": 7,
+    "line": 136,
+    "index": 2,
+    "sql": "SELECT * FROM configs WHERE settings @> '{\"theme\": \"dark\"}';"
+  },
+  {
+    "file": "indexes.md",
+    "block": 7,
+    "line": 136,
+    "index": 3,
+    "sql": "SELECT * FROM configs WHERE settings ? 'theme';"
+  },
+  {
+    "file": "indexes.md",
+    "block": 8,
+    "line": 168,
+    "index": 1,
+    "sql": "CREATE INDEX idx_events_range ON events USING GiST (time_range);"
+  },
+  {
+    "file": "indexes.md",
+    "block": 8,
+    "line": 168,
+    "index": 2,
+    "sql": "SELECT * FROM events WHERE time_range && '[100, 200]';"
+  },
+  {
+    "file": "indexes.md",
+    "block": 9,
+    "line": 203,
+    "index": 1,
+    "sql": "CREATE INDEX idx_orders ON orders (customer_id, order_date, status);"
+  },
+  {
+    "file": "indexes.md",
+    "block": 9,
+    "line": 203,
+    "index": 2,
+    "sql": "SELECT * FROM orders\nWHERE customer_id = 42 AND order_date = '2026-07-01';"
+  },
+  {
+    "file": "indexes.md",
+    "block": 9,
+    "line": 203,
+    "index": 3,
+    "sql": "SELECT * FROM orders WHERE customer_id = 42;"
+  },
+  {
+    "file": "indexes.md",
+    "block": 10,
+    "line": 241,
+    "index": 1,
+    "sql": "EXPLAIN SELECT * FROM users WHERE email = 'alice@example.com';"
+  },
+  {
+    "file": "optimizer.md",
+    "block": 1,
+    "line": 9,
+    "index": 1,
+    "sql": "EXPLAIN ANALYZE SELECT * FROM users WHERE age > 25;"
+  },
+  {
+    "file": "security.md",
+    "block": 1,
+    "line": 29,
+    "index": 1,
+    "sql": "CREATE POLICY read_v2 ON dim FOR SELECT TO reader USING (id = 2);"
+  },
+  {
+    "file": "sequences.md",
+    "block": 1,
+    "line": 9,
+    "index": 1,
+    "sql": "CREATE TABLE users (\n    id INT AUTO_INCREMENT PRIMARY KEY,\n    name TEXT\n);"
+  },
+  {
+    "file": "sequences.md",
+    "block": 1,
+    "line": 9,
+    "index": 2,
+    "sql": "INSERT INTO users (name) VALUES ('Alice');"
+  },
+  {
+    "file": "sequences.md",
+    "block": 1,
+    "line": 9,
+    "index": 3,
+    "sql": "INSERT INTO users (name) VALUES ('Bob');"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 1,
+    "line": 13,
+    "index": 1,
+    "sql": "CREATE DATABASE mydb;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 2,
+    "line": 19,
+    "index": 1,
+    "sql": "ANALYZE users;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 2,
+    "line": 19,
+    "index": 2,
+    "sql": "ANALYZE;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 2,
+    "line": 19,
+    "index": 3,
+    "sql": "VACUUM ANALYZE users;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 3,
+    "line": 29,
+    "index": 1,
+    "sql": "KILL QUERY 42;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 4,
+    "line": 37,
+    "index": 1,
+    "sql": "SET synchronous_commit = 'off';"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 4,
+    "line": 37,
+    "index": 2,
+    "sql": "SET synchronous_commit = 'on';"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 6,
+    "line": 58,
+    "index": 1,
+    "sql": "SELECT * FROM system.pg_stat_activity;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 6,
+    "line": 58,
+    "index": 2,
+    "sql": "SELECT * FROM system.pg_locks;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 6,
+    "line": 58,
+    "index": 3,
+    "sql": "SELECT * FROM system.pg_statistic;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 7,
+    "line": 74,
+    "index": 1,
+    "sql": "DROP DATABASE mydb;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 8,
+    "line": 80,
+    "index": 1,
+    "sql": "CREATE TABLE users (\n    id INT PRIMARY KEY,\n    name VARCHAR(100) NOT NULL,\n    email VARCHAR(255),\n    age INT,\n    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP\n);"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 9,
+    "line": 114,
+    "index": 1,
+    "sql": "CREATE TABLE owners (\n    region INT, code INT, PRIMARY KEY (region, code)\n);"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 9,
+    "line": 114,
+    "index": 2,
+    "sql": "CREATE TABLE records (\n    id INT PRIMARY KEY, area INT, owner_id INT, qty INT,\n    CONSTRAINT fk_owner FOREIGN KEY (area, owner_id)\n        REFERENCES owners (region, code) ON DELETE RESTRICT,\n    UNIQUE (area, qty), CHECK (qty > 0)\n);"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 9,
+    "line": 114,
+    "index": 3,
+    "sql": "CREATE TABLE details (\n    item INT REFERENCES records (id) ON DELETE CASCADE\n);"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 10,
+    "line": 137,
+    "index": 1,
+    "sql": "ALTER TABLE users ADD COLUMN phone VARCHAR(20);"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 10,
+    "line": 137,
+    "index": 2,
+    "sql": "ALTER TABLE users DROP COLUMN phone;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 10,
+    "line": 137,
+    "index": 3,
+    "sql": "ALTER TABLE users RENAME COLUMN name TO full_name;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 10,
+    "line": 137,
+    "index": 4,
+    "sql": "ALTER TABLE users RENAME TO customers;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 11,
+    "line": 148,
+    "index": 1,
+    "sql": "CREATE INDEX idx_users_email ON users (email);"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 11,
+    "line": 148,
+    "index": 2,
+    "sql": "CREATE INDEX idx_users_name_age ON users (name, age);"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 11,
+    "line": 148,
+    "index": 3,
+    "sql": "DROP INDEX idx_users_email;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 12,
+    "line": 156,
+    "index": 1,
+    "sql": "CREATE UNIQUE INDEX idx_users_email ON users (email);"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 13,
+    "line": 164,
+    "index": 1,
+    "sql": "CREATE TABLE articles (\n    id INT PRIMARY KEY,\n    title TEXT,\n    content TEXT,\n    FULLTEXT(title, content)\n);"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 13,
+    "line": 164,
+    "index": 2,
+    "sql": "CREATE TABLE articles (\n    id INT PRIMARY KEY,\n    content TEXT FULLTEXT\n);"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 14,
+    "line": 184,
+    "index": 1,
+    "sql": "CREATE TABLE orders (\n    id INT,\n    order_date DATE,\n    amount FLOAT\n) PARTITION BY RANGE (order_date) (\n    PARTITION p2023 VALUES FROM ('2023-01-01') TO ('2024-01-01'),\n    PARTITION p2024 VALUES FROM ('2024-01-01') TO ('2025-01-01')\n);"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 14,
+    "line": 184,
+    "index": 2,
+    "sql": "CREATE TABLE sessions (\n    user_id INT,\n    data TEXT\n) PARTITION BY HASH (user_id) PARTITIONS 4;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 15,
+    "line": 204,
+    "index": 1,
+    "sql": "DROP TABLE users;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 16,
+    "line": 210,
+    "index": 1,
+    "sql": "CREATE TABLE IF NOT EXISTS users (id INT PRIMARY KEY);"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 16,
+    "line": 210,
+    "index": 2,
+    "sql": "DROP TABLE IF EXISTS users;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 17,
+    "line": 221,
+    "index": 1,
+    "sql": "INSERT INTO users (id, name, email) VALUES (1, 'Alice', 'alice@example.com');"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 17,
+    "line": 221,
+    "index": 2,
+    "sql": "INSERT INTO users VALUES (2, 'Bob', 'bob@example.com', 25, CURRENT_TIMESTAMP);"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 18,
+    "line": 230,
+    "index": 1,
+    "sql": "INSERT OR REPLACE INTO users (id, name) VALUES (1, 'Alice Updated');"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 19,
+    "line": 236,
+    "index": 1,
+    "sql": "INSERT INTO users (id, name) VALUES (1, 'Alice Updated')\n  ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 20,
+    "line": 243,
+    "index": 1,
+    "sql": "INSERT INTO users (id, name) VALUES (1, 'Alice')\nON CONFLICT (id) DO UPDATE SET name = 'new Alice';"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 20,
+    "line": 243,
+    "index": 2,
+    "sql": "INSERT INTO users (id, name) VALUES (1, 'Alice')\nON CONFLICT (id) DO NOTHING;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 21,
+    "line": 253,
+    "index": 1,
+    "sql": "UPDATE users SET email = 'newemail@example.com' WHERE id = 1;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 21,
+    "line": 253,
+    "index": 2,
+    "sql": "UPDATE users SET age = age + 1 WHERE age < 30;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 22,
+    "line": 260,
+    "index": 1,
+    "sql": "DELETE FROM users WHERE id = 1;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 22,
+    "line": 260,
+    "index": 2,
+    "sql": "DELETE FROM users WHERE age < 18;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 23,
+    "line": 269,
+    "index": 1,
+    "sql": "COPY users FROM 'users.csv' WITH (FORMAT CSV, HEADER true);"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 23,
+    "line": 269,
+    "index": 2,
+    "sql": "COPY users FROM 'data.jsonl' WITH (FORMAT JSON);"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 23,
+    "line": 269,
+    "index": 3,
+    "sql": "COPY users TO 'output.csv' WITH (FORMAT CSV);"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 23,
+    "line": 269,
+    "index": 4,
+    "sql": "COPY users TO 'output.jsonl' WITH (FORMAT JSON);"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 24,
+    "line": 290,
+    "index": 1,
+    "sql": "SELECT * FROM users;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 24,
+    "line": 290,
+    "index": 2,
+    "sql": "SELECT id, name, email FROM users;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 24,
+    "line": 290,
+    "index": 3,
+    "sql": "SELECT DISTINCT age FROM users;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 25,
+    "line": 298,
+    "index": 1,
+    "sql": "SELECT DISTINCT ON (department) department, name, salary\nFROM employees\nORDER BY department, salary DESC;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 26,
+    "line": 308,
+    "index": 1,
+    "sql": "SELECT * FROM users WHERE age > 25;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 26,
+    "line": 308,
+    "index": 2,
+    "sql": "SELECT * FROM users WHERE name LIKE 'A%';"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 26,
+    "line": 308,
+    "index": 3,
+    "sql": "SELECT * FROM users WHERE name ILIKE '%alice%';"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 26,
+    "line": 308,
+    "index": 4,
+    "sql": "SELECT * FROM users WHERE id IN (1, 2, 3);"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 26,
+    "line": 308,
+    "index": 5,
+    "sql": "SELECT * FROM users WHERE email IS NOT NULL;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 26,
+    "line": 308,
+    "index": 6,
+    "sql": "SELECT * FROM users WHERE age BETWEEN 20 AND 30;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 27,
+    "line": 319,
+    "index": 1,
+    "sql": "SELECT * FROM documents WHERE content FTS_MATCH 'search terms';"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 27,
+    "line": 319,
+    "index": 2,
+    "sql": "SELECT * FROM documents WHERE content @@ 'search terms';"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 27,
+    "line": 319,
+    "index": 3,
+    "sql": "SELECT id, title, bm25_score(documents, content, 'search terms') AS score\nFROM documents\nWHERE content FTS_MATCH 'search terms'\nORDER BY score DESC;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 28,
+    "line": 333,
+    "index": 1,
+    "sql": "SELECT data->'name' FROM users;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 28,
+    "line": 333,
+    "index": 2,
+    "sql": "SELECT data->>'email' FROM users;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 28,
+    "line": 333,
+    "index": 3,
+    "sql": "SELECT * FROM users WHERE data @> '{\"active\": true}';"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 28,
+    "line": 333,
+    "index": 4,
+    "sql": "SELECT * FROM users WHERE data ? 'name';"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 29,
+    "line": 349,
+    "index": 1,
+    "sql": "SELECT * FROM users ORDER BY name ASC;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 29,
+    "line": 349,
+    "index": 2,
+    "sql": "SELECT * FROM users ORDER BY age DESC, name ASC;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 30,
+    "line": 356,
+    "index": 1,
+    "sql": "SELECT * FROM users LIMIT 10;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 30,
+    "line": 356,
+    "index": 2,
+    "sql": "SELECT * FROM users LIMIT 10 OFFSET 20;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 31,
+    "line": 363,
+    "index": 1,
+    "sql": "SELECT * FROM users LIMIT $1 OFFSET $2;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 32,
+    "line": 369,
+    "index": 1,
+    "sql": "SELECT u.name, o.total\nFROM users u\nJOIN orders o ON u.id = o.user_id;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 32,
+    "line": 369,
+    "index": 2,
+    "sql": "SELECT u.name, o.total\nFROM users u\nLEFT JOIN orders o ON u.id = o.user_id;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 32,
+    "line": 369,
+    "index": 3,
+    "sql": "SELECT u.name, o.total\nFROM users u\nRIGHT JOIN orders o ON u.id = o.user_id;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 33,
+    "line": 385,
+    "index": 1,
+    "sql": "SELECT COUNT(*) FROM users;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 33,
+    "line": 385,
+    "index": 2,
+    "sql": "SELECT age, COUNT(*) FROM users GROUP BY age;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 33,
+    "line": 385,
+    "index": 3,
+    "sql": "SELECT age, COUNT(*) FROM users GROUP BY age HAVING COUNT(*) > 5;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 33,
+    "line": 385,
+    "index": 4,
+    "sql": "SELECT SUM(amount), AVG(amount), MIN(amount), MAX(amount) FROM orders;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 34,
+    "line": 394,
+    "index": 1,
+    "sql": "SELECT name, age, ROW_NUMBER() OVER (ORDER BY age) FROM users;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 34,
+    "line": 394,
+    "index": 2,
+    "sql": "SELECT name, age, RANK() OVER (PARTITION BY department ORDER BY salary DESC) FROM employees;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 34,
+    "line": 394,
+    "index": 3,
+    "sql": "SELECT name, salary, SUM(salary) OVER (ORDER BY id) FROM employees;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 35,
+    "line": 402,
+    "index": 1,
+    "sql": "WITH\nstage_stats AS (\n    SELECT stage, COUNT(*) as c FROM deals GROUP BY stage\n),\nordered AS (\n    SELECT stage, c FROM stage_stats\n)\nSELECT * FROM ordered;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 36,
+    "line": 415,
+    "index": 1,
+    "sql": "WITH active_users AS (\n    SELECT * FROM users WHERE last_login > '2026-01-01'\n)\nSELECT * FROM active_users WHERE age > 25;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 37,
+    "line": 424,
+    "index": 1,
+    "sql": "SELECT * FROM users WHERE id IN (SELECT user_id FROM orders WHERE amount > 100);"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 37,
+    "line": 424,
+    "index": 2,
+    "sql": "SELECT * FROM users WHERE age > (SELECT AVG(age) FROM users);"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 38,
+    "line": 431,
+    "index": 1,
+    "sql": "EXPLAIN SELECT * FROM users WHERE age > 25;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 38,
+    "line": 431,
+    "index": 2,
+    "sql": "EXPLAIN ANALYZE SELECT * FROM users WHERE age > 25;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 39,
+    "line": 440,
+    "index": 1,
+    "sql": "BEGIN TRANSACTION;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 39,
+    "line": 440,
+    "index": 2,
+    "sql": "INSERT INTO accounts (id, balance) VALUES (1, 1000);"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 39,
+    "line": 440,
+    "index": 3,
+    "sql": "UPDATE accounts SET balance = balance - 100 WHERE id = 1;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 39,
+    "line": 440,
+    "index": 4,
+    "sql": "UPDATE accounts SET balance = balance + 100 WHERE id = 2;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 39,
+    "line": 440,
+    "index": 5,
+    "sql": "COMMIT;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 39,
+    "line": 440,
+    "index": 6,
+    "sql": "ROLLBACK;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 40,
+    "line": 457,
+    "index": 1,
+    "sql": "ENABLE RLS ON users;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 40,
+    "line": 457,
+    "index": 2,
+    "sql": "CREATE POLICY reader_list ON users FOR SELECT TO reader USING (id = 1);"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 41,
+    "line": 470,
+    "index": 1,
+    "sql": "CREATE VIEW active_users AS\nSELECT * FROM users WHERE status = 'active';"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 41,
+    "line": 470,
+    "index": 2,
+    "sql": "SELECT * FROM active_users;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 41,
+    "line": 470,
+    "index": 3,
+    "sql": "DROP VIEW active_users;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 42,
+    "line": 534,
+    "index": 1,
+    "sql": "USE mydb;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 43,
+    "line": 544,
+    "index": 1,
+    "sql": "DESCRIBE users;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 43,
+    "line": 544,
+    "index": 2,
+    "sql": "DESCRIBE users FROM mydb;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 44,
+    "line": 555,
+    "index": 1,
+    "sql": "SHOW DATABASES;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 44,
+    "line": 555,
+    "index": 2,
+    "sql": "SHOW TABLES;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 44,
+    "line": 555,
+    "index": 3,
+    "sql": "SHOW INDEXES ON users;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 44,
+    "line": 555,
+    "index": 4,
+    "sql": "SHOW ENCRYPTION STATUS;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 45,
+    "line": 568,
+    "index": 1,
+    "sql": "VERIFY AUDIT LOG;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 46,
+    "line": 581,
+    "index": 1,
+    "sql": "REVOKE TOKEN 'vdb_sk_your_token_here';"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 47,
+    "line": 597,
+    "index": 1,
+    "sql": "MERGE INTO target t\nUSING source s\nON t.id = s.id\nWHEN MATCHED THEN UPDATE SET t.name = s.name\nWHEN NOT MATCHED THEN INSERT (id, name) VALUES (s.id, s.name);"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 48,
+    "line": 607,
+    "index": 1,
+    "sql": "MERGE INTO documents d\nUSING (VALUES (1, 'DOC-001', 'Report')) AS src(id, doc_number, title)\nON d.doc_number = src.doc_number\nWHEN MATCHED THEN UPDATE SET title = src.title\nWHEN NOT MATCHED THEN INSERT (id, doc_number, title) VALUES (src.id, src.doc_number, src.title);"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 49,
+    "line": 621,
+    "index": 1,
+    "sql": "TRUNCATE TABLE users;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 50,
+    "line": 631,
+    "index": 1,
+    "sql": "BEGIN;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 50,
+    "line": 631,
+    "index": 2,
+    "sql": "INSERT INTO users VALUES (1, 'Alice');"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 50,
+    "line": 631,
+    "index": 3,
+    "sql": "SAVEPOINT sp1;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 50,
+    "line": 631,
+    "index": 4,
+    "sql": "INSERT INTO users VALUES (2, 'Bob');"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 50,
+    "line": 631,
+    "index": 5,
+    "sql": "ROLLBACK TO SAVEPOINT sp1;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 50,
+    "line": 631,
+    "index": 6,
+    "sql": "COMMIT;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 51,
+    "line": 646,
+    "index": 1,
+    "sql": "HISTORY users KEY 1;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 51,
+    "line": 646,
+    "index": 2,
+    "sql": "HISTORY users WHERE id = 1;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 51,
+    "line": 646,
+    "index": 3,
+    "sql": "HISTORY users KEY 1 WHERE created_at > '2026-01-01';"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 52,
+    "line": 663,
+    "index": 1,
+    "sql": "CREATE FUNCTION add(a INT, b INT) RETURNS INT AS $$\nBEGIN\n  RETURN a + b;\nEND;\n$$ LANGUAGE plpgsql;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 52,
+    "line": 663,
+    "index": 2,
+    "sql": "SELECT add(2, 3);"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 52,
+    "line": 663,
+    "index": 3,
+    "sql": "CREATE FUNCTION double_value(x INT) RETURNS INT AS $$\nDECLARE\n  result INT;\nBEGIN\n  result := x * 2;\n  RETURN result;\nEND;\n$$ LANGUAGE plpgsql;"
+  },
+  {
+    "file": "sql-reference.md",
+    "block": 52,
+    "line": 663,
+    "index": 4,
+    "sql": "CREATE FUNCTION top_scorers(min_score INT) RETURNS TABLE(name TEXT, score INT) AS $$\nBEGIN\n  RETURN QUERY SELECT name, score FROM players WHERE score >= min_score;\nEND;\n$$ LANGUAGE plpgsql;"
+  },
+  {
+    "file": "storage.md",
+    "block": 1,
+    "line": 125,
+    "index": 1,
+    "sql": "CREATE TABLE orders (\n    id INT,\n    order_date DATE,\n    amount FLOAT\n) PARTITION BY RANGE (order_date) (\n    PARTITION p2023 VALUES LESS THAN ('2024-01-01'),\n    PARTITION p2024 VALUES LESS THAN ('2025-01-01'),\n    PARTITION p2025 VALUES LESS THAN ('2026-01-01')\n);"
+  },
+  {
+    "file": "storage.md",
+    "block": 2,
+    "line": 141,
+    "index": 1,
+    "sql": "CREATE TABLE sessions (\n    user_id INT,\n    data TEXT\n) PARTITION BY HASH (user_id) PARTITIONS 4;"
+  },
+  {
+    "file": "transactions.md",
+    "block": 1,
+    "line": 5,
+    "index": 1,
+    "sql": "BEGIN;"
+  },
+  {
+    "file": "transactions.md",
+    "block": 1,
+    "line": 5,
+    "index": 2,
+    "sql": "INSERT INTO items (id, name) VALUES (1, 'one');"
+  },
+  {
+    "file": "transactions.md",
+    "block": 1,
+    "line": 5,
+    "index": 3,
+    "sql": "SELECT * FROM items;"
+  },
+  {
+    "file": "transactions.md",
+    "block": 1,
+    "line": 5,
+    "index": 4,
+    "sql": "COMMIT;"
+  },
+  {
+    "file": "transactions.md",
+    "block": 2,
+    "line": 20,
+    "index": 1,
+    "sql": "BEGIN TRANSACTION ISOLATION LEVEL READ COMMITTED;"
+  },
+  {
+    "file": "transactions.md",
+    "block": 2,
+    "line": 20,
+    "index": 2,
+    "sql": "SELECT * FROM items;"
+  },
+  {
+    "file": "transactions.md",
+    "block": 2,
+    "line": 20,
+    "index": 3,
+    "sql": "COMMIT;"
+  },
+  {
+    "file": "triggers.md",
+    "block": 1,
+    "line": 5,
+    "index": 1,
+    "sql": "CREATE TABLE users (id INT PRIMARY KEY);"
+  },
+  {
+    "file": "triggers.md",
+    "block": 1,
+    "line": 5,
+    "index": 2,
+    "sql": "CREATE TABLE changes (user_id INT);"
+  },
+  {
+    "file": "triggers.md",
+    "block": 1,
+    "line": 5,
+    "index": 3,
+    "sql": "CREATE TRIGGER mark_insert AFTER INSERT ON users\nBEGIN\n    INSERT INTO changes (user_id) VALUES (1);\nEND;"
+  },
+  {
+    "file": "triggers.md",
+    "block": 1,
+    "line": 5,
+    "index": 4,
+    "sql": "DROP TRIGGER mark_insert;"
+  },
+  {
+    "file": "udf.md",
+    "block": 1,
+    "line": 11,
+    "index": 1,
+    "sql": "CREATE FUNCTION double_value(x INT) RETURNS INT AS\n    SELECT x * 2;"
+  },
+  {
+    "file": "udf.md",
+    "block": 2,
+    "line": 18,
+    "index": 1,
+    "sql": "SELECT double_value(5);"
+  },
+  {
+    "file": "udf.md",
+    "block": 2,
+    "line": 18,
+    "index": 2,
+    "sql": "SELECT double_value(age) FROM users;"
+  },
+  {
+    "file": "udf.md",
+    "block": 3,
+    "line": 25,
+    "index": 1,
+    "sql": "DROP FUNCTION double_value;"
+  },
+  {
+    "file": "udf.md",
+    "block": 4,
+    "line": 35,
+    "index": 1,
+    "sql": "CREATE FUNCTION hash_pii(value TEXT) RETURNS TEXT\nLANGUAGE WASM\nAS 'plugins/hash_pii.wasm'\nWITH (memory_limit = '16MB', timeout = '100ms');"
+  },
+  {
+    "file": "udf.md",
+    "block": 5,
+    "line": 51,
+    "index": 1,
+    "sql": "SELECT hash_pii(email) FROM users;"
+  },
+  {
+    "file": "udf.md",
+    "block": 6,
+    "line": 71,
+    "index": 1,
+    "sql": "CREATE FUNCTION calculate_total(price NUMERIC, quantity INT) RETURNS NUMERIC AS $$\nDECLARE\n    subtotal NUMERIC;\n    tax_rate NUMERIC;\n    total NUMERIC;\nBEGIN\n    subtotal := price * quantity;\n    tax_rate := 0.15;\n    total := subtotal + (subtotal * tax_rate);\n    RETURN total;\nEND;\n$$ LANGUAGE plpgsql;"
+  },
+  {
+    "file": "udf.md",
+    "block": 7,
+    "line": 90,
+    "index": 1,
+    "sql": "CREATE FUNCTION get_active_users(min_score INT) RETURNS TABLE(id INT, name TEXT, score INT) AS $$\nBEGIN\n    RETURN QUERY SELECT id, name, score FROM users WHERE score >= min_score AND status = 'active';\nEND;\n$$ LANGUAGE plpgsql;"
+  },
+  {
+    "file": "udf.md",
+    "block": 8,
+    "line": 110,
+    "index": 1,
+    "sql": "CREATE PROCEDURE update_status(user_id INT, new_status TEXT) AS\n    UPDATE users SET status = new_status WHERE id = user_id;"
+  },
+  {
+    "file": "udf.md",
+    "block": 8,
+    "line": 110,
+    "index": 2,
+    "sql": "INSERT INTO audit_log (user_id, action) VALUES (user_id, 'status_update');"
+  },
+  {
+    "file": "udf.md",
+    "block": 9,
+    "line": 118,
+    "index": 1,
+    "sql": "CALL update_status(1, 'active');"
+  },
+  {
+    "file": "udf.md",
+    "block": 10,
+    "line": 124,
+    "index": 1,
+    "sql": "DROP PROCEDURE update_status;"
+  },
+  {
+    "file": "udf.md",
+    "block": 11,
+    "line": 132,
+    "index": 1,
+    "sql": "CREATE FUNCTION get_user_name(user_id INT) RETURNS TEXT AS\n    SELECT name FROM users WHERE id = $1;"
+  },
+  {
+    "file": "views.md",
+    "block": 1,
+    "line": 7,
+    "index": 1,
+    "sql": "CREATE VIEW active_users AS\nSELECT id, name, email\nFROM users\nWHERE status = 'active';"
+  },
+  {
+    "file": "views.md",
+    "block": 2,
+    "line": 16,
+    "index": 1,
+    "sql": "SELECT * FROM active_users WHERE name LIKE 'A%';"
+  },
+  {
+    "file": "views.md",
+    "block": 3,
+    "line": 22,
+    "index": 1,
+    "sql": "DROP VIEW active_users;"
+  }
+]

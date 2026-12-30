@@ -1,0 +1,49 @@
+package storage_test
+
+import (
+	"fmt"
+	"testing"
+
+	"vaultdb/internal/core/executor"
+	"vaultdb/internal/core/storage"
+)
+
+// Independent of ANALYZE. Check the actual server path before counting work
+// on a second session. Cache reset never discards dirty pages.
+func TestRoundFourPointWork(t *testing.T) {
+	n := auditSize()
+	r := setup(t, n)
+	r.index()
+	miss := r.read("SELECT v FROM t WHERE id = 2000001", 0, "")
+	hit := r.point()
+	r.e.AuditCold()
+	r.sample("first_miss", 1, 1, miss)
+	r.sample("first_hit", 1, 1, hit)
+	for iteration := 0; iteration < 5; iteration++ {
+		r.sample(fmt.Sprintf("hit_%d", iteration), 20000, 1, hit)
+		r.sample(fmt.Sprintf("miss_%d", iteration), 20000, 1, miss)
+	}
+	probe := &storage.AuditReader{PageStorageEngine: r.e}
+	s := executor.NewSessionWithConfig(executor.SessionConfig{Store: probe, TxManager: r.m, WAL: r.w})
+	s.SetCurrentDatabase("perf")
+	defer s.Close()
+	plain := r.s[0]
+	r.s[0] = s
+	defer func() { r.s[0] = plain }()
+	verify := func(name string, fn op, calls int, want storage.AuditReadWork) {
+		t.Helper()
+		probe.Work = storage.AuditReadWork{}
+		for i := 0; i < calls; i++ {
+			fn(0, i)
+		}
+		if probe.Work != want {
+			t.Fatalf("%s got %+v want %+v", name, probe.Work, want)
+		}
+		t.Logf("n=%d %s calls=%d %+v", n, name, calls, probe.Work)
+	}
+	r.e.AuditCold()
+	verify("cold miss", miss, 1, storage.AuditReadWork{})
+	verify("cold hit", hit, 1, storage.AuditReadWork{PositionReads: 1, Slots: uint64(n + 1)})
+	verify("warm miss", miss, 2000, storage.AuditReadWork{})
+	verify("warm hit", hit, 2000, storage.AuditReadWork{PositionReads: 2000, Slots: 2000})
+}

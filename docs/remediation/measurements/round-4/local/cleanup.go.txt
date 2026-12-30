@@ -1,0 +1,122 @@
+package executor
+
+import (
+	"fmt"
+	"os"
+	"strings"
+	"testing"
+	"vaultdb/internal/core/txmanager"
+)
+
+func TestRoundFourFinish(t *testing.T) {
+	for _, mode := range []string{"apply", "conflict", "commit", "reset"} {
+		t.Run(mode, func(t *testing.T) {
+			newSession, manager, _ := newTxStore(t)
+			manager.SpillDir = t.TempDir()
+			manager.SpillThreshold = 1
+			live, a, b := newSession(), newSession(), newSession()
+			defer live.Close()
+			defer a.Close()
+			defer b.Close()
+			executeSQL(t, b, "CREATE TABLE uq (id INT PRIMARY KEY)")
+			executeSQL(t, b, "INSERT INTO uq VALUES (1)")
+			executeSQL(t, b, "INSERT INTO items VALUES (10,'lock',1)")
+			executeSQL(t, live, "BEGIN")
+			executeSQL(t, a, "BEGIN ISOLATION LEVEL SERIALIZABLE")
+			executeSQL(t, a, "SELECT id FROM items FOR UPDATE")
+			tx := a.GetActiveTx()
+			manager.AcquireSIREADLock(tx.ID, txmanager.PredicateLock{Granularity: txmanager.RelationGranularity, DBName: "txdb", TableName: "items"})
+			id := 2
+			if mode == "apply" {
+				id = 1
+			}
+			executeSQL(t, a, fmt.Sprintf("INSERT INTO uq VALUES (%d)", id))
+			if files, err := os.ReadDir(manager.SpillDir); err != nil || len(files) == 0 {
+				t.Fatal("no spill", err)
+			}
+			switch mode {
+			case "conflict":
+				executeSQL(t, b, "INSERT INTO uq VALUES (3)")
+				stmt, err := a.Parse("COMMIT")
+				if err != nil {
+					t.Fatal(err)
+				}
+				_, err = a.Execute(stmt)
+				if err == nil {
+					t.Fatal("unexpected success")
+				}
+				t.Log(err)
+				msg := strings.ToLower(err.Error())
+				if mode == "conflict" && !strings.Contains(msg, "conflict") {
+					t.Fatal("not a conflict", err)
+				}
+				if mode == "apply" && !strings.Contains(msg, "primary key") && !strings.Contains(msg, "unique") {
+					t.Fatal("not a duplicate", err)
+				}
+			case "apply":
+				stmt, err := a.Parse("COMMIT")
+				if err != nil {
+					t.Fatal(err)
+				}
+				_, err = a.Execute(stmt)
+				if err == nil {
+					t.Fatal("unexpected success")
+				}
+				t.Log(err)
+				msg := strings.ToLower(err.Error())
+				if mode == "conflict" && !strings.Contains(msg, "conflict") {
+					t.Fatal("not a conflict", err)
+				}
+				if mode == "apply" && !strings.Contains(msg, "primary key") && !strings.Contains(msg, "unique") {
+					t.Fatal("not a duplicate", err)
+				}
+			case "commit":
+				executeSQL(t, a, "COMMIT")
+			case "reset":
+				a.Reset()
+			}
+
+			if a.IsInTx() || len(manager.ActiveTxs) != 1 || manager.OldestActiveXID() != live.GetActiveTx().ID {
+				t.Fatal("incorrect transaction set")
+			}
+			if files, err := os.ReadDir(manager.SpillDir); err != nil || len(files) != 0 {
+				t.Fatal("spill leaked", files, err)
+			}
+			if manager.PredicateLocks.CheckConflict(live.GetActiveTx().ID, "txdb", "items", 0, 0) {
+				t.Fatal("predicate lock leaked")
+			}
+			executeSQL(t, live, "SELECT id FROM items FOR UPDATE")
+			manager.Rollback(tx, nil)
+			if len(manager.ActiveTxs) != 1 || manager.OldestActiveXID() != live.GetActiveTx().ID {
+				t.Fatal("second cleanup removed a live peer")
+			}
+			executeSQL(t, live, "ROLLBACK")
+			if len(manager.ActiveTxs) != 0 {
+				t.Fatal("live session cleanup failed")
+			}
+			want := map[string]string{"apply": "[[1]]", "conflict": "[[1] [3]]", "commit": "[[1] [2]]", "reset": "[[1]]"}
+			remediationRows(t, b, "SELECT id FROM uq ORDER BY id", want[mode])
+		})
+	}
+}
+
+func TestRoundFourRetry(t *testing.T) {
+	m := txmanager.NewManager()
+	m.OCCConfig.MaxRetries = 1
+	m.OCCConfig.BaseDelay = 0
+	tx := m.Begin()
+	calls := 0
+	err := m.CommitWithRetry(tx, func([]txmanager.PendingOp) error {
+		calls++
+		if len(m.ActiveTxs) != 1 || m.OldestActiveXID() != tx.ID {
+			t.Fatal("premature removal during retry")
+		}
+		if calls == 1 {
+			return txmanager.ErrTxConflict
+		}
+		return nil
+	})
+	if err != nil || calls != 2 || len(m.ActiveTxs) != 0 {
+		t.Fatalf("calls=%d active=%d err=%v", calls, len(m.ActiveTxs), err)
+	}
+}

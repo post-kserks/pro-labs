@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/private/tmp/vdb-ctest.wrVagY61/tools/bin/cmake", line 3, in <module>
+    from cmake import cmake
+ModuleNotFoundError: No module named 'cmake'. Did you mean: 'cmath'?

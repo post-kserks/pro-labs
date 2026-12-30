@@ -39,10 +39,11 @@ func (h heapInstallHooks) reach(phase heapInstallPhase) {
 	}
 }
 
-func (e *PageStorageEngine) recoverHeapSwaps() error {
+func (e *PageStorageEngine) recoverHeapSwaps() (map[string]struct{}, error) {
+	previous := make(map[string]struct{})
 	dbs, err := os.ReadDir(e.rootDir)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	for _, db := range dbs {
 		if !db.IsDir() {
@@ -51,7 +52,7 @@ func (e *PageStorageEngine) recoverHeapSwaps() error {
 		parent := e.dbPath(db.Name())
 		entries, err := os.ReadDir(parent)
 		if err != nil {
-			return err
+			return nil, err
 		}
 		for _, entry := range entries {
 			name, ok := strings.CutSuffix(entry.Name(), previousHeap)
@@ -62,26 +63,40 @@ func (e *PageStorageEngine) recoverHeapSwaps() error {
 			live := filepath.Join(parent, name)
 			if _, err := os.Stat(live); os.IsNotExist(err) {
 				if err := os.Rename(old, live); err != nil {
-					return err
+					return nil, err
 				}
 			} else if err != nil {
-				return err
+				return nil, err
 			} else {
 				if err := e.validatePublishedHeap(live, old); err != nil {
 					// The live generation can contain later writes. Keep both copies
 					// and fail opening instead of silently rolling those writes back.
-					return fmt.Errorf("invalid published heap %s (previous heap retained at %s): %w", live, old, err)
+					return nil, fmt.Errorf("invalid published heap %s (previous heap retained at %s): %w", live, old, err)
 				}
-				if err := syncDirectory(parent); err != nil {
-					return err
-				}
-				if err := os.RemoveAll(old); err != nil {
-					return err
-				}
+				// Page checksum and index definition validation can pass
+				// before replay or rebuilding indexes from the rows fails.
+				previous[old] = struct{}{}
+				continue
 			}
 			if err := syncDirectory(parent); err != nil {
-				return err
+				return nil, err
 			}
+		}
+	}
+	return previous, nil
+}
+
+func retirePreviousHeaps(previous map[string]struct{}) error {
+	for old := range previous {
+		parent := filepath.Dir(old)
+		if err := syncDirectory(parent); err != nil {
+			return err
+		}
+		if err := os.RemoveAll(old); err != nil {
+			return fmt.Errorf("retire previous heap %s: %w", old, err)
+		}
+		if err := syncDirectory(parent); err != nil {
+			return err
 		}
 	}
 	return nil
@@ -251,7 +266,7 @@ func (e *PageStorageEngine) installHeap(t *pageTable, live, shadow string, hooks
 			err = os.RemoveAll(old)
 		}
 	}()
-	e.bufPool.InvalidateTableForce(t.tableID)
+	e.bufPool.invalidateHeap(t.tableID, t.heapKey, true)
 	if err = t.heap.Close(); err != nil {
 		return false, err
 	}

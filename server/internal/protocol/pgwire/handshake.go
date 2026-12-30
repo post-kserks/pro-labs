@@ -21,6 +21,8 @@ type HandshakeOptions struct {
 	// TLSConfig, when non-nil, makes the server answer an SSLRequest with 'S'
 	// and upgrade the connection to TLS before reading the StartupMessage.
 	TLSConfig *tls.Config
+	// RequireTLS disallows unauthenticated plaintext startup.
+	RequireTLS bool
 	// Authenticate, when non-nil, makes the server request a cleartext
 	// password (AuthenticationCleartextPassword) after the StartupMessage and
 	// pass it to this callback. A non-nil error rejects the connection with a
@@ -97,6 +99,12 @@ func HandleHandshakeWithOptions(conn net.Conn, opts HandshakeOptions) (*Handshak
 		return nil, fmt.Errorf("unsupported protocol version or code: %d", code)
 	}
 
+	if opts.RequireTLS {
+		if _, ok := conn.(*tls.Conn); !ok {
+			_ = writeFatalError(conn, "28000", "TLS is required")
+			return nil, fmt.Errorf("TLS is required")
+		}
+	}
 	if length < 8 {
 		return nil, fmt.Errorf("invalid startup message length: %d", length)
 	}

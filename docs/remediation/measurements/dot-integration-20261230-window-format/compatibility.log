@@ -1,0 +1,14 @@
+2026/12/30 18:43:39 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 18:43:39 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 18:43:39 INFO WAL recovery: analysis complete committed=4 in_progress=0
+2026/12/30 18:43:39 INFO WAL recovery: complete replayed=4 rolled_back=0
+2026/12/30 18:43:39 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 18:43:39 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 18:43:39 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 18:43:39 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 18:43:39 INFO WAL recovery: analysis complete committed=4 in_progress=0
+2026/12/30 18:43:39 INFO WAL recovery: complete replayed=4 rolled_back=0
+2026/12/30 18:43:39 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 18:43:39 INFO WAL recovery: complete replayed=0 rolled_back=0
+clean: both reopens passed
+without-close: both reopens passed

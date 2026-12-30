@@ -1,0 +1,43 @@
+CASE stable
+=== Benchstat Comparison ===
+Old: /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/tmp.8SG3vEdLNo/old
+New: /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/tmp.8SG3vEdLNo/stable
+Regression threshold: 10%
+
+           │ /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/tmp.8SG3vEdLNo/old │ /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/tmp.8SG3vEdLNo/stable │
+           │                               sec/op                                │                      sec/op                       vs base              │
+DocAudit-4                                                          100.0n ± ∞ ¹                                       101.0n ± ∞ ¹  +1.00% (p=0.008 n=5)
+¹ need >= 6 samples for confidence interval at level 0.95
+
+
+PASS: No regressions exceeding 10%
+CASE stable exit=0
+CASE regression
+=== Benchstat Comparison ===
+Old: /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/tmp.8SG3vEdLNo/old
+New: /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/tmp.8SG3vEdLNo/regression
+Regression threshold: 10%
+
+           │ /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/tmp.8SG3vEdLNo/old │ /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/tmp.8SG3vEdLNo/regression │
+           │                               sec/op                                │                       sec/op                        vs base                │
+DocAudit-4                                                          100.0n ± ∞ ¹                                         200.0n ± ∞ ¹  +100.00% (p=0.008 n=5)
+¹ need >= 6 samples for confidence interval at level 0.95
+
+REGRESSION: DocAudit-4 regressed by 100.00% (threshold: 10%)
+
+FAIL: Benchmark regression detected exceeding 10%
+CASE regression exit=1
+CASE malformed
+=== Benchstat Comparison ===
+Old: /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/tmp.8SG3vEdLNo/old
+New: /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/tmp.8SG3vEdLNo/malformed
+Regression threshold: 10%
+
+           │ /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/tmp.8SG3vEdLNo/old │
+           │                               sec/op                                │
+DocAudit-4                                                          100.0n ± ∞ ¹
+¹ need >= 6 samples for confidence interval at level 0.95
+
+
+PASS: No regressions exceeding 10%
+CASE malformed exit=0

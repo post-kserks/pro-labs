@@ -98,9 +98,18 @@ func (db *VaultDB) Close() error {
 }
 
 func (db *VaultDB) newSession(name string) *executor.Session {
+	return db.sessionWithCaches(name, false)
+}
+
+// newQuerySession defers allocation of caches unused by a one-shot query.
+func (db *VaultDB) newQuerySession(name string) *executor.Session {
+	return db.sessionWithCaches(name, true)
+}
+
+func (db *VaultDB) sessionWithCaches(name string, lazyCaches bool) *executor.Session {
 	s := executor.NewSessionWithConfig(executor.SessionConfig{
 		Store: db.Storage, Metrics: db.Metrics, TxManager: db.TxManager, Broadcaster: db.Broadcaster,
-		Embedder: db.Embedder, WAL: db.journal,
+		Embedder: db.Embedder, WAL: db.journal, LazyCaches: lazyCaches,
 	})
 	s.AuditTable = db.AuditTable
 	if name != "" {
@@ -120,7 +129,7 @@ func (db *VaultDB) QueryContext(ctx context.Context, dbName, sql string) (*Resul
 	if db.closed {
 		return nil, ErrClosed
 	}
-	s := db.newSession(dbName)
+	s := db.newQuerySession(dbName)
 	defer s.Close()
 	return executeSQL(ctx, s, sql, false)
 }

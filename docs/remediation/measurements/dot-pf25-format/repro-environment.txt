@@ -1,0 +1,7 @@
+go version go1.26.10 darwin/arm64
+ProductName:		macOS
+ProductVersion:		27.2.1
+BuildVersion:		26B131
+arm64
+689329016a607aae0aa96b4a6a4017e4270ba9f4812d85cb0c6c8d81408250aa  /private/tmp/pf25-format/before.test
+22451aa0b3922966dcd9d2bbae55d21a80f3ac27f4ab2406ed32d115042285b6  /private/tmp/pf25-format/after.test

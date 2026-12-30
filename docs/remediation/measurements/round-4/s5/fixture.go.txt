@@ -1,0 +1,56 @@
+package executor
+
+import (
+ "fmt"
+ "testing"
+
+ "vaultdb/internal/core/index"
+)
+
+// Expected IDs are specified independently of the unindexed implementation.
+func TestS5IndependentExtra(t *testing.T) {
+ for _, indexed := range []bool{false, true} {
+  t.Run(fmt.Sprintf("indexed=%t", indexed), func(t *testing.T) {
+   s := setupSession(t)
+   executeSQL(t,s,"CREATE TABLE values_s5 (id INT, v FLOAT, mark INT)")
+   executeSQL(t,s,"INSERT INTO values_s5 VALUES (1,-2.5,0),(2,-0.5,0),(3,0,0),(4,2.5,0),(5,2.5,0),(6,10.25,0),(7,NULL,0)")
+   if indexed { executeSQL(t,s,"CREATE INDEX values_s5_v ON values_s5(v)") }
+   checks := []struct{ pred, want string }{
+    {"v < 2.5", "[[1] [2] [3]]"},
+    {"v <= 2.5", "[[1] [2] [3] [4] [5]]"},
+    {"v > 2.5", "[[6]]"},
+    {"v >= 2.5", "[[4] [5] [6]]"},
+    {"2.5 > v", "[[1] [2] [3]]"},
+    {"v < 0", "[[1] [2]]"},
+   }
+   for _, c := range checks { remediationRows(t,s,"SELECT id FROM values_s5 WHERE "+c.pred+" ORDER BY id",c.want) }
+   remediationRows(t,s,"SELECT COUNT(*) FROM values_s5 WHERE v <= 2.5", "[[5]]")
+   for i, c := range checks[:4] {
+    executeSQL(t,s,"UPDATE values_s5 SET mark=1 WHERE "+c.pred)
+    remediationRows(t,s,"SELECT id FROM values_s5 WHERE mark=1 ORDER BY id",c.want)
+    executeSQL(t,s,"UPDATE values_s5 SET mark=0")
+    executeSQL(t,s,"BEGIN")
+    executeSQL(t,s,"DELETE FROM values_s5 WHERE "+c.pred)
+    // Remaining IDs include NULL, which never satisfies a range predicate.
+    remaining := []string{"[[4] [5] [6] [7]]", "[[6] [7]]", "[[1] [2] [3] [4] [5] [7]]", "[[1] [2] [3] [7]]"}
+    remediationRows(t,s,"SELECT id FROM values_s5 ORDER BY id",remaining[i])
+    executeSQL(t,s,"ROLLBACK")
+    remediationRows(t,s,"SELECT id FROM values_s5 ORDER BY id", "[[1] [2] [3] [4] [5] [6] [7]]")
+   }
+  })
+ }
+}
+
+// Deliberately bogus covered data must not replace real tuples for a range.
+func TestS5CoveredRangeFallback(t *testing.T) {
+ s:=setupSession(t)
+ executeSQL(t,s,"CREATE TABLE covered_s5 (id INT, label TEXT)")
+ executeSQL(t,s,"INSERT INTO covered_s5 VALUES (2,'two'),(10,'ten'),(20,'twenty'),(200,'two hundred')")
+ executeSQL(t,s,"CREATE INDEX covered_s5_id ON covered_s5(id)")
+ idx, ok := s.executor.storage.PageEngine().GetIndex("mydb","covered_s5","covered_s5_id")
+ if !ok { t.Fatal("index missing") }
+ idx.(*index.BTreeIndex).StoreColumns(0,map[string]interface{}{"id":int64(999),"label":"bogus"})
+ result:=executeSQL(t,s,"SELECT id, label FROM covered_s5 WHERE id < 20 ORDER BY id")
+ if got:=fmt.Sprint(result.Rows); got!="[[2 two] [10 ten]]" { t.Fatalf("range returned %s",got) }
+ if result.RowsScanned != 4 { t.Fatalf("expected scan fallback over 4 rows; got %d",result.RowsScanned) }
+}

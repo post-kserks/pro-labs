@@ -1,0 +1,14 @@
+68a4d8507359e2f7cefc6e332bc7b388dbd5195c
+cmake version 3.31.6
+
+CMake suite maintained and supported by Kitware (kitware.com/cmake).
+b514bdc898e2951020cbdca1304b75f5950d1f59
+Apple clang version 21.0.0 (clang-2100.5.3.3)
+Target: arm64-apple-darwin27.2.0
+Thread model: posix
+InstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin
+74ba29f6d6c47783139e959fd04779a7d5e11f397507f2395ffa6c7aa9befe96  client/CMakeLists.txt
+3f77b12bb272e1ce7fadd009c077b04c905969b698277dd2a7033b503c413131  client/tests/CMakeLists.txt
+8752990211730ad7b1be2faf05216c075054389621337973e6e558b86db20f5e  .github/workflows/ci.yml
+11d22026946e2436555a9fe83a014b2146d46ca5881cf14116021c9f426ebb69  client/tests/test_json_utils.cpp
+46a206db04b97820ac021ac3b324edfabe7b153d182db76b4f1e256eb3acb46d  client/tests/test_string_utils.cpp

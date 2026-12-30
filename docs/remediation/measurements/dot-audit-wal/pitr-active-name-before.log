@@ -1,0 +1,165 @@
+2026/12/30 00:46:24 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:46:24 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:46:25 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 00:46:25 INFO WAL recovery: complete replayed=3 rolled_back=1
+2026/12/30 00:46:25 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:46:25 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:46:25 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:46:25 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:46:25 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 00:46:25 INFO WAL recovery: complete replayed=3 rolled_back=1
+2026/12/30 00:46:25 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:46:25 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:46:25 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:46:25 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:46:25 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 00:46:25 INFO WAL recovery: complete replayed=3 rolled_back=1
+2026/12/30 00:46:25 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:46:25 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:46:25 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:46:25 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:46:26 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 00:46:26 INFO WAL recovery: complete replayed=3 rolled_back=1
+2026/12/30 00:46:26 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:46:26 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:46:26 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:46:26 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:46:26 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 00:46:26 INFO WAL recovery: complete replayed=3 rolled_back=1
+2026/12/30 00:46:26 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:46:26 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:46:26 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:46:26 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:46:26 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 00:46:26 INFO WAL recovery: complete replayed=3 rolled_back=1
+2026/12/30 00:46:26 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:46:26 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:46:26 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:46:26 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:46:27 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 00:46:27 INFO WAL recovery: complete replayed=3 rolled_back=1
+2026/12/30 00:46:27 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:46:27 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:46:27 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:46:27 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:46:27 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 00:46:27 INFO WAL recovery: complete replayed=3 rolled_back=1
+2026/12/30 00:46:27 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:46:27 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:46:27 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:46:27 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:46:27 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:46:27 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- FAIL: TestSQLCommitTimestampAndPITRBoundary (0.20s)
+    pitr_timestamp_regression_test.go:133: PITR prefix: earlier=false target=false
+2026/12/30 00:46:27 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:46:27 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:46:28 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 00:46:28 INFO WAL recovery: complete replayed=3 rolled_back=1
+2026/12/30 00:46:28 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:46:28 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:46:28 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:46:28 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:46:28 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 00:46:28 INFO WAL recovery: complete replayed=3 rolled_back=1
+2026/12/30 00:46:28 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:46:28 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:46:28 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:46:28 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:46:28 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 00:46:28 INFO WAL recovery: complete replayed=3 rolled_back=1
+2026/12/30 00:46:28 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:46:28 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:46:28 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:46:29 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:46:29 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 00:46:29 INFO WAL recovery: complete replayed=3 rolled_back=1
+2026/12/30 00:46:29 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:46:29 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:46:29 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:46:29 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:46:29 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 00:46:29 INFO WAL recovery: complete replayed=3 rolled_back=1
+2026/12/30 00:46:29 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:46:29 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:46:29 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:46:29 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:46:29 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 00:46:29 INFO WAL recovery: complete replayed=3 rolled_back=1
+2026/12/30 00:46:29 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:46:29 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:46:29 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:46:30 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:46:30 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 00:46:30 INFO WAL recovery: complete replayed=3 rolled_back=1
+2026/12/30 00:46:30 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:46:30 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:46:30 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:46:30 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:46:30 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 00:46:30 INFO WAL recovery: complete replayed=3 rolled_back=1
+2026/12/30 00:46:30 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:46:30 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:46:30 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:46:30 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:46:30 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:46:30 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- FAIL: TestSQLCommitTimestampAndPITRBoundary (0.20s)
+    pitr_timestamp_regression_test.go:133: PITR prefix: earlier=false target=false
+2026/12/30 00:46:31 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:46:31 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:46:31 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 00:46:31 INFO WAL recovery: complete replayed=3 rolled_back=1
+2026/12/30 00:46:31 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:46:31 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:46:31 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:46:31 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:46:31 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 00:46:31 INFO WAL recovery: complete replayed=3 rolled_back=1
+2026/12/30 00:46:31 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:46:31 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:46:31 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:46:31 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:46:31 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 00:46:31 INFO WAL recovery: complete replayed=3 rolled_back=1
+2026/12/30 00:46:31 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:46:32 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:46:32 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:46:32 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:46:32 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 00:46:32 INFO WAL recovery: complete replayed=3 rolled_back=1
+2026/12/30 00:46:32 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:46:32 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:46:32 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:46:32 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:46:32 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 00:46:32 INFO WAL recovery: complete replayed=3 rolled_back=1
+2026/12/30 00:46:32 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:46:32 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:46:32 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:46:32 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:46:32 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 00:46:32 INFO WAL recovery: complete replayed=3 rolled_back=1
+2026/12/30 00:46:32 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:46:33 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:46:33 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:46:33 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:46:33 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 00:46:33 INFO WAL recovery: complete replayed=3 rolled_back=1
+2026/12/30 00:46:33 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:46:33 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:46:33 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:46:33 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:46:33 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 00:46:33 INFO WAL recovery: complete replayed=3 rolled_back=1
+2026/12/30 00:46:33 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:46:33 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:46:33 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:46:33 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:46:33 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:46:33 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- FAIL: TestSQLCommitTimestampAndPITRBoundary (0.19s)
+    pitr_timestamp_regression_test.go:133: PITR prefix: earlier=false target=false
+FAIL
+FAIL	vaultdb	9.524s
+FAIL

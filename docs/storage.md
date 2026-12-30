@@ -11,12 +11,9 @@ data_dir/
 │   ├── <database>/
 │   │   └── <table>/
 │   │       ├── _schema.json       # Column definitions
-│   │       ├── _indexes.json      # Index metadata
-│   │       ├── seg_0000.heap      # Heap file (segment 0)
-│   │       ├── seg_0001.heap      # Heap file (segment 1)
-│   │       ├── seg_0000.fsm       # Free Space Map
-│   │       ├── idx_<name>.json    # Index data (B-tree, GIN, etc.)
-│   │       └── idx_<name>.meta    # Index metadata
+│   │       ├── .indexes.json      # Index metadata
+│   │       ├── 0000.heap           # Heap file (segment 0)
+│   │       └── 0001.heap           # Heap file (segment 1)
 ├── wal/
 │   └── vaultdb.wal               # Write-ahead log
 └── .generated-token               # Auto-generated auth token
@@ -28,11 +25,11 @@ Each page is 8KB (8192 bytes) with the following layout:
 
 ```
 ┌─────────────────────────────────────────────┐
-│              Page Header (24 bytes)          │
+│              Page Header (28 bytes)          │
 │  - Lower (offset to free space start)       │
 │  - Upper (offset to tuple area start)       │
 │  - FreeSpace                                │
-│  - PageID (tableID, segmentNo, pageNo)      │
+│  - LSN, checksum, flags, item count        │
 ├─────────────────────────────────────────────┤
 │          Item Pointers (growing →)           │
 │  Packed uint32:                              │
@@ -52,15 +49,15 @@ Each page is 8KB (8192 bytes) with the following layout:
 
 ### Heap-Only Tuples (HOT)
 
-VaultDB implements Heap-Only Tuples (HOT) to eliminate Write Amplification and index bloat:
+**HOT updates are disabled in the current stabilization build** to preserve correctness. The following describes the intended optimization, not an enabled guarantee:
 - **HOT Chains**: When an `UPDATE` operation modifies only non-indexed columns and the target page has sufficient free space, the new tuple version is inserted directly onto the same page.
 - **Index Pointer Preservation**: B-Tree indexes continue pointing to the root tuple. Index lookups follow the in-page HOT pointer chain to locate the latest active tuple version without updating index pointers.
 
 ### Background Storage Maintenance Workers
 
-VaultDB includes autonomous background workers for memory and storage maintenance:
-- **AutoVacuumWorker (`internal/core/storage/vacuum.go`)**: Periodically scans heap pages for dead tuples (`deletedTx < MinActiveTxID`) and reclaims physical slot space into the Free Space Map (FSM).
-- **CheckpointerWorker (`internal/core/storage/checkpointer.go`)**: Scans the Buffer Pool for unpinned dirty pages and asynchronously flushes them to disk in batches (`FlushBatch`), maintaining smooth I/O throughput.
+Full checkpoints currently pause writers; see [WAL](wal.md) and [remediation status](remediation/STATUS.md) for recovery guarantees and limitations.
+
+The server starts `AutoVacuum` to check dead-row fractions and `PageStorageEngine.CheckpointLoop` for full checkpoints. The separate `CheckpointerWorker` helper flushes batches of eligible pages; that helper does not establish a full checkpoint.
 
 ### Tuple Header
 
@@ -86,8 +83,8 @@ Column values are encoded with type tags:
 | `'s'` | TEXT/VARCHAR | 2-byte length + UTF-8 bytes |
 | `'j'` | JSON/JSONB | 2-byte length + JSON bytes |
 | `'v'` | VECTOR | 2-byte length + float64 array |
-| `'1'` | BOOL TRUE | 0 bytes |
-| `'0'` | BOOL FALSE | 0 bytes |
+| `'b'` | BOOL | Byte 0 or 1 |
+| `0xFF` | NULL | Marker without payload |
 
 ## Heap Files
 
@@ -95,11 +92,11 @@ Heap files store table data as a sequence of 8KB pages.
 
 ### Segmentation
 
-Each heap file is split into segments of 65,536 pages each (512 MB per segment):
+Each heap file is split into segments of up to 131,072 pages each (1 GiB per plain segment):
 
 ```
-seg_0000.heap  → pages 0-65535
-seg_0001.heap  → pages 65536-131071
+0000.heap  → pages 0–131071
+0001.heap  → pages 131072–262143
 ...
 ```
 
@@ -115,7 +112,7 @@ When inserting a tuple:
 ### Page Full Check
 
 ```
-FreeSpace = Upper - Lower - (N * ItemPointerSize)
+FreeSpace = Upper - Lower
 If FreeSpace < tupleSize + ItemPointerSize → page is full
 ```
 
@@ -158,9 +155,7 @@ Queries with WHERE conditions on the partition key may skip irrelevant partition
 
 VaultDB uses `sync.Pool` for hot `Row` allocations to reduce GC pressure. This is automatic — no configuration needed.
 
-- Pool warms up within seconds of startup
-- Works best with consistent query patterns
-- Rows with capacity > 256 are discarded to prevent pool bloat
+Binary storage pools row slices by length for fewer than 32 columns. Wider rows allocate their own slices.
 
 ## Buffer Pool
 
@@ -170,13 +165,11 @@ The buffer pool is an in-memory cache of 8KB pages using Clock-Sweep eviction. D
 
 | Operation | Description |
 |-----------|-------------|
-| `GetPage(pid)` | Returns a pinned page (from cache or disk) |
-| `PinPage(pid)` | Increments pin count (prevents eviction) |
+| `FetchPage(pid, heap, ...)` | Returns a pinned page from cache or disk |
 | `UnpinPage(pid, dirty)` | Decrements pin count, optionally marks dirty |
 | `UnpinPageDirty(pid, lsn)` | Unpin + mark dirty + record LSN |
-| `FlushPage(pid)` | Write a single page to disk |
+| `FlushPage(db, table, pid)` | Write a single page to disk |
 | `FlushAll()` | Write all dirty pages to disk |
-| `EvictOne()` | Evict unpinned page using Clock-Sweep algorithm |
 
 ### Eviction Policy
 
@@ -227,8 +220,8 @@ The catalog (`_catalog.json`) tracks:
     "mydb/orders": 5000
   },
   "tx_times": [
-    {"tx_id": 1, "timestamp": "2026-07-01T10:00:00Z"},
-    {"tx_id": 12345, "timestamp": "2026-07-01T14:30:00Z"}
+    {"tx_id": 1, "ts": "2026-07-01T10:00:00Z"},
+    {"tx_id": 12345, "ts": "2026-07-01T14:30:00Z"}
   ],
   "checkpoint_lsn": 99999
 }
@@ -246,6 +239,7 @@ Each table has a `_schema.json`:
 ```json
 {
   "name": "users",
+  "database": "mydb",
   "columns": [
     {"name": "id", "type": "INT", "primary_key": true, "auto_increment": true},
     {"name": "name", "type": "TEXT", "not_null": true},
@@ -254,8 +248,8 @@ Each table has a `_schema.json`:
   "constraints": [
     {"type": "UNIQUE", "columns": ["email"]}
   ],
-  "rls_enabled": false,
-  "rls_policies": []
+  "rls_enabled": true,
+  "policies": [{"name": "read_rows", "to_user": "public", "action": "SELECT", "using_expr": "id > 0"}]
 }
 ```
 

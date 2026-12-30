@@ -59,12 +59,6 @@ func setupLogger(logLevel string) *slog.Logger {
 }
 
 func loadConfig(cfgPath string, logger *slog.Logger) *config.Config {
-	if cfgPath != "" {
-		if _, err := os.Stat(cfgPath); err != nil {
-			logger.Warn("config file not found, using defaults", "path", cfgPath, "error", err)
-			cfgPath = ""
-		}
-	}
 	cfg, err := config.Load(cfgPath)
 	if err != nil {
 		logger.Error("failed to load config", "error", err)
@@ -107,6 +101,7 @@ func runHTTPServer(ctx context.Context, cfg *config.Config, host string, httpPor
 		Host:                      host,
 		Port:                      httpPort,
 		MonitorPort:               monitorPort,
+		ShutdownTimeout:           time.Duration(cfg.Server.ShutdownTimeoutSec) * time.Second,
 		Version:                   version,
 		MaxRequestSizeBytes:       cfg.Server.MaxRequestSizeBytes,
 		MaxRows:                   cfg.Server.MaxRows,
@@ -127,6 +122,10 @@ func runHTTPServer(ctx context.Context, cfg *config.Config, host string, httpPor
 		RateLimiter:               rateLimiter,
 		TLSCertFile:               tlsCert,
 		TLSKeyFile:                tlsKey,
+		TLSMinVersion:             cfg.Server.TLS.MinVersion,
+		TLSEnforce:                cfg.Server.TLS.Enforce,
+		TLSRedirectHTTP:           cfg.Server.TLS.RedirectHTTP,
+		AuthRequireTLSForToken:    cfg.Auth.RequireTLSForToken,
 		MaxLiveQuerySubscriptions: cfg.Server.LiveQueries.BufferSize,
 		MaxLiveQueryDurationSec:   cfg.Server.QueryTimeoutSec,
 		AuditTable:                auditLog,
@@ -134,6 +133,7 @@ func runHTTPServer(ctx context.Context, cfg *config.Config, host string, httpPor
 	})
 	httpErrCh := make(chan error, 1)
 	go func() {
+		defer close(httpErrCh)
 		if err := httpSrv.Start(ctx); err != nil {
 			httpErrCh <- err
 		}
@@ -190,12 +190,12 @@ func main() {
 	// tlsCA removed
 	flag.Parse()
 
-	if *healthCheck {
-		os.Exit(runHealthCheck(*monitorPort))
-	}
-
 	logger := setupLogger(os.Getenv("VAULTDB_LOG_LEVEL"))
 	cfg := loadConfig(*configPath, logger)
+	if err := validateRuntimeEncryption(cfg.Encryption); err != nil {
+		logger.Error("failed to configure encryption", "error", err)
+		os.Exit(1)
+	}
 
 	// CLI flags take priority over vaultdb.yaml: config values
 	// are applied only for flags that were not explicitly set.
@@ -216,6 +216,14 @@ func main() {
 	}
 	if !setFlags["data"] {
 		*dataDir = cfg.Storage.DataDir
+	}
+	certPath, keyPath, pgTLS, tlsErr := resolveRuntimeTLS(cfg, *tlsCert, *tlsKey, setFlags["tls-cert"], setFlags["tls-key"])
+	if tlsErr != nil {
+		logger.Error("failed to configure TLS", "error", tlsErr)
+		os.Exit(1)
+	}
+	if *healthCheck {
+		os.Exit(runHealthCheck(*monitorPort, pgTLS))
 	}
 	logger.Info("starting vaultdb server",
 		"version", version,
@@ -353,55 +361,36 @@ func main() {
 
 	httpErrCh := runHTTPServer(ctx, cfg, *host, *httpPort, *monitorPort, store, authManager, metricsCollector, txm, br, embedder, func() int64 {
 		return activeConnections.Load()
-	}, logger, *tlsCert, *tlsKey, auditLog, serverWAL)
+	}, logger, certPath, keyPath, auditLog, serverWAL)
 
 	addr := fmt.Sprintf("%s:%d", *host, *port)
 	pgServer := pgwire.NewServer(addr, store, metricsCollector, txm, br, serverWAL, authManager, logger)
-	pgTLS, pgTLSErr := pgwire.LoadTLSConfig(*tlsCert, *tlsKey)
-	if pgTLSErr != nil {
-		// Fail closed: do not serve PGWire without the requested TLS; shut down.
-		logger.Error("failed to configure PGWire TLS", "error", pgTLSErr)
+	pgServer.TLSConfig = pgTLS
+	pgServer.RequireTLS = cfg.Server.TLS.Enforce || (cfg.Auth.RequireTLSForToken && authEnabled)
+	if authManager != nil && authManager.Enabled() && pgTLS == nil {
+		logger.Warn("PGWire auth is enabled without TLS: client tokens are sent in cleartext; configure TLS")
+	}
+	// Start installs the listener before Stop can inspect it.
+	if err := pgServer.Start(ctx); err != nil {
+		logger.Error("PGWire server failed", "error", err)
 		stop()
 	}
-	pgServer.TLSConfig = pgTLS
-	if pgTLSErr == nil && authManager != nil && authManager.Enabled() && pgTLS == nil {
-		logger.Warn("PGWire auth is enabled without TLS: client tokens are sent in cleartext; configure -tls-cert/-tls-key")
-	}
-	var wg sync.WaitGroup
-	wg.Add(1)
-	go func() {
-		defer wg.Done()
-		if pgTLSErr != nil {
-			return
-		}
-		if err := pgServer.Start(ctx); err != nil {
-			logger.Error("PGWire server failed", "error", err)
-		}
-	}()
 
 	select {
 	case <-ctx.Done():
 		logger.Info("shutdown signal received")
 	case err := <-httpErrCh:
-		logger.Error("http server failed", "error", err)
+		if err != nil {
+			logger.Error("http server failed", "error", err)
+		}
 		stop()
 	}
 
 	pgServer.Stop()
-
-	// Wait for active connections with timeout
-	logger.Info("waiting for active connections to finish", "active", activeConnections.Load())
-	done := make(chan struct{})
-	go func() {
-		wg.Wait()
-		close(done)
-	}()
-
-	select {
-	case <-done:
-		logger.Info("all connections closed gracefully")
-	case <-time.After(time.Duration(cfg.Server.ShutdownTimeoutSec) * time.Second):
-		logger.Warn("shutdown timeout reached, forcing close of remaining connections")
+	// The channel closes only after HTTP handlers and transaction leases
+	// have drained. A timeout cannot make it safe to close their storage.
+	for err := range httpErrCh {
+		logger.Error("http server shutdown failed", "error", err)
 	}
 
 	// Final checkpoint

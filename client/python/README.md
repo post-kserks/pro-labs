@@ -1,6 +1,6 @@
 # VaultDB Python Client
 
-Python TCP client for VaultDB protocol v2.
+Python SDK for the legacy NDJSON protocol. The VaultDB 2.1 server on port 5432 speaks PostgreSQL wire protocol. Use these examples with a compatible legacy test server. A real connection to the current PGWire listener received a connection reset. See [current client options](../../docs/client.md).
 
 ## Install
 

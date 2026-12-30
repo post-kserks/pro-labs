@@ -1,0 +1,31 @@
+File: audit
+Type: inuse_space
+Time: 2026-12-30 10:19:32 MSK
+Showing nodes accounting for 19114.19kB, 100% of 19114.19kB total
+Showing top 25 nodes out of 60
+      flat  flat%   sum%        cum   cum%
+ 9849.08kB 51.53% 51.53% 13447.10kB 70.35%  vaultdb/internal/core/index.(*BTreeIndex).rebuild
+ 3598.02kB 18.82% 70.35%  3598.02kB 18.82%  github.com/google/btree.(*items[go.shape.interface { Less(github.com/google/btree.Item) bool }]).insertAt (inline)
+ 3096.06kB 16.20% 86.55%  3096.06kB 16.20%  vaultdb/internal/core/storage/heap.(*HeapFile).AllocatePage
+ 1000.34kB  5.23% 91.78%  1000.34kB  5.23%  vaultdb/internal/core/storage.(*PageStorageEngine).ensurePosDirectoryObserved
+  532.26kB  2.78% 94.57%   532.26kB  2.78%  vaultdb/internal/core/storage.NewBufferPool (inline)
+  525.43kB  2.75% 97.32%   525.43kB  2.75%  vaultdb/internal/core/executor.NewASTCache (inline)
+     513kB  2.68%   100%      513kB  2.68%  runtime.mallocgc
+         0     0%   100%  3598.02kB 18.82%  github.com/google/btree.(*BTree).ReplaceOrInsert (inline)
+         0     0%   100%  3598.02kB 18.82%  github.com/google/btree.(*BTreeG[go.shape.interface { Less(github.com/google/btree.Item) bool }]).ReplaceOrInsert
+         0     0%   100%  3598.02kB 18.82%  github.com/google/btree.(*node[go.shape.interface { Less(github.com/google/btree.Item) bool }]).insert
+         0     0%   100%      513kB  2.68%  runtime.allocm
+         0     0%   100%   525.43kB  2.75%  runtime.doInit (inline)
+         0     0%   100%   525.43kB  2.75%  runtime.doInit1
+         0     0%   100%   525.43kB  2.75%  runtime.main
+         0     0%   100%      513kB  2.68%  runtime.mstart
+         0     0%   100%      513kB  2.68%  runtime.mstart0
+         0     0%   100%      513kB  2.68%  runtime.mstart1
+         0     0%   100%      513kB  2.68%  runtime.newm
+         0     0%   100%      513kB  2.68%  runtime.newobject
+         0     0%   100%      513kB  2.68%  runtime.resetspinning
+         0     0%   100%      513kB  2.68%  runtime.schedule
+         0     0%   100%      513kB  2.68%  runtime.startm
+         0     0%   100%      513kB  2.68%  runtime.wakep
+         0     0%   100% 18075.76kB 94.57%  testing.tRunner
+         0     0%   100% 14447.44kB 75.58%  vaultdb/internal/core/executor.(*Executor).Run

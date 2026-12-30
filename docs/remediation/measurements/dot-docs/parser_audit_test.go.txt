@@ -1,0 +1,23 @@
+package parser
+
+import (
+ "encoding/json"
+ "fmt"
+ "os"
+ "testing"
+)
+
+func TestDocumentationSQLParsing(t *testing.T) {
+ var cases []struct{File string;Block,Line,Index int;SQL string}
+ b,err:=os.ReadFile(os.Getenv("DOC_SQL_CASES"));if err!=nil{t.Fatal(err)}
+ if err=json.Unmarshal(b,&cases);err!=nil{t.Fatal(err)}
+ failed:=0
+ for _,c:=range cases{
+  id:=fmt.Sprintf("%s:%d/%d/%d",c.File,c.Line,c.Block,c.Index)
+  stmt,err:=Parse(c.SQL)
+  if err!=nil{failed++;fmt.Printf("PARSE_FAIL %s %q\n",id,c.SQL);continue}
+  fmt.Printf("PARSE_OK %s %s\n",id,stmt.StatementType())
+ }
+ fmt.Printf("TOTAL %d PARSED %d FAILED %d\n",len(cases),len(cases)-failed,failed)
+ if failed>0{t.Fail()}
+}

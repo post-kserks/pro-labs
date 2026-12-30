@@ -151,14 +151,24 @@ func TestLiveQueryRequiresAuth(t *testing.T) {
 	}
 }
 
+type cancelOnFlushRecorder struct {
+	*httptest.ResponseRecorder
+	cancel context.CancelFunc
+}
+
+func (r *cancelOnFlushRecorder) Flush() {
+	r.ResponseRecorder.Flush()
+	r.cancel()
+}
+
 func TestLiveQueryStreamsWithToken(t *testing.T) {
 	srv := newTestServer(t, mustAuth(t, true, map[string]string{"sekret": "ci"}))
 
-	// A cancelled context makes the SSE loop exit right after the initial result.
+	// A real request stays live until the first SSE result is flushed.
 	ctx, cancel := context.WithCancel(context.Background())
-	cancel()
+	defer cancel()
 
-	rec := httptest.NewRecorder()
+	rec := &cancelOnFlushRecorder{ResponseRecorder: httptest.NewRecorder(), cancel: cancel}
 	req := httptest.NewRequest(http.MethodGet,
 		"/api/live?database=shop&query=SELECT+*+FROM+users%3B", nil).WithContext(ctx)
 	req.Header.Set("Accept", "text/event-stream")

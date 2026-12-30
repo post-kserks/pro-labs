@@ -988,11 +988,11 @@ func TestSessionStoreStopDuringLease(t *testing.T) {
 		lastAccess: time.Now().Add(-10 * time.Minute),
 		release:    func(s *executor.Session) { releases++; s.Close() },
 	})
-	entry, release := ss.lease("x")
+	entry, release := ss.lease("x", "")
 	if entry == nil {
 		t.Fatal("missing lease")
 	}
-	if second, _ := ss.lease("x"); second != nil {
+	if second, _ := ss.lease("x", ""); second != nil {
 		t.Fatal("concurrent lease")
 	}
 	ss.cleanup()

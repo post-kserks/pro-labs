@@ -1,0 +1,45 @@
+=== RUN   TestAdminRoutesRequireAuthenticatedAdmin
+=== RUN   TestAdminRoutesRequireAuthenticatedAdmin/192.0.2.10:12345
+    admin_rbac_test.go:38: /admin/security-status token "reader-token": status=200 want 403
+    admin_rbac_test.go:38: /admin/security-status token "writer-token": status=200 want 403
+    admin_rbac_test.go:38: /admin/revoke-token token "reader-token": status=200 want 403
+    admin_rbac_test.go:41: unauthorized caller "reader-token" revoked victim
+    admin_rbac_test.go:38: /admin/revoke-token token "writer-token": status=200 want 403
+    admin_rbac_test.go:41: unauthorized caller "writer-token" revoked victim
+=== RUN   TestAdminRoutesRequireAuthenticatedAdmin/127.0.0.1:12345
+    admin_rbac_test.go:38: /admin/security-status token "": status=200 want 401
+    admin_rbac_test.go:38: /admin/security-status token "invalid": status=200 want 401
+    admin_rbac_test.go:38: /admin/security-status token "reader-token": status=200 want 403
+    admin_rbac_test.go:38: /admin/security-status token "writer-token": status=200 want 403
+    admin_rbac_test.go:38: /admin/revoke-token token "": status=200 want 401
+    admin_rbac_test.go:41: unauthorized caller "" revoked victim
+    admin_rbac_test.go:38: /admin/revoke-token token "invalid": status=200 want 401
+    admin_rbac_test.go:41: unauthorized caller "invalid" revoked victim
+    admin_rbac_test.go:38: /admin/revoke-token token "reader-token": status=200 want 403
+    admin_rbac_test.go:41: unauthorized caller "reader-token" revoked victim
+    admin_rbac_test.go:38: /admin/revoke-token token "writer-token": status=200 want 403
+    admin_rbac_test.go:41: unauthorized caller "writer-token" revoked victim
+=== RUN   TestAdminRoutesRequireAuthenticatedAdmin/[::1]:12345
+    admin_rbac_test.go:38: /admin/security-status token "": status=200 want 401
+    admin_rbac_test.go:38: /admin/security-status token "invalid": status=200 want 401
+    admin_rbac_test.go:38: /admin/security-status token "reader-token": status=200 want 403
+    admin_rbac_test.go:38: /admin/security-status token "writer-token": status=200 want 403
+    admin_rbac_test.go:38: /admin/revoke-token token "": status=200 want 401
+    admin_rbac_test.go:41: unauthorized caller "" revoked victim
+    admin_rbac_test.go:38: /admin/revoke-token token "invalid": status=200 want 401
+    admin_rbac_test.go:41: unauthorized caller "invalid" revoked victim
+    admin_rbac_test.go:38: /admin/revoke-token token "reader-token": status=200 want 403
+    admin_rbac_test.go:41: unauthorized caller "reader-token" revoked victim
+    admin_rbac_test.go:38: /admin/revoke-token token "writer-token": status=200 want 403
+    admin_rbac_test.go:41: unauthorized caller "writer-token" revoked victim
+--- FAIL: TestAdminRoutesRequireAuthenticatedAdmin (0.24s)
+    --- FAIL: TestAdminRoutesRequireAuthenticatedAdmin/192.0.2.10:12345 (0.09s)
+    --- FAIL: TestAdminRoutesRequireAuthenticatedAdmin/127.0.0.1:12345 (0.08s)
+    --- FAIL: TestAdminRoutesRequireAuthenticatedAdmin/[::1]:12345 (0.07s)
+=== RUN   TestAdminRevokeDisabledAuth
+2026/12/30 13:53:21 ERROR panic recovered error="assignment to entry in nil map" stack="goroutine 67 [running]:\nruntime/debug.Stack()\n\t/Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/runtime/debug/stack.go:26 +0x64\nvaultdb/internal/httpserver.(*Server).apiMux.withPanicRecovery.func38.1()\n\t/Users/xserx/projects/pro-labs/server/internal/httpserver/server_middleware.go:317 +0x44\npanic({0x1011132a0?, 0x10124c660?})\n\t/Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/runtime/panic.go:860 +0x12c\nvaultdb/internal/auth.(*Manager).RevokeToken(0x1be274442680, {0x1be2744654a0?, 0x1be27450d4b0?})\n\t/Users/xserx/projects/pro-labs/server/internal/auth/manager.go:318 +0x70\nvaultdb/internal/httpserver.(*Server).handleRevokeToken(0x1be274832680, {0x1011d9558, 0x1be2740b3880}, 0x1be2740243c0)\n\t/Users/xserx/projects/pro-labs/server/internal/httpserver/security_handler.go:47 +0x158\nvaultdb/internal/httpserver.(*Server).apiMux.withJSONBody.func32({0x1011d9558, 0x1be2740b3880}, 0x1be2740243c0)\n\t/Users/xserx/projects/pro-labs/server/internal/httpserver/server_middleware.go:93 +0x60\nvaultdb/internal/httpserver.(*Server).apiMux.(*Manager).Middleware.func33({0x1011d9558, 0x1be2740b3880}, 0x1be2740243c0)\n\t/Users/xserx/projects/pro-labs/server/internal/auth/manager.go:663 +0x404\nvaultdb/internal/httpserver.(*Server).apiMux.(*Server).withMethod.func34({0x1011d9558, 0x1be2740b3880}, 0x1be2740243c0)\n\t/Users/xserx/projects/pro-labs/server/internal/httpserver/server_middleware.go:78 +0x98\nnet/http.HandlerFunc.ServeHTTP(0x1be2740f29c0?, {0x1011d9558?, 0x1be2740b3880?}, 0x100900b50?)\n\t/Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/net/http/server.go:2306 +0x38\nnet/http.(*ServeMux).ServeHTTP(0x1011d4760?, {0x1011d9558, 0x1be2740b3880}, 0x1be2740243c0)\n\t/Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/net/http/server.go:2848 +0x190\nvaultdb/internal/httpserver.(*Server).apiMux.(*Server).withTLSEnforcement.func35({0x1011d9558?, 0x1be2740b3880?}, 0x1?)\n\t/Users/xserx/projects/pro-labs/server/internal/httpserver/server_middleware.go:276 +0x74\nnet/http.HandlerFunc.ServeHTTP(0x0?, {0x1011d9558?, 0x1be2740b3880?}, 0x100672e58?)\n\t/Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/net/http/server.go:2306 +0x38\nvaultdb/internal/httpserver.(*Server).apiMux.(*Server).withRequireTLSForToken.func36({0x1011d9558?, 0x1be2740b3880?}, 0x103390a00?)\n\t/Users/xserx/projects/pro-labs/server/internal/httpserver/server_middleware.go:291 +0xe0\nnet/http.HandlerFunc.ServeHTTP(0x1be274067d58?, {0x1011d9558?, 0x1be2740b3880?}, 0x10113b080?)\n\t/Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/net/http/server.go:2306 +0x38\nvaultdb/internal/httpserver.(*Server).apiMux.(*Server).withHTTPRedirect.func37({0x1011d9558?, 0x1be2740b3880?}, 0x1be274442680?)\n\t/Users/xserx/projects/pro-labs/server/internal/httpserver/server_middleware.go:308 +0xe4\nnet/http.HandlerFunc.ServeHTTP(0x1be274442680?, {0x1011d9558?, 0x1be2740b3880?}, 0x1be2740b3880?)\n\t/Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/net/http/server.go:2306 +0x38\nvaultdb/internal/httpserver.(*Server).apiMux.withPanicRecovery.func38({0x1011d9558?, 0x1be2740b3880?}, 0x1be27450d460?)\n\t/Users/xserx/projects/pro-labs/server/internal/httpserver/server_middleware.go:327 +0x6c\nnet/http.HandlerFunc.ServeHTTP(0x1be274832680?, {0x1011d9558?, 0x1be2740b3880?}, 0xc?)\n\t/Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/net/http/server.go:2306 +0x38\nvaultdb/internal/httpserver.TestAdminRevokeDisabledAuth(0x1be274188fc8)\n\t/Users/xserx/projects/pro-labs/server/internal/httpserver/admin_rbac_test.go:61 +0x1bc\ntesting.tRunner(0x1be274188fc8, 0x1011ce0a8)\n\t/Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0xc4\ncreated by testing.(*T).Run in goroutine 1\n\t/Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x3a8\n" method=POST path=/admin/revoke-token
+    admin_rbac_test.go:63: disabled auth revoke: 500 want 403
+--- FAIL: TestAdminRevokeDisabledAuth (0.08s)
+FAIL
+FAIL	vaultdb/internal/httpserver	1.036s
+FAIL

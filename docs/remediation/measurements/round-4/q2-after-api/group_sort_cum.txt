@@ -1,0 +1,42 @@
+File: audit
+Type: cpu
+Time: 2026-12-30 10:19:32 MSK
+Duration: 1.11s, Total samples = 940ms (84.72%)
+Showing nodes accounting for 670ms, 71.28% of 940ms total
+Showing top 35 nodes out of 115
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      570ms 60.64%  testing.tRunner
+         0     0%     0%      570ms 60.64%  vaultdb/internal/core/executor.(*Executor).Run
+         0     0%     0%      570ms 60.64%  vaultdb/internal/core/executor.(*Session).Execute
+         0     0%     0%      570ms 60.64%  vaultdb/internal/core/executor.executeStatement
+         0     0%     0%      570ms 60.64%  vaultdb/internal/core/executor/commands/sel.(*SelectCommand).Execute
+         0     0%     0%      570ms 60.64%  vaultdb/internal/core/storage_test.(*rig).profiles
+         0     0%     0%      570ms 60.64%  vaultdb/internal/core/storage_test.(*rig).profiles.func2
+         0     0%     0%      570ms 60.64%  vaultdb/internal/core/storage_test.(*rig).profiles.func4
+         0     0%     0%      570ms 60.64%  vaultdb/internal/core/storage_test.(*rig).query
+         0     0%     0%      570ms 60.64%  vaultdb/internal/core/storage_test.TestPerformanceAudit
+         0     0%     0%      540ms 57.45%  vaultdb/internal/core/executor/commands/sel.(*SelectCommand).fastPathSelect
+         0     0%     0%      540ms 57.45%  vaultdb/internal/core/storage_test.(*rig).profiles.func4.(*rig).read.1 (inline)
+         0     0%     0%      530ms 56.38%  vaultdb/internal/core/executor/commands/sel.(*SelectCommand).applyOrderBy
+         0     0%     0%      520ms 55.32%  sort.SliceStable
+         0     0%     0%      520ms 55.32%  sort.stable_func
+      40ms  4.26%  4.26%      480ms 51.06%  sort.symMerge_func
+      10ms  1.06%  5.32%      340ms 36.17%  sort.rotate_func
+      30ms  3.19%  8.51%      330ms 35.11%  sort.swapRange_func (inline)
+      30ms  3.19% 11.70%      320ms 34.04%  internal/reflectlite.Swapper.func9
+      40ms  4.26% 15.96%      280ms 29.79%  internal/reflectlite.typedmemmove
+      10ms  1.06% 17.02%      280ms 29.79%  runtime.systemstack
+         0     0% 17.02%      240ms 25.53%  reflect.typedmemmove (inline)
+      90ms  9.57% 26.60%      240ms 25.53%  runtime.typedmemmove
+         0     0% 26.60%      200ms 21.28%  runtime.notewakeup
+     200ms 21.28% 47.87%      200ms 21.28%  runtime.pthread_cond_signal
+         0     0% 47.87%      200ms 21.28%  runtime.semawakeup
+         0     0% 47.87%      200ms 21.28%  runtime.startm
+         0     0% 47.87%      200ms 21.28%  runtime.wakep
+         0     0% 47.87%      170ms 18.09%  runtime.newproc.func1
+     150ms 15.96% 63.83%      150ms 15.96%  runtime.memmove
+      70ms  7.45% 71.28%      120ms 12.77%  vaultdb/internal/core/executor/commands/sel.(*SelectCommand).applyOrderBy.func1
+         0     0% 71.28%       50ms  5.32%  runtime.findRunnable
+         0     0% 71.28%       50ms  5.32%  runtime.gcBgMarkWorker.func2
+         0     0% 71.28%       50ms  5.32%  runtime.gcDrain
+         0     0% 71.28%       50ms  5.32%  runtime.mPark (inline)

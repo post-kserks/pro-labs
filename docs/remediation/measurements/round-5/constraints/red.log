@@ -1,0 +1,38 @@
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions/check_existing_row
+2026/12/30 15:05:26 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:05:26 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:05:26 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 15:05:26 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 15:05:26 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:05:26 INFO WAL recovery: complete replayed=1 rolled_back=0
+    recovery_constraints_test.go:122: want recovery error for demo/items containing "violated", got <nil>
+    recovery_constraints_test.go:127: recovery modified WAL after seeing an invalid constraint definition
+    recovery_constraints_test.go:131: recovery modified previous schema after seeing an invalid constraint definition: open /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/TestRecoveryRetainsWALOnInvalidConstraintDefinitionscheck_exist3214314044/001/pagedb/demo/items.heap.previous/_schema.json: no such file or directory
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions/check_wal_row
+2026/12/30 15:05:26 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:05:26 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:05:26 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 15:05:26 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 15:05:27 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:05:27 INFO WAL recovery: complete replayed=1 rolled_back=0
+    recovery_constraints_test.go:122: want recovery error for demo/items containing "violated", got <nil>
+    recovery_constraints_test.go:127: recovery modified WAL after seeing an invalid constraint definition
+    recovery_constraints_test.go:131: recovery modified previous schema after seeing an invalid constraint definition: open /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/TestRecoveryRetainsWALOnInvalidConstraintDefinitionscheck_wal_r1769654920/001/pagedb/demo/items.heap.previous/_schema.json: no such file or directory
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_existing_row
+2026/12/30 15:05:27 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:05:27 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:05:27 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 15:05:27 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 15:05:27 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:05:27 INFO WAL recovery: complete replayed=1 rolled_back=0
+    recovery_constraints_test.go:122: want recovery error for demo/items containing "violated", got <nil>
+    recovery_constraints_test.go:127: recovery modified WAL after seeing an invalid constraint definition
+    recovery_constraints_test.go:131: recovery modified previous schema after seeing an invalid constraint definition: open /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/TestRecoveryRetainsWALOnInvalidConstraintDefinitionsfk_existing1878152972/001/pagedb/demo/items.heap.previous/_schema.json: no such file or directory
+--- FAIL: TestRecoveryRetainsWALOnInvalidConstraintDefinitions (1.33s)
+    --- FAIL: TestRecoveryRetainsWALOnInvalidConstraintDefinitions/check_existing_row (0.43s)
+    --- FAIL: TestRecoveryRetainsWALOnInvalidConstraintDefinitions/check_wal_row (0.43s)
+    --- FAIL: TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_existing_row (0.47s)
+FAIL
+FAIL	vaultdb/internal/core/storage	1.816s
+FAIL

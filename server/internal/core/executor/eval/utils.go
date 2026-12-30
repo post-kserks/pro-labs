@@ -4,13 +4,13 @@ import (
 	"context"
 	crypto_rand "crypto/rand"
 	"fmt"
-	"math"
 	"strconv"
 	"strings"
 	"time"
 
 	"vaultdb/internal/core/ai"
 	"vaultdb/internal/core/parser"
+	"vaultdb/internal/core/scalar"
 	"vaultdb/internal/core/storage"
 )
 
@@ -31,65 +31,17 @@ type ColumnIndexProvider interface {
 
 // ToFloat converts a value to float64.
 func ToFloat(value interface{}) (float64, bool) {
-	switch v := value.(type) {
-	case int:
-		return float64(v), true
-	case int64:
-		return float64(v), true
-	case float64:
-		if math.IsNaN(v) {
-			return 0, false
-		}
-		return v, true
-	case string:
-		if f, err := strconv.ParseFloat(v, 64); err == nil {
-			return f, true
-		}
-		return 0, false
-	default:
-		return 0, false
-	}
+	return scalar.ToFloat(value)
 }
 
 // ToInt64 converts a value to int64.
 func ToInt64(value interface{}) (int64, bool) {
-	switch v := value.(type) {
-	case int:
-		return int64(v), true
-	case int64:
-		return v, true
-	case float64:
-		if v > float64(math.MaxInt64) || v < float64(math.MinInt64) {
-			return 0, false
-		}
-		return int64(v), true
-	default:
-		return 0, false
-	}
+	return scalar.ToInt64(value)
 }
 
 // ValueToString converts any value to its string representation.
 func ValueToString(value interface{}) string {
-	if value == nil {
-		return ""
-	}
-	switch v := value.(type) {
-	case string:
-		return v
-	case bool:
-		if v {
-			return "true"
-		}
-		return "false"
-	case int:
-		return strconv.Itoa(v)
-	case int64:
-		return strconv.FormatInt(v, 10)
-	case float64:
-		return strconv.FormatFloat(v, 'g', -1, 64)
-	default:
-		return fmt.Sprintf("%v", v)
-	}
+	return scalar.ValueToString(value)
 }
 
 // InferType determines the SQL type of a Go value.
@@ -192,20 +144,7 @@ func ResolveColumn(row storage.Row, schema *storage.TableSchema, name string, co
 
 // ParserValueToRaw converts parser.Value to a raw Go value.
 func ParserValueToRaw(value parser.Value) interface{} {
-	switch value.Type {
-	case "int":
-		return value.IntVal
-	case "float":
-		return value.FltVal
-	case "string":
-		return value.StrVal
-	case "bool":
-		return value.BoolVal
-	case "null":
-		return nil
-	default:
-		return nil
-	}
+	return scalar.ParserValueToRaw(value)
 }
 
 // InferTypeFromExpr determines expression type from schema.

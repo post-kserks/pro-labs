@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"sync"
 	"time"
+	"unique"
 
 	"vaultdb/internal/core/storage/heap"
 	"vaultdb/internal/core/storage/page"
@@ -393,39 +394,27 @@ func (bp *BufferPool) FlushDirtyPagesUpToLSN(maxLSN uint64) error {
 	return nil
 }
 
-// InvalidateTable removes unpinned pages of a table from the cache.
+// InvalidateTable and InvalidateTableForce operate on unqualified PageIDs
+// supplied by direct buffer pool clients. Engine pages use invalidateHeap.
 func (bp *BufferPool) InvalidateTable(tableID uint32) {
-	bp.mu.Lock()
-	defer bp.mu.Unlock()
-
-	for i := 0; i < bp.capacity; i++ {
-		entry := bp.buffers[i]
-		if entry != nil && entry.pid.TableID == tableID {
-			if entry.pinCnt > 0 {
-				continue
-			}
-			bp.buffers[i] = nil
-			bp.freeSlots = append(bp.freeSlots, i)
-			delete(bp.cache, entry.pid)
-			bp.count--
-		}
-	}
+	bp.invalidateHeap(tableID, unique.Handle[string]{}, false)
 }
 
-// InvalidateTableForce removes ALL pages of a table from the cache,
-// including pinned ones. Used during DROP DATABASE/TABLE.
 func (bp *BufferPool) InvalidateTableForce(tableID uint32) {
+	bp.invalidateHeap(tableID, unique.Handle[string]{}, true)
+}
+
+func (bp *BufferPool) invalidateHeap(tableID uint32, key unique.Handle[string], force bool) {
 	bp.mu.Lock()
 	defer bp.mu.Unlock()
-
-	for i := 0; i < bp.capacity; i++ {
-		entry := bp.buffers[i]
-		if entry != nil && entry.pid.TableID == tableID {
-			bp.buffers[i] = nil
-			bp.freeSlots = append(bp.freeSlots, i)
-			delete(bp.cache, entry.pid)
-			bp.count--
+	for i, entry := range bp.buffers {
+		if entry == nil || entry.pid.TableID != tableID || entry.pid.HeapKey != key || (!force && entry.pinCnt > 0) {
+			continue
 		}
+		bp.buffers[i] = nil
+		bp.freeSlots = append(bp.freeSlots, i)
+		delete(bp.cache, entry.pid)
+		bp.count--
 	}
 }
 

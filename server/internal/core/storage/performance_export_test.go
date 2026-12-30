@@ -8,7 +8,7 @@ func (e *PageStorageEngine) AuditCold() {
 		panic("dirty buffer at audit boundary")
 	}
 	for _, t := range e.tables {
-		e.bufPool.InvalidateTable(t.tableID)
+		e.bufPool.invalidateHeap(t.tableID, t.heapKey, false)
 		t.invalidatePosDirectory()
 	}
 	if e.bufPool.Stats().Used != 0 {
@@ -59,4 +59,11 @@ func (r *AuditReader) ReadSampleRows(db, table string, limit int) ([]Row, error)
 	rows, err := r.readSampleObserved(db, table, limit, &v)
 	r.Work.Slots += v.slots
 	return rows, err
+}
+
+// AuditDropPositions is called between statements on the isolated test engine.
+func (e *PageStorageEngine) AuditDropPositions() {
+	for _, t := range e.tables {
+		t.invalidatePosDirectory()
+	}
 }

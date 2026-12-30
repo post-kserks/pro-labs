@@ -10,7 +10,7 @@ import (
 )
 
 func validateAddedCheck(check storage.TableConstraint, schema *storage.TableSchema, rows []storage.Row) error {
-	expr, err := parser.ParseExpression(check.Expr)
+	expr, err := parser.ParseCompleteExpression(check.Expr)
 	if err != nil {
 		return fmt.Errorf("CHECK constraint %q: %w", check.Name, err)
 	}

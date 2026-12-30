@@ -124,11 +124,14 @@ func TestCacheNormalize(t *testing.T) {
 		t.Fatalf("Parse failed: %v", err)
 	}
 
-	// Different casing and whitespace should hit the same cache entry
+	// Only surrounding whitespace is normalized. Changing case may change literals or identifiers.
 	cache.Put("  SELECT * FROM heroes;  ", stmt)
-	hit, ok := cache.Get("SELECT * FROM HEROES;")
+	hit, ok := cache.Get("SELECT * FROM heroes;")
 	if !ok || hit == nil {
-		t.Fatal("expected normalized cache hit")
+		t.Fatal("expected normalized whitespace cache hit")
+	}
+	if _, ok := cache.Get("SELECT * FROM HEROES;"); ok {
+		t.Fatal("case-distinct SQL must not reuse an AST")
 	}
 }
 

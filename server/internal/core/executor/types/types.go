@@ -131,6 +131,7 @@ type ExecutionContext struct {
 	rlsRelation *rlsRelation
 	rlsCycle    *atomic.Pointer[rlsCycleError]
 	cteScope    *cteScope
+	outer       *outerRow
 
 	// FtsQuery holds the search query extracted from a WHERE ... FTS_MATCH/MATCH
 	// predicate.

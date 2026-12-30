@@ -1,0 +1,38 @@
+=== RUN   TestRoundFourFinish
+=== RUN   TestRoundFourFinish/apply
+=== RUN   TestRoundFourFinish/conflict
+=== RUN   TestRoundFourFinish/commit
+=== RUN   TestRoundFourFinish/reset
+--- PASS: TestRoundFourFinish (0.49s)
+    --- PASS: TestRoundFourFinish/apply (0.11s)
+    --- PASS: TestRoundFourFinish/conflict (0.13s)
+    --- PASS: TestRoundFourFinish/commit (0.13s)
+    --- PASS: TestRoundFourFinish/reset (0.12s)
+=== RUN   TestRoundFourRetry
+--- PASS: TestRoundFourRetry (0.00s)
+=== RUN   TestRoundFourFinish
+=== RUN   TestRoundFourFinish/apply
+=== RUN   TestRoundFourFinish/conflict
+=== RUN   TestRoundFourFinish/commit
+=== RUN   TestRoundFourFinish/reset
+--- PASS: TestRoundFourFinish (0.52s)
+    --- PASS: TestRoundFourFinish/apply (0.20s)
+    --- PASS: TestRoundFourFinish/conflict (0.19s)
+    --- PASS: TestRoundFourFinish/commit (0.08s)
+    --- PASS: TestRoundFourFinish/reset (0.05s)
+=== RUN   TestRoundFourRetry
+--- PASS: TestRoundFourRetry (0.00s)
+=== RUN   TestRoundFourFinish
+=== RUN   TestRoundFourFinish/apply
+=== RUN   TestRoundFourFinish/conflict
+=== RUN   TestRoundFourFinish/commit
+=== RUN   TestRoundFourFinish/reset
+--- PASS: TestRoundFourFinish (0.37s)
+    --- PASS: TestRoundFourFinish/apply (0.06s)
+    --- PASS: TestRoundFourFinish/conflict (0.10s)
+    --- PASS: TestRoundFourFinish/commit (0.11s)
+    --- PASS: TestRoundFourFinish/reset (0.11s)
+=== RUN   TestRoundFourRetry
+--- PASS: TestRoundFourRetry (0.00s)
+PASS
+ok  	vaultdb/internal/core/executor	2.766s

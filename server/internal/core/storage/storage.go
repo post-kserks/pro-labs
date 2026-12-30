@@ -67,6 +67,7 @@ type PartitionDef struct {
 
 // RLSPolicy stores a row-level security policy for a table.
 type RLSPolicy struct {
+	Action    string `json:"action,omitempty"`
 	Name      string `json:"name"`
 	ToUser    string `json:"to_user"`
 	UsingExpr string `json:"using_expr"`

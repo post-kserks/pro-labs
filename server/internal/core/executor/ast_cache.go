@@ -1,21 +1,31 @@
 package executor
 
 import (
+	"container/list"
+	"strings"
 	"sync"
 	"vaultdb/internal/core/parser"
 )
 
 const defaultASTCacheSize = 256
 
-// ASTCache — потокобезопасный LRU-кэш для распарсенных SQL AST.
+// These are limits on retained SQL text, not the complete AST heap size.
+const defaultASTCacheTextBudget = 8 << 20
+const maxASTCacheQueryBytes = 256 << 10
+
+// ASTCache is a concurrent LRU cache for immutable parsed SQL statements.
+// Keys are exact SQL: normalization must not change literals or identifiers.
 type ASTCache struct {
-	mu       sync.Mutex
-	capacity int
-	entries  map[string]*astEntry
-	order    []string // LRU order: newest at end, oldest at beginning
+	mu         sync.Mutex
+	capacity   int
+	textBudget int
+	textBytes  int
+	entries    map[string]*list.Element
+	lru        list.List
 }
 
 type astEntry struct {
+	sql       string
 	statement parser.Statement
 }
 
@@ -23,56 +33,42 @@ func NewASTCache(capacity int) *ASTCache {
 	if capacity <= 0 {
 		capacity = defaultASTCacheSize
 	}
-	return &ASTCache{
-		capacity: capacity,
-		entries:  make(map[string]*astEntry, capacity),
-		order:    make([]string, 0, capacity),
-	}
+	return &ASTCache{capacity: capacity, textBudget: defaultASTCacheTextBudget, entries: make(map[string]*list.Element, capacity)}
 }
 
-// Get возвращает закэшированный AST или nil.
 func (c *ASTCache) Get(sql string) parser.Statement {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-
-	entry, ok := c.entries[sql]
+	elem, ok := c.entries[sql]
 	if !ok {
 		return nil
 	}
-
-	// Move to end (most recently used)
-	c.moveToEnd(sql)
-	return entry.statement
+	c.lru.MoveToFront(elem)
+	return elem.Value.(*astEntry).statement
 }
 
-// Put добавляет AST в кэш. При превышении capacity вытесняет самый старый.
 func (c *ASTCache) Put(sql string, stmt parser.Statement) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-
-	if _, exists := c.entries[sql]; exists {
-		c.moveToEnd(sql)
-		c.entries[sql] = &astEntry{statement: stmt}
+	if stmt == nil || len(sql) > maxASTCacheQueryBytes || len(sql) > c.textBudget {
 		return
 	}
-
-	// Evict oldest if at capacity
-	if len(c.order) >= c.capacity {
-		oldest := c.order[0]
-		c.order = c.order[1:]
-		delete(c.entries, oldest)
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if elem, ok := c.entries[sql]; ok {
+		elem.Value.(*astEntry).statement = stmt
+		c.lru.MoveToFront(elem)
+		return
 	}
-
-	c.entries[sql] = &astEntry{statement: stmt}
-	c.order = append(c.order, sql)
-}
-
-func (c *ASTCache) moveToEnd(sql string) {
-	for i, s := range c.order {
-		if s == sql {
-			c.order = append(c.order[:i], c.order[i+1:]...)
-			c.order = append(c.order, sql)
+	for c.lru.Len() >= c.capacity || c.textBytes+len(sql) > c.textBudget {
+		oldest := c.lru.Back()
+		if oldest == nil {
 			return
 		}
+		entry := oldest.Value.(*astEntry)
+		delete(c.entries, entry.sql)
+		c.textBytes -= len(entry.sql)
+		c.lru.Remove(oldest)
 	}
+	key := strings.Clone(sql)
+	c.entries[key] = c.lru.PushFront(&astEntry{sql: key, statement: stmt})
+	c.textBytes += len(key)
 }

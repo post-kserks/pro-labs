@@ -1,0 +1,42 @@
+File: audit
+Type: cpu
+Time: 2026-12-30 10:19:31 MSK
+Duration: 911.59ms, Total samples = 710ms (77.89%)
+Showing nodes accounting for 160ms, 22.54% of 710ms total
+Showing top 35 nodes out of 166
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      620ms 87.32%  testing.tRunner
+         0     0%     0%      620ms 87.32%  vaultdb/internal/core/executor.(*Executor).Run
+         0     0%     0%      620ms 87.32%  vaultdb/internal/core/executor.(*Session).Execute
+         0     0%     0%      620ms 87.32%  vaultdb/internal/core/storage_test.(*rig).point.(*rig).read.func1
+         0     0%     0%      620ms 87.32%  vaultdb/internal/core/storage_test.(*rig).profiles
+         0     0%     0%      620ms 87.32%  vaultdb/internal/core/storage_test.(*rig).profiles.func2
+         0     0%     0%      620ms 87.32%  vaultdb/internal/core/storage_test.(*rig).profiles.func3
+         0     0%     0%      620ms 87.32%  vaultdb/internal/core/storage_test.(*rig).query
+         0     0%     0%      620ms 87.32%  vaultdb/internal/core/storage_test.TestPerformanceAudit
+         0     0%     0%      450ms 63.38%  vaultdb/internal/core/executor.executeStatement
+         0     0%     0%      430ms 60.56%  vaultdb/internal/core/executor/commands/sel.(*SelectCommand).Execute
+         0     0%     0%      430ms 60.56%  vaultdb/internal/core/executor/commands/sel.(*SelectCommand).executeSimpleSelect
+         0     0%     0%      270ms 38.03%  vaultdb/internal/core/executor/commands/sel.(*SelectCommand).tryIndexLookup
+         0     0%     0%      240ms 33.80%  vaultdb/internal/core/storage.ReadRowsByExactIndex
+      30ms  4.23%  4.23%      210ms 29.58%  runtime.mallocgc
+         0     0%  4.23%      200ms 28.17%  vaultdb/internal/core/storage.(*PageStorageEngine).lookupExactPositions
+      40ms  5.63%  9.86%      120ms 16.90%  runtime.mallocgcSmallScanNoHeader
+         0     0%  9.86%      110ms 15.49%  github.com/google/btree.(*BTree).Get (inline)
+         0     0%  9.86%      110ms 15.49%  github.com/google/btree.(*BTreeG[go.shape.interface { Less(github.com/google/btree.Item) bool }]).Get
+         0     0%  9.86%      110ms 15.49%  github.com/google/btree.(*node[go.shape.interface { Less(github.com/google/btree.Item) bool }]).get
+      10ms  1.41% 11.27%      110ms 15.49%  github.com/google/btree.items[go.shape.interface { Less bool }].find
+      10ms  1.41% 12.68%       90ms 12.68%  github.com/google/btree.init.func1
+      10ms  1.41% 14.08%       80ms 11.27%  sort.Search (inline)
+      50ms  7.04% 21.13%       80ms 11.27%  vaultdb/internal/core/index.(*btreeEntry).Less
+         0     0% 21.13%       70ms  9.86%  github.com/google/btree.items[go.shape.interface { Less bool }].find.func1 (inline)
+         0     0% 21.13%       70ms  9.86%  runtime.systemstack
+         0     0% 21.13%       70ms  9.86%  vaultdb/internal/core/index.(*BTreeIndex).CompleteLookupCount
+      10ms  1.41% 22.54%       70ms  9.86%  vaultdb/internal/core/parser.FormatSelectStatement
+         0     0% 22.54%       70ms  9.86%  vaultdb/internal/core/parser.FormatStatement
+         0     0% 22.54%       60ms  8.45%  path/filepath.Join (inline)
+         0     0% 22.54%       60ms  8.45%  path/filepath.join
+         0     0% 22.54%       60ms  8.45%  runtime.newobject
+         0     0% 22.54%       60ms  8.45%  vaultdb/internal/core/storage.(*PageStorageEngine).getOrCreateTable
+         0     0% 22.54%       60ms  8.45%  vaultdb/internal/core/storage.(*PageStorageEngine).getTableForLock
+         0     0% 22.54%       60ms  8.45%  vaultdb/internal/core/storage.(*PageStorageEngine).getTableForRead (inline)

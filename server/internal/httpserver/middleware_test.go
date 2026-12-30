@@ -96,21 +96,9 @@ func TestTLSDisabledWarningLogged(t *testing.T) {
 	srv.cfg.Port = apiPort
 	srv.cfg.MonitorPort = monitorPort
 
-	// Start in background; it will log the warning and then we shut it down.
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
-	errCh := make(chan error, 1)
-	go func() { errCh <- srv.Start(ctx) }()
-
-	// Give the server time to start and log.
-	time.Sleep(300 * time.Millisecond)
-
-	cancel()
-	select {
-	case <-errCh:
-	case <-time.After(5 * time.Second):
-		t.Fatal("server did not shut down in time")
-	}
+	// Wait for a real listener to respond, then join the server before reading logs.
+	stop := startMiddlewareTestServer(t, srv, 0)
+	stop()
 
 	logOutput := logBuf.String()
 	if !strings.Contains(logOutput, "auth tokens are transmitted in plaintext") {
@@ -152,12 +140,9 @@ func TestRequireTLSForTokenRejection(t *testing.T) {
 	srv.cfg.Port = apiPort
 	srv.cfg.MonitorPort = monitorPort
 
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
-	errCh := make(chan error, 1)
-	go func() { errCh <- srv.Start(ctx) }()
-
-	time.Sleep(300 * time.Millisecond)
+	// Deliberately delay startup beyond the former fixed 300ms sleep. A
+	// readiness probe must wait for the real listener, not a guessed delay.
+	stop := startMiddlewareTestServer(t, srv, 400*time.Millisecond)
 
 	addr := fmt.Sprintf("127.0.0.1:%d", apiPort)
 
@@ -184,10 +169,73 @@ func TestRequireTLSForTokenRejection(t *testing.T) {
 		t.Fatalf("health without token should pass, got %d", resp2.StatusCode)
 	}
 
-	cancel()
-	select {
-	case <-errCh:
-	case <-time.After(5 * time.Second):
-		t.Fatal("server did not shut down in time")
+	stop()
+}
+
+// startMiddlewareTestServer waits for actual readiness and joins startup and
+// shutdown errors. The test delay simulates slow scheduling, not a retry of the
+// security assertion itself.
+func startMiddlewareTestServer(t *testing.T, srv *Server, delay time.Duration) func() {
+	t.Helper()
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan struct{})
+	var startErr error
+	go func() {
+		defer close(done)
+		if delay > 0 {
+			select {
+			case <-time.After(delay):
+			case <-ctx.Done():
+				return
+			}
+		}
+		startErr = srv.Start(ctx)
+	}()
+	stopped := false
+	stop := func() {
+		t.Helper()
+		if stopped {
+			return
+		}
+		stopped = true
+		cancel()
+		select {
+		case <-done:
+			if startErr != nil {
+				t.Errorf("server start/shutdown failed: %v", startErr)
+			}
+		case <-time.After(5 * time.Second):
+			t.Error("server did not shut down in time")
+		}
+	}
+	t.Cleanup(stop)
+
+	client := &http.Client{Timeout: 250 * time.Millisecond, Transport: &http.Transport{DisableKeepAlives: true}}
+	defer client.CloseIdleConnections()
+	url := fmt.Sprintf("http://127.0.0.1:%d/health", srv.cfg.Port)
+	timeout := time.NewTimer(5 * time.Second)
+	defer timeout.Stop()
+	ticker := time.NewTicker(20 * time.Millisecond)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-done:
+			t.Fatalf("server exited before readiness: %v", startErr)
+		case <-timeout.C:
+			t.Fatal("server did not become ready in time")
+		case <-ticker.C:
+		}
+		resp, err := client.Get(url)
+		if err == nil {
+			resp.Body.Close()
+			if resp.StatusCode == http.StatusOK {
+				select {
+				case <-done:
+					t.Fatalf("server exited at readiness: %v", startErr)
+				default:
+					return stop
+				}
+			}
+		}
 	}
 }

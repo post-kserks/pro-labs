@@ -1,0 +1,56 @@
+=== RUN   TestTLSRuntimeYAML
+=== RUN   TestTLSRuntimeYAML/enforce
+=== RUN   TestTLSRuntimeYAML/require-token-tls
+--- PASS: TestTLSRuntimeYAML (1.43s)
+    --- PASS: TestTLSRuntimeYAML/enforce (0.38s)
+    --- PASS: TestTLSRuntimeYAML/require-token-tls (0.19s)
+=== RUN   TestTLSRuntimeStartupRejectsUnsafeConfig
+=== RUN   TestTLSRuntimeStartupRejectsUnsafeConfig/partial-cli
+=== RUN   TestTLSRuntimeStartupRejectsUnsafeConfig/bad-pair
+=== RUN   TestTLSRuntimeStartupRejectsUnsafeConfig/missing-config
+=== RUN   TestTLSRuntimeStartupRejectsUnsafeConfig/mtls
+=== RUN   TestTLSRuntimeStartupRejectsUnsafeConfig/token-without-tls
+--- PASS: TestTLSRuntimeStartupRejectsUnsafeConfig (0.55s)
+    --- PASS: TestTLSRuntimeStartupRejectsUnsafeConfig/partial-cli (0.19s)
+    --- PASS: TestTLSRuntimeStartupRejectsUnsafeConfig/bad-pair (0.01s)
+    --- PASS: TestTLSRuntimeStartupRejectsUnsafeConfig/missing-config (0.01s)
+    --- PASS: TestTLSRuntimeStartupRejectsUnsafeConfig/mtls (0.01s)
+    --- PASS: TestTLSRuntimeStartupRejectsUnsafeConfig/token-without-tls (0.01s)
+=== RUN   TestTLSRuntimeYAML
+=== RUN   TestTLSRuntimeYAML/enforce
+=== RUN   TestTLSRuntimeYAML/require-token-tls
+--- PASS: TestTLSRuntimeYAML (0.83s)
+    --- PASS: TestTLSRuntimeYAML/enforce (0.31s)
+    --- PASS: TestTLSRuntimeYAML/require-token-tls (0.19s)
+=== RUN   TestTLSRuntimeStartupRejectsUnsafeConfig
+=== RUN   TestTLSRuntimeStartupRejectsUnsafeConfig/partial-cli
+=== RUN   TestTLSRuntimeStartupRejectsUnsafeConfig/bad-pair
+=== RUN   TestTLSRuntimeStartupRejectsUnsafeConfig/missing-config
+=== RUN   TestTLSRuntimeStartupRejectsUnsafeConfig/mtls
+=== RUN   TestTLSRuntimeStartupRejectsUnsafeConfig/token-without-tls
+--- PASS: TestTLSRuntimeStartupRejectsUnsafeConfig (0.55s)
+    --- PASS: TestTLSRuntimeStartupRejectsUnsafeConfig/partial-cli (0.19s)
+    --- PASS: TestTLSRuntimeStartupRejectsUnsafeConfig/bad-pair (0.01s)
+    --- PASS: TestTLSRuntimeStartupRejectsUnsafeConfig/missing-config (0.01s)
+    --- PASS: TestTLSRuntimeStartupRejectsUnsafeConfig/mtls (0.01s)
+    --- PASS: TestTLSRuntimeStartupRejectsUnsafeConfig/token-without-tls (0.01s)
+=== RUN   TestTLSRuntimeYAML
+=== RUN   TestTLSRuntimeYAML/enforce
+=== RUN   TestTLSRuntimeYAML/require-token-tls
+--- PASS: TestTLSRuntimeYAML (0.89s)
+    --- PASS: TestTLSRuntimeYAML/enforce (0.38s)
+    --- PASS: TestTLSRuntimeYAML/require-token-tls (0.19s)
+=== RUN   TestTLSRuntimeStartupRejectsUnsafeConfig
+=== RUN   TestTLSRuntimeStartupRejectsUnsafeConfig/partial-cli
+=== RUN   TestTLSRuntimeStartupRejectsUnsafeConfig/bad-pair
+=== RUN   TestTLSRuntimeStartupRejectsUnsafeConfig/missing-config
+=== RUN   TestTLSRuntimeStartupRejectsUnsafeConfig/mtls
+=== RUN   TestTLSRuntimeStartupRejectsUnsafeConfig/token-without-tls
+--- PASS: TestTLSRuntimeStartupRejectsUnsafeConfig (0.62s)
+    --- PASS: TestTLSRuntimeStartupRejectsUnsafeConfig/partial-cli (0.26s)
+    --- PASS: TestTLSRuntimeStartupRejectsUnsafeConfig/bad-pair (0.01s)
+    --- PASS: TestTLSRuntimeStartupRejectsUnsafeConfig/missing-config (0.01s)
+    --- PASS: TestTLSRuntimeStartupRejectsUnsafeConfig/mtls (0.01s)
+    --- PASS: TestTLSRuntimeStartupRejectsUnsafeConfig/token-without-tls (0.01s)
+PASS
+ok  	vaultdb/cmd/vaultdb-server	6.201s

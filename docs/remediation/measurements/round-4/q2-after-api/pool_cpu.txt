@@ -1,0 +1,6 @@
+File: pool
+Type: cpu
+Time: 2026-12-30 10:19:37 MSK
+Duration: 1.02s, Total samples = 0 
+Showing nodes accounting for 0, 0% of 0 total
+      flat  flat%   sum%        cum   cum%

@@ -1,0 +1,3 @@
+Results /Users/xserx/projects/pro-labs/docs/remediation/measurements/round-4/matrix-2
+Test binaries and raw profiles /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T//vaultdb-tools.UbPPCmvR
+Completed matrix

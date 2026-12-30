@@ -31,7 +31,7 @@ The optimizer uses MCV and Equi-depth Histograms when available, falling back to
 
 ## Caches
 
-The SQL SELECT path bypasses the result cache, including after writes from another session. The presence of cache types and configuration options does not imply that queries reuse physical plans or results.
+The SQL SELECT path bypasses the result cache, including after writes from another session. The parser cache and per-session AST cache retain parsed statements. The AST cache uses exact SQL text after trimming surrounding whitespace, preserves literal case, and bounds the number and total text size of cached entries. Key limits leave the AST allocations outside that byte accounting. See the [cache measurements](remediation/measurements/dot-ast-cache/RESULTS.md) for tested scope.
 
 ## Parallel work
 

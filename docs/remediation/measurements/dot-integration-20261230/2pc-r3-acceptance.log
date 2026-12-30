@@ -1,0 +1,6 @@
+=== RUN   TestR3RepeatedCommitIsIdempotent
+    distributed_acceptance_test.go:22: R3: repeated COMMIT must acknowledge the existing decision: transaction not prepared
+--- FAIL: TestR3RepeatedCommitIsIdempotent (0.00s)
+FAIL
+FAIL	vaultdb/internal/cluster/tx2pc	0.198s
+FAIL

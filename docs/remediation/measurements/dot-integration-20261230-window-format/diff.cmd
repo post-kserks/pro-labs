@@ -1,0 +1,1 @@
+git -c core.fsmonitor=false diff --check

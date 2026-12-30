@@ -1,0 +1,17 @@
+=== RUN   TestChaosCrashRecovery
+2026/12/30 10:16:10 INFO WAL recovery: analysis complete committed=64 in_progress=100
+2026/12/30 10:16:10 INFO WAL recovery: complete replayed=64 rolled_back=100
+    chaos_test.go:161: Successfully verified crash recovery: 64 confirmed committed records recovered (out of 64 total recovered live rows), 0 uncommitted records found
+--- PASS: TestChaosCrashRecovery (0.58s)
+=== RUN   TestChaosCrashRecovery
+2026/12/30 10:16:11 INFO WAL recovery: analysis complete committed=64 in_progress=100
+2026/12/30 10:16:11 INFO WAL recovery: complete replayed=64 rolled_back=100
+    chaos_test.go:161: Successfully verified crash recovery: 64 confirmed committed records recovered (out of 64 total recovered live rows), 0 uncommitted records found
+--- PASS: TestChaosCrashRecovery (0.56s)
+=== RUN   TestChaosCrashRecovery
+2026/12/30 10:16:11 INFO WAL recovery: analysis complete committed=64 in_progress=100
+2026/12/30 10:16:11 INFO WAL recovery: complete replayed=64 rolled_back=100
+    chaos_test.go:161: Successfully verified crash recovery: 64 confirmed committed records recovered (out of 64 total recovered live rows), 0 uncommitted records found
+--- PASS: TestChaosCrashRecovery (0.56s)
+PASS
+ok  	vaultdb/cmd/vaultdb-server	1.967s

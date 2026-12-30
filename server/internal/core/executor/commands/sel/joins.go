@@ -39,7 +39,7 @@ func (c *SelectCommand) executeJoins(ctx *types.ExecutionContext, dbName string,
 		if err != nil {
 			return nil, nil, err
 		}
-		rightRows, err = filterRowsWithRLS(rightRows, rightSchema, ctx, dbName, join.TableName)
+		rightRows, err = types.FilterRowsWithRLS(rightRows, rightSchema, ctx, dbName, join.TableName)
 		if err != nil {
 			return nil, nil, err
 		}

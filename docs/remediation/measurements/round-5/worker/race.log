@@ -1,0 +1,122 @@
+=== RUN   TestCheckpointerWorkerFlushBatch
+--- PASS: TestCheckpointerWorkerFlushBatch (0.00s)
+=== RUN   TestCheckpointerWorkerStartStopThreadSafe
+--- PASS: TestCheckpointerWorkerStartStopThreadSafe (0.00s)
+=== RUN   TestCheckpointerWorkerRestartDuringStop
+--- PASS: TestCheckpointerWorkerRestartDuringStop (0.00s)
+=== RUN   TestCheckpointerWorkerFlushBatch
+--- PASS: TestCheckpointerWorkerFlushBatch (0.00s)
+=== RUN   TestCheckpointerWorkerStartStopThreadSafe
+--- PASS: TestCheckpointerWorkerStartStopThreadSafe (0.00s)
+=== RUN   TestCheckpointerWorkerRestartDuringStop
+--- PASS: TestCheckpointerWorkerRestartDuringStop (0.00s)
+=== RUN   TestCheckpointerWorkerFlushBatch
+--- PASS: TestCheckpointerWorkerFlushBatch (0.00s)
+=== RUN   TestCheckpointerWorkerStartStopThreadSafe
+--- PASS: TestCheckpointerWorkerStartStopThreadSafe (0.00s)
+=== RUN   TestCheckpointerWorkerRestartDuringStop
+--- PASS: TestCheckpointerWorkerRestartDuringStop (0.00s)
+=== RUN   TestCheckpointerWorkerFlushBatch
+--- PASS: TestCheckpointerWorkerFlushBatch (0.00s)
+=== RUN   TestCheckpointerWorkerStartStopThreadSafe
+--- PASS: TestCheckpointerWorkerStartStopThreadSafe (0.00s)
+=== RUN   TestCheckpointerWorkerRestartDuringStop
+--- PASS: TestCheckpointerWorkerRestartDuringStop (0.00s)
+=== RUN   TestCheckpointerWorkerFlushBatch
+--- PASS: TestCheckpointerWorkerFlushBatch (0.00s)
+=== RUN   TestCheckpointerWorkerStartStopThreadSafe
+--- PASS: TestCheckpointerWorkerStartStopThreadSafe (0.00s)
+=== RUN   TestCheckpointerWorkerRestartDuringStop
+--- PASS: TestCheckpointerWorkerRestartDuringStop (0.00s)
+=== RUN   TestCheckpointerWorkerFlushBatch
+--- PASS: TestCheckpointerWorkerFlushBatch (0.00s)
+=== RUN   TestCheckpointerWorkerStartStopThreadSafe
+--- PASS: TestCheckpointerWorkerStartStopThreadSafe (0.00s)
+=== RUN   TestCheckpointerWorkerRestartDuringStop
+--- PASS: TestCheckpointerWorkerRestartDuringStop (0.00s)
+=== RUN   TestCheckpointerWorkerFlushBatch
+--- PASS: TestCheckpointerWorkerFlushBatch (0.00s)
+=== RUN   TestCheckpointerWorkerStartStopThreadSafe
+--- PASS: TestCheckpointerWorkerStartStopThreadSafe (0.00s)
+=== RUN   TestCheckpointerWorkerRestartDuringStop
+--- PASS: TestCheckpointerWorkerRestartDuringStop (0.00s)
+=== RUN   TestCheckpointerWorkerFlushBatch
+--- PASS: TestCheckpointerWorkerFlushBatch (0.00s)
+=== RUN   TestCheckpointerWorkerStartStopThreadSafe
+--- PASS: TestCheckpointerWorkerStartStopThreadSafe (0.00s)
+=== RUN   TestCheckpointerWorkerRestartDuringStop
+--- PASS: TestCheckpointerWorkerRestartDuringStop (0.00s)
+=== RUN   TestCheckpointerWorkerFlushBatch
+--- PASS: TestCheckpointerWorkerFlushBatch (0.00s)
+=== RUN   TestCheckpointerWorkerStartStopThreadSafe
+--- PASS: TestCheckpointerWorkerStartStopThreadSafe (0.00s)
+=== RUN   TestCheckpointerWorkerRestartDuringStop
+--- PASS: TestCheckpointerWorkerRestartDuringStop (0.00s)
+=== RUN   TestCheckpointerWorkerFlushBatch
+--- PASS: TestCheckpointerWorkerFlushBatch (0.00s)
+=== RUN   TestCheckpointerWorkerStartStopThreadSafe
+--- PASS: TestCheckpointerWorkerStartStopThreadSafe (0.00s)
+=== RUN   TestCheckpointerWorkerRestartDuringStop
+--- PASS: TestCheckpointerWorkerRestartDuringStop (0.00s)
+=== RUN   TestCheckpointerWorkerFlushBatch
+--- PASS: TestCheckpointerWorkerFlushBatch (0.00s)
+=== RUN   TestCheckpointerWorkerStartStopThreadSafe
+--- PASS: TestCheckpointerWorkerStartStopThreadSafe (0.00s)
+=== RUN   TestCheckpointerWorkerRestartDuringStop
+--- PASS: TestCheckpointerWorkerRestartDuringStop (0.00s)
+=== RUN   TestCheckpointerWorkerFlushBatch
+--- PASS: TestCheckpointerWorkerFlushBatch (0.00s)
+=== RUN   TestCheckpointerWorkerStartStopThreadSafe
+--- PASS: TestCheckpointerWorkerStartStopThreadSafe (0.00s)
+=== RUN   TestCheckpointerWorkerRestartDuringStop
+--- PASS: TestCheckpointerWorkerRestartDuringStop (0.00s)
+=== RUN   TestCheckpointerWorkerFlushBatch
+--- PASS: TestCheckpointerWorkerFlushBatch (0.00s)
+=== RUN   TestCheckpointerWorkerStartStopThreadSafe
+--- PASS: TestCheckpointerWorkerStartStopThreadSafe (0.00s)
+=== RUN   TestCheckpointerWorkerRestartDuringStop
+--- PASS: TestCheckpointerWorkerRestartDuringStop (0.00s)
+=== RUN   TestCheckpointerWorkerFlushBatch
+--- PASS: TestCheckpointerWorkerFlushBatch (0.00s)
+=== RUN   TestCheckpointerWorkerStartStopThreadSafe
+--- PASS: TestCheckpointerWorkerStartStopThreadSafe (0.00s)
+=== RUN   TestCheckpointerWorkerRestartDuringStop
+--- PASS: TestCheckpointerWorkerRestartDuringStop (0.00s)
+=== RUN   TestCheckpointerWorkerFlushBatch
+--- PASS: TestCheckpointerWorkerFlushBatch (0.00s)
+=== RUN   TestCheckpointerWorkerStartStopThreadSafe
+--- PASS: TestCheckpointerWorkerStartStopThreadSafe (0.00s)
+=== RUN   TestCheckpointerWorkerRestartDuringStop
+--- PASS: TestCheckpointerWorkerRestartDuringStop (0.00s)
+=== RUN   TestCheckpointerWorkerFlushBatch
+--- PASS: TestCheckpointerWorkerFlushBatch (0.00s)
+=== RUN   TestCheckpointerWorkerStartStopThreadSafe
+--- PASS: TestCheckpointerWorkerStartStopThreadSafe (0.00s)
+=== RUN   TestCheckpointerWorkerRestartDuringStop
+--- PASS: TestCheckpointerWorkerRestartDuringStop (0.00s)
+=== RUN   TestCheckpointerWorkerFlushBatch
+--- PASS: TestCheckpointerWorkerFlushBatch (0.00s)
+=== RUN   TestCheckpointerWorkerStartStopThreadSafe
+--- PASS: TestCheckpointerWorkerStartStopThreadSafe (0.00s)
+=== RUN   TestCheckpointerWorkerRestartDuringStop
+--- PASS: TestCheckpointerWorkerRestartDuringStop (0.00s)
+=== RUN   TestCheckpointerWorkerFlushBatch
+--- PASS: TestCheckpointerWorkerFlushBatch (0.00s)
+=== RUN   TestCheckpointerWorkerStartStopThreadSafe
+--- PASS: TestCheckpointerWorkerStartStopThreadSafe (0.00s)
+=== RUN   TestCheckpointerWorkerRestartDuringStop
+--- PASS: TestCheckpointerWorkerRestartDuringStop (0.00s)
+=== RUN   TestCheckpointerWorkerFlushBatch
+--- PASS: TestCheckpointerWorkerFlushBatch (0.00s)
+=== RUN   TestCheckpointerWorkerStartStopThreadSafe
+--- PASS: TestCheckpointerWorkerStartStopThreadSafe (0.00s)
+=== RUN   TestCheckpointerWorkerRestartDuringStop
+--- PASS: TestCheckpointerWorkerRestartDuringStop (0.00s)
+=== RUN   TestCheckpointerWorkerFlushBatch
+--- PASS: TestCheckpointerWorkerFlushBatch (0.00s)
+=== RUN   TestCheckpointerWorkerStartStopThreadSafe
+--- PASS: TestCheckpointerWorkerStartStopThreadSafe (0.00s)
+=== RUN   TestCheckpointerWorkerRestartDuringStop
+--- PASS: TestCheckpointerWorkerRestartDuringStop (0.00s)
+PASS
+ok  	vaultdb/internal/core/storage	1.397s

@@ -1,0 +1,125 @@
+package pgwire
+
+import (
+	"context"
+	"fmt"
+	"testing"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+
+	"vaultdb/internal/core/executor"
+	"vaultdb/internal/core/metrics"
+	"vaultdb/internal/testutil"
+)
+
+func TestRoundFivePGWireOff(t *testing.T) {
+	for _, extended := range []bool{false, true} {
+		for _, explicit := range []bool{false, true} {
+			t.Run(fmt.Sprintf("extended=%t/explicit=%t", extended, explicit), func(t *testing.T) {
+				dir := t.TempDir()
+				store, manager, journal, file, closeStore := testutil.OpenCommitTestDatabaseAt(t, dir)
+				srv := NewServer("127.0.0.1:0", store, metrics.New(), manager, executor.NewBroadcaster(), journal, nil, nil)
+				ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+				defer cancel()
+				if err := srv.Start(ctx); err != nil {
+					t.Fatal(err)
+				}
+				t.Cleanup(srv.Stop)
+				dsn := fmt.Sprintf("postgres://postgres@%s/testdb?sslmode=disable", srv.listener.Addr())
+				connect := func() *pgx.Conn {
+					t.Helper()
+					conn, err := pgx.Connect(ctx, dsn)
+					if err != nil {
+						t.Fatal(err)
+					}
+					t.Cleanup(func() { _ = conn.Close(context.Background()) })
+					return conn
+				}
+				conn := connect()
+				run := func(conn *pgx.Conn, useExtended bool, sql string, status byte, tag string) error {
+					pg := conn.PgConn()
+					var got string
+					if useExtended {
+						result := pg.ExecParams(ctx, sql, nil, nil, nil, nil).Read()
+						if result.Err != nil {
+							return fmt.Errorf("%s: %w", sql, result.Err)
+						}
+						got = result.CommandTag.String()
+					} else {
+						results, err := pg.Exec(ctx, sql).ReadAll()
+						if err != nil || len(results) != 1 || results[0].Err != nil {
+							return fmt.Errorf("%s: %v, error %v", sql, results, err)
+						}
+						got = results[0].CommandTag.String()
+					}
+					if got == "" || (tag != "" && got != tag) || pg.TxStatus() != status {
+						return fmt.Errorf("%s: tag %q want %q, status %c want %c", sql, got, tag, pg.TxStatus(), status)
+					}
+					return nil
+				}
+				setup := func(useExtended bool, sql string, status byte, tag string) {
+					t.Helper()
+					if err := run(conn, useExtended, sql, status, tag); err != nil {
+						t.Fatal(err)
+					}
+				}
+				setup(false, "CREATE TABLE items (id INT PRIMARY KEY)", 'I', "")
+				probe := testutil.NewOffWALProbe(t, journal, file, "testdb")
+				// Use a simple Query to SET on the connection that also issues
+				// EXECUTE. Probe extended SET separately from commit behavior.
+				setup(false, "SET synchronous_commit = 'off'", 'I', "")
+				stage := func(id int) func() error {
+					t.Helper()
+					sql := fmt.Sprintf("INSERT INTO items VALUES (%d)", id)
+					if explicit {
+						setup(extended, "BEGIN", 'T', "BEGIN")
+						setup(extended, sql, 'T', "INSERT 0 1")
+						return func() error { return run(conn, extended, "COMMIT", 'I', "COMMIT") }
+					}
+					return func() error { return run(conn, extended, sql, 'I', "INSERT 0 1") }
+				}
+				first := stage(1)
+				probe.Require(t, 0, 0)
+				probe.BelowThreshold(t, 1, first)
+				second := stage(2)
+				probe.Require(t, 1, 2)
+				probe.WaitsForSync(t, 2, nil, second)
+				// SET must stay local to the original connection.
+				peer := connect()
+				probe.WaitsForSync(t, 3, nil, func() error {
+					return run(peer, extended, "INSERT INTO items VALUES (3)", 'I', "INSERT 0 1")
+				})
+				probe.BelowThreshold(t, 4, stage(4))
+				for _, client := range []*pgx.Conn{peer, conn} {
+					if err := client.Close(ctx); err != nil {
+						t.Fatal(err)
+					}
+				}
+				srv.Stop()
+				if err := closeStore(); err != nil {
+					t.Fatal(err)
+				}
+				if pending := journal.UnsyncedRecords(); pending != 0 {
+					t.Fatalf("Close left %d records pending", pending)
+				}
+				testutil.RequireOffCommitReopens(t, dir)
+			})
+		}
+	}
+}
+
+func TestRoundFivePGWireExtendedOffSet(t *testing.T) {
+	_, port := startTestServer(t)
+	ctx, cancel := context.WithTimeout(context.Background(), 6*time.Second)
+	defer cancel()
+	conn, err := pgx.Connect(ctx, fmt.Sprintf("postgres://postgres@127.0.0.1:%d/testdb?sslmode=disable", port))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Close(ctx)
+	result := conn.PgConn().ExecParams(ctx, "SET synchronous_commit = 'off'", nil, nil, nil, nil).Read()
+	if result.Err != nil || result.CommandTag.String() == "" || conn.PgConn().TxStatus() != 'I' {
+		t.Fatalf("extended SET: tag=%q status=%c error=%v", result.CommandTag, conn.PgConn().TxStatus(), result.Err)
+	}
+}

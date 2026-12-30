@@ -448,6 +448,7 @@ type MigrationStatement struct {
 }
 
 type CreatePolicyStatement struct {
+	Action    string
 	Name      string
 	TableName string
 	ToUser    string

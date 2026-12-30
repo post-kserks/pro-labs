@@ -1,0 +1,23 @@
+=== RUN   TestKillDuringBackupCreation
+    crash_test.go:1804: backup file size: 22014 bytes
+2026/12/30 13:49:59 INFO WAL recovery: analysis complete committed=500 in_progress=0
+2026/12/30 13:49:59 INFO WAL recovery: complete replayed=500 rolled_back=0
+2026/12/30 13:49:59 INFO WAL recovery: analysis complete committed=500 in_progress=0
+2026/12/30 13:49:59 INFO WAL recovery: complete replayed=500 rolled_back=0
+--- PASS: TestKillDuringBackupCreation (2.31s)
+=== RUN   TestKillDuringBackupCreation
+    crash_test.go:1804: backup file size: 21971 bytes
+2026/12/30 13:50:02 INFO WAL recovery: analysis complete committed=500 in_progress=0
+2026/12/30 13:50:02 INFO WAL recovery: complete replayed=500 rolled_back=0
+2026/12/30 13:50:02 INFO WAL recovery: analysis complete committed=500 in_progress=0
+2026/12/30 13:50:02 INFO WAL recovery: complete replayed=500 rolled_back=0
+--- PASS: TestKillDuringBackupCreation (2.40s)
+=== RUN   TestKillDuringBackupCreation
+    crash_test.go:1804: backup file size: 22053 bytes
+2026/12/30 13:50:04 INFO WAL recovery: analysis complete committed=500 in_progress=0
+2026/12/30 13:50:04 INFO WAL recovery: complete replayed=500 rolled_back=0
+2026/12/30 13:50:04 INFO WAL recovery: analysis complete committed=500 in_progress=0
+2026/12/30 13:50:04 INFO WAL recovery: complete replayed=500 rolled_back=0
+--- PASS: TestKillDuringBackupCreation (2.44s)
+PASS
+ok  	vaultdb/internal/core/storage	8.448s

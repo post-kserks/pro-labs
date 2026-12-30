@@ -1,0 +1,37 @@
+File: audit
+Type: cpu
+Time: 2026-12-30 10:19:31 MSK
+Duration: 911.59ms, Total samples = 710ms (77.89%)
+Showing nodes accounting for 550ms, 77.46% of 710ms total
+Showing top 30 nodes out of 166
+      flat  flat%   sum%        cum   cum%
+      50ms  7.04%  7.04%       80ms 11.27%  vaultdb/internal/core/index.(*btreeEntry).Less
+      40ms  5.63% 12.68%      120ms 16.90%  runtime.mallocgcSmallScanNoHeader
+      40ms  5.63% 18.31%       40ms  5.63%  runtime.pthread_cond_wait
+      30ms  4.23% 22.54%       30ms  4.23%  cmpbody
+      30ms  4.23% 26.76%       30ms  4.23%  internal/filepathlite.(*lazybuf).append (inline)
+      30ms  4.23% 30.99%      210ms 29.58%  runtime.mallocgc
+      20ms  2.82% 33.80%       20ms  2.82%  aeshashbody
+      20ms  2.82% 36.62%       50ms  7.04%  internal/filepathlite.Clean
+      20ms  2.82% 39.44%       20ms  2.82%  runtime.(*mspan).writeHeapBitsSmall
+      20ms  2.82% 42.25%       20ms  2.82%  runtime.madvise
+      20ms  2.82% 45.07%       40ms  5.63%  runtime.mallocgcTiny
+      20ms  2.82% 47.89%       20ms  2.82%  runtime.memmove
+      20ms  2.82% 50.70%       20ms  2.82%  runtime.pthread_cond_signal
+      20ms  2.82% 53.52%       20ms  2.82%  runtime.walltime
+      20ms  2.82% 56.34%       20ms  2.82%  vaultdb/internal/core/executor.(*Session).GetMaxRows
+      10ms  1.41% 57.75%       10ms  1.41%  context.(*cancelCtx).cancel
+      10ms  1.41% 59.15%       90ms 12.68%  github.com/google/btree.init.func1
+      10ms  1.41% 60.56%      110ms 15.49%  github.com/google/btree.items[go.shape.interface { Less bool }].find
+      10ms  1.41% 61.97%       10ms  1.41%  internal/runtime/atomic.(*UnsafePointer).Load (inline)
+      10ms  1.41% 63.38%       10ms  1.41%  internal/runtime/maps.(*Map).Used
+      10ms  1.41% 64.79%       20ms  2.82%  internal/strconv.FormatInt
+      10ms  1.41% 66.20%       10ms  1.41%  internal/strconv.formatBase10
+      10ms  1.41% 67.61%       10ms  1.41%  runtime.(*gcBits).bytep (inline)
+      10ms  1.41% 69.01%       10ms  1.41%  runtime.(*inlineUnwinder).srcFunc (inline)
+      10ms  1.41% 70.42%       20ms  2.82%  runtime.(*mcentral).cacheSpan
+      10ms  1.41% 71.83%       20ms  2.82%  runtime.(*unwinder).resolveInternal
+      10ms  1.41% 73.24%       10ms  1.41%  runtime.getMCache (inline)
+      10ms  1.41% 74.65%       10ms  1.41%  runtime.makechan
+      10ms  1.41% 76.06%       10ms  1.41%  runtime.memclrNoHeapPointers
+      10ms  1.41% 77.46%       10ms  1.41%  runtime.memequal

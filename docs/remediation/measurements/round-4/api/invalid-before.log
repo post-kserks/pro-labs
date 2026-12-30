@@ -1,0 +1,22 @@
+=== RUN   TestAcceptanceEmbeddedInterruptedStatementPreservesTx
+2026/12/30 10:06:22 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:06:22 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:06:22 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 10:06:22 INFO WAL recovery: complete replayed=3 rolled_back=1
+--- PASS: TestAcceptanceEmbeddedInterruptedStatementPreservesTx (0.40s)
+PASS
+ok  	vaultdb	0.880s
+=== RUN   TestHTTPInvalidSQLReleasesOwnedLease
+=== RUN   TestHTTPInvalidSQLReleasesOwnedLease//api/query/SELECT_(
+    transaction_lifecycle_test.go:286: invalid statement retained lease: {Active:1 Idle:0 Max:1}
+=== RUN   TestHTTPInvalidSQLReleasesOwnedLease//api/query/stream/SELECT_(
+    transaction_lifecycle_test.go:286: invalid statement retained lease: {Active:1 Idle:0 Max:1}
+=== RUN   TestHTTPInvalidSQLReleasesOwnedLease//api/query/SELECT_id_FROM_items_WHERE_id_=_$2
+    transaction_lifecycle_test.go:283: expected rejected SQL, got 200: {"affected":0,"columns":["id"],"duration_ms":0,"rows":[],"session_id":"0ec3213edd182291e608e9769386a75a","status":"ok","type":"rows"}
+--- FAIL: TestHTTPInvalidSQLReleasesOwnedLease (0.50s)
+    --- FAIL: TestHTTPInvalidSQLReleasesOwnedLease//api/query/SELECT_( (0.20s)
+    --- FAIL: TestHTTPInvalidSQLReleasesOwnedLease//api/query/stream/SELECT_( (0.18s)
+    --- FAIL: TestHTTPInvalidSQLReleasesOwnedLease//api/query/SELECT_id_FROM_items_WHERE_id_=_$2 (0.11s)
+FAIL
+FAIL	vaultdb/internal/httpserver	0.736s
+FAIL

@@ -1,0 +1,74 @@
+=== RUN   TestReviewAlias
+2026/12/30 18:26:33 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 18:26:33 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestReviewAlias (0.18s)
+=== RUN   TestReviewFreshness
+2026/12/30 18:26:33 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 18:26:33 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestReviewFreshness (0.18s)
+=== RUN   TestReviewSnapshot
+2026/12/30 18:26:33 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 18:26:33 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestReviewSnapshot (0.18s)
+=== RUN   TestReviewIsolationSyntax
+2026/12/30 18:26:33 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 18:26:34 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestReviewIsolationSyntax (0.19s)
+=== RUN   TestReviewActive
+2026/12/30 18:26:34 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 18:26:34 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestReviewActive (0.18s)
+=== RUN   TestReviewJoin
+2026/12/30 18:26:34 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 18:26:34 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestReviewJoin (0.25s)
+=== RUN   TestReviewAlias
+2026/12/30 18:26:34 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 18:26:34 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestReviewAlias (0.17s)
+=== RUN   TestReviewFreshness
+2026/12/30 18:26:34 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 18:26:34 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestReviewFreshness (0.19s)
+=== RUN   TestReviewSnapshot
+2026/12/30 18:26:34 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 18:26:35 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestReviewSnapshot (0.19s)
+=== RUN   TestReviewIsolationSyntax
+2026/12/30 18:26:35 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 18:26:35 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestReviewIsolationSyntax (0.18s)
+=== RUN   TestReviewActive
+2026/12/30 18:26:35 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 18:26:35 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestReviewActive (0.18s)
+=== RUN   TestReviewJoin
+2026/12/30 18:26:35 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 18:26:35 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestReviewJoin (0.26s)
+=== RUN   TestReviewAlias
+2026/12/30 18:26:35 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 18:26:35 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestReviewAlias (0.18s)
+=== RUN   TestReviewFreshness
+2026/12/30 18:26:35 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 18:26:35 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestReviewFreshness (0.19s)
+=== RUN   TestReviewSnapshot
+2026/12/30 18:26:36 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 18:26:36 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestReviewSnapshot (0.19s)
+=== RUN   TestReviewIsolationSyntax
+2026/12/30 18:26:36 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 18:26:36 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestReviewIsolationSyntax (0.18s)
+=== RUN   TestReviewActive
+2026/12/30 18:26:36 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 18:26:36 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestReviewActive (0.17s)
+=== RUN   TestReviewJoin
+2026/12/30 18:26:36 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 18:26:36 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestReviewJoin (0.26s)
+PASS
+ok  	vaultdb	4.863s

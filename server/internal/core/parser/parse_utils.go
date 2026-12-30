@@ -661,7 +661,7 @@ func (p *sqlParser) parsePrimary() (Expression, error) {
 	case lexer.TOKEN_PARAM:
 		p.advance()
 		idx, err := strconv.Atoi(tok.Literal)
-		if err != nil {
+		if err != nil || idx < 1 {
 			return nil, p.syntaxError(tok, "invalid parameter index")
 		}
 		return &ParamRef{Index: idx}, nil

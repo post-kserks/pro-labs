@@ -1,0 +1,35 @@
+=== RUN   TestAcceptanceHTTPStreamBeginReturnsLeaseID
+    api_a2_acceptance_overlay_test.go:63: SSE BEGIN created an unusable lease: pool={Active:1 Idle:0 Max:1} body="event: done\ndata: {}\n\n"
+--- FAIL: TestAcceptanceHTTPStreamBeginReturnsLeaseID (0.14s)
+=== RUN   TestAcceptanceHTTPSessionTerminationAndReuse
+=== RUN   TestAcceptanceHTTPSessionTerminationAndReuse//api/query/sql_error
+2026/12/30 10:05:34 WARN storage error error="table 'missing_items' does not exist"
+=== RUN   TestAcceptanceHTTPSessionTerminationAndReuse//api/query/query_timeout
+2026/12/30 10:05:35 WARN storage error error="context deadline exceeded"
+=== RUN   TestAcceptanceHTTPSessionTerminationAndReuse//api/query/idle_expiry
+=== RUN   TestAcceptanceHTTPSessionTerminationAndReuse//api/query/stream/sql_error
+2026/12/30 10:05:35 WARN storage error error="table 'missing_items' does not exist"
+=== RUN   TestAcceptanceHTTPSessionTerminationAndReuse//api/query/stream/query_timeout
+2026/12/30 10:05:36 WARN storage error error="context deadline exceeded"
+=== RUN   TestAcceptanceHTTPSessionTerminationAndReuse//api/query/stream/idle_expiry
+--- PASS: TestAcceptanceHTTPSessionTerminationAndReuse (3.04s)
+    --- PASS: TestAcceptanceHTTPSessionTerminationAndReuse//api/query/sql_error (0.10s)
+    --- PASS: TestAcceptanceHTTPSessionTerminationAndReuse//api/query/query_timeout (1.11s)
+    --- PASS: TestAcceptanceHTTPSessionTerminationAndReuse//api/query/idle_expiry (0.13s)
+    --- PASS: TestAcceptanceHTTPSessionTerminationAndReuse//api/query/stream/sql_error (0.24s)
+    --- PASS: TestAcceptanceHTTPSessionTerminationAndReuse//api/query/stream/query_timeout (1.23s)
+    --- PASS: TestAcceptanceHTTPSessionTerminationAndReuse//api/query/stream/idle_expiry (0.24s)
+=== RUN   TestAcceptanceHTTPShutdownWithExhaustedPool
+2026/12/30 10:05:37 WARN SECURITY WARNING: TLS is disabled — auth tokens are transmitted in plaintext. Enable TLS (tls.cert_file + tls.key_file) in production.
+2026/12/30 10:05:39 WARN storage error error="context deadline exceeded"
+--- PASS: TestAcceptanceHTTPShutdownWithExhaustedPool (2.44s)
+FAIL
+FAIL	vaultdb/internal/httpserver	5.887s
+=== RUN   TestAcceptancePGWireExtendedRollbackWAL
+2026/12/30 10:05:34 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+    api_a3_acceptance_overlay_test.go:50: INSERT INTO items VALUES ($1): tag "INSERT 0 0" status T error <nil>
+2026/12/30 10:05:34 INFO PGWireServer stopped
+--- FAIL: TestAcceptancePGWireExtendedRollbackWAL (0.09s)
+FAIL
+FAIL	vaultdb/internal/protocol/pgwire	0.373s
+FAIL

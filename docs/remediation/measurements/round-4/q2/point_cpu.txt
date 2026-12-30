@@ -1,0 +1,37 @@
+File: audit
+Type: cpu
+Time: 2026-12-30 05:14:06 MSK
+Duration: 915.80ms, Total samples = 690ms (75.34%)
+Showing nodes accounting for 570ms, 82.61% of 690ms total
+Showing top 30 nodes out of 179
+      flat  flat%   sum%        cum   cum%
+      60ms  8.70%  8.70%      250ms 36.23%  runtime.mallocgc
+      50ms  7.25% 15.94%       80ms 11.59%  internal/filepathlite.Clean
+      50ms  7.25% 23.19%      130ms 18.84%  runtime.mallocgcSmallScanNoHeader
+      40ms  5.80% 28.99%       40ms  5.80%  internal/runtime/atomic.(*UnsafePointer).Load (inline)
+      30ms  4.35% 33.33%       30ms  4.35%  internal/filepathlite.(*lazybuf).append (inline)
+      30ms  4.35% 37.68%       30ms  4.35%  runtime.pthread_kill
+      20ms  2.90% 40.58%       30ms  4.35%  runtime.(*mspan).writeHeapBitsSmall
+      20ms  2.90% 43.48%       20ms  2.90%  runtime.madvise
+      20ms  2.90% 46.38%       20ms  2.90%  runtime.mallocgcSmallNoscan
+      20ms  2.90% 49.28%       20ms  2.90%  runtime.memclrNoHeapPointers
+      20ms  2.90% 52.17%       30ms  4.35%  runtime.nanotime1
+      20ms  2.90% 55.07%       20ms  2.90%  runtime.usleep
+      20ms  2.90% 57.97%       20ms  2.90%  runtime.walltime
+      10ms  1.45% 59.42%       10ms  1.45%  cmpbody
+      10ms  1.45% 60.87%       10ms  1.45%  context.WithCancel
+      10ms  1.45% 62.32%       20ms  2.90%  fmt.(*pp).doPrintf
+      10ms  1.45% 63.77%       10ms  1.45%  internal/runtime/maps.(*Map).getWithoutKeySmallFastStr
+      10ms  1.45% 65.22%       10ms  1.45%  internal/runtime/maps.(*Map).putSlotSmallFastStr
+      10ms  1.45% 66.67%       10ms  1.45%  internal/sync.(*Mutex).Lock
+      10ms  1.45% 68.12%       10ms  1.45%  internal/sync.(*Mutex).Unlock
+      10ms  1.45% 69.57%       10ms  1.45%  runtime.cheaprand
+      10ms  1.45% 71.01%       10ms  1.45%  runtime.getGCMask (inline)
+      10ms  1.45% 72.46%       10ms  1.45%  runtime.getMCache (inline)
+      10ms  1.45% 73.91%       70ms 10.14%  runtime.growslice
+      10ms  1.45% 75.36%       10ms  1.45%  runtime.headTailIndex.head (inline)
+      10ms  1.45% 76.81%       10ms  1.45%  runtime.kevent
+      10ms  1.45% 78.26%       10ms  1.45%  runtime.libcCall
+      10ms  1.45% 79.71%       30ms  4.35%  runtime.lock2
+      10ms  1.45% 81.16%       10ms  1.45%  runtime.memmove
+      10ms  1.45% 82.61%       10ms  1.45%  runtime.mmap

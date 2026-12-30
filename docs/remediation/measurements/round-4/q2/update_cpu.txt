@@ -1,0 +1,37 @@
+File: audit
+Type: cpu
+Time: 2026-12-30 05:14:08 MSK
+Duration: 1.22s, Total samples = 1.13s (92.57%)
+Showing nodes accounting for 1.01s, 89.38% of 1.13s total
+Showing top 30 nodes out of 140
+      flat  flat%   sum%        cum   cum%
+     0.14s 12.39% 12.39%      0.14s 12.39%  cmpbody
+     0.14s 12.39% 24.78%      0.14s 12.39%  runtime.madvise
+     0.10s  8.85% 33.63%      0.10s  8.85%  runtime.pthread_cond_wait
+     0.07s  6.19% 39.82%      0.07s  6.19%  runtime.pthread_cond_signal
+     0.06s  5.31% 45.13%      0.06s  5.31%  runtime.usleep
+     0.05s  4.42% 49.56%      0.06s  5.31%  runtime.scanObjectsSmall
+     0.04s  3.54% 53.10%      0.04s  3.54%  runtime.memmove
+     0.04s  3.54% 56.64%      0.08s  7.08%  runtime.typedmemmove
+     0.03s  2.65% 59.29%      0.03s  2.65%  runtime.kevent
+     0.03s  2.65% 61.95%      0.04s  3.54%  runtime.tryDeferToSpanScan
+     0.03s  2.65% 64.60%      0.05s  4.42%  runtime.typePointers.next
+     0.03s  2.65% 67.26%      0.11s  9.73%  sort.partition_func
+     0.02s  1.77% 69.03%      0.20s 17.70%  github.com/google/btree.items[go.shape.interface { Less bool }].find
+     0.02s  1.77% 70.80%      0.14s 12.39%  github.com/google/btree.items[go.shape.interface { Less bool }].find.func1 (inline)
+     0.02s  1.77% 72.57%      0.09s  7.96%  internal/reflectlite.typedmemmove
+     0.02s  1.77% 74.34%      0.02s  1.77%  runtime.getGCMask (inline)
+     0.02s  1.77% 76.11%      0.02s  1.77%  runtime.pthread_kill
+     0.02s  1.77% 77.88%      0.16s 14.16%  sort.Search (inline)
+     0.02s  1.77% 79.65%      0.13s 11.50%  vaultdb/internal/core/index.(*btreeEntry).Less
+     0.01s  0.88% 80.53%      0.01s  0.88%  fmt.(*pp).printArg
+     0.01s  0.88% 81.42%      0.01s  0.88%  gcWriteBarrier
+     0.01s  0.88% 82.30%      0.01s  0.88%  github.com/google/btree.(*items[go.shape.interface { Less(github.com/google/btree.Item) bool }]).insertAt (inline)
+     0.01s  0.88% 83.19%      0.10s  8.85%  github.com/google/btree.(*node[go.shape.interface { Less(github.com/google/btree.Item) bool }]).get
+     0.01s  0.88% 84.07%      0.13s 11.50%  github.com/google/btree.(*node[go.shape.interface { Less(github.com/google/btree.Item) bool }]).insert
+     0.01s  0.88% 84.96%      0.14s 12.39%  github.com/google/btree.init.func1
+     0.01s  0.88% 85.84%      0.01s  0.88%  internal/abi.(*MapType).IndirectKey (inline)
+     0.01s  0.88% 86.73%      0.10s  8.85%  internal/reflectlite.Swapper.func9
+     0.01s  0.88% 87.61%      0.04s  3.54%  internal/runtime/maps.(*table).split
+     0.01s  0.88% 88.50%      0.02s  1.77%  internal/runtime/maps.(*table).uncheckedPutSlot
+     0.01s  0.88% 89.38%      0.01s  0.88%  internal/runtime/maps.bitsetFirst

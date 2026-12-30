@@ -1,6 +1,6 @@
 # Indexes
 
-Indexes improve query performance by providing fast lookup paths to rows. VaultDB supports five index types, each optimized for different query patterns.
+Indexes provide candidate lookup paths. The current storage engine allows only one single-column index on a given column. Index type declaration is distinct from optimizer support; use EXPLAIN and measured correctness/performance tests before claiming speedups.
 
 ## Creating Indexes
 
@@ -8,20 +8,22 @@ Indexes improve query performance by providing fast lookup paths to rows. VaultD
 -- B-tree (default)
 CREATE INDEX idx_users_email ON users (email);
 
--- Hash
-CREATE INDEX idx_users_email ON users (email) USING HASH;
+-- Hash (alternative to the B-tree on the same column)
+DROP INDEX idx_users_email;
+CREATE INDEX idx_users_email_hash ON users USING HASH (email);
 
 -- GIN (full-text search)
-CREATE INDEX idx_articles_body ON articles (body) USING GIN;
+CREATE INDEX idx_articles_body ON articles USING GIN (body);
 
 -- GiST (range queries)
-CREATE INDEX idx_events_time ON events (created_at) USING GiST;
+CREATE INDEX idx_events_time ON events USING GiST (created_at);
 
 -- Composite (multi-column)
 CREATE INDEX idx_orders_customer_date ON orders (customer_id, order_date);
 
--- Unique index
-CREATE INDEX idx_users_email ON users (email) UNIQUE;
+-- Unique index (replace the earlier hash on email)
+DROP INDEX idx_users_email_hash;
+CREATE UNIQUE INDEX idx_users_email_unique ON users (email);
 ```
 
 ## Dropping Indexes
@@ -33,7 +35,7 @@ DROP INDEX idx_users_email;
 ## Listing Indexes
 
 ```sql
-SHOW INDEXES;
+SHOW INDEXES ON users;
 ```
 
 ---
@@ -48,10 +50,8 @@ Sorted string keys with associated row position lists. Supports O(log n) lookup 
 
 ### When to Use
 
-- Equality comparisons (`=`, `!=`)
+- Equality comparisons (`=`)
 - Range queries (`>`, `<`, `>=`, `<=`)
-- `ORDER BY` optimization
-- `GROUP BY` optimization
 
 ### Example
 
@@ -88,10 +88,10 @@ Optimized for exact equality lookups. O(1) average case.
 ### Example
 
 ```sql
-CREATE INDEX idx_users_id ON users (id) USING HASH;
+CREATE INDEX idx_users_age_hash ON users USING HASH (age);
 
--- Fast lookup
-SELECT * FROM users WHERE id = 42;
+-- Equality lookup on a non-primary-key column
+SELECT * FROM users WHERE age = 30;
 ```
 
 ### Limitations
@@ -122,7 +122,7 @@ Optimized for full-text search and JSONB containment queries.
 
 ```sql
 -- Full-text search index
-CREATE INDEX idx_articles_body ON articles (body) USING GIN;
+CREATE INDEX idx_articles_body ON articles USING GIN (body);
 
 -- Queries that use the index
 SELECT * FROM articles WHERE body LIKE '%database%';
@@ -136,7 +136,7 @@ SELECT * FROM articles WHERE body LIKE '%sql%index%';
 ### JSONB Mode
 
 ```sql
-CREATE INDEX idx_configs ON configs (settings) USING GIN JSONB;
+CREATE INDEX idx_configs ON configs USING GIN (settings);
 
 -- JSONB containment
 SELECT * FROM configs WHERE settings @> '{"theme": "dark"}';
@@ -157,7 +157,7 @@ Inverted index mapping:
 
 ## GiST Index (Generalized Search Tree)
 
-R-tree implementation for numeric range and overlap queries.
+The storage/index package contains an R-tree implementation for numeric intervals. SQL CREATE INDEX is supported; end-to-end overlap access is not accepted.
 
 ### When to Use
 
@@ -169,10 +169,9 @@ R-tree implementation for numeric range and overlap queries.
 
 ```sql
 -- Range index on numeric intervals
-CREATE INDEX idx_events_range ON events (time_range) USING GiST;
+CREATE INDEX idx_events_range ON events USING GiST (time_range);
 
--- Overlap query
-SELECT * FROM events WHERE time_range && '[100, 200]';
+-- The current SQL parser does not expose a && range-overlap predicate.
 ```
 
 ### Value Format
@@ -223,7 +222,7 @@ SELECT * FROM orders WHERE customer_id = 42;
 
 ## Index Usage by the Optimizer
 
-VaultDB's cost-based optimizer automatically selects the best index for each query:
+These query patterns are candidates for the index types listed below. The optimizer's choice depends on statistics and query shape. During stabilization the executor uses the safe scan path for predicates it cannot narrow correctly.
 
 | Query Pattern | Index Used |
 |--------------|------------|
@@ -246,37 +245,15 @@ EXPLAIN SELECT * FROM users WHERE email = 'alice@example.com';
 
 Output shows the access method (SeqScan, IndexScan, or IndexOnlyScan) and estimated cost.
 
-### Index-Only Scans
+### Index-only plans
 
-An index-only scan reads data directly from the index without accessing the heap (table data). This is faster when all required columns are present in the index.
-
-**When index-only scans are used:**
-- All columns in the SELECT are included in the index
-- The query uses equality or range conditions that can be satisfied by the index
-- The index is a B-tree or composite index
-
-**Example:**
-```sql
--- Create a composite index that includes all needed columns
-CREATE INDEX idx_users_email_name ON users (email, name);
-
--- This query can use an index-only scan
-SELECT email, name FROM users WHERE email = 'alice@example.com';
-
--- EXPLAIN shows IndexOnlyScan
-EXPLAIN SELECT email, name FROM users WHERE email = 'alice@example.com';
-```
-
-**Limitations:**
-- Index-only scans are not possible if the query requires columns not in the index
-- The index must cover all columns referenced in the SELECT, WHERE, and ORDER BY clauses
-- NULL values may require heap access in some cases
+The cost model can label an access method `IndexOnlyScan` when its coverage check succeeds. Use runtime counters and workload checks before treating an estimated plan as proof that no heap rows were read. See [Optimizer](optimizer.md) and the [independent range fixture](remediation/measurements/round-4/s5/RESULTS.md), which verified safe scan fallback for the covered predicate.
 
 ---
 
 ## Index Constraints
 
-- Index names must be unique within a database
+- Choose distinct index names within a database when using DROP INDEX.
 - Column names in indexes are case-insensitive
 - `PRIMARY KEY` automatically creates a B-tree index
 - `UNIQUE` constraints create unique B-tree indexes

@@ -9,6 +9,7 @@ import (
 	"vaultdb/internal/core/executor/eval"
 	"vaultdb/internal/core/fts"
 	"vaultdb/internal/core/parser"
+	"vaultdb/internal/core/scalar"
 	"vaultdb/internal/core/storage"
 	"vaultdb/internal/core/wasmudf"
 )
@@ -142,18 +143,7 @@ func evalFunctionCall(fn *parser.FunctionCall, row storage.Row, schema *storage.
 
 // executeSubquery executes a scalar subquery.
 func executeSubquery(sub *parser.SubqueryExpr, outerRow storage.Row, outerSchema *storage.TableSchema, ctx *ExecutionContext) (interface{}, error) {
-	var cmd parser.Statement
-	if sel, ok := sub.Query.(*parser.SelectStatement); ok {
-		subCopy := *sel
-		if outerRow != nil && outerSchema != nil && subCopy.Where != nil {
-			subCopy.Where = injectOuterColumns(subCopy.Where, outerRow, outerSchema)
-		}
-		cmd = &subCopy
-	} else {
-		cmd = sub.Query
-	}
-
-	res, err := ctx.RunSubquery.RunSubquery(ctx, cmd)
+	res, err := ctx.RunCorrelated(sub.Query, outerRow, outerSchema)
 	if err != nil {
 		return nil, err
 	}
@@ -177,86 +167,6 @@ func executeSubquery(sub *parser.SubqueryExpr, outerRow storage.Row, outerSchema
 	}
 
 	return val, nil
-}
-
-// injectOuterColumns injects outer column values into a subquery.
-func injectOuterColumns(expr parser.Expression, outerRow storage.Row, outerSchema *storage.TableSchema) parser.Expression {
-	switch e := expr.(type) {
-	case *parser.BinaryExpr:
-		left := injectOuterColumns(e.Left, outerRow, outerSchema)
-		right := injectOuterColumns(e.Right, outerRow, outerSchema)
-		return &parser.BinaryExpr{Left: left, Operator: e.Operator, Right: right}
-	case *parser.AndExpr:
-		return &parser.AndExpr{
-			Left:  injectOuterColumns(e.Left, outerRow, outerSchema),
-			Right: injectOuterColumns(e.Right, outerRow, outerSchema),
-		}
-	case *parser.OrExpr:
-		return &parser.OrExpr{
-			Left:  injectOuterColumns(e.Left, outerRow, outerSchema),
-			Right: injectOuterColumns(e.Right, outerRow, outerSchema),
-		}
-	case *parser.NotExpr:
-		return &parser.NotExpr{Expr: injectOuterColumns(e.Expr, outerRow, outerSchema)}
-	case *parser.ColumnRef:
-		for i, col := range outerSchema.Columns {
-			if strings.EqualFold(col.Name, e.Name) && i < len(outerRow) {
-				val := outerRow[i]
-				switch v := val.(type) {
-				case int64:
-					return &parser.Value{Type: "int", IntVal: v}
-				case float64:
-					return &parser.Value{Type: "float", FltVal: v}
-				case string:
-					return &parser.Value{Type: "string", StrVal: v}
-				case bool:
-					return &parser.Value{Type: "bool", BoolVal: v}
-				default:
-					return &parser.Value{Type: "string", StrVal: fmt.Sprintf("%v", v)}
-				}
-			}
-			parts := strings.SplitN(col.Name, ".", 2)
-			if len(parts) == 2 && strings.EqualFold(parts[1], e.Name) && i < len(outerRow) {
-				val := outerRow[i]
-				switch v := val.(type) {
-				case int64:
-					return &parser.Value{Type: "int", IntVal: v}
-				case float64:
-					return &parser.Value{Type: "float", FltVal: v}
-				case string:
-					return &parser.Value{Type: "string", StrVal: v}
-				case bool:
-					return &parser.Value{Type: "bool", BoolVal: v}
-				default:
-					return &parser.Value{Type: "string", StrVal: fmt.Sprintf("%v", v)}
-				}
-			}
-		}
-		return e
-	case *parser.InExpr:
-		left := injectOuterColumns(e.Left, outerRow, outerSchema)
-		rights := make([]parser.Expression, len(e.Right))
-		for i, r := range e.Right {
-			rights[i] = injectOuterColumns(r, outerRow, outerSchema)
-		}
-		return &parser.InExpr{Left: left, Right: rights, Not: e.Not}
-	case *parser.ExistsExpr:
-		return e
-	case *parser.SubqueryExpr:
-		return e
-	case *parser.Value:
-		return e
-	case *parser.FunctionCall:
-		args := make([]parser.Expression, len(e.Args))
-		for i, a := range e.Args {
-			args[i] = injectOuterColumns(a, outerRow, outerSchema)
-		}
-		return &parser.FunctionCall{Name: e.Name, Args: args}
-	case *parser.AggregateExpr:
-		return e
-	default:
-		return expr
-	}
 }
 
 // substituteParam substitutes a parameter value into an expression.
@@ -330,11 +240,7 @@ func fnConcat(args []interface{}, _ *ExecutionContext) (interface{}, error) {
 }
 
 func fnLength(args []interface{}, _ *ExecutionContext) (interface{}, error) {
-	if len(args) != 1 {
-		return nil, fmt.Errorf("LENGTH requires 1 argument")
-	}
-	s := eval.ValueToString(args[0])
-	return int64(len([]rune(s))), nil
+	return scalar.Length(args)
 }
 
 func fnSubstring(args []interface{}, _ *ExecutionContext) (interface{}, error) {

@@ -183,6 +183,9 @@ func enforceRLSPolicies(ctx *types.ExecutionContext, dbName, tableName string) e
 
 // COPY and MERGE construct rows without going through InsertCommand.
 func validateImportedRows(ctx *types.ExecutionContext, db, table string, schema *storage.TableSchema, rows []storage.Row) error {
+	if err := types.CheckRLSRows(ctx, db, table, schema, "INSERT", rows); err != nil {
+		return err
+	}
 	for _, row := range rows {
 		if err := enforceCheckConstraints(schema, row); err != nil {
 			return err

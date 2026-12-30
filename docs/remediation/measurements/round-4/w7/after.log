@@ -1,0 +1,106 @@
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions/check_unknown_column
+2026/12/30 10:07:39 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:07:39 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:07:39 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 10:07:39 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 10:07:40 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:07:40 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:07:40 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 10:07:40 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:07:40 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions/check_nonpredicate
+2026/12/30 10:07:40 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:07:40 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:07:40 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 10:07:40 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 10:07:40 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:07:40 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:07:40 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 10:07:40 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:07:40 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions/check_trailing_tokens
+2026/12/30 10:07:40 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:07:40 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:07:40 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 10:07:40 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 10:07:41 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:07:41 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:07:41 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 10:07:41 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:07:41 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_unknown_column
+2026/12/30 10:07:41 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:07:41 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:07:41 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 10:07:41 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 10:07:41 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:07:41 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:07:41 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 10:07:41 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:07:41 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_unknown_parent
+2026/12/30 10:07:41 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:07:41 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:07:41 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 10:07:42 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 10:07:42 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:07:42 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:07:42 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 10:07:42 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:07:42 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_unknown_parent_column
+2026/12/30 10:07:42 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:07:42 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:07:42 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 10:07:42 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 10:07:42 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:07:42 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:07:42 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 10:07:42 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:07:42 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_incompatible_type
+2026/12/30 10:07:42 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:07:42 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:07:42 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 10:07:42 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 10:07:43 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:07:43 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:07:43 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 10:07:43 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:07:43 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_incompatible_arity
+2026/12/30 10:07:43 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:07:43 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:07:43 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 10:07:43 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 10:07:43 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:07:43 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:07:43 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 10:07:43 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:07:43 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestRecoveryRetainsWALOnInvalidConstraintDefinitions (4.11s)
+    --- PASS: TestRecoveryRetainsWALOnInvalidConstraintDefinitions/check_unknown_column (0.54s)
+    --- PASS: TestRecoveryRetainsWALOnInvalidConstraintDefinitions/check_nonpredicate (0.50s)
+    --- PASS: TestRecoveryRetainsWALOnInvalidConstraintDefinitions/check_trailing_tokens (0.69s)
+    --- PASS: TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_unknown_column (0.51s)
+    --- PASS: TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_unknown_parent (0.47s)
+    --- PASS: TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_unknown_parent_column (0.45s)
+    --- PASS: TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_incompatible_type (0.47s)
+    --- PASS: TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_incompatible_arity (0.47s)
+=== RUN   TestRecoveryValidatesConstraintDefinitionsAfterSchemaReplay
+2026/12/30 10:07:43 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:07:43 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:07:43 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 10:07:43 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 10:07:43 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:07:43 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestRecoveryValidatesConstraintDefinitionsAfterSchemaReplay (0.16s)
+PASS
+ok  	vaultdb/internal/core/storage	4.511s
+=== RUN   TestDDLRejectsUnpublishableConstraintDefinitions
+--- PASS: TestDDLRejectsUnpublishableConstraintDefinitions (0.35s)
+=== RUN   TestRecoveryKeepsUsableLegacyForeignKeyWithRepeatedChildColumn
+--- PASS: TestRecoveryKeepsUsableLegacyForeignKeyWithRepeatedChildColumn (0.29s)
+PASS
+ok  	vaultdb/internal/core/executor	0.885s

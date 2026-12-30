@@ -27,6 +27,7 @@ type Config struct {
 	Host                      string
 	Port                      int
 	MonitorPort               int
+	ShutdownTimeout           time.Duration
 	Version                   string
 	MaxRequestSizeBytes       int
 	MaxRows                   int
@@ -147,11 +148,13 @@ func (entry *httpSessionEntry) close() {
 
 // lease prevents a concurrent statement or the sweeper from recycling an
 // HTTP transaction while it is in use. A terminal statement removes it.
-func (ss *sessionStore) lease(id string) (*httpSessionEntry, func()) {
+func (ss *sessionStore) lease(id, token string) (*httpSessionEntry, func()) {
 	ss.mu.Lock()
 	defer ss.mu.Unlock()
 	entry := ss.sessions[id]
-	if ss.stopped || entry == nil || entry.busy {
+	// Authentication already validated the request. Match the exact bearer
+	// before changing busy state, idle deadline, database, or session identity.
+	if ss.stopped || entry == nil || entry.busy || entry.session.GetToken() != token {
 		return nil, nil
 	}
 	entry.busy = true
@@ -275,7 +278,58 @@ func New(cfg Config) *Server {
 	}
 }
 
+// requestDrain joins handlers even if Shutdown times out and Close
+// interrupts their sockets. A WAL Sync may still be in flight at that point.
+type requestDrain struct {
+	mu       sync.Mutex
+	stopping bool
+	active   sync.WaitGroup
+}
+
+func (d *requestDrain) wrap(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		d.mu.Lock()
+		if d.stopping {
+			d.mu.Unlock()
+			http.Error(w, "server stopping", http.StatusServiceUnavailable)
+			return
+		}
+		d.active.Add(1)
+		d.mu.Unlock()
+		defer d.active.Done()
+		next.ServeHTTP(w, r)
+	})
+}
+
+func (d *requestDrain) shutdown(ctx context.Context, servers ...*http.Server) error {
+	d.mu.Lock()
+	d.stopping = true
+	d.mu.Unlock()
+	var first error
+	for _, srv := range servers {
+		if err := srv.Shutdown(ctx); err != nil {
+			if first == nil {
+				first = err
+			}
+			_ = srv.Close()
+		}
+	}
+	d.active.Wait()
+	return first
+}
+
 func (s *Server) Start(ctx context.Context) error {
+	defer func() {
+		s.sessions.stop()
+		s.sessionPool.Close()
+		if s.ownsAuth {
+			s.cfg.Auth.Close()
+		}
+	}()
+	var drain requestDrain
+	if (s.cfg.TLSCertFile == "") != (s.cfg.TLSKeyFile == "") {
+		return fmt.Errorf("TLS requires both certificate and private key")
+	}
 	tlsEnabled := s.cfg.TLSCertFile != "" && s.cfg.TLSKeyFile != ""
 
 	if s.cfg.TLSEnforce && !tlsEnabled {
@@ -292,11 +346,12 @@ func (s *Server) Start(ctx context.Context) error {
 	// Start audit chain verifier if configured.
 	if s.cfg.AuditTable != nil && s.cfg.AuditVerifyInterval > 0 {
 		s.cfg.AuditTable.StartVerifier(s.cfg.AuditVerifyInterval, s.cfg.Logger)
+		defer s.cfg.AuditTable.StopVerifier()
 	}
 
 	apiServer := &http.Server{
 		Addr:              fmt.Sprintf("%s:%d", s.cfg.Host, s.cfg.Port),
-		Handler:           s.corsMiddleware(s.apiMux()),
+		Handler:           drain.wrap(s.corsMiddleware(s.apiMux())),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       15 * time.Second,
 		WriteTimeout:      60 * time.Second,
@@ -305,7 +360,7 @@ func (s *Server) Start(ctx context.Context) error {
 	}
 	monitorServer := &http.Server{
 		Addr:              fmt.Sprintf("%s:%d", s.cfg.Host, s.cfg.MonitorPort),
-		Handler:           s.monitorMux(),
+		Handler:           drain.wrap(s.monitorMux()),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      10 * time.Second,
@@ -357,31 +412,22 @@ func (s *Server) Start(ctx context.Context) error {
 		}
 	}()
 
+	var serveErr error
 	select {
 	case <-ctx.Done():
-	case err := <-errCh:
-		_ = apiServer.Close()
-		_ = monitorServer.Close()
-		return err
+	case serveErr = <-errCh:
 	}
-
-	shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	timeout := s.cfg.ShutdownTimeout
+	if timeout <= 0 {
+		timeout = 5 * time.Second
+	}
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
-	_ = apiServer.Shutdown(shutdownCtx)
-	_ = monitorServer.Shutdown(shutdownCtx)
-
-	s.sessions.stop()
-	s.sessionPool.Close()
-	if s.ownsAuth {
-		s.cfg.Auth.Close()
+	shutdownErr := drain.shutdown(shutdownCtx, apiServer, monitorServer)
+	if serveErr != nil {
+		return serveErr
 	}
-
-	// Stop audit chain verifier.
-	if s.cfg.AuditTable != nil {
-		s.cfg.AuditTable.StopVerifier()
-	}
-
-	return nil
+	return shutdownErr
 }
 
 func (s *Server) apiMux() http.Handler {
@@ -403,8 +449,8 @@ func (s *Server) apiMux() http.Handler {
 	mux.HandleFunc("/ready", s.withMethod(http.MethodGet, s.handleReady))
 	mux.HandleFunc("/metrics", s.withRateLimit(s.withMethod(http.MethodGet, s.cfg.Auth.Middleware(s.handleMetrics))))
 	mux.HandleFunc("/dashboard", s.withMethod(http.MethodGet, s.cfg.Auth.Middleware(s.handleDashboard)))
-	mux.HandleFunc("/admin/security-status", s.withMethod(http.MethodGet, s.cfg.Auth.Middleware(s.handleSecurityStatus)))
-	mux.HandleFunc("/admin/revoke-token", s.withMethod(http.MethodPost, s.cfg.Auth.Middleware(withJSONBody(s.handleRevokeToken))))
+	mux.HandleFunc("/admin/security-status", s.withMethod(http.MethodGet, s.cfg.Auth.AdminMiddleware(s.handleSecurityStatus)))
+	mux.HandleFunc("/admin/revoke-token", s.withMethod(http.MethodPost, withJSONBody(s.cfg.Auth.AdminMiddleware(s.handleRevokeToken))))
 
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/health" || r.URL.Path == "/ready" || r.URL.Path == "/metrics" {

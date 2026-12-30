@@ -1,0 +1,53 @@
+package executor
+
+import (
+	"fmt"
+	"strings"
+	"testing"
+
+	"vaultdb/internal/core/parser"
+)
+
+func TestW3CheckExpressionDDLBoundary(t *testing.T) {
+	session := setupSession(t)
+	t.Cleanup(func() { session.Close() })
+	for _, tc := range []struct {
+		name, expression, unsupported string
+	}{
+		{"length", "LENGTH(v) > 0", "FunctionCall"},
+		{"cast", "CAST(v AS INT) > 0", "CastExpr"},
+		{"case", "(CASE WHEN n > 0 THEN 1 ELSE 0 END) > 0", "CaseExpr"},
+		{"json", "(doc->>'a') = 'yes'", "JsonPathExpr"},
+		{"abs", "ABS(n) < 10", "FunctionCall"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			columns := "v TEXT, n INT, doc JSONB"
+			table := "alter_" + tc.name
+			executeSQL(t, session, "CREATE TABLE "+table+" ("+columns+")")
+			for _, form := range []struct{ name, sql string }{
+				{"create", fmt.Sprintf("CREATE TABLE create_%s (%s, CONSTRAINT c CHECK (%s))", tc.name, columns, tc.expression)},
+				{"inline", fmt.Sprintf("CREATE TABLE inline_%s (v TEXT CHECK (%s), n INT, doc JSONB)", tc.name, tc.expression)},
+				{"alter", fmt.Sprintf("ALTER TABLE %s ADD CONSTRAINT c CHECK (%s)", table, tc.expression)},
+			} {
+				t.Run(form.name, func(t *testing.T) {
+					stmt, err := parser.Parse(form.sql)
+					if err != nil {
+						t.Fatalf("parse %q: %v", form.sql, err)
+					}
+					_, err = session.Execute(stmt)
+					if err == nil || !strings.Contains(err.Error(), "unsupported CHECK expression") ||
+						!strings.Contains(strings.ToLower(err.Error()), strings.ToLower(tc.unsupported)) {
+						t.Fatalf("%q: want unsupported %s during execution, got %v", form.sql, tc.unsupported, err)
+					}
+					t.Logf("%s -> %v", form.sql, err)
+				})
+			}
+		})
+	}
+	t.Run("supported", func(t *testing.T) {
+		executeSQL(t, session, "CREATE TABLE supported (n INT, CHECK (n BETWEEN 1 AND 10))")
+		executeSQL(t, session, "INSERT INTO supported VALUES (3)")
+		executeSQL(t, session, "ALTER TABLE supported ADD CONSTRAINT c CHECK (n + 1 <= 10)")
+		executeSQLExpectError(t, session, "INSERT INTO supported VALUES (10)")
+	})
+}

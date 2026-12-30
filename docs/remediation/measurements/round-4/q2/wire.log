@@ -1,0 +1,22 @@
+=== RUN   TestPerformanceAuditDataRowWrites
+=== RUN   TestPerformanceAuditDataRowWrites/simple/1
+    performance_audit_test.go:84: data_rows=1 data_row_bytes=12 data_row_writes=2 total_bytes=59 total_writes=8
+=== RUN   TestPerformanceAuditDataRowWrites/extended/1
+    performance_audit_test.go:92: data_rows=1 data_row_bytes=12 data_row_writes=2 total_bytes=26 total_writes=4
+=== RUN   TestPerformanceAuditDataRowWrites/simple/100
+    performance_audit_test.go:84: data_rows=100 data_row_bytes=1200 data_row_writes=200 total_bytes=1249 total_writes=206
+=== RUN   TestPerformanceAuditDataRowWrites/extended/100
+    performance_audit_test.go:92: data_rows=100 data_row_bytes=1200 data_row_writes=200 total_bytes=1216 total_writes=202
+=== RUN   TestPerformanceAuditDataRowWrites/simple/10000
+    performance_audit_test.go:84: data_rows=10000 data_row_bytes=120000 data_row_writes=20000 total_bytes=120051 total_writes=20006
+=== RUN   TestPerformanceAuditDataRowWrites/extended/10000
+    performance_audit_test.go:92: data_rows=10000 data_row_bytes=120000 data_row_writes=20000 total_bytes=120018 total_writes=20002
+--- PASS: TestPerformanceAuditDataRowWrites (0.90s)
+    --- PASS: TestPerformanceAuditDataRowWrites/simple/1 (0.00s)
+    --- PASS: TestPerformanceAuditDataRowWrites/extended/1 (0.00s)
+    --- PASS: TestPerformanceAuditDataRowWrites/simple/100 (0.00s)
+    --- PASS: TestPerformanceAuditDataRowWrites/extended/100 (0.00s)
+    --- PASS: TestPerformanceAuditDataRowWrites/simple/10000 (0.01s)
+    --- PASS: TestPerformanceAuditDataRowWrites/extended/10000 (0.00s)
+PASS
+ok  	vaultdb/internal/protocol/pgwire	1.191s

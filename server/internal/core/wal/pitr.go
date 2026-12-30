@@ -32,7 +32,9 @@ func (w *WAL) RestoreAsOf(archiveDir string, activeDir string, targetTimestamp t
 	if activeDir != "" {
 		entries, _ := os.ReadDir(activeDir)
 		for _, e := range entries {
-			if !e.IsDir() && strings.HasPrefix(e.Name(), "wal") {
+			// Legacy segments start with wal, while the actual embedded/server
+			// journal is vaultdb.wal (or the configured active filename).
+			if !e.IsDir() && (strings.HasPrefix(e.Name(), "wal") || e.Name() == filepath.Base(w.path)) {
 				files = append(files, filepath.Join(activeDir, e.Name()))
 			}
 		}

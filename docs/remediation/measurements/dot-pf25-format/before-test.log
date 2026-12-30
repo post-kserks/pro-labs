@@ -1,0 +1,179 @@
+=== RUN   TestFormatExpressionRoundTrip
+=== RUN   TestFormatExpressionRoundTrip/ColumnRef_simple
+=== RUN   TestFormatExpressionRoundTrip/ColumnRef_with_table
+=== RUN   TestFormatExpressionRoundTrip/ColumnRef_with_old_table
+=== RUN   TestFormatExpressionRoundTrip/ColumnRef_with_new_table
+=== RUN   TestFormatExpressionRoundTrip/BinaryExpr
+=== RUN   TestFormatExpressionRoundTrip/AndExpr
+=== RUN   TestFormatExpressionRoundTrip/OrExpr
+=== RUN   TestFormatExpressionRoundTrip/NotExpr
+=== RUN   TestFormatExpressionRoundTrip/InExpr
+=== RUN   TestFormatExpressionRoundTrip/InExpr_NOT
+=== RUN   TestFormatExpressionRoundTrip/ParamRef
+=== RUN   TestFormatExpressionRoundTrip/ParamRef_index_3
+=== RUN   TestFormatExpressionRoundTrip/FunctionCall_no_args
+=== RUN   TestFormatExpressionRoundTrip/FunctionCall_with_args
+=== RUN   TestFormatExpressionRoundTrip/AggregateExpr_COUNT
+=== RUN   TestFormatExpressionRoundTrip/AggregateExpr_COUNT_DISTINCT
+=== RUN   TestFormatExpressionRoundTrip/AggregateExpr_SUM
+=== RUN   TestFormatExpressionRoundTrip/CastExpr
+=== RUN   TestFormatExpressionRoundTrip/CastExpr_VARCHAR
+=== RUN   TestFormatExpressionRoundTrip/CaseExpr_full
+=== RUN   TestFormatExpressionRoundTrip/CaseExpr_no_base
+=== RUN   TestFormatExpressionRoundTrip/BetweenExpr
+=== RUN   TestFormatExpressionRoundTrip/BetweenExpr_NOT
+=== RUN   TestFormatExpressionRoundTrip/JsonPathExpr_arrow
+=== RUN   TestFormatExpressionRoundTrip/JsonPathExpr_arrow_text
+=== RUN   TestFormatExpressionRoundTrip/ComparisonSubqueryExpr_ALL
+=== RUN   TestFormatExpressionRoundTrip/ComparisonSubqueryExpr_ANY
+--- PASS: TestFormatExpressionRoundTrip (0.00s)
+    --- PASS: TestFormatExpressionRoundTrip/ColumnRef_simple (0.00s)
+    --- PASS: TestFormatExpressionRoundTrip/ColumnRef_with_table (0.00s)
+    --- PASS: TestFormatExpressionRoundTrip/ColumnRef_with_old_table (0.00s)
+    --- PASS: TestFormatExpressionRoundTrip/ColumnRef_with_new_table (0.00s)
+    --- PASS: TestFormatExpressionRoundTrip/BinaryExpr (0.00s)
+    --- PASS: TestFormatExpressionRoundTrip/AndExpr (0.00s)
+    --- PASS: TestFormatExpressionRoundTrip/OrExpr (0.00s)
+    --- PASS: TestFormatExpressionRoundTrip/NotExpr (0.00s)
+    --- PASS: TestFormatExpressionRoundTrip/InExpr (0.00s)
+    --- PASS: TestFormatExpressionRoundTrip/InExpr_NOT (0.00s)
+    --- PASS: TestFormatExpressionRoundTrip/ParamRef (0.00s)
+    --- PASS: TestFormatExpressionRoundTrip/ParamRef_index_3 (0.00s)
+    --- PASS: TestFormatExpressionRoundTrip/FunctionCall_no_args (0.00s)
+    --- PASS: TestFormatExpressionRoundTrip/FunctionCall_with_args (0.00s)
+    --- PASS: TestFormatExpressionRoundTrip/AggregateExpr_COUNT (0.00s)
+    --- PASS: TestFormatExpressionRoundTrip/AggregateExpr_COUNT_DISTINCT (0.00s)
+    --- PASS: TestFormatExpressionRoundTrip/AggregateExpr_SUM (0.00s)
+    --- PASS: TestFormatExpressionRoundTrip/CastExpr (0.00s)
+    --- PASS: TestFormatExpressionRoundTrip/CastExpr_VARCHAR (0.00s)
+    --- PASS: TestFormatExpressionRoundTrip/CaseExpr_full (0.00s)
+    --- PASS: TestFormatExpressionRoundTrip/CaseExpr_no_base (0.00s)
+    --- PASS: TestFormatExpressionRoundTrip/BetweenExpr (0.00s)
+    --- PASS: TestFormatExpressionRoundTrip/BetweenExpr_NOT (0.00s)
+    --- PASS: TestFormatExpressionRoundTrip/JsonPathExpr_arrow (0.00s)
+    --- PASS: TestFormatExpressionRoundTrip/JsonPathExpr_arrow_text (0.00s)
+    --- PASS: TestFormatExpressionRoundTrip/ComparisonSubqueryExpr_ALL (0.00s)
+    --- PASS: TestFormatExpressionRoundTrip/ComparisonSubqueryExpr_ANY (0.00s)
+=== RUN   TestFormatExpressionColumnRefTableQualifier
+=== RUN   TestFormatExpressionColumnRefTableQualifier/no_table
+=== RUN   TestFormatExpressionColumnRefTableQualifier/table_t
+=== RUN   TestFormatExpressionColumnRefTableQualifier/table_old
+=== RUN   TestFormatExpressionColumnRefTableQualifier/table_new
+--- PASS: TestFormatExpressionColumnRefTableQualifier (0.00s)
+    --- PASS: TestFormatExpressionColumnRefTableQualifier/no_table (0.00s)
+    --- PASS: TestFormatExpressionColumnRefTableQualifier/table_t (0.00s)
+    --- PASS: TestFormatExpressionColumnRefTableQualifier/table_old (0.00s)
+    --- PASS: TestFormatExpressionColumnRefTableQualifier/table_new (0.00s)
+=== RUN   TestFormatExpressionAggregateExpr
+=== RUN   TestFormatExpressionAggregateExpr/COUNT(*)
+=== RUN   TestFormatExpressionAggregateExpr/COUNT(DISTINCT_col)
+=== RUN   TestFormatExpressionAggregateExpr/SUM(col)
+=== RUN   TestFormatExpressionAggregateExpr/AVG(col)
+=== RUN   TestFormatExpressionAggregateExpr/MAX(col)
+=== RUN   TestFormatExpressionAggregateExpr/MIN(col)
+--- PASS: TestFormatExpressionAggregateExpr (0.00s)
+    --- PASS: TestFormatExpressionAggregateExpr/COUNT(*) (0.00s)
+    --- PASS: TestFormatExpressionAggregateExpr/COUNT(DISTINCT_col) (0.00s)
+    --- PASS: TestFormatExpressionAggregateExpr/SUM(col) (0.00s)
+    --- PASS: TestFormatExpressionAggregateExpr/AVG(col) (0.00s)
+    --- PASS: TestFormatExpressionAggregateExpr/MAX(col) (0.00s)
+    --- PASS: TestFormatExpressionAggregateExpr/MIN(col) (0.00s)
+=== RUN   TestFormatExpressionFunctionCall
+=== RUN   TestFormatExpressionFunctionCall/NOW()
+=== RUN   TestFormatExpressionFunctionCall/COALESCE(a,_b)
+=== RUN   TestFormatExpressionFunctionCall/LENGTH(col)
+=== RUN   TestFormatExpressionFunctionCall/nested_function
+--- PASS: TestFormatExpressionFunctionCall (0.00s)
+    --- PASS: TestFormatExpressionFunctionCall/NOW() (0.00s)
+    --- PASS: TestFormatExpressionFunctionCall/COALESCE(a,_b) (0.00s)
+    --- PASS: TestFormatExpressionFunctionCall/LENGTH(col) (0.00s)
+    --- PASS: TestFormatExpressionFunctionCall/nested_function (0.00s)
+=== RUN   TestFormatExpressionWindowFunctionExpr
+=== RUN   TestFormatExpressionWindowFunctionExpr/ROW_NUMBER()_OVER_(PARTITION_BY_dept)
+=== RUN   TestFormatExpressionWindowFunctionExpr/SUM(col)_OVER_(PARTITION_BY_dept_ORDER_BY_id)
+=== RUN   TestFormatExpressionWindowFunctionExpr/RANK()_OVER_(ORDER_BY_score_DESC)
+=== RUN   TestFormatExpressionWindowFunctionExpr/LAG(col)_OVER_(ORDER_BY_ts)_without_explicit_order_direction
+--- PASS: TestFormatExpressionWindowFunctionExpr (0.00s)
+    --- PASS: TestFormatExpressionWindowFunctionExpr/ROW_NUMBER()_OVER_(PARTITION_BY_dept) (0.00s)
+    --- PASS: TestFormatExpressionWindowFunctionExpr/SUM(col)_OVER_(PARTITION_BY_dept_ORDER_BY_id) (0.00s)
+    --- PASS: TestFormatExpressionWindowFunctionExpr/RANK()_OVER_(ORDER_BY_score_DESC) (0.00s)
+    --- PASS: TestFormatExpressionWindowFunctionExpr/LAG(col)_OVER_(ORDER_BY_ts)_without_explicit_order_direction (0.00s)
+=== RUN   TestFormatExpressionCaseExpr
+=== RUN   TestFormatExpressionCaseExpr/simple_CASE_with_base
+=== RUN   TestFormatExpressionCaseExpr/searched_CASE_without_base
+=== RUN   TestFormatExpressionCaseExpr/CASE_with_no_ELSE
+--- PASS: TestFormatExpressionCaseExpr (0.00s)
+    --- PASS: TestFormatExpressionCaseExpr/simple_CASE_with_base (0.00s)
+    --- PASS: TestFormatExpressionCaseExpr/searched_CASE_without_base (0.00s)
+    --- PASS: TestFormatExpressionCaseExpr/CASE_with_no_ELSE (0.00s)
+=== RUN   TestFormatExpressionBetweenExpr
+=== RUN   TestFormatExpressionBetweenExpr/BETWEEN
+=== RUN   TestFormatExpressionBetweenExpr/NOT_BETWEEN
+--- PASS: TestFormatExpressionBetweenExpr (0.00s)
+    --- PASS: TestFormatExpressionBetweenExpr/BETWEEN (0.00s)
+    --- PASS: TestFormatExpressionBetweenExpr/NOT_BETWEEN (0.00s)
+=== RUN   TestFormatExpressionJsonPathExpr
+=== RUN   TestFormatExpressionJsonPathExpr/arrow
+=== RUN   TestFormatExpressionJsonPathExpr/arrow_text
+--- PASS: TestFormatExpressionJsonPathExpr (0.00s)
+    --- PASS: TestFormatExpressionJsonPathExpr/arrow (0.00s)
+    --- PASS: TestFormatExpressionJsonPathExpr/arrow_text (0.00s)
+=== RUN   TestFormatExpressionExistsExpr
+=== RUN   TestFormatExpressionExistsExpr/EXISTS
+=== RUN   TestFormatExpressionExistsExpr/NOT_EXISTS
+=== RUN   TestFormatExpressionExistsExpr/EXISTS_nil_select
+--- PASS: TestFormatExpressionExistsExpr (0.00s)
+    --- PASS: TestFormatExpressionExistsExpr/EXISTS (0.00s)
+    --- PASS: TestFormatExpressionExistsExpr/NOT_EXISTS (0.00s)
+    --- PASS: TestFormatExpressionExistsExpr/EXISTS_nil_select (0.00s)
+=== RUN   TestFormatExpressionSubqueryExpr
+=== RUN   TestFormatExpressionSubqueryExpr/subquery_select
+=== RUN   TestFormatExpressionSubqueryExpr/subquery_nil
+--- PASS: TestFormatExpressionSubqueryExpr (0.00s)
+    --- PASS: TestFormatExpressionSubqueryExpr/subquery_select (0.00s)
+    --- PASS: TestFormatExpressionSubqueryExpr/subquery_nil (0.00s)
+=== RUN   TestFormatExpressionComparisonSubqueryExpr
+=== RUN   TestFormatExpressionComparisonSubqueryExpr/ALL
+=== RUN   TestFormatExpressionComparisonSubqueryExpr/ANY
+=== RUN   TestFormatExpressionComparisonSubqueryExpr/SOME
+--- PASS: TestFormatExpressionComparisonSubqueryExpr (0.00s)
+    --- PASS: TestFormatExpressionComparisonSubqueryExpr/ALL (0.00s)
+    --- PASS: TestFormatExpressionComparisonSubqueryExpr/ANY (0.00s)
+    --- PASS: TestFormatExpressionComparisonSubqueryExpr/SOME (0.00s)
+=== RUN   TestFormatExpressionCastExpr
+=== RUN   TestFormatExpressionCastExpr/CAST_to_INT
+=== RUN   TestFormatExpressionCastExpr/CAST_to_VARCHAR(50)
+=== RUN   TestFormatExpressionCastExpr/CAST_to_FLOAT
+--- PASS: TestFormatExpressionCastExpr (0.00s)
+    --- PASS: TestFormatExpressionCastExpr/CAST_to_INT (0.00s)
+    --- PASS: TestFormatExpressionCastExpr/CAST_to_VARCHAR(50) (0.00s)
+    --- PASS: TestFormatExpressionCastExpr/CAST_to_FLOAT (0.00s)
+=== RUN   TestFormatExpressionParamRef
+=== RUN   TestFormatExpressionParamRef/$1
+=== RUN   TestFormatExpressionParamRef/$2
+=== RUN   TestFormatExpressionParamRef/$10
+--- PASS: TestFormatExpressionParamRef (0.00s)
+    --- PASS: TestFormatExpressionParamRef/$1 (0.00s)
+    --- PASS: TestFormatExpressionParamRef/$2 (0.00s)
+    --- PASS: TestFormatExpressionParamRef/$10 (0.00s)
+=== RUN   TestFormatExpressionNilInput
+--- PASS: TestFormatExpressionNilInput (0.00s)
+=== RUN   TestFormatExpressionComplex
+--- PASS: TestFormatExpressionComplex (0.00s)
+=== RUN   TestPF25FormatLongChain
+--- PASS: TestPF25FormatLongChain (0.05s)
+=== RUN   TestPF25UnicodeCoordinates
+--- PASS: TestPF25UnicodeCoordinates (0.00s)
+=== RUN   TestPF25FormattingCorpus
+    pf25_format_test.go:140: formatted "SELECT DISTINCT t.id AS i, COALESCE(t.qty, 0) AS q FROM items AS t LEFT JOIN users AS u ON t.id = u.id WHERE (NOT t.qty BETWEEN 1 AND 7 AND u.name IN ('Привет', '😀')) ORDER BY t.id DESC LIMIT 10 OFFSET 1"
+    pf25_format_test.go:140: formatted "SELECT id, SUM(qty) AS total FROM items GROUP BY id HAVING SUM(qty) > 10 ORDER BY id ASC"
+    pf25_format_test.go:140: formatted "SELECT x.id FROM (SELECT id FROM items WHERE qty > 2) AS x"
+    pf25_format_test.go:140: formatted "SELECT id FROM items LIMIT 0 OFFSET 0"
+    pf25_format_test.go:140: formatted "SELECT CASE WHEN qty > 2 THEN 'Yes' ELSE 'No' END AS x FROM items"
+    pf25_format_test.go:140: formatted "SELECT ROW_NUMBER() OVER (PARTITION BY id ORDER BY qty DESC) FROM items"
+    pf25_format_test.go:150: formatted "'O'Reilly\\\n😀'"
+    pf25_format_test.go:150: formatted "-9223372036854775808"
+    pf25_format_test.go:150: formatted "0.0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001"
+    pf25_format_test.go:150: formatted "ROW_NUMBER() OVER (PARTITION BY id ORDER BY qty ASC)"
+--- PASS: TestPF25FormattingCorpus (0.00s)
+PASS

@@ -87,7 +87,7 @@ func (e *PageStorageEngine) vacuum(dbName, tableName string, hooks heapInstallHo
 	}
 	rowsBefore, rowsAfter := 0, 0
 	for g := uint32(0); g < total; g++ {
-		pid := pageIDAt(t.tableID, g)
+		pid := t.pageIDAt(g)
 		var pg page.Page
 		if err := t.heap.ReadPage(pid, &pg); err != nil {
 			return nil, err

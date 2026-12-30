@@ -54,7 +54,7 @@ func (c *DeleteCommand) bufferDelete(ctx *types.ExecutionContext, dbName string,
 	if err != nil {
 		return nil, err
 	}
-	match, err := types.PrepareMutationPredicate(ctx, dbName, frozen.TableName, schema, frozen.Where)
+	match, err := types.PrepareMutationPredicate(ctx, dbName, frozen.TableName, schema, frozen.Where, "DELETE")
 	if err != nil {
 		return nil, err
 	}
@@ -147,7 +147,7 @@ func (c *DeleteCommand) executeImmediateInner(ctx *types.ExecutionContext) (*typ
 	var deletedRows []storage.Row
 	var cascades []types.CascadeDelete
 	var directPositions []int
-	match, err := types.PrepareMutationPredicate(ctx, dbName, c.stmt.TableName, schema, c.stmt.Where)
+	match, err := types.PrepareMutationPredicate(ctx, dbName, c.stmt.TableName, schema, c.stmt.Where, "DELETE")
 	if err != nil {
 		return nil, err
 	}

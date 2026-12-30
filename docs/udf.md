@@ -9,21 +9,19 @@ Functions return a single value and can be used in expressions.
 ### Creating a SQL Function
 
 ```sql
-CREATE FUNCTION double_value(x INT) RETURNS INT AS
-    SELECT x * 2;
+CREATE FUNCTION constant_two() RETURNS INT AS 'SELECT 2' LANGUAGE SQL;
 ```
 
 ### Using a Function
 
 ```sql
-SELECT double_value(5);  -- Returns 10
-SELECT double_value(age) FROM users;
+SELECT constant_two();  -- Returns 2
 ```
 
 ### Dropping a Function
 
 ```sql
-DROP FUNCTION double_value;
+DROP FUNCTION constant_two;
 ```
 
 ## WASM User-Defined Functions
@@ -35,7 +33,7 @@ Create custom SQL functions backed by WebAssembly modules for performance-critic
 ```sql
 CREATE FUNCTION hash_pii(value TEXT) RETURNS TEXT
 LANGUAGE WASM
-AS 'file:///plugins/hash_pii.wasm'
+AS 'plugins/hash_pii.wasm'
 WITH (memory_limit = '16MB', timeout = '100ms');
 ```
 
@@ -69,11 +67,11 @@ VaultDB includes a built-in PL/pgSQL interpreter (`ExecutePLPGSQL`) that support
 Functions can declare local variables inside a `DECLARE` section (e.g., `NUMERIC`, `INT`, `TEXT`, `BOOL`, `TIMESTAMPTZ`) and assign values using `:=` within `BEGIN ... END` blocks:
 
 ```sql
-CREATE FUNCTION calculate_total(price NUMERIC, quantity INT) RETURNS NUMERIC AS $$
+CREATE FUNCTION calculate_total(price FLOAT, quantity INT) RETURNS FLOAT AS $$
 DECLARE
-    subtotal NUMERIC;
-    tax_rate NUMERIC;
-    total NUMERIC;
+    subtotal FLOAT;
+    tax_rate FLOAT;
+    total FLOAT;
 BEGIN
     subtotal := price * quantity;
     tax_rate := 0.15;
@@ -85,12 +83,12 @@ $$ LANGUAGE plpgsql;
 
 ### Scalar and Tabular Returns
 
-PL/pgSQL functions support both scalar returns (`RETURN expr`) and tabular result sets (`RETURNS TABLE(...)` with `RETURN QUERY SELECT ...`):
+PL/pgSQL functions support both scalar returns (`RETURN expr`) and query results (`RETURNS SETOF TEXT` with `RETURN QUERY SELECT ...`):
 
 ```sql
-CREATE FUNCTION get_active_users(min_score INT) RETURNS TABLE(id INT, name TEXT, score INT) AS $$
+CREATE FUNCTION get_active_users(min_score INT) RETURNS SETOF TEXT AS $$
 BEGIN
-    RETURN QUERY SELECT id, name, score FROM users WHERE score >= min_score AND status = 'active';
+    RETURN QUERY SELECT name FROM users WHERE score >= min_score AND status = 'active';
 END;
 $$ LANGUAGE plpgsql;
 ```
@@ -103,20 +101,21 @@ When defining stored functions via `CREATE FUNCTION`, DDL validation behavior va
 
 ## Procedures
 
-Procedures execute multi-statement SQL blocks and do not return values.
+Procedures execute SQL statements sequentially. The current CALL implementation does not bind declared parameters into the body; use parameterless procedures and do not assume all statements are atomic as a unit.
 
 ### Creating a Procedure
 
 ```sql
-CREATE PROCEDURE update_status(user_id INT, new_status TEXT) AS
-    UPDATE users SET status = new_status WHERE id = user_id;
-    INSERT INTO audit_log (user_id, action) VALUES (user_id, 'status_update');
+CREATE PROCEDURE update_status() AS $$
+    UPDATE users SET status = 'active' WHERE id = 1;
+    INSERT INTO audit_log (user_id, action) VALUES (1, 'status_update');
+$$ LANGUAGE SQL;
 ```
 
 ### Calling a Procedure
 
 ```sql
-CALL update_status(1, 'active');
+CALL update_status();
 ```
 
 ### Dropping a Procedure
@@ -127,17 +126,16 @@ DROP PROCEDURE update_status;
 
 ## Parameter Binding
 
-Functions and procedures support positional parameters (`$1`, `$2`, ...):
+SQL scalar functions substitute named parameters in WHERE expressions; positional parameters in their projection are not supported. PL/pgSQL functions support named arguments in expressions. Procedure arguments are not bound by the current CALL evaluator:
 
 ```sql
-CREATE FUNCTION get_user_name(user_id INT) RETURNS TEXT AS
-    SELECT name FROM users WHERE id = $1;
+CREATE FUNCTION get_user_name(user_id INT) RETURNS TEXT AS 'SELECT name FROM users WHERE id = user_id' LANGUAGE SQL;
 ```
 
 ## Limitations
 
-- Functions return a single value (scalar)
+- SQL scalar functions return a single value. PL/pgSQL `RETURN QUERY` with a `SETOF` declaration is a limited result path; `RETURNS TABLE(...)` and table functions in FROM are unsupported.
 - Procedures execute multi-statement blocks
 - SQL function bodies must be SELECT statements
-- Parameters are passed as SQL values
-- WASM functions are sandboxed and cannot access the database directly
+- SQL UDF argument substitution is limited to WHERE; PL/pgSQL named arguments have separate evaluation. Procedure argument binding is not implemented.
+- Use trusted WASM modules and treat memory, cancellation and path guards as acceptance criteria. The server does not expose a SQL host API to WASM functions.

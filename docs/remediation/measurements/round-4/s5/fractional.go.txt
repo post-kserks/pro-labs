@@ -1,0 +1,31 @@
+package executor
+
+import (
+	"fmt"
+	"testing"
+)
+
+// Expected IDs are independent of the unindexed implementation.
+func TestS5StoredFractionalDecimalNumeric(t *testing.T) {
+	for _, typ := range []string{"NUMERIC", "DECIMAL"} {
+		for _, indexed := range []bool{false, true} {
+			t.Run(fmt.Sprintf("%s/indexed=%t", typ, indexed), func(t *testing.T) {
+				s := setupSession(t)
+				executeSQL(t, s, "CREATE TABLE fractional_s5 (id INT, v "+typ+")")
+				executeSQL(t, s, "INSERT INTO fractional_s5 VALUES (1,-2.5),(2,-0.5),(3,0.5),(4,2.5),(5,2.5),(6,10.25),(7,NULL)")
+				if indexed {
+					executeSQL(t, s, "CREATE INDEX fractional_s5_v ON fractional_s5(v)")
+				}
+				for _, tc := range []struct{ predicate, want string }{
+					{"v < 2.5", "[[1] [2] [3]]"},
+					{"v <= 2.5", "[[1] [2] [3] [4] [5]]"},
+					{"v > 2.5", "[[6]]"},
+					{"v >= 2.5", "[[4] [5] [6]]"},
+					{"v < -0.5", "[[1]]"},
+				} {
+					remediationRows(t, s, "SELECT id FROM fractional_s5 WHERE "+tc.predicate+" ORDER BY id", tc.want)
+				}
+			})
+		}
+	}
+}

@@ -1,0 +1,56 @@
+package executor
+
+import (
+	"fmt"
+	"testing"
+)
+
+// Exercise both parser aliases and the separate string-backed DECIMAL
+// implementation. The same oracle applies before and after the CREATE INDEX.
+func TestS5TypedDirectDML(t *testing.T) {
+	for _, typ := range []string{"INT", "BIGINT", "FLOAT", "NUMERIC", "DECIMAL"} {
+		t.Run(typ, func(t *testing.T) {
+			s := setupSession(t)
+			executeSQL(t, s, "CREATE TABLE r (id INT, v "+typ+", flag INT)")
+			const insert = "INSERT INTO r VALUES (1,-10,0),(2,-2,0),(3,2,0),(4,10,0),(5,20,0),(6,20,0),(7,200,0),(8,NULL,0)"
+			executeSQL(t, s, insert)
+			for _, indexed := range []bool{false, true} {
+				if indexed {
+					executeSQL(t, s, "CREATE INDEX ri ON r(v)")
+				}
+				for _, tc := range []struct {
+					where, hits, rest string
+					n                 int
+				}{
+					{"v < 20", "[[1] [2] [3] [4]]", "[[5] [6] [7] [8]]", 4},
+					{"v <= 20", "[[1] [2] [3] [4] [5] [6]]", "[[7] [8]]", 6},
+					{"v >= 20", "[[5] [6] [7]]", "[[1] [2] [3] [4] [8]]", 3},
+					{"v > 20", "[[7]]", "[[1] [2] [3] [4] [5] [6] [8]]", 1},
+					{"v < -2.5", "[[1]]", "[[2] [3] [4] [5] [6] [7] [8]]", 1},
+				} {
+					check := func(sql, want string) {
+						t.Helper()
+						got := executeSQL(t, s, sql)
+						if fmt.Sprint(got.Rows) != want {
+							t.Fatalf("index=%v %s: %v want %s", indexed, sql, got.Rows, want)
+						}
+					}
+					check("SELECT id FROM r WHERE "+tc.where+" ORDER BY id", tc.hits)
+					check("SELECT id FROM r WHERE id IN (SELECT id FROM r WHERE "+tc.where+") ORDER BY id", tc.hits)
+					upd := executeSQL(t, s, "UPDATE r SET flag=1 WHERE "+tc.where)
+					if upd.Affected != tc.n {
+						t.Fatalf("UPDATE %s affected=%d want %d", tc.where, upd.Affected, tc.n)
+					}
+					check("SELECT id FROM r WHERE flag=1 ORDER BY id", tc.hits)
+					del := executeSQL(t, s, "DELETE FROM r WHERE "+tc.where)
+					if del.Affected != tc.n {
+						t.Fatalf("DELETE %s affected=%d want %d", tc.where, del.Affected, tc.n)
+					}
+					check("SELECT id FROM r ORDER BY id", tc.rest)
+					executeSQL(t, s, "DELETE FROM r")
+					executeSQL(t, s, insert)
+				}
+			}
+		})
+	}
+}

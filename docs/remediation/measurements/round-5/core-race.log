@@ -1,0 +1,1924 @@
+=== RUN   TestBufferPool_WALFlushErrorPreventsPageWrite
+=== RUN   TestBufferPool_WALFlushErrorPreventsPageWrite/FlushAll
+=== RUN   TestBufferPool_WALFlushErrorPreventsPageWrite/FlushDirtyPagesUpToLSN
+=== RUN   TestBufferPool_WALFlushErrorPreventsPageWrite/FlushPage
+--- PASS: TestBufferPool_WALFlushErrorPreventsPageWrite (0.06s)
+    --- PASS: TestBufferPool_WALFlushErrorPreventsPageWrite/FlushAll (0.02s)
+    --- PASS: TestBufferPool_WALFlushErrorPreventsPageWrite/FlushDirtyPagesUpToLSN (0.01s)
+    --- PASS: TestBufferPool_WALFlushErrorPreventsPageWrite/FlushPage (0.02s)
+=== RUN   TestBufferPool_EvictWALFlushErrorPreventsPageWrite
+--- PASS: TestBufferPool_EvictWALFlushErrorPreventsPageWrite (0.01s)
+=== RUN   TestBufferPool_EvictSkipsDirtyPagesWhenWALFlushFails
+--- PASS: TestBufferPool_EvictSkipsDirtyPagesWhenWALFlushFails (0.01s)
+=== RUN   TestCachePageReportsFailedEviction
+--- PASS: TestCachePageReportsFailedEviction (0.01s)
+=== RUN   TestCheckpointSyncFailureRetainsWAL
+=== RUN   TestCheckpointSyncFailureRetainsWAL/second_heap_segment
+2026/12/30 15:14:55 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:14:55 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestCheckpointSyncFailureRetainsWAL/second_heap_segment/reopen_1
+2026/12/30 15:14:56 INFO WAL recovery: analysis complete committed=4 in_progress=0
+2026/12/30 15:14:56 INFO WAL recovery: complete replayed=4 rolled_back=0
+=== RUN   TestCheckpointSyncFailureRetainsWAL/second_heap_segment/reopen_2
+2026/12/30 15:14:56 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:14:56 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestCheckpointSyncFailureRetainsWAL/table_directory
+2026/12/30 15:14:56 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:14:56 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestCheckpointSyncFailureRetainsWAL/table_directory/reopen_1
+2026/12/30 15:14:56 INFO WAL recovery: analysis complete committed=4 in_progress=0
+2026/12/30 15:14:56 INFO WAL recovery: complete replayed=4 rolled_back=0
+=== RUN   TestCheckpointSyncFailureRetainsWAL/table_directory/reopen_2
+2026/12/30 15:14:56 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:14:56 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestCheckpointSyncFailureRetainsWAL/database_directory
+2026/12/30 15:14:56 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:14:56 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestCheckpointSyncFailureRetainsWAL/database_directory/reopen_1
+2026/12/30 15:14:57 INFO WAL recovery: analysis complete committed=4 in_progress=0
+2026/12/30 15:14:57 INFO WAL recovery: complete replayed=4 rolled_back=0
+=== RUN   TestCheckpointSyncFailureRetainsWAL/database_directory/reopen_2
+2026/12/30 15:14:57 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:14:57 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestCheckpointSyncFailureRetainsWAL/data_directory
+2026/12/30 15:14:57 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:14:57 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestCheckpointSyncFailureRetainsWAL/data_directory/reopen_1
+2026/12/30 15:14:58 INFO WAL recovery: analysis complete committed=4 in_progress=0
+2026/12/30 15:14:58 INFO WAL recovery: complete replayed=4 rolled_back=0
+=== RUN   TestCheckpointSyncFailureRetainsWAL/data_directory/reopen_2
+2026/12/30 15:14:58 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:14:58 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestCheckpointSyncFailureRetainsWAL/catalog_cache
+2026/12/30 15:14:58 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:14:58 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestCheckpointSyncFailureRetainsWAL/catalog_cache/reopen_1
+2026/12/30 15:14:58 INFO WAL recovery: analysis complete committed=4 in_progress=1
+2026/12/30 15:14:58 INFO WAL recovery: complete replayed=4 rolled_back=1
+=== RUN   TestCheckpointSyncFailureRetainsWAL/catalog_cache/reopen_2
+2026/12/30 15:14:58 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:14:59 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestCheckpointSyncFailureRetainsWAL/catalog_file
+2026/12/30 15:14:59 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:14:59 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestCheckpointSyncFailureRetainsWAL/catalog_file/reopen_1
+2026/12/30 15:14:59 INFO WAL recovery: analysis complete committed=4 in_progress=1
+2026/12/30 15:14:59 INFO WAL recovery: complete replayed=4 rolled_back=1
+=== RUN   TestCheckpointSyncFailureRetainsWAL/catalog_file/reopen_2
+2026/12/30 15:14:59 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:14:59 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestCheckpointSyncFailureRetainsWAL/catalog_publication
+2026/12/30 15:15:00 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:00 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestCheckpointSyncFailureRetainsWAL/catalog_publication/reopen_1
+2026/12/30 15:15:00 INFO WAL recovery: analysis complete committed=4 in_progress=1
+2026/12/30 15:15:00 INFO WAL recovery: complete replayed=4 rolled_back=1
+=== RUN   TestCheckpointSyncFailureRetainsWAL/catalog_publication/reopen_2
+2026/12/30 15:15:00 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:00 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestCheckpointSyncFailureRetainsWAL (5.39s)
+    --- PASS: TestCheckpointSyncFailureRetainsWAL/second_heap_segment (0.58s)
+        --- PASS: TestCheckpointSyncFailureRetainsWAL/second_heap_segment/reopen_1 (0.10s)
+        --- PASS: TestCheckpointSyncFailureRetainsWAL/second_heap_segment/reopen_2 (0.07s)
+    --- PASS: TestCheckpointSyncFailureRetainsWAL/table_directory (0.68s)
+        --- PASS: TestCheckpointSyncFailureRetainsWAL/table_directory/reopen_1 (0.14s)
+        --- PASS: TestCheckpointSyncFailureRetainsWAL/table_directory/reopen_2 (0.12s)
+    --- PASS: TestCheckpointSyncFailureRetainsWAL/database_directory (0.84s)
+        --- PASS: TestCheckpointSyncFailureRetainsWAL/database_directory/reopen_1 (0.13s)
+        --- PASS: TestCheckpointSyncFailureRetainsWAL/database_directory/reopen_2 (0.11s)
+    --- PASS: TestCheckpointSyncFailureRetainsWAL/data_directory (0.73s)
+        --- PASS: TestCheckpointSyncFailureRetainsWAL/data_directory/reopen_1 (0.10s)
+        --- PASS: TestCheckpointSyncFailureRetainsWAL/data_directory/reopen_2 (0.06s)
+    --- PASS: TestCheckpointSyncFailureRetainsWAL/catalog_cache (0.64s)
+        --- PASS: TestCheckpointSyncFailureRetainsWAL/catalog_cache/reopen_1 (0.09s)
+        --- PASS: TestCheckpointSyncFailureRetainsWAL/catalog_cache/reopen_2 (0.12s)
+    --- PASS: TestCheckpointSyncFailureRetainsWAL/catalog_file (0.88s)
+        --- PASS: TestCheckpointSyncFailureRetainsWAL/catalog_file/reopen_1 (0.13s)
+        --- PASS: TestCheckpointSyncFailureRetainsWAL/catalog_file/reopen_2 (0.14s)
+    --- PASS: TestCheckpointSyncFailureRetainsWAL/catalog_publication (1.04s)
+        --- PASS: TestCheckpointSyncFailureRetainsWAL/catalog_publication/reopen_1 (0.14s)
+        --- PASS: TestCheckpointSyncFailureRetainsWAL/catalog_publication/reopen_2 (0.15s)
+=== RUN   TestCheckpointerWorkerFlushBatch
+--- PASS: TestCheckpointerWorkerFlushBatch (0.00s)
+=== RUN   TestCheckpointerWorkerStartStopThreadSafe
+--- PASS: TestCheckpointerWorkerStartStopThreadSafe (0.00s)
+=== RUN   TestCheckpointerWorkerRestartDuringStop
+--- PASS: TestCheckpointerWorkerRestartDuringStop (0.00s)
+=== RUN   TestFinalCheckpoint
+--- PASS: TestFinalCheckpoint (0.20s)
+=== RUN   TestFinalCheckpointError
+--- PASS: TestFinalCheckpointError (0.20s)
+=== RUN   TestHeapReplacementRetainsBothGenerationsOnRecoveryFailure
+=== RUN   TestHeapReplacementRetainsBothGenerationsOnRecoveryFailure/duplicate_unique_with_wal
+2026/12/30 15:15:01 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:01 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:02 INFO WAL recovery: analysis complete committed=0 in_progress=2
+2026/12/30 15:15:02 WARN WAL recovery: incomplete table rewrite detected (OpRewriteBegin without OpRewriteCommit) db=demo table=items txid=6
+2026/12/30 15:15:02 INFO WAL recovery: analysis complete committed=0 in_progress=2
+2026/12/30 15:15:02 WARN WAL recovery: incomplete table rewrite detected (OpRewriteBegin without OpRewriteCommit) db=demo table=items txid=6
+2026/12/30 15:15:02 INFO WAL recovery: complete replayed=0 rolled_back=2
+2026/12/30 15:15:02 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:02 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestHeapReplacementRetainsBothGenerationsOnRecoveryFailure/duplicate_unique_without_wal
+2026/12/30 15:15:02 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:02 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestHeapReplacementRetainsBothGenerationsOnRecoveryFailure/before_wal_truncate
+2026/12/30 15:15:03 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:03 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:04 INFO WAL recovery: analysis complete committed=0 in_progress=2
+2026/12/30 15:15:04 WARN WAL recovery: incomplete table rewrite detected (OpRewriteBegin without OpRewriteCommit) db=demo table=items txid=6
+2026/12/30 15:15:04 INFO WAL recovery: analysis complete committed=0 in_progress=3
+2026/12/30 15:15:04 WARN WAL recovery: incomplete table rewrite detected (OpRewriteBegin without OpRewriteCommit) db=demo table=items txid=6
+2026/12/30 15:15:04 INFO WAL recovery: complete replayed=0 rolled_back=3
+2026/12/30 15:15:04 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:05 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestHeapReplacementRetainsBothGenerationsOnRecoveryFailure (3.61s)
+    --- PASS: TestHeapReplacementRetainsBothGenerationsOnRecoveryFailure/duplicate_unique_with_wal (1.35s)
+    --- PASS: TestHeapReplacementRetainsBothGenerationsOnRecoveryFailure/duplicate_unique_without_wal (0.98s)
+    --- PASS: TestHeapReplacementRetainsBothGenerationsOnRecoveryFailure/before_wal_truncate (1.27s)
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions/check_existing_row
+2026/12/30 15:15:05 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:05 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:05 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 15:15:05 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 15:15:06 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:06 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:06 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:15:06 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:06 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions/check_wal_row
+2026/12/30 15:15:06 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:06 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:07 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 15:15:07 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 15:15:07 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:08 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:08 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:15:08 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:08 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_existing_row
+2026/12/30 15:15:08 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:08 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:08 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 15:15:08 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 15:15:09 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:09 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:09 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:15:09 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:10 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions/check_unknown_column
+2026/12/30 15:15:10 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:10 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:10 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 15:15:10 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 15:15:11 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:11 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:11 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:15:11 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:11 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions/check_nonpredicate
+2026/12/30 15:15:11 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:11 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:12 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 15:15:12 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 15:15:12 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:13 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:13 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:15:13 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:13 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions/check_trailing_tokens
+2026/12/30 15:15:13 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:13 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:13 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 15:15:13 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 15:15:14 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:14 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:14 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:15:14 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:14 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_unknown_column
+2026/12/30 15:15:14 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:15 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:15 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 15:15:15 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 15:15:16 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:16 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:16 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:15:16 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:16 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_unknown_parent
+2026/12/30 15:15:16 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:16 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:16 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 15:15:16 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 15:15:17 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:17 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:17 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:15:17 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:18 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_unknown_parent_column
+2026/12/30 15:15:18 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:18 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:18 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 15:15:18 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 15:15:19 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:19 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:19 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:15:19 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:19 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_incompatible_type
+2026/12/30 15:15:19 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:19 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:19 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 15:15:19 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 15:15:20 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:20 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:20 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:15:20 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:20 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_incompatible_arity
+2026/12/30 15:15:20 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:21 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:21 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 15:15:21 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 15:15:21 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:21 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:22 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:15:22 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:22 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestRecoveryRetainsWALOnInvalidConstraintDefinitions (17.19s)
+    --- PASS: TestRecoveryRetainsWALOnInvalidConstraintDefinitions/check_existing_row (1.62s)
+    --- PASS: TestRecoveryRetainsWALOnInvalidConstraintDefinitions/check_wal_row (1.71s)
+    --- PASS: TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_existing_row (1.81s)
+    --- PASS: TestRecoveryRetainsWALOnInvalidConstraintDefinitions/check_unknown_column (1.48s)
+    --- PASS: TestRecoveryRetainsWALOnInvalidConstraintDefinitions/check_nonpredicate (1.69s)
+    --- PASS: TestRecoveryRetainsWALOnInvalidConstraintDefinitions/check_trailing_tokens (1.58s)
+    --- PASS: TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_unknown_column (1.54s)
+    --- PASS: TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_unknown_parent (1.61s)
+    --- PASS: TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_unknown_parent_column (1.39s)
+    --- PASS: TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_incompatible_type (1.46s)
+    --- PASS: TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_incompatible_arity (1.32s)
+=== RUN   TestRecoveryValidatesConstraintDefinitionsAfterSchemaReplay
+2026/12/30 15:15:22 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:22 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:22 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:15:22 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 15:15:22 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:22 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestRecoveryValidatesConstraintDefinitionsAfterSchemaReplay (0.58s)
+=== RUN   TestRecoveryCheckFinalVisibleRows
+=== RUN   TestRecoveryCheckFinalVisibleRows/wal=false
+2026/12/30 15:15:22 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:22 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryCheckFinalVisibleRows/wal=true
+2026/12/30 15:15:23 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:23 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:24 INFO WAL recovery: analysis complete committed=1 in_progress=1
+2026/12/30 15:15:24 INFO WAL recovery: analysis complete committed=1 in_progress=1
+2026/12/30 15:15:24 INFO WAL recovery: analysis complete committed=1 in_progress=1
+2026/12/30 15:15:24 INFO WAL recovery: complete replayed=1 rolled_back=1
+2026/12/30 15:15:24 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:24 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestRecoveryCheckFinalVisibleRows (1.94s)
+    --- PASS: TestRecoveryCheckFinalVisibleRows/wal=false (0.82s)
+    --- PASS: TestRecoveryCheckFinalVisibleRows/wal=true (1.12s)
+=== RUN   TestRecoveredNestedInKeepsComparisonErrors
+--- PASS: TestRecoveredNestedInKeepsComparisonErrors (0.00s)
+=== RUN   TestRecoveryRestartInsideUndo
+=== RUN   TestRecoveryRestartInsideUndo/recovery/none
+2026/12/30 15:15:24 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:24 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/recovery/none/reopen_1
+2026/12/30 15:15:25 INFO WAL recovery: analysis complete committed=1 in_progress=1
+2026/12/30 15:15:25 INFO WAL recovery: complete replayed=1 rolled_back=1
+=== RUN   TestRecoveryRestartInsideUndo/recovery/none/reopen_2
+2026/12/30 15:15:25 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:25 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/recovery/before
+2026/12/30 15:15:25 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:25 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/recovery/before/reopen_1
+2026/12/30 15:15:26 INFO WAL recovery: analysis complete committed=1 in_progress=2
+2026/12/30 15:15:26 INFO WAL recovery: complete replayed=1 rolled_back=2
+=== RUN   TestRecoveryRestartInsideUndo/recovery/before/reopen_2
+2026/12/30 15:15:26 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:26 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/recovery/after
+2026/12/30 15:15:26 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:26 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/recovery/after/reopen_1
+2026/12/30 15:15:27 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:27 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/recovery/after/reopen_2
+2026/12/30 15:15:27 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:27 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/recovery/seek
+2026/12/30 15:15:27 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:27 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/recovery/seek/reopen_1
+2026/12/30 15:15:28 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:28 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/recovery/seek/reopen_2
+2026/12/30 15:15:28 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:28 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/recovery/sync
+2026/12/30 15:15:28 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:28 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/recovery/sync/reopen_1
+2026/12/30 15:15:29 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:29 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/recovery/sync/reopen_2
+2026/12/30 15:15:29 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:29 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/checkpoint/before
+2026/12/30 15:15:29 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:29 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/checkpoint/before/reopen_1
+2026/12/30 15:15:30 INFO WAL recovery: analysis complete committed=1 in_progress=1
+2026/12/30 15:15:30 INFO WAL recovery: complete replayed=1 rolled_back=1
+=== RUN   TestRecoveryRestartInsideUndo/checkpoint/before/reopen_2
+2026/12/30 15:15:30 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:30 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/checkpoint/after
+2026/12/30 15:15:30 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:30 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/checkpoint/after/reopen_1
+2026/12/30 15:15:30 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:31 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/checkpoint/after/reopen_2
+2026/12/30 15:15:31 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:31 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/checkpoint/seek
+2026/12/30 15:15:31 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:31 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/checkpoint/seek/reopen_1
+2026/12/30 15:15:31 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:31 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/checkpoint/seek/reopen_2
+2026/12/30 15:15:31 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:32 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/checkpoint/sync
+2026/12/30 15:15:32 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:32 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/checkpoint/sync/reopen_1
+2026/12/30 15:15:32 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:32 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/checkpoint/sync/reopen_2
+2026/12/30 15:15:32 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:32 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestRecoveryRestartInsideUndo (8.24s)
+    --- PASS: TestRecoveryRestartInsideUndo/recovery/none (0.80s)
+        --- PASS: TestRecoveryRestartInsideUndo/recovery/none/reopen_1 (0.10s)
+        --- PASS: TestRecoveryRestartInsideUndo/recovery/none/reopen_2 (0.10s)
+    --- PASS: TestRecoveryRestartInsideUndo/recovery/before (0.86s)
+        --- PASS: TestRecoveryRestartInsideUndo/recovery/before/reopen_1 (0.11s)
+        --- PASS: TestRecoveryRestartInsideUndo/recovery/before/reopen_2 (0.12s)
+    --- PASS: TestRecoveryRestartInsideUndo/recovery/after (0.95s)
+        --- PASS: TestRecoveryRestartInsideUndo/recovery/after/reopen_1 (0.13s)
+        --- PASS: TestRecoveryRestartInsideUndo/recovery/after/reopen_2 (0.11s)
+    --- PASS: TestRecoveryRestartInsideUndo/recovery/seek (0.96s)
+        --- PASS: TestRecoveryRestartInsideUndo/recovery/seek/reopen_1 (0.12s)
+        --- PASS: TestRecoveryRestartInsideUndo/recovery/seek/reopen_2 (0.11s)
+    --- PASS: TestRecoveryRestartInsideUndo/recovery/sync (0.98s)
+        --- PASS: TestRecoveryRestartInsideUndo/recovery/sync/reopen_1 (0.12s)
+        --- PASS: TestRecoveryRestartInsideUndo/recovery/sync/reopen_2 (0.13s)
+    --- PASS: TestRecoveryRestartInsideUndo/checkpoint/before (0.99s)
+        --- PASS: TestRecoveryRestartInsideUndo/checkpoint/before/reopen_1 (0.15s)
+        --- PASS: TestRecoveryRestartInsideUndo/checkpoint/before/reopen_2 (0.12s)
+    --- PASS: TestRecoveryRestartInsideUndo/checkpoint/after (0.92s)
+        --- PASS: TestRecoveryRestartInsideUndo/checkpoint/after/reopen_1 (0.13s)
+        --- PASS: TestRecoveryRestartInsideUndo/checkpoint/after/reopen_2 (0.12s)
+    --- PASS: TestRecoveryRestartInsideUndo/checkpoint/seek (0.87s)
+        --- PASS: TestRecoveryRestartInsideUndo/checkpoint/seek/reopen_1 (0.11s)
+        --- PASS: TestRecoveryRestartInsideUndo/checkpoint/seek/reopen_2 (0.12s)
+    --- PASS: TestRecoveryRestartInsideUndo/checkpoint/sync (0.90s)
+        --- PASS: TestRecoveryRestartInsideUndo/checkpoint/sync/reopen_1 (0.15s)
+        --- PASS: TestRecoveryRestartInsideUndo/checkpoint/sync/reopen_2 (0.16s)
+=== RUN   TestBufferPool_WALFlushErrorPreventsPageWrite
+=== RUN   TestBufferPool_WALFlushErrorPreventsPageWrite/FlushAll
+=== RUN   TestBufferPool_WALFlushErrorPreventsPageWrite/FlushDirtyPagesUpToLSN
+=== RUN   TestBufferPool_WALFlushErrorPreventsPageWrite/FlushPage
+--- PASS: TestBufferPool_WALFlushErrorPreventsPageWrite (0.12s)
+    --- PASS: TestBufferPool_WALFlushErrorPreventsPageWrite/FlushAll (0.03s)
+    --- PASS: TestBufferPool_WALFlushErrorPreventsPageWrite/FlushDirtyPagesUpToLSN (0.05s)
+    --- PASS: TestBufferPool_WALFlushErrorPreventsPageWrite/FlushPage (0.03s)
+=== RUN   TestBufferPool_EvictWALFlushErrorPreventsPageWrite
+--- PASS: TestBufferPool_EvictWALFlushErrorPreventsPageWrite (0.04s)
+=== RUN   TestBufferPool_EvictSkipsDirtyPagesWhenWALFlushFails
+--- PASS: TestBufferPool_EvictSkipsDirtyPagesWhenWALFlushFails (0.06s)
+=== RUN   TestCachePageReportsFailedEviction
+--- PASS: TestCachePageReportsFailedEviction (0.08s)
+=== RUN   TestCheckpointSyncFailureRetainsWAL
+=== RUN   TestCheckpointSyncFailureRetainsWAL/second_heap_segment
+2026/12/30 15:15:33 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:33 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestCheckpointSyncFailureRetainsWAL/second_heap_segment/reopen_1
+2026/12/30 15:15:34 INFO WAL recovery: analysis complete committed=4 in_progress=0
+2026/12/30 15:15:34 INFO WAL recovery: complete replayed=4 rolled_back=0
+=== RUN   TestCheckpointSyncFailureRetainsWAL/second_heap_segment/reopen_2
+2026/12/30 15:15:34 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:34 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestCheckpointSyncFailureRetainsWAL/table_directory
+2026/12/30 15:15:34 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:34 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestCheckpointSyncFailureRetainsWAL/table_directory/reopen_1
+2026/12/30 15:15:35 INFO WAL recovery: analysis complete committed=4 in_progress=0
+2026/12/30 15:15:35 INFO WAL recovery: complete replayed=4 rolled_back=0
+=== RUN   TestCheckpointSyncFailureRetainsWAL/table_directory/reopen_2
+2026/12/30 15:15:35 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:35 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestCheckpointSyncFailureRetainsWAL/database_directory
+2026/12/30 15:15:35 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:35 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestCheckpointSyncFailureRetainsWAL/database_directory/reopen_1
+2026/12/30 15:15:36 INFO WAL recovery: analysis complete committed=4 in_progress=0
+2026/12/30 15:15:36 INFO WAL recovery: complete replayed=4 rolled_back=0
+=== RUN   TestCheckpointSyncFailureRetainsWAL/database_directory/reopen_2
+2026/12/30 15:15:36 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:36 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestCheckpointSyncFailureRetainsWAL/data_directory
+2026/12/30 15:15:36 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:36 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestCheckpointSyncFailureRetainsWAL/data_directory/reopen_1
+2026/12/30 15:15:37 INFO WAL recovery: analysis complete committed=4 in_progress=0
+2026/12/30 15:15:37 INFO WAL recovery: complete replayed=4 rolled_back=0
+=== RUN   TestCheckpointSyncFailureRetainsWAL/data_directory/reopen_2
+2026/12/30 15:15:37 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:37 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestCheckpointSyncFailureRetainsWAL/catalog_cache
+2026/12/30 15:15:37 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:37 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestCheckpointSyncFailureRetainsWAL/catalog_cache/reopen_1
+2026/12/30 15:15:38 INFO WAL recovery: analysis complete committed=4 in_progress=1
+2026/12/30 15:15:38 INFO WAL recovery: complete replayed=4 rolled_back=1
+=== RUN   TestCheckpointSyncFailureRetainsWAL/catalog_cache/reopen_2
+2026/12/30 15:15:38 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:38 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestCheckpointSyncFailureRetainsWAL/catalog_file
+2026/12/30 15:15:38 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:38 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestCheckpointSyncFailureRetainsWAL/catalog_file/reopen_1
+2026/12/30 15:15:39 INFO WAL recovery: analysis complete committed=4 in_progress=1
+2026/12/30 15:15:39 INFO WAL recovery: complete replayed=4 rolled_back=1
+=== RUN   TestCheckpointSyncFailureRetainsWAL/catalog_file/reopen_2
+2026/12/30 15:15:39 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:39 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestCheckpointSyncFailureRetainsWAL/catalog_publication
+2026/12/30 15:15:39 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:39 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestCheckpointSyncFailureRetainsWAL/catalog_publication/reopen_1
+2026/12/30 15:15:40 INFO WAL recovery: analysis complete committed=4 in_progress=1
+2026/12/30 15:15:40 INFO WAL recovery: complete replayed=4 rolled_back=1
+=== RUN   TestCheckpointSyncFailureRetainsWAL/catalog_publication/reopen_2
+2026/12/30 15:15:40 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:40 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestCheckpointSyncFailureRetainsWAL (7.18s)
+    --- PASS: TestCheckpointSyncFailureRetainsWAL/second_heap_segment (1.10s)
+        --- PASS: TestCheckpointSyncFailureRetainsWAL/second_heap_segment/reopen_1 (0.17s)
+        --- PASS: TestCheckpointSyncFailureRetainsWAL/second_heap_segment/reopen_2 (0.16s)
+    --- PASS: TestCheckpointSyncFailureRetainsWAL/table_directory (1.12s)
+        --- PASS: TestCheckpointSyncFailureRetainsWAL/table_directory/reopen_1 (0.18s)
+        --- PASS: TestCheckpointSyncFailureRetainsWAL/table_directory/reopen_2 (0.17s)
+    --- PASS: TestCheckpointSyncFailureRetainsWAL/database_directory (1.13s)
+        --- PASS: TestCheckpointSyncFailureRetainsWAL/database_directory/reopen_1 (0.14s)
+        --- PASS: TestCheckpointSyncFailureRetainsWAL/database_directory/reopen_2 (0.16s)
+    --- PASS: TestCheckpointSyncFailureRetainsWAL/data_directory (1.06s)
+        --- PASS: TestCheckpointSyncFailureRetainsWAL/data_directory/reopen_1 (0.16s)
+        --- PASS: TestCheckpointSyncFailureRetainsWAL/data_directory/reopen_2 (0.14s)
+    --- PASS: TestCheckpointSyncFailureRetainsWAL/catalog_cache (0.92s)
+        --- PASS: TestCheckpointSyncFailureRetainsWAL/catalog_cache/reopen_1 (0.13s)
+        --- PASS: TestCheckpointSyncFailureRetainsWAL/catalog_cache/reopen_2 (0.14s)
+    --- PASS: TestCheckpointSyncFailureRetainsWAL/catalog_file (0.93s)
+        --- PASS: TestCheckpointSyncFailureRetainsWAL/catalog_file/reopen_1 (0.15s)
+        --- PASS: TestCheckpointSyncFailureRetainsWAL/catalog_file/reopen_2 (0.13s)
+    --- PASS: TestCheckpointSyncFailureRetainsWAL/catalog_publication (0.91s)
+        --- PASS: TestCheckpointSyncFailureRetainsWAL/catalog_publication/reopen_1 (0.13s)
+        --- PASS: TestCheckpointSyncFailureRetainsWAL/catalog_publication/reopen_2 (0.13s)
+=== RUN   TestCheckpointerWorkerFlushBatch
+--- PASS: TestCheckpointerWorkerFlushBatch (0.00s)
+=== RUN   TestCheckpointerWorkerStartStopThreadSafe
+--- PASS: TestCheckpointerWorkerStartStopThreadSafe (0.00s)
+=== RUN   TestCheckpointerWorkerRestartDuringStop
+--- PASS: TestCheckpointerWorkerRestartDuringStop (0.00s)
+=== RUN   TestFinalCheckpoint
+--- PASS: TestFinalCheckpoint (0.18s)
+=== RUN   TestFinalCheckpointError
+--- PASS: TestFinalCheckpointError (0.15s)
+=== RUN   TestHeapReplacementRetainsBothGenerationsOnRecoveryFailure
+=== RUN   TestHeapReplacementRetainsBothGenerationsOnRecoveryFailure/duplicate_unique_with_wal
+2026/12/30 15:15:40 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:40 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:41 INFO WAL recovery: analysis complete committed=0 in_progress=2
+2026/12/30 15:15:41 WARN WAL recovery: incomplete table rewrite detected (OpRewriteBegin without OpRewriteCommit) db=demo table=items txid=6
+2026/12/30 15:15:41 INFO WAL recovery: analysis complete committed=0 in_progress=2
+2026/12/30 15:15:41 WARN WAL recovery: incomplete table rewrite detected (OpRewriteBegin without OpRewriteCommit) db=demo table=items txid=6
+2026/12/30 15:15:41 INFO WAL recovery: complete replayed=0 rolled_back=2
+2026/12/30 15:15:41 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:41 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestHeapReplacementRetainsBothGenerationsOnRecoveryFailure/duplicate_unique_without_wal
+2026/12/30 15:15:41 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:41 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestHeapReplacementRetainsBothGenerationsOnRecoveryFailure/before_wal_truncate
+2026/12/30 15:15:42 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:42 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:43 INFO WAL recovery: analysis complete committed=0 in_progress=2
+2026/12/30 15:15:43 WARN WAL recovery: incomplete table rewrite detected (OpRewriteBegin without OpRewriteCommit) db=demo table=items txid=6
+2026/12/30 15:15:43 INFO WAL recovery: analysis complete committed=0 in_progress=3
+2026/12/30 15:15:43 WARN WAL recovery: incomplete table rewrite detected (OpRewriteBegin without OpRewriteCommit) db=demo table=items txid=6
+2026/12/30 15:15:43 INFO WAL recovery: complete replayed=0 rolled_back=3
+2026/12/30 15:15:43 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:44 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestHeapReplacementRetainsBothGenerationsOnRecoveryFailure (3.24s)
+    --- PASS: TestHeapReplacementRetainsBothGenerationsOnRecoveryFailure/duplicate_unique_with_wal (1.03s)
+    --- PASS: TestHeapReplacementRetainsBothGenerationsOnRecoveryFailure/duplicate_unique_without_wal (0.88s)
+    --- PASS: TestHeapReplacementRetainsBothGenerationsOnRecoveryFailure/before_wal_truncate (1.33s)
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions/check_existing_row
+2026/12/30 15:15:44 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:44 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:44 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 15:15:44 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 15:15:45 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:45 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:45 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:15:45 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:45 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions/check_wal_row
+2026/12/30 15:15:45 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:46 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:46 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 15:15:46 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 15:15:47 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:47 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:47 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:15:47 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:47 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_existing_row
+2026/12/30 15:15:47 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:47 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:48 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 15:15:48 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 15:15:49 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:49 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:49 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:15:49 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:49 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions/check_unknown_column
+2026/12/30 15:15:49 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:49 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:49 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 15:15:50 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 15:15:50 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:50 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:50 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:15:51 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:51 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions/check_nonpredicate
+2026/12/30 15:15:51 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:51 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:51 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 15:15:51 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 15:15:52 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:52 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:52 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:15:52 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:52 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions/check_trailing_tokens
+2026/12/30 15:15:52 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:52 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:53 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 15:15:53 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 15:15:53 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:53 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:54 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:15:54 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:54 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_unknown_column
+2026/12/30 15:15:54 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:54 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:54 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 15:15:54 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 15:15:55 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:55 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:55 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:15:55 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:55 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_unknown_parent
+2026/12/30 15:15:55 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:55 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:56 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 15:15:56 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 15:15:57 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:57 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:57 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:15:57 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:57 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_unknown_parent_column
+2026/12/30 15:15:57 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:57 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:57 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 15:15:58 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 15:15:58 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:58 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:58 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:15:58 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:59 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_incompatible_type
+2026/12/30 15:15:59 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:59 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:59 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 15:15:59 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 15:16:00 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:16:00 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:16:00 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:16:00 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:00 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_incompatible_arity
+2026/12/30 15:16:00 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:00 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:16:01 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 15:16:01 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 15:16:01 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:16:01 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:16:01 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:16:01 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:02 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestRecoveryRetainsWALOnInvalidConstraintDefinitions (18.09s)
+    --- PASS: TestRecoveryRetainsWALOnInvalidConstraintDefinitions/check_existing_row (1.88s)
+    --- PASS: TestRecoveryRetainsWALOnInvalidConstraintDefinitions/check_wal_row (1.95s)
+    --- PASS: TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_existing_row (1.76s)
+    --- PASS: TestRecoveryRetainsWALOnInvalidConstraintDefinitions/check_unknown_column (1.54s)
+    --- PASS: TestRecoveryRetainsWALOnInvalidConstraintDefinitions/check_nonpredicate (1.52s)
+    --- PASS: TestRecoveryRetainsWALOnInvalidConstraintDefinitions/check_trailing_tokens (1.56s)
+    --- PASS: TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_unknown_column (1.61s)
+    --- PASS: TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_unknown_parent (1.65s)
+    --- PASS: TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_unknown_parent_column (1.61s)
+    --- PASS: TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_incompatible_type (1.64s)
+    --- PASS: TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_incompatible_arity (1.35s)
+=== RUN   TestRecoveryValidatesConstraintDefinitionsAfterSchemaReplay
+2026/12/30 15:16:02 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:02 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:16:02 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:16:02 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 15:16:02 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:02 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestRecoveryValidatesConstraintDefinitionsAfterSchemaReplay (0.51s)
+=== RUN   TestRecoveryCheckFinalVisibleRows
+=== RUN   TestRecoveryCheckFinalVisibleRows/wal=false
+2026/12/30 15:16:02 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:02 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryCheckFinalVisibleRows/wal=true
+2026/12/30 15:16:03 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:03 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:16:03 INFO WAL recovery: analysis complete committed=1 in_progress=1
+2026/12/30 15:16:03 INFO WAL recovery: analysis complete committed=1 in_progress=1
+2026/12/30 15:16:04 INFO WAL recovery: analysis complete committed=1 in_progress=1
+2026/12/30 15:16:04 INFO WAL recovery: complete replayed=1 rolled_back=1
+2026/12/30 15:16:04 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:04 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestRecoveryCheckFinalVisibleRows (1.60s)
+    --- PASS: TestRecoveryCheckFinalVisibleRows/wal=false (0.66s)
+    --- PASS: TestRecoveryCheckFinalVisibleRows/wal=true (0.94s)
+=== RUN   TestRecoveredNestedInKeepsComparisonErrors
+--- PASS: TestRecoveredNestedInKeepsComparisonErrors (0.00s)
+=== RUN   TestRecoveryRestartInsideUndo
+=== RUN   TestRecoveryRestartInsideUndo/recovery/none
+2026/12/30 15:16:04 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:04 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/recovery/none/reopen_1
+2026/12/30 15:16:04 INFO WAL recovery: analysis complete committed=1 in_progress=1
+2026/12/30 15:16:04 INFO WAL recovery: complete replayed=1 rolled_back=1
+=== RUN   TestRecoveryRestartInsideUndo/recovery/none/reopen_2
+2026/12/30 15:16:04 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:04 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/recovery/before
+2026/12/30 15:16:04 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:04 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/recovery/before/reopen_1
+2026/12/30 15:16:05 INFO WAL recovery: analysis complete committed=1 in_progress=2
+2026/12/30 15:16:05 INFO WAL recovery: complete replayed=1 rolled_back=2
+=== RUN   TestRecoveryRestartInsideUndo/recovery/before/reopen_2
+2026/12/30 15:16:05 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:05 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/recovery/after
+2026/12/30 15:16:05 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:05 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/recovery/after/reopen_1
+2026/12/30 15:16:05 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:05 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/recovery/after/reopen_2
+2026/12/30 15:16:05 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:05 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/recovery/seek
+2026/12/30 15:16:05 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:05 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/recovery/seek/reopen_1
+2026/12/30 15:16:06 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:06 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/recovery/seek/reopen_2
+2026/12/30 15:16:06 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:06 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/recovery/sync
+2026/12/30 15:16:06 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:06 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/recovery/sync/reopen_1
+2026/12/30 15:16:06 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:06 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/recovery/sync/reopen_2
+2026/12/30 15:16:06 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:07 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/checkpoint/before
+2026/12/30 15:16:07 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:07 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/checkpoint/before/reopen_1
+2026/12/30 15:16:07 INFO WAL recovery: analysis complete committed=1 in_progress=1
+2026/12/30 15:16:07 INFO WAL recovery: complete replayed=1 rolled_back=1
+=== RUN   TestRecoveryRestartInsideUndo/checkpoint/before/reopen_2
+2026/12/30 15:16:07 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:07 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/checkpoint/after
+2026/12/30 15:16:07 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:07 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/checkpoint/after/reopen_1
+2026/12/30 15:16:07 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:08 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/checkpoint/after/reopen_2
+2026/12/30 15:16:08 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:08 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/checkpoint/seek
+2026/12/30 15:16:08 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:08 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/checkpoint/seek/reopen_1
+2026/12/30 15:16:08 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:08 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/checkpoint/seek/reopen_2
+2026/12/30 15:16:08 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:08 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/checkpoint/sync
+2026/12/30 15:16:08 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:08 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/checkpoint/sync/reopen_1
+2026/12/30 15:16:09 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:09 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/checkpoint/sync/reopen_2
+2026/12/30 15:16:09 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:09 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestRecoveryRestartInsideUndo (4.94s)
+    --- PASS: TestRecoveryRestartInsideUndo/recovery/none (0.47s)
+        --- PASS: TestRecoveryRestartInsideUndo/recovery/none/reopen_1 (0.08s)
+        --- PASS: TestRecoveryRestartInsideUndo/recovery/none/reopen_2 (0.07s)
+    --- PASS: TestRecoveryRestartInsideUndo/recovery/before (0.48s)
+        --- PASS: TestRecoveryRestartInsideUndo/recovery/before/reopen_1 (0.07s)
+        --- PASS: TestRecoveryRestartInsideUndo/recovery/before/reopen_2 (0.06s)
+    --- PASS: TestRecoveryRestartInsideUndo/recovery/after (0.51s)
+        --- PASS: TestRecoveryRestartInsideUndo/recovery/after/reopen_1 (0.06s)
+        --- PASS: TestRecoveryRestartInsideUndo/recovery/after/reopen_2 (0.06s)
+    --- PASS: TestRecoveryRestartInsideUndo/recovery/seek (0.56s)
+        --- PASS: TestRecoveryRestartInsideUndo/recovery/seek/reopen_1 (0.07s)
+        --- PASS: TestRecoveryRestartInsideUndo/recovery/seek/reopen_2 (0.07s)
+    --- PASS: TestRecoveryRestartInsideUndo/recovery/sync (0.79s)
+        --- PASS: TestRecoveryRestartInsideUndo/recovery/sync/reopen_1 (0.11s)
+        --- PASS: TestRecoveryRestartInsideUndo/recovery/sync/reopen_2 (0.10s)
+    --- PASS: TestRecoveryRestartInsideUndo/checkpoint/before (0.52s)
+        --- PASS: TestRecoveryRestartInsideUndo/checkpoint/before/reopen_1 (0.07s)
+        --- PASS: TestRecoveryRestartInsideUndo/checkpoint/before/reopen_2 (0.06s)
+    --- PASS: TestRecoveryRestartInsideUndo/checkpoint/after (0.51s)
+        --- PASS: TestRecoveryRestartInsideUndo/checkpoint/after/reopen_1 (0.09s)
+        --- PASS: TestRecoveryRestartInsideUndo/checkpoint/after/reopen_2 (0.07s)
+    --- PASS: TestRecoveryRestartInsideUndo/checkpoint/seek (0.50s)
+        --- PASS: TestRecoveryRestartInsideUndo/checkpoint/seek/reopen_1 (0.07s)
+        --- PASS: TestRecoveryRestartInsideUndo/checkpoint/seek/reopen_2 (0.07s)
+    --- PASS: TestRecoveryRestartInsideUndo/checkpoint/sync (0.59s)
+        --- PASS: TestRecoveryRestartInsideUndo/checkpoint/sync/reopen_1 (0.07s)
+        --- PASS: TestRecoveryRestartInsideUndo/checkpoint/sync/reopen_2 (0.10s)
+=== RUN   TestBufferPool_WALFlushErrorPreventsPageWrite
+=== RUN   TestBufferPool_WALFlushErrorPreventsPageWrite/FlushAll
+=== RUN   TestBufferPool_WALFlushErrorPreventsPageWrite/FlushDirtyPagesUpToLSN
+=== RUN   TestBufferPool_WALFlushErrorPreventsPageWrite/FlushPage
+--- PASS: TestBufferPool_WALFlushErrorPreventsPageWrite (0.08s)
+    --- PASS: TestBufferPool_WALFlushErrorPreventsPageWrite/FlushAll (0.02s)
+    --- PASS: TestBufferPool_WALFlushErrorPreventsPageWrite/FlushDirtyPagesUpToLSN (0.02s)
+    --- PASS: TestBufferPool_WALFlushErrorPreventsPageWrite/FlushPage (0.03s)
+=== RUN   TestBufferPool_EvictWALFlushErrorPreventsPageWrite
+--- PASS: TestBufferPool_EvictWALFlushErrorPreventsPageWrite (0.02s)
+=== RUN   TestBufferPool_EvictSkipsDirtyPagesWhenWALFlushFails
+--- PASS: TestBufferPool_EvictSkipsDirtyPagesWhenWALFlushFails (0.02s)
+=== RUN   TestCachePageReportsFailedEviction
+--- PASS: TestCachePageReportsFailedEviction (0.02s)
+=== RUN   TestCheckpointSyncFailureRetainsWAL
+=== RUN   TestCheckpointSyncFailureRetainsWAL/second_heap_segment
+2026/12/30 15:16:09 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:09 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestCheckpointSyncFailureRetainsWAL/second_heap_segment/reopen_1
+2026/12/30 15:16:09 INFO WAL recovery: analysis complete committed=4 in_progress=0
+2026/12/30 15:16:09 INFO WAL recovery: complete replayed=4 rolled_back=0
+=== RUN   TestCheckpointSyncFailureRetainsWAL/second_heap_segment/reopen_2
+2026/12/30 15:16:09 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:10 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestCheckpointSyncFailureRetainsWAL/table_directory
+2026/12/30 15:16:10 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:10 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestCheckpointSyncFailureRetainsWAL/table_directory/reopen_1
+2026/12/30 15:16:10 INFO WAL recovery: analysis complete committed=4 in_progress=0
+2026/12/30 15:16:10 INFO WAL recovery: complete replayed=4 rolled_back=0
+=== RUN   TestCheckpointSyncFailureRetainsWAL/table_directory/reopen_2
+2026/12/30 15:16:10 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:10 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestCheckpointSyncFailureRetainsWAL/database_directory
+2026/12/30 15:16:10 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:10 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestCheckpointSyncFailureRetainsWAL/database_directory/reopen_1
+2026/12/30 15:16:11 INFO WAL recovery: analysis complete committed=4 in_progress=0
+2026/12/30 15:16:11 INFO WAL recovery: complete replayed=4 rolled_back=0
+=== RUN   TestCheckpointSyncFailureRetainsWAL/database_directory/reopen_2
+2026/12/30 15:16:11 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:11 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestCheckpointSyncFailureRetainsWAL/data_directory
+2026/12/30 15:16:11 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:11 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestCheckpointSyncFailureRetainsWAL/data_directory/reopen_1
+2026/12/30 15:16:11 INFO WAL recovery: analysis complete committed=4 in_progress=0
+2026/12/30 15:16:11 INFO WAL recovery: complete replayed=4 rolled_back=0
+=== RUN   TestCheckpointSyncFailureRetainsWAL/data_directory/reopen_2
+2026/12/30 15:16:11 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:12 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestCheckpointSyncFailureRetainsWAL/catalog_cache
+2026/12/30 15:16:12 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:12 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestCheckpointSyncFailureRetainsWAL/catalog_cache/reopen_1
+2026/12/30 15:16:12 INFO WAL recovery: analysis complete committed=4 in_progress=1
+2026/12/30 15:16:12 INFO WAL recovery: complete replayed=4 rolled_back=1
+=== RUN   TestCheckpointSyncFailureRetainsWAL/catalog_cache/reopen_2
+2026/12/30 15:16:12 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:12 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestCheckpointSyncFailureRetainsWAL/catalog_file
+2026/12/30 15:16:12 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:13 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestCheckpointSyncFailureRetainsWAL/catalog_file/reopen_1
+2026/12/30 15:16:13 INFO WAL recovery: analysis complete committed=4 in_progress=1
+2026/12/30 15:16:13 INFO WAL recovery: complete replayed=4 rolled_back=1
+=== RUN   TestCheckpointSyncFailureRetainsWAL/catalog_file/reopen_2
+2026/12/30 15:16:13 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:13 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestCheckpointSyncFailureRetainsWAL/catalog_publication
+2026/12/30 15:16:13 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:13 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestCheckpointSyncFailureRetainsWAL/catalog_publication/reopen_1
+2026/12/30 15:16:14 INFO WAL recovery: analysis complete committed=4 in_progress=1
+2026/12/30 15:16:14 INFO WAL recovery: complete replayed=4 rolled_back=1
+=== RUN   TestCheckpointSyncFailureRetainsWAL/catalog_publication/reopen_2
+2026/12/30 15:16:14 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:14 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestCheckpointSyncFailureRetainsWAL (5.02s)
+    --- PASS: TestCheckpointSyncFailureRetainsWAL/second_heap_segment (0.74s)
+        --- PASS: TestCheckpointSyncFailureRetainsWAL/second_heap_segment/reopen_1 (0.11s)
+        --- PASS: TestCheckpointSyncFailureRetainsWAL/second_heap_segment/reopen_2 (0.10s)
+    --- PASS: TestCheckpointSyncFailureRetainsWAL/table_directory (0.64s)
+        --- PASS: TestCheckpointSyncFailureRetainsWAL/table_directory/reopen_1 (0.07s)
+        --- PASS: TestCheckpointSyncFailureRetainsWAL/table_directory/reopen_2 (0.12s)
+    --- PASS: TestCheckpointSyncFailureRetainsWAL/database_directory (0.64s)
+        --- PASS: TestCheckpointSyncFailureRetainsWAL/database_directory/reopen_1 (0.10s)
+        --- PASS: TestCheckpointSyncFailureRetainsWAL/database_directory/reopen_2 (0.07s)
+    --- PASS: TestCheckpointSyncFailureRetainsWAL/data_directory (0.75s)
+        --- PASS: TestCheckpointSyncFailureRetainsWAL/data_directory/reopen_1 (0.12s)
+        --- PASS: TestCheckpointSyncFailureRetainsWAL/data_directory/reopen_2 (0.10s)
+    --- PASS: TestCheckpointSyncFailureRetainsWAL/catalog_cache (0.87s)
+        --- PASS: TestCheckpointSyncFailureRetainsWAL/catalog_cache/reopen_1 (0.12s)
+        --- PASS: TestCheckpointSyncFailureRetainsWAL/catalog_cache/reopen_2 (0.15s)
+    --- PASS: TestCheckpointSyncFailureRetainsWAL/catalog_file (0.82s)
+        --- PASS: TestCheckpointSyncFailureRetainsWAL/catalog_file/reopen_1 (0.10s)
+        --- PASS: TestCheckpointSyncFailureRetainsWAL/catalog_file/reopen_2 (0.09s)
+    --- PASS: TestCheckpointSyncFailureRetainsWAL/catalog_publication (0.56s)
+        --- PASS: TestCheckpointSyncFailureRetainsWAL/catalog_publication/reopen_1 (0.08s)
+        --- PASS: TestCheckpointSyncFailureRetainsWAL/catalog_publication/reopen_2 (0.05s)
+=== RUN   TestCheckpointerWorkerFlushBatch
+--- PASS: TestCheckpointerWorkerFlushBatch (0.00s)
+=== RUN   TestCheckpointerWorkerStartStopThreadSafe
+--- PASS: TestCheckpointerWorkerStartStopThreadSafe (0.00s)
+=== RUN   TestCheckpointerWorkerRestartDuringStop
+--- PASS: TestCheckpointerWorkerRestartDuringStop (0.00s)
+=== RUN   TestFinalCheckpoint
+--- PASS: TestFinalCheckpoint (0.09s)
+=== RUN   TestFinalCheckpointError
+--- PASS: TestFinalCheckpointError (0.11s)
+=== RUN   TestHeapReplacementRetainsBothGenerationsOnRecoveryFailure
+=== RUN   TestHeapReplacementRetainsBothGenerationsOnRecoveryFailure/duplicate_unique_with_wal
+2026/12/30 15:16:14 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:14 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:16:15 INFO WAL recovery: analysis complete committed=0 in_progress=2
+2026/12/30 15:16:15 WARN WAL recovery: incomplete table rewrite detected (OpRewriteBegin without OpRewriteCommit) db=demo table=items txid=6
+2026/12/30 15:16:15 INFO WAL recovery: analysis complete committed=0 in_progress=2
+2026/12/30 15:16:15 WARN WAL recovery: incomplete table rewrite detected (OpRewriteBegin without OpRewriteCommit) db=demo table=items txid=6
+2026/12/30 15:16:15 INFO WAL recovery: complete replayed=0 rolled_back=2
+2026/12/30 15:16:15 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:15 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestHeapReplacementRetainsBothGenerationsOnRecoveryFailure/duplicate_unique_without_wal
+2026/12/30 15:16:15 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:15 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestHeapReplacementRetainsBothGenerationsOnRecoveryFailure/before_wal_truncate
+2026/12/30 15:16:15 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:15 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:16:16 INFO WAL recovery: analysis complete committed=0 in_progress=2
+2026/12/30 15:16:16 WARN WAL recovery: incomplete table rewrite detected (OpRewriteBegin without OpRewriteCommit) db=demo table=items txid=6
+2026/12/30 15:16:16 INFO WAL recovery: analysis complete committed=0 in_progress=3
+2026/12/30 15:16:16 WARN WAL recovery: incomplete table rewrite detected (OpRewriteBegin without OpRewriteCommit) db=demo table=items txid=6
+2026/12/30 15:16:16 INFO WAL recovery: complete replayed=0 rolled_back=3
+2026/12/30 15:16:16 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:16 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestHeapReplacementRetainsBothGenerationsOnRecoveryFailure (2.07s)
+    --- PASS: TestHeapReplacementRetainsBothGenerationsOnRecoveryFailure/duplicate_unique_with_wal (0.76s)
+    --- PASS: TestHeapReplacementRetainsBothGenerationsOnRecoveryFailure/duplicate_unique_without_wal (0.53s)
+    --- PASS: TestHeapReplacementRetainsBothGenerationsOnRecoveryFailure/before_wal_truncate (0.77s)
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions/check_existing_row
+2026/12/30 15:16:16 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:16 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:16:16 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 15:16:16 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 15:16:17 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:16:17 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:16:17 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:16:17 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:17 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions/check_wal_row
+2026/12/30 15:16:17 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:17 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:16:18 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 15:16:18 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 15:16:18 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:16:18 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:16:18 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:16:18 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:18 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_existing_row
+2026/12/30 15:16:18 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:18 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:16:18 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 15:16:18 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 15:16:19 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:16:19 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:16:19 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:16:19 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:20 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions/check_unknown_column
+2026/12/30 15:16:20 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:20 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:16:20 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 15:16:20 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 15:16:20 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:16:20 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:16:20 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:16:20 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:20 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions/check_nonpredicate
+2026/12/30 15:16:20 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:20 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:16:21 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 15:16:21 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 15:16:21 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:16:21 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:16:21 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:16:21 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:21 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions/check_trailing_tokens
+2026/12/30 15:16:21 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:21 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:16:22 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 15:16:22 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 15:16:22 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:16:22 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:16:22 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:16:22 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:22 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_unknown_column
+2026/12/30 15:16:22 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:22 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:16:22 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 15:16:23 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 15:16:23 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:16:23 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:16:23 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:16:23 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:23 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_unknown_parent
+2026/12/30 15:16:23 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:23 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:16:23 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 15:16:24 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 15:16:24 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:16:24 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:16:24 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:16:24 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:24 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_unknown_parent_column
+2026/12/30 15:16:25 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:25 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:16:25 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 15:16:25 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 15:16:26 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:16:26 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:16:26 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:16:26 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:26 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_incompatible_type
+2026/12/30 15:16:26 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:26 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:16:26 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 15:16:26 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 15:16:26 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:16:26 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:16:27 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:16:27 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:27 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_incompatible_arity
+2026/12/30 15:16:27 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:27 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:16:27 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 15:16:27 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 15:16:27 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:16:27 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:16:27 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:16:27 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:27 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestRecoveryRetainsWALOnInvalidConstraintDefinitions (11.38s)
+    --- PASS: TestRecoveryRetainsWALOnInvalidConstraintDefinitions/check_existing_row (1.12s)
+    --- PASS: TestRecoveryRetainsWALOnInvalidConstraintDefinitions/check_wal_row (0.99s)
+    --- PASS: TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_existing_row (1.30s)
+    --- PASS: TestRecoveryRetainsWALOnInvalidConstraintDefinitions/check_unknown_column (0.87s)
+    --- PASS: TestRecoveryRetainsWALOnInvalidConstraintDefinitions/check_nonpredicate (1.03s)
+    --- PASS: TestRecoveryRetainsWALOnInvalidConstraintDefinitions/check_trailing_tokens (0.87s)
+    --- PASS: TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_unknown_column (0.92s)
+    --- PASS: TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_unknown_parent (1.25s)
+    --- PASS: TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_unknown_parent_column (1.21s)
+    --- PASS: TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_incompatible_type (0.92s)
+    --- PASS: TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_incompatible_arity (0.89s)
+=== RUN   TestRecoveryValidatesConstraintDefinitionsAfterSchemaReplay
+2026/12/30 15:16:28 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:28 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:16:28 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:16:28 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 15:16:28 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:28 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestRecoveryValidatesConstraintDefinitionsAfterSchemaReplay (0.33s)
+=== RUN   TestRecoveryCheckFinalVisibleRows
+=== RUN   TestRecoveryCheckFinalVisibleRows/wal=false
+2026/12/30 15:16:28 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:28 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryCheckFinalVisibleRows/wal=true
+2026/12/30 15:16:28 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:28 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:16:29 INFO WAL recovery: analysis complete committed=1 in_progress=1
+2026/12/30 15:16:29 INFO WAL recovery: analysis complete committed=1 in_progress=1
+2026/12/30 15:16:29 INFO WAL recovery: analysis complete committed=1 in_progress=1
+2026/12/30 15:16:29 INFO WAL recovery: complete replayed=1 rolled_back=1
+2026/12/30 15:16:29 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:29 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestRecoveryCheckFinalVisibleRows (1.18s)
+    --- PASS: TestRecoveryCheckFinalVisibleRows/wal=false (0.48s)
+    --- PASS: TestRecoveryCheckFinalVisibleRows/wal=true (0.70s)
+=== RUN   TestRecoveredNestedInKeepsComparisonErrors
+--- PASS: TestRecoveredNestedInKeepsComparisonErrors (0.00s)
+=== RUN   TestRecoveryRestartInsideUndo
+=== RUN   TestRecoveryRestartInsideUndo/recovery/none
+2026/12/30 15:16:29 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:29 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/recovery/none/reopen_1
+2026/12/30 15:16:29 INFO WAL recovery: analysis complete committed=1 in_progress=1
+2026/12/30 15:16:29 INFO WAL recovery: complete replayed=1 rolled_back=1
+=== RUN   TestRecoveryRestartInsideUndo/recovery/none/reopen_2
+2026/12/30 15:16:29 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:29 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/recovery/before
+2026/12/30 15:16:29 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:30 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/recovery/before/reopen_1
+2026/12/30 15:16:30 INFO WAL recovery: analysis complete committed=1 in_progress=2
+2026/12/30 15:16:30 INFO WAL recovery: complete replayed=1 rolled_back=2
+=== RUN   TestRecoveryRestartInsideUndo/recovery/before/reopen_2
+2026/12/30 15:16:30 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:30 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/recovery/after
+2026/12/30 15:16:30 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:30 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/recovery/after/reopen_1
+2026/12/30 15:16:30 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:30 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/recovery/after/reopen_2
+2026/12/30 15:16:30 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:30 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/recovery/seek
+2026/12/30 15:16:31 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:31 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/recovery/seek/reopen_1
+2026/12/30 15:16:31 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:31 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/recovery/seek/reopen_2
+2026/12/30 15:16:31 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:31 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/recovery/sync
+2026/12/30 15:16:31 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:31 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/recovery/sync/reopen_1
+2026/12/30 15:16:31 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:31 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/recovery/sync/reopen_2
+2026/12/30 15:16:31 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:32 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/checkpoint/before
+2026/12/30 15:16:32 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:32 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/checkpoint/before/reopen_1
+2026/12/30 15:16:32 INFO WAL recovery: analysis complete committed=1 in_progress=1
+2026/12/30 15:16:32 INFO WAL recovery: complete replayed=1 rolled_back=1
+=== RUN   TestRecoveryRestartInsideUndo/checkpoint/before/reopen_2
+2026/12/30 15:16:32 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:32 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/checkpoint/after
+2026/12/30 15:16:32 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:32 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/checkpoint/after/reopen_1
+2026/12/30 15:16:32 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:32 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/checkpoint/after/reopen_2
+2026/12/30 15:16:32 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:32 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/checkpoint/seek
+2026/12/30 15:16:33 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:33 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/checkpoint/seek/reopen_1
+2026/12/30 15:16:33 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:33 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/checkpoint/seek/reopen_2
+2026/12/30 15:16:33 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:33 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/checkpoint/sync
+2026/12/30 15:16:33 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:33 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/checkpoint/sync/reopen_1
+2026/12/30 15:16:33 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:33 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRecoveryRestartInsideUndo/checkpoint/sync/reopen_2
+2026/12/30 15:16:33 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:33 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestRecoveryRestartInsideUndo (4.44s)
+    --- PASS: TestRecoveryRestartInsideUndo/recovery/none (0.47s)
+        --- PASS: TestRecoveryRestartInsideUndo/recovery/none/reopen_1 (0.08s)
+        --- PASS: TestRecoveryRestartInsideUndo/recovery/none/reopen_2 (0.07s)
+    --- PASS: TestRecoveryRestartInsideUndo/recovery/before (0.47s)
+        --- PASS: TestRecoveryRestartInsideUndo/recovery/before/reopen_1 (0.05s)
+        --- PASS: TestRecoveryRestartInsideUndo/recovery/before/reopen_2 (0.07s)
+    --- PASS: TestRecoveryRestartInsideUndo/recovery/after (0.53s)
+        --- PASS: TestRecoveryRestartInsideUndo/recovery/after/reopen_1 (0.07s)
+        --- PASS: TestRecoveryRestartInsideUndo/recovery/after/reopen_2 (0.07s)
+    --- PASS: TestRecoveryRestartInsideUndo/recovery/seek (0.52s)
+        --- PASS: TestRecoveryRestartInsideUndo/recovery/seek/reopen_1 (0.05s)
+        --- PASS: TestRecoveryRestartInsideUndo/recovery/seek/reopen_2 (0.06s)
+    --- PASS: TestRecoveryRestartInsideUndo/recovery/sync (0.54s)
+        --- PASS: TestRecoveryRestartInsideUndo/recovery/sync/reopen_1 (0.08s)
+        --- PASS: TestRecoveryRestartInsideUndo/recovery/sync/reopen_2 (0.06s)
+    --- PASS: TestRecoveryRestartInsideUndo/checkpoint/before (0.48s)
+        --- PASS: TestRecoveryRestartInsideUndo/checkpoint/before/reopen_1 (0.08s)
+        --- PASS: TestRecoveryRestartInsideUndo/checkpoint/before/reopen_2 (0.05s)
+    --- PASS: TestRecoveryRestartInsideUndo/checkpoint/after (0.47s)
+        --- PASS: TestRecoveryRestartInsideUndo/checkpoint/after/reopen_1 (0.07s)
+        --- PASS: TestRecoveryRestartInsideUndo/checkpoint/after/reopen_2 (0.07s)
+    --- PASS: TestRecoveryRestartInsideUndo/checkpoint/seek (0.44s)
+        --- PASS: TestRecoveryRestartInsideUndo/checkpoint/seek/reopen_1 (0.05s)
+        --- PASS: TestRecoveryRestartInsideUndo/checkpoint/seek/reopen_2 (0.05s)
+    --- PASS: TestRecoveryRestartInsideUndo/checkpoint/sync (0.51s)
+        --- PASS: TestRecoveryRestartInsideUndo/checkpoint/sync/reopen_1 (0.07s)
+        --- PASS: TestRecoveryRestartInsideUndo/checkpoint/sync/reopen_2 (0.06s)
+PASS
+ok  	vaultdb/internal/core/storage	99.757s
+=== RUN   TestCheckPredicates
+=== RUN   TestCheckPredicates/9007199254740993_=_9007199254740992
+=== RUN   TestCheckPredicates/9007199254740993_>_9007199254740992
+=== RUN   TestCheckPredicates/2_IN_(1,_2)_AND_NOT_(4_BETWEEN_1_AND_3)
+=== RUN   TestCheckPredicates/2_NOT_IN_(1,_2)_OR_4_NOT_BETWEEN_1_AND_4
+=== RUN   TestCheckPredicates/NULL_IS_NULL
+=== RUN   TestCheckPredicates/''_IS_NOT_NULL
+--- PASS: TestCheckPredicates (0.00s)
+    --- PASS: TestCheckPredicates/9007199254740993_=_9007199254740992 (0.00s)
+    --- PASS: TestCheckPredicates/9007199254740993_>_9007199254740992 (0.00s)
+    --- PASS: TestCheckPredicates/2_IN_(1,_2)_AND_NOT_(4_BETWEEN_1_AND_3) (0.00s)
+    --- PASS: TestCheckPredicates/2_NOT_IN_(1,_2)_OR_4_NOT_BETWEEN_1_AND_4 (0.00s)
+    --- PASS: TestCheckPredicates/NULL_IS_NULL (0.00s)
+    --- PASS: TestCheckPredicates/''_IS_NOT_NULL (0.00s)
+=== RUN   TestIncompleteIntervalReturnsError
+--- PASS: TestIncompleteIntervalReturnsError (0.00s)
+=== RUN   TestCheckPredicates
+=== RUN   TestCheckPredicates/9007199254740993_=_9007199254740992
+=== RUN   TestCheckPredicates/9007199254740993_>_9007199254740992
+=== RUN   TestCheckPredicates/2_IN_(1,_2)_AND_NOT_(4_BETWEEN_1_AND_3)
+=== RUN   TestCheckPredicates/2_NOT_IN_(1,_2)_OR_4_NOT_BETWEEN_1_AND_4
+=== RUN   TestCheckPredicates/NULL_IS_NULL
+=== RUN   TestCheckPredicates/''_IS_NOT_NULL
+--- PASS: TestCheckPredicates (0.00s)
+    --- PASS: TestCheckPredicates/9007199254740993_=_9007199254740992 (0.00s)
+    --- PASS: TestCheckPredicates/9007199254740993_>_9007199254740992 (0.00s)
+    --- PASS: TestCheckPredicates/2_IN_(1,_2)_AND_NOT_(4_BETWEEN_1_AND_3) (0.00s)
+    --- PASS: TestCheckPredicates/2_NOT_IN_(1,_2)_OR_4_NOT_BETWEEN_1_AND_4 (0.00s)
+    --- PASS: TestCheckPredicates/NULL_IS_NULL (0.00s)
+    --- PASS: TestCheckPredicates/''_IS_NOT_NULL (0.00s)
+=== RUN   TestIncompleteIntervalReturnsError
+--- PASS: TestIncompleteIntervalReturnsError (0.00s)
+=== RUN   TestCheckPredicates
+=== RUN   TestCheckPredicates/9007199254740993_=_9007199254740992
+=== RUN   TestCheckPredicates/9007199254740993_>_9007199254740992
+=== RUN   TestCheckPredicates/2_IN_(1,_2)_AND_NOT_(4_BETWEEN_1_AND_3)
+=== RUN   TestCheckPredicates/2_NOT_IN_(1,_2)_OR_4_NOT_BETWEEN_1_AND_4
+=== RUN   TestCheckPredicates/NULL_IS_NULL
+=== RUN   TestCheckPredicates/''_IS_NOT_NULL
+--- PASS: TestCheckPredicates (0.00s)
+    --- PASS: TestCheckPredicates/9007199254740993_=_9007199254740992 (0.00s)
+    --- PASS: TestCheckPredicates/9007199254740993_>_9007199254740992 (0.00s)
+    --- PASS: TestCheckPredicates/2_IN_(1,_2)_AND_NOT_(4_BETWEEN_1_AND_3) (0.00s)
+    --- PASS: TestCheckPredicates/2_NOT_IN_(1,_2)_OR_4_NOT_BETWEEN_1_AND_4 (0.00s)
+    --- PASS: TestCheckPredicates/NULL_IS_NULL (0.00s)
+    --- PASS: TestCheckPredicates/''_IS_NOT_NULL (0.00s)
+=== RUN   TestIncompleteIntervalReturnsError
+--- PASS: TestIncompleteIntervalReturnsError (0.00s)
+PASS
+ok  	vaultdb/internal/core/scalar	1.183s
+=== RUN   TestAlterAddConstraintsValidateExistingRowsAndPreserveHistory
+2026/12/30 15:14:56 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:14:56 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:14:57 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:14:57 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestAlterAddConstraintsValidateExistingRowsAndPreserveHistory (1.11s)
+=== RUN   TestAlterAddConstraintsRejectUnsupportedDefinitionsOnEmptyTables
+--- PASS: TestAlterAddConstraintsRejectUnsupportedDefinitionsOnEmptyTables (0.46s)
+=== RUN   TestDDLRejectsUnpublishableConstraintDefinitions
+--- PASS: TestDDLRejectsUnpublishableConstraintDefinitions (0.36s)
+=== RUN   TestRecoveryKeepsUsableLegacyForeignKeyWithRepeatedChildColumn
+--- PASS: TestRecoveryKeepsUsableLegacyForeignKeyWithRepeatedChildColumn (0.29s)
+=== RUN   TestCreateTableConstraintsSurviveRecovery
+2026/12/30 15:14:58 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:14:58 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:14:59 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 15:14:59 INFO WAL recovery: complete replayed=3 rolled_back=1
+--- PASS: TestCreateTableConstraintsSurviveRecovery (0.62s)
+=== RUN   TestCheckConstraintOnInsertMultipleRows
+--- PASS: TestCheckConstraintOnInsertMultipleRows (0.39s)
+=== RUN   TestCheckConstraintOnUpdateMultipleRows
+--- PASS: TestCheckConstraintOnUpdateMultipleRows (0.49s)
+=== RUN   TestCheckConstraintWithINExpression
+--- PASS: TestCheckConstraintWithINExpression (0.47s)
+=== RUN   TestCheckConstraintWithBetweenExpression
+--- PASS: TestCheckConstraintWithBetweenExpression (0.56s)
+=== RUN   TestCheckConstraintComplexExpression
+--- PASS: TestCheckConstraintComplexExpression (0.54s)
+=== RUN   TestCheckConstraintNOTBetween
+--- PASS: TestCheckConstraintNOTBetween (0.56s)
+=== RUN   TestCheckConstraintNOTInExpression
+--- PASS: TestCheckConstraintNOTInExpression (0.50s)
+=== RUN   TestCheckConstraintOnUpdateBETWEEN
+--- PASS: TestCheckConstraintOnUpdateBETWEEN (0.50s)
+=== RUN   TestCheckConstraintOnUpdateIN
+--- PASS: TestCheckConstraintOnUpdateIN (0.51s)
+=== RUN   TestAlterAddConstraintsValidateExistingRowsAndPreserveHistory
+2026/12/30 15:15:03 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:04 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:05 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:05 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestAlterAddConstraintsValidateExistingRowsAndPreserveHistory (1.30s)
+=== RUN   TestAlterAddConstraintsRejectUnsupportedDefinitionsOnEmptyTables
+--- PASS: TestAlterAddConstraintsRejectUnsupportedDefinitionsOnEmptyTables (0.61s)
+=== RUN   TestDDLRejectsUnpublishableConstraintDefinitions
+--- PASS: TestDDLRejectsUnpublishableConstraintDefinitions (0.61s)
+=== RUN   TestRecoveryKeepsUsableLegacyForeignKeyWithRepeatedChildColumn
+--- PASS: TestRecoveryKeepsUsableLegacyForeignKeyWithRepeatedChildColumn (0.54s)
+=== RUN   TestCreateTableConstraintsSurviveRecovery
+2026/12/30 15:15:07 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:07 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:07 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 15:15:07 INFO WAL recovery: complete replayed=3 rolled_back=1
+--- PASS: TestCreateTableConstraintsSurviveRecovery (0.93s)
+=== RUN   TestCheckConstraintOnInsertMultipleRows
+--- PASS: TestCheckConstraintOnInsertMultipleRows (0.56s)
+=== RUN   TestCheckConstraintOnUpdateMultipleRows
+--- PASS: TestCheckConstraintOnUpdateMultipleRows (0.56s)
+=== RUN   TestCheckConstraintWithINExpression
+--- PASS: TestCheckConstraintWithINExpression (0.51s)
+=== RUN   TestCheckConstraintWithBetweenExpression
+--- PASS: TestCheckConstraintWithBetweenExpression (0.50s)
+=== RUN   TestCheckConstraintComplexExpression
+--- PASS: TestCheckConstraintComplexExpression (0.49s)
+=== RUN   TestCheckConstraintNOTBetween
+--- PASS: TestCheckConstraintNOTBetween (0.49s)
+=== RUN   TestCheckConstraintNOTInExpression
+--- PASS: TestCheckConstraintNOTInExpression (0.52s)
+=== RUN   TestCheckConstraintOnUpdateBETWEEN
+--- PASS: TestCheckConstraintOnUpdateBETWEEN (0.59s)
+=== RUN   TestCheckConstraintOnUpdateIN
+--- PASS: TestCheckConstraintOnUpdateIN (0.53s)
+=== RUN   TestAlterAddConstraintsValidateExistingRowsAndPreserveHistory
+2026/12/30 15:15:12 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:12 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:13 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:13 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestAlterAddConstraintsValidateExistingRowsAndPreserveHistory (1.37s)
+=== RUN   TestAlterAddConstraintsRejectUnsupportedDefinitionsOnEmptyTables
+--- PASS: TestAlterAddConstraintsRejectUnsupportedDefinitionsOnEmptyTables (0.65s)
+=== RUN   TestDDLRejectsUnpublishableConstraintDefinitions
+--- PASS: TestDDLRejectsUnpublishableConstraintDefinitions (0.65s)
+=== RUN   TestRecoveryKeepsUsableLegacyForeignKeyWithRepeatedChildColumn
+--- PASS: TestRecoveryKeepsUsableLegacyForeignKeyWithRepeatedChildColumn (0.49s)
+=== RUN   TestCreateTableConstraintsSurviveRecovery
+2026/12/30 15:15:15 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:15 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:16 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 15:15:16 INFO WAL recovery: complete replayed=3 rolled_back=1
+--- PASS: TestCreateTableConstraintsSurviveRecovery (0.92s)
+=== RUN   TestCheckConstraintOnInsertMultipleRows
+--- PASS: TestCheckConstraintOnInsertMultipleRows (0.56s)
+=== RUN   TestCheckConstraintOnUpdateMultipleRows
+--- PASS: TestCheckConstraintOnUpdateMultipleRows (0.54s)
+=== RUN   TestCheckConstraintWithINExpression
+--- PASS: TestCheckConstraintWithINExpression (0.44s)
+=== RUN   TestCheckConstraintWithBetweenExpression
+--- PASS: TestCheckConstraintWithBetweenExpression (0.47s)
+=== RUN   TestCheckConstraintComplexExpression
+--- PASS: TestCheckConstraintComplexExpression (0.40s)
+=== RUN   TestCheckConstraintNOTBetween
+--- PASS: TestCheckConstraintNOTBetween (0.49s)
+=== RUN   TestCheckConstraintNOTInExpression
+--- PASS: TestCheckConstraintNOTInExpression (0.46s)
+=== RUN   TestCheckConstraintOnUpdateBETWEEN
+--- PASS: TestCheckConstraintOnUpdateBETWEEN (0.43s)
+=== RUN   TestCheckConstraintOnUpdateIN
+--- PASS: TestCheckConstraintOnUpdateIN (0.45s)
+PASS
+ok  	vaultdb/internal/core/executor	25.651s
+=== RUN   TestAtomicAsyncCrashBoundary
+=== RUN   TestAtomicAsyncCrashBoundary/explicit=false/before-decision
+2026/12/30 15:15:22 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:22 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:22 INFO WAL recovery: analysis complete committed=1 in_progress=1
+2026/12/30 15:15:22 INFO WAL recovery: complete replayed=1 rolled_back=1
+2026/12/30 15:15:22 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:22 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestAtomicAsyncCrashBoundary/explicit=false/after-ack
+2026/12/30 15:15:23 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:23 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:23 INFO WAL recovery: analysis complete committed=2 in_progress=0
+2026/12/30 15:15:23 INFO WAL recovery: complete replayed=2 rolled_back=0
+2026/12/30 15:15:23 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:23 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestAtomicAsyncCrashBoundary/explicit=false/lose-tail
+2026/12/30 15:15:23 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:23 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:24 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:24 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:15:24 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:24 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestAtomicAsyncCrashBoundary/explicit=false/lose-decision
+2026/12/30 15:15:24 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:24 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:24 INFO WAL recovery: analysis complete committed=1 in_progress=1
+2026/12/30 15:15:24 INFO WAL recovery: complete replayed=1 rolled_back=1
+2026/12/30 15:15:24 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:24 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestAtomicAsyncCrashBoundary/explicit=false/later-sync
+2026/12/30 15:15:25 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:25 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:25 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 15:15:25 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 15:15:25 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:25 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestAtomicAsyncCrashBoundary/explicit=true/before-decision
+2026/12/30 15:15:25 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:25 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:26 INFO WAL recovery: analysis complete committed=1 in_progress=1
+2026/12/30 15:15:26 INFO WAL recovery: complete replayed=1 rolled_back=1
+2026/12/30 15:15:26 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:26 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestAtomicAsyncCrashBoundary/explicit=true/after-ack
+2026/12/30 15:15:26 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:26 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:26 INFO WAL recovery: analysis complete committed=2 in_progress=0
+2026/12/30 15:15:26 INFO WAL recovery: complete replayed=2 rolled_back=0
+2026/12/30 15:15:27 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:27 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestAtomicAsyncCrashBoundary/explicit=true/lose-tail
+2026/12/30 15:15:27 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:27 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:27 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:27 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:15:27 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:27 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestAtomicAsyncCrashBoundary/explicit=true/lose-decision
+2026/12/30 15:15:27 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:28 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:28 INFO WAL recovery: analysis complete committed=1 in_progress=1
+2026/12/30 15:15:28 INFO WAL recovery: complete replayed=1 rolled_back=1
+2026/12/30 15:15:28 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:28 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestAtomicAsyncCrashBoundary/explicit=true/later-sync
+2026/12/30 15:15:28 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:28 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:29 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 15:15:29 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 15:15:29 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:29 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestAtomicAsyncCrashBoundary (7.18s)
+    --- PASS: TestAtomicAsyncCrashBoundary/explicit=false/before-decision (0.71s)
+    --- PASS: TestAtomicAsyncCrashBoundary/explicit=false/after-ack (0.71s)
+    --- PASS: TestAtomicAsyncCrashBoundary/explicit=false/lose-tail (0.67s)
+    --- PASS: TestAtomicAsyncCrashBoundary/explicit=false/lose-decision (0.68s)
+    --- PASS: TestAtomicAsyncCrashBoundary/explicit=false/later-sync (0.68s)
+    --- PASS: TestAtomicAsyncCrashBoundary/explicit=true/before-decision (0.68s)
+    --- PASS: TestAtomicAsyncCrashBoundary/explicit=true/after-ack (0.76s)
+    --- PASS: TestAtomicAsyncCrashBoundary/explicit=true/lose-tail (0.74s)
+    --- PASS: TestAtomicAsyncCrashBoundary/explicit=true/lose-decision (0.77s)
+    --- PASS: TestAtomicAsyncCrashBoundary/explicit=true/later-sync (0.77s)
+=== RUN   TestAtomicAsyncBatchSync
+=== RUN   TestAtomicAsyncBatchSync/explicit=false/fail=false
+2026/12/30 15:15:29 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:29 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:29 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:15:29 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 15:15:29 INFO WAL recovery: analysis complete committed=2 in_progress=0
+2026/12/30 15:15:30 INFO WAL recovery: complete replayed=2 rolled_back=0
+2026/12/30 15:15:30 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:30 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestAtomicAsyncBatchSync/explicit=false/fail=true
+2026/12/30 15:15:30 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:30 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:30 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:15:30 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 15:15:30 INFO WAL recovery: analysis complete committed=2 in_progress=0
+2026/12/30 15:15:30 INFO WAL recovery: complete replayed=2 rolled_back=0
+2026/12/30 15:15:30 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:30 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestAtomicAsyncBatchSync/explicit=true/fail=false
+2026/12/30 15:15:31 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:31 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:31 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:15:31 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 15:15:31 INFO WAL recovery: analysis complete committed=2 in_progress=0
+2026/12/30 15:15:31 INFO WAL recovery: complete replayed=2 rolled_back=0
+2026/12/30 15:15:31 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:31 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestAtomicAsyncBatchSync/explicit=true/fail=true
+2026/12/30 15:15:31 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:31 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:31 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:15:32 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 15:15:32 INFO WAL recovery: analysis complete committed=2 in_progress=0
+2026/12/30 15:15:32 INFO WAL recovery: complete replayed=2 rolled_back=0
+2026/12/30 15:15:32 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:32 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestAtomicAsyncBatchSync (2.88s)
+    --- PASS: TestAtomicAsyncBatchSync/explicit=false/fail=false (0.81s)
+    --- PASS: TestAtomicAsyncBatchSync/explicit=false/fail=true (0.74s)
+    --- PASS: TestAtomicAsyncBatchSync/explicit=true/fail=false (0.75s)
+    --- PASS: TestAtomicAsyncBatchSync/explicit=true/fail=true (0.58s)
+=== RUN   TestAtomicAsyncCloseSyncFailure
+2026/12/30 15:15:32 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:32 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:32 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:15:32 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 15:15:32 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:32 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:15:32 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:32 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestAtomicAsyncCloseSyncFailure (0.69s)
+=== RUN   TestAtomicCommitSync
+=== RUN   TestAtomicCommitSync/explicit=false/failure=false
+2026/12/30 15:15:33 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:33 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:33 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:15:33 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 15:15:33 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:33 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestAtomicCommitSync/explicit=false/failure=true
+2026/12/30 15:15:33 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:33 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:33 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:15:34 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 15:15:34 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:34 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestAtomicCommitSync/explicit=true/failure=false
+2026/12/30 15:15:34 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:34 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:34 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:15:34 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 15:15:34 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:34 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestAtomicCommitSync/explicit=true/failure=true
+2026/12/30 15:15:35 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:35 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:35 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:15:35 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 15:15:35 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:35 INFO WAL recovery: complete replayed=1 rolled_back=0
+--- PASS: TestAtomicCommitSync (2.57s)
+    --- PASS: TestAtomicCommitSync/explicit=false/failure=false (0.66s)
+    --- PASS: TestAtomicCommitSync/explicit=false/failure=true (0.67s)
+    --- PASS: TestAtomicCommitSync/explicit=true/failure=false (0.63s)
+    --- PASS: TestAtomicCommitSync/explicit=true/failure=true (0.61s)
+=== RUN   TestAtomicAsyncCrashBoundary
+=== RUN   TestAtomicAsyncCrashBoundary/explicit=false/before-decision
+2026/12/30 15:15:35 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:35 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:36 INFO WAL recovery: analysis complete committed=1 in_progress=1
+2026/12/30 15:15:36 INFO WAL recovery: complete replayed=1 rolled_back=1
+2026/12/30 15:15:36 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:36 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestAtomicAsyncCrashBoundary/explicit=false/after-ack
+2026/12/30 15:15:36 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:36 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:36 INFO WAL recovery: analysis complete committed=2 in_progress=0
+2026/12/30 15:15:37 INFO WAL recovery: complete replayed=2 rolled_back=0
+2026/12/30 15:15:37 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:37 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestAtomicAsyncCrashBoundary/explicit=false/lose-tail
+2026/12/30 15:15:37 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:37 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:37 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:37 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:15:37 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:37 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestAtomicAsyncCrashBoundary/explicit=false/lose-decision
+2026/12/30 15:15:37 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:37 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:38 INFO WAL recovery: analysis complete committed=1 in_progress=1
+2026/12/30 15:15:38 INFO WAL recovery: complete replayed=1 rolled_back=1
+2026/12/30 15:15:38 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:38 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestAtomicAsyncCrashBoundary/explicit=false/later-sync
+2026/12/30 15:15:38 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:38 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:38 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 15:15:38 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 15:15:38 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:39 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestAtomicAsyncCrashBoundary/explicit=true/before-decision
+2026/12/30 15:15:39 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:39 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:39 INFO WAL recovery: analysis complete committed=1 in_progress=1
+2026/12/30 15:15:39 INFO WAL recovery: complete replayed=1 rolled_back=1
+2026/12/30 15:15:39 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:39 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestAtomicAsyncCrashBoundary/explicit=true/after-ack
+2026/12/30 15:15:39 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:39 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:40 INFO WAL recovery: analysis complete committed=2 in_progress=0
+2026/12/30 15:15:40 INFO WAL recovery: complete replayed=2 rolled_back=0
+2026/12/30 15:15:40 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:40 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestAtomicAsyncCrashBoundary/explicit=true/lose-tail
+2026/12/30 15:15:40 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:40 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:40 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:40 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:15:40 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:40 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestAtomicAsyncCrashBoundary/explicit=true/lose-decision
+2026/12/30 15:15:40 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:40 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:41 INFO WAL recovery: analysis complete committed=1 in_progress=1
+2026/12/30 15:15:41 INFO WAL recovery: complete replayed=1 rolled_back=1
+2026/12/30 15:15:41 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:41 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestAtomicAsyncCrashBoundary/explicit=true/later-sync
+2026/12/30 15:15:41 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:41 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:41 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 15:15:41 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 15:15:41 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:42 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestAtomicAsyncCrashBoundary (6.48s)
+    --- PASS: TestAtomicAsyncCrashBoundary/explicit=false/before-decision (0.79s)
+    --- PASS: TestAtomicAsyncCrashBoundary/explicit=false/after-ack (0.78s)
+    --- PASS: TestAtomicAsyncCrashBoundary/explicit=false/lose-tail (0.72s)
+    --- PASS: TestAtomicAsyncCrashBoundary/explicit=false/lose-decision (0.63s)
+    --- PASS: TestAtomicAsyncCrashBoundary/explicit=false/later-sync (0.56s)
+    --- PASS: TestAtomicAsyncCrashBoundary/explicit=true/before-decision (0.62s)
+    --- PASS: TestAtomicAsyncCrashBoundary/explicit=true/after-ack (0.56s)
+    --- PASS: TestAtomicAsyncCrashBoundary/explicit=true/lose-tail (0.59s)
+    --- PASS: TestAtomicAsyncCrashBoundary/explicit=true/lose-decision (0.60s)
+    --- PASS: TestAtomicAsyncCrashBoundary/explicit=true/later-sync (0.63s)
+=== RUN   TestAtomicAsyncBatchSync
+=== RUN   TestAtomicAsyncBatchSync/explicit=false/fail=false
+2026/12/30 15:15:42 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:42 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:42 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:15:42 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 15:15:42 INFO WAL recovery: analysis complete committed=2 in_progress=0
+2026/12/30 15:15:42 INFO WAL recovery: complete replayed=2 rolled_back=0
+2026/12/30 15:15:42 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:42 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestAtomicAsyncBatchSync/explicit=false/fail=true
+2026/12/30 15:15:42 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:42 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:42 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:15:43 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 15:15:43 INFO WAL recovery: analysis complete committed=2 in_progress=0
+2026/12/30 15:15:43 INFO WAL recovery: complete replayed=2 rolled_back=0
+2026/12/30 15:15:43 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:43 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestAtomicAsyncBatchSync/explicit=true/fail=false
+2026/12/30 15:15:43 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:43 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:43 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:15:43 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 15:15:43 INFO WAL recovery: analysis complete committed=2 in_progress=0
+2026/12/30 15:15:43 INFO WAL recovery: complete replayed=2 rolled_back=0
+2026/12/30 15:15:43 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:44 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestAtomicAsyncBatchSync/explicit=true/fail=true
+2026/12/30 15:15:44 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:44 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:44 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:15:44 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 15:15:44 INFO WAL recovery: analysis complete committed=2 in_progress=0
+2026/12/30 15:15:44 INFO WAL recovery: complete replayed=2 rolled_back=0
+2026/12/30 15:15:44 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:44 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestAtomicAsyncBatchSync (2.75s)
+    --- PASS: TestAtomicAsyncBatchSync/explicit=false/fail=false (0.61s)
+    --- PASS: TestAtomicAsyncBatchSync/explicit=false/fail=true (0.68s)
+    --- PASS: TestAtomicAsyncBatchSync/explicit=true/fail=false (0.72s)
+    --- PASS: TestAtomicAsyncBatchSync/explicit=true/fail=true (0.73s)
+=== RUN   TestAtomicAsyncCloseSyncFailure
+2026/12/30 15:15:44 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:44 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:45 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:15:45 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 15:15:45 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:45 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:15:45 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:45 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestAtomicAsyncCloseSyncFailure (0.72s)
+=== RUN   TestAtomicCommitSync
+=== RUN   TestAtomicCommitSync/explicit=false/failure=false
+2026/12/30 15:15:45 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:45 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:45 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:15:45 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 15:15:46 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:46 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestAtomicCommitSync/explicit=false/failure=true
+2026/12/30 15:15:46 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:46 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:46 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:15:46 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 15:15:46 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:46 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestAtomicCommitSync/explicit=true/failure=false
+2026/12/30 15:15:46 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:46 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:47 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:15:47 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 15:15:47 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:47 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestAtomicCommitSync/explicit=true/failure=true
+2026/12/30 15:15:47 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:47 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:47 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:15:48 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 15:15:48 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:48 INFO WAL recovery: complete replayed=1 rolled_back=0
+--- PASS: TestAtomicCommitSync (2.64s)
+    --- PASS: TestAtomicCommitSync/explicit=false/failure=false (0.69s)
+    --- PASS: TestAtomicCommitSync/explicit=false/failure=true (0.64s)
+    --- PASS: TestAtomicCommitSync/explicit=true/failure=false (0.76s)
+    --- PASS: TestAtomicCommitSync/explicit=true/failure=true (0.55s)
+=== RUN   TestAtomicAsyncCrashBoundary
+=== RUN   TestAtomicAsyncCrashBoundary/explicit=false/before-decision
+2026/12/30 15:15:48 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:48 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:48 INFO WAL recovery: analysis complete committed=1 in_progress=1
+2026/12/30 15:15:48 INFO WAL recovery: complete replayed=1 rolled_back=1
+2026/12/30 15:15:48 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:48 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestAtomicAsyncCrashBoundary/explicit=false/after-ack
+2026/12/30 15:15:48 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:48 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:49 INFO WAL recovery: analysis complete committed=2 in_progress=0
+2026/12/30 15:15:49 INFO WAL recovery: complete replayed=2 rolled_back=0
+2026/12/30 15:15:49 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:49 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestAtomicAsyncCrashBoundary/explicit=false/lose-tail
+2026/12/30 15:15:49 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:49 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:49 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:50 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:15:50 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:50 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestAtomicAsyncCrashBoundary/explicit=false/lose-decision
+2026/12/30 15:15:50 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:50 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:50 INFO WAL recovery: analysis complete committed=1 in_progress=1
+2026/12/30 15:15:50 INFO WAL recovery: complete replayed=1 rolled_back=1
+2026/12/30 15:15:50 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:50 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestAtomicAsyncCrashBoundary/explicit=false/later-sync
+2026/12/30 15:15:50 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:51 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:51 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 15:15:51 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 15:15:51 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:51 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestAtomicAsyncCrashBoundary/explicit=true/before-decision
+2026/12/30 15:15:51 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:51 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:52 INFO WAL recovery: analysis complete committed=1 in_progress=1
+2026/12/30 15:15:52 INFO WAL recovery: complete replayed=1 rolled_back=1
+2026/12/30 15:15:52 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:52 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestAtomicAsyncCrashBoundary/explicit=true/after-ack
+2026/12/30 15:15:52 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:52 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:52 INFO WAL recovery: analysis complete committed=2 in_progress=0
+2026/12/30 15:15:52 INFO WAL recovery: complete replayed=2 rolled_back=0
+2026/12/30 15:15:52 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:52 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestAtomicAsyncCrashBoundary/explicit=true/lose-tail
+2026/12/30 15:15:53 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:53 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:53 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:53 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:15:53 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:53 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestAtomicAsyncCrashBoundary/explicit=true/lose-decision
+2026/12/30 15:15:53 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:53 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:54 INFO WAL recovery: analysis complete committed=1 in_progress=1
+2026/12/30 15:15:54 INFO WAL recovery: complete replayed=1 rolled_back=1
+2026/12/30 15:15:54 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:54 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestAtomicAsyncCrashBoundary/explicit=true/later-sync
+2026/12/30 15:15:54 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:54 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:54 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 15:15:55 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 15:15:55 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:55 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestAtomicAsyncCrashBoundary (6.99s)
+    --- PASS: TestAtomicAsyncCrashBoundary/explicit=false/before-decision (0.69s)
+    --- PASS: TestAtomicAsyncCrashBoundary/explicit=false/after-ack (0.67s)
+    --- PASS: TestAtomicAsyncCrashBoundary/explicit=false/lose-tail (0.70s)
+    --- PASS: TestAtomicAsyncCrashBoundary/explicit=false/lose-decision (0.68s)
+    --- PASS: TestAtomicAsyncCrashBoundary/explicit=false/later-sync (0.70s)
+    --- PASS: TestAtomicAsyncCrashBoundary/explicit=true/before-decision (0.70s)
+    --- PASS: TestAtomicAsyncCrashBoundary/explicit=true/after-ack (0.68s)
+    --- PASS: TestAtomicAsyncCrashBoundary/explicit=true/lose-tail (0.71s)
+    --- PASS: TestAtomicAsyncCrashBoundary/explicit=true/lose-decision (0.74s)
+    --- PASS: TestAtomicAsyncCrashBoundary/explicit=true/later-sync (0.72s)
+=== RUN   TestAtomicAsyncBatchSync
+=== RUN   TestAtomicAsyncBatchSync/explicit=false/fail=false
+2026/12/30 15:15:55 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:55 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:55 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:15:55 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 15:15:55 INFO WAL recovery: analysis complete committed=2 in_progress=0
+2026/12/30 15:15:55 INFO WAL recovery: complete replayed=2 rolled_back=0
+2026/12/30 15:15:55 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:55 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestAtomicAsyncBatchSync/explicit=false/fail=true
+2026/12/30 15:15:55 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:55 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:56 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:15:56 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 15:15:56 INFO WAL recovery: analysis complete committed=2 in_progress=0
+2026/12/30 15:15:56 INFO WAL recovery: complete replayed=2 rolled_back=0
+2026/12/30 15:15:56 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:56 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestAtomicAsyncBatchSync/explicit=true/fail=false
+2026/12/30 15:15:56 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:56 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:56 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:15:56 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 15:15:57 INFO WAL recovery: analysis complete committed=2 in_progress=0
+2026/12/30 15:15:57 INFO WAL recovery: complete replayed=2 rolled_back=0
+2026/12/30 15:15:57 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:57 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestAtomicAsyncBatchSync/explicit=true/fail=true
+2026/12/30 15:15:57 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:57 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:57 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:15:57 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 15:15:57 INFO WAL recovery: analysis complete committed=2 in_progress=0
+2026/12/30 15:15:57 INFO WAL recovery: complete replayed=2 rolled_back=0
+2026/12/30 15:15:57 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:57 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestAtomicAsyncBatchSync (2.80s)
+    --- PASS: TestAtomicAsyncBatchSync/explicit=false/fail=false (0.73s)
+    --- PASS: TestAtomicAsyncBatchSync/explicit=false/fail=true (0.69s)
+    --- PASS: TestAtomicAsyncBatchSync/explicit=true/fail=false (0.74s)
+    --- PASS: TestAtomicAsyncBatchSync/explicit=true/fail=true (0.64s)
+=== RUN   TestAtomicAsyncCloseSyncFailure
+2026/12/30 15:15:57 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:58 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:58 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:15:58 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 15:15:58 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:58 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:15:58 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:58 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestAtomicAsyncCloseSyncFailure (0.63s)
+=== RUN   TestAtomicCommitSync
+=== RUN   TestAtomicCommitSync/explicit=false/failure=false
+2026/12/30 15:15:58 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:58 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:58 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:15:58 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 15:15:59 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:59 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestAtomicCommitSync/explicit=false/failure=true
+2026/12/30 15:15:59 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:59 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:59 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:15:59 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 15:15:59 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:15:59 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestAtomicCommitSync/explicit=true/failure=false
+2026/12/30 15:15:59 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:59 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:16:00 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:16:00 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 15:16:00 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:16:00 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestAtomicCommitSync/explicit=true/failure=true
+2026/12/30 15:16:00 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:00 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:16:00 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:16:00 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 15:16:00 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:16:00 INFO WAL recovery: complete replayed=1 rolled_back=0
+--- PASS: TestAtomicCommitSync (2.32s)
+    --- PASS: TestAtomicCommitSync/explicit=false/failure=false (0.61s)
+    --- PASS: TestAtomicCommitSync/explicit=false/failure=true (0.54s)
+    --- PASS: TestAtomicCommitSync/explicit=true/failure=false (0.58s)
+    --- PASS: TestAtomicCommitSync/explicit=true/failure=true (0.59s)
+PASS
+ok  	vaultdb/internal/core/executor/commands/tx	39.859s
+=== RUN   TestTornWrite_ErrorIsTruncated
+--- PASS: TestTornWrite_ErrorIsTruncated (0.03s)
+=== RUN   TestTornWrite_ShortWriteIsTruncated
+--- PASS: TestTornWrite_ShortWriteIsTruncated (0.03s)
+=== RUN   TestTornWrite_WriteRecordRaw
+--- PASS: TestTornWrite_WriteRecordRaw (0.04s)
+=== RUN   TestTornWrite_UndoFailurePoisonsWAL
+2026/12/30 15:16:02 ERROR wal: failed to roll back partial write bytes=21 error="injected truncate failure"
+--- PASS: TestTornWrite_UndoFailurePoisonsWAL (0.02s)
+=== RUN   TestWriteBehindFlushWaitsForInFlightBatch
+--- PASS: TestWriteBehindFlushWaitsForInFlightBatch (0.02s)
+=== RUN   TestWriteBehindFailureRemainsObservable
+=== RUN   TestWriteBehindFailureRemainsObservable/write
+=== RUN   TestWriteBehindFailureRemainsObservable/sync
+--- PASS: TestWriteBehindFailureRemainsObservable (0.04s)
+    --- PASS: TestWriteBehindFailureRemainsObservable/write (0.02s)
+    --- PASS: TestWriteBehindFailureRemainsObservable/sync (0.02s)
+=== RUN   TestWriteBehindCloseDrainsPending
+--- PASS: TestWriteBehindCloseDrainsPending (0.03s)
+=== RUN   TestWriteBehindConcurrent
+--- PASS: TestWriteBehindConcurrent (0.14s)
+=== RUN   TestTornWrite_ErrorIsTruncated
+--- PASS: TestTornWrite_ErrorIsTruncated (0.04s)
+=== RUN   TestTornWrite_ShortWriteIsTruncated
+--- PASS: TestTornWrite_ShortWriteIsTruncated (0.03s)
+=== RUN   TestTornWrite_WriteRecordRaw
+--- PASS: TestTornWrite_WriteRecordRaw (0.03s)
+=== RUN   TestTornWrite_UndoFailurePoisonsWAL
+2026/12/30 15:16:02 ERROR wal: failed to roll back partial write bytes=21 error="injected truncate failure"
+--- PASS: TestTornWrite_UndoFailurePoisonsWAL (0.03s)
+=== RUN   TestWriteBehindFlushWaitsForInFlightBatch
+--- PASS: TestWriteBehindFlushWaitsForInFlightBatch (0.04s)
+=== RUN   TestWriteBehindFailureRemainsObservable
+=== RUN   TestWriteBehindFailureRemainsObservable/write
+=== RUN   TestWriteBehindFailureRemainsObservable/sync
+--- PASS: TestWriteBehindFailureRemainsObservable (0.03s)
+    --- PASS: TestWriteBehindFailureRemainsObservable/write (0.01s)
+    --- PASS: TestWriteBehindFailureRemainsObservable/sync (0.01s)
+=== RUN   TestWriteBehindCloseDrainsPending
+--- PASS: TestWriteBehindCloseDrainsPending (0.02s)
+=== RUN   TestWriteBehindConcurrent
+--- PASS: TestWriteBehindConcurrent (0.21s)
+=== RUN   TestTornWrite_ErrorIsTruncated
+--- PASS: TestTornWrite_ErrorIsTruncated (0.03s)
+=== RUN   TestTornWrite_ShortWriteIsTruncated
+--- PASS: TestTornWrite_ShortWriteIsTruncated (0.04s)
+=== RUN   TestTornWrite_WriteRecordRaw
+--- PASS: TestTornWrite_WriteRecordRaw (0.02s)
+=== RUN   TestTornWrite_UndoFailurePoisonsWAL
+2026/12/30 15:16:02 ERROR wal: failed to roll back partial write bytes=21 error="injected truncate failure"
+--- PASS: TestTornWrite_UndoFailurePoisonsWAL (0.04s)
+=== RUN   TestWriteBehindFlushWaitsForInFlightBatch
+--- PASS: TestWriteBehindFlushWaitsForInFlightBatch (0.02s)
+=== RUN   TestWriteBehindFailureRemainsObservable
+=== RUN   TestWriteBehindFailureRemainsObservable/write
+=== RUN   TestWriteBehindFailureRemainsObservable/sync
+--- PASS: TestWriteBehindFailureRemainsObservable (0.03s)
+    --- PASS: TestWriteBehindFailureRemainsObservable/write (0.02s)
+    --- PASS: TestWriteBehindFailureRemainsObservable/sync (0.01s)
+=== RUN   TestWriteBehindCloseDrainsPending
+--- PASS: TestWriteBehindCloseDrainsPending (0.03s)
+=== RUN   TestWriteBehindConcurrent
+--- PASS: TestWriteBehindConcurrent (0.16s)
+PASS
+ok  	vaultdb/internal/core/wal	2.321s

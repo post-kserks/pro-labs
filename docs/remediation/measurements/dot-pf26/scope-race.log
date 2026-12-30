@@ -1,0 +1,14 @@
+=== RUN   TestPF26SQLRoleSnapshotPolicyScope
+--- PASS: TestPF26SQLRoleSnapshotPolicyScope (0.13s)
+=== RUN   TestPF26SQLLazyInvalidPolicy
+--- PASS: TestPF26SQLLazyInvalidPolicy (0.12s)
+=== RUN   TestPF26SQLRoleSnapshotPolicyScope
+--- PASS: TestPF26SQLRoleSnapshotPolicyScope (0.14s)
+=== RUN   TestPF26SQLLazyInvalidPolicy
+--- PASS: TestPF26SQLLazyInvalidPolicy (0.13s)
+=== RUN   TestPF26SQLRoleSnapshotPolicyScope
+--- PASS: TestPF26SQLRoleSnapshotPolicyScope (0.14s)
+=== RUN   TestPF26SQLLazyInvalidPolicy
+--- PASS: TestPF26SQLLazyInvalidPolicy (0.11s)
+PASS
+ok  	vaultdb/internal/core/executor	2.121s

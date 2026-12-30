@@ -1,0 +1,283 @@
+package storage
+
+import (
+	"bytes"
+	"context"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"reflect"
+	"strings"
+	"testing"
+	"time"
+	"unique"
+
+	"vaultdb/internal/core/storage/page"
+	"vaultdb/internal/core/wal"
+)
+
+func requireFKRecovery(t *testing.T, err error) {
+	t.Helper()
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+func insertFKRecoveryRows(t *testing.T, e *PageStorageEngine, table string, rows ...Row) {
+	t.Helper()
+	n, err := e.InsertRows("demo", table, rows)
+	if err != nil || n != len(rows) {
+		t.Fatalf("insert %s: %d rows, want %d, error %v", table, n, len(rows), err)
+	}
+}
+
+func TestW7W8RecoveryFKCaseAlias(t *testing.T) {
+	dir := t.TempDir()
+	e := checkpointDB(t, dir)
+	requireFKRecovery(t, e.CreateDatabase("demo"))
+	requireFKRecovery(t, e.CreateTable("demo", TableSchema{Name: "parent", Columns: []ColumnSchema{
+		{Name: "id", Type: "INT", PrimaryKey: true},
+		{Name: "qty", Type: "INT"},
+	}}))
+	canonical := e.tablePath("demo", "parent")
+	alias := e.tablePath("demo", "PARENT")
+	base, err := os.Stat(canonical)
+	requireFKRecovery(t, err)
+	upper, err := os.Stat(alias)
+	if err != nil || !os.SameFile(base, upper) || canonical == alias {
+		t.Fatalf("fixture requires a case-insensitive alias of the same directory: %v", err)
+	}
+	requireFKRecovery(t, e.CreateTable("demo", TableSchema{Name: "child", Columns: []ColumnSchema{
+		{Name: "id", Type: "INT", PrimaryKey: true},
+		{Name: "parent_id", Type: "INT"},
+	}, Constraints: []TableConstraint{{
+		Name: "fk_alias", Type: "FOREIGN_KEY", Columns: []string{"parent_id"},
+		RefTable: "PARENT", RefCols: []string{"id"},
+	}}}))
+	insertFKRecoveryRows(t, e, "parent", Row{int64(1), int64(10)})
+	insertFKRecoveryRows(t, e, "child", Row{int64(11), int64(1)})
+	replayXID := e.SnapshotXID() + 1
+	requireFKRecovery(t, e.doCheckpoint())
+	requireFKRecovery(t, e.Close())
+	w, err := wal.Open(filepath.Join(dir, "checkpoint.wal"))
+	requireFKRecovery(t, err)
+	appendFKRecoveryRow(t, w, replayXID, 1, Row{int64(12), int64(1)})
+	_, err = w.AppendCommitSync(replayXID, nil)
+	requireFKRecovery(t, err)
+	requireFKRecovery(t, w.Close())
+
+	checkCanonical := func(t *testing.T, e *PageStorageEngine) {
+		t.Helper()
+		parent := e.tables["demo/parent"]
+		resolved, err := e.recoveredParent("demo", "PARENT")
+		if err != nil || parent == nil || resolved != parent || e.tables["demo/PARENT"] != nil {
+			t.Fatalf("alias did not use the single discovered parent heap: %v", err)
+		}
+		entry := e.bufPool.buffers[e.bufPool.cache[parent.pageIDAt(0)]]
+		if entry == nil || entry.pid != parent.pageIDAt(0) || entry.hf != parent.heap {
+			t.Fatal("recovered parent page does not retain the canonical heap handle")
+		}
+		aliasKey := unique.Make(alias)
+		for pid := range e.bufPool.cache {
+			if pid.HeapKey == aliasKey {
+				t.Fatal("recovery cached a page under the alias heap identity")
+			}
+		}
+		schema, err := e.GetTableSchema("demo", "child")
+		requireFKRecovery(t, err)
+		if len(schema.Constraints) != 1 || schema.Constraints[0].RefTable != "PARENT" {
+			t.Fatalf("fixture no longer exercises persisted alias: %v", schema.Constraints)
+		}
+	}
+	e = checkpointDB(t, dir)
+	checkCanonical(t, e)
+	assertCheckpointRows(t, e, "child", map[int64]int64{11: 1, 12: 1})
+	n, err := e.UpdateRows("demo", "parent", []int{0}, map[string]Value{"qty": int64(15)})
+	if err != nil || n != 1 {
+		t.Fatalf("write to recovered parent: %d, %v", n, err)
+	}
+	insertFKRecoveryRows(t, e, "parent", Row{int64(2), int64(20)})
+	insertFKRecoveryRows(t, e, "child", Row{int64(13), int64(2)})
+	requireFKRecovery(t, e.doCheckpoint())
+	requireFKRecovery(t, e.Close())
+	for attempt := 1; attempt <= 2; attempt++ {
+		t.Run(fmt.Sprintf("reopen_%d", attempt), func(t *testing.T) {
+			e := checkpointDB(t, dir)
+			t.Cleanup(func() { requireFKRecovery(t, e.Close()) })
+			checkCanonical(t, e)
+			assertCheckpointRows(t, e, "parent", map[int64]int64{1: 15, 2: 20})
+			assertCheckpointRows(t, e, "child", map[int64]int64{11: 1, 12: 1, 13: 2})
+		})
+	}
+}
+
+func seedCompositeFKRecovery(t *testing.T, dir string) uint64 {
+	t.Helper()
+	e := checkpointDB(t, dir)
+	requireFKRecovery(t, e.CreateDatabase("demo"))
+	requireFKRecovery(t, e.CreateTable("demo", TableSchema{Name: "parent", Columns: []ColumnSchema{
+		{Name: "a", Type: "INT", PrimaryKey: true},
+		{Name: "b", Type: "INT", PrimaryKey: true},
+	}}))
+	requireFKRecovery(t, e.CreateTable("demo", TableSchema{Name: "child", Columns: []ColumnSchema{
+		{Name: "id", Type: "INT", PrimaryKey: true},
+		{Name: "a", Type: "INT"},
+		{Name: "b", Type: "INT"},
+	}, Constraints: []TableConstraint{{
+		Name: "fk_pair", Type: "FOREIGN_KEY", Columns: []string{"a", "b"},
+		RefTable: "parent", RefCols: []string{"a", "b"},
+	}}}))
+	insertFKRecoveryRows(t, e, "parent", Row{int64(1), int64(10)}, Row{int64(2), int64(20)})
+	insertFKRecoveryRows(t, e, "child", Row{int64(11), int64(1), int64(10)})
+	last := e.SnapshotXID()
+	requireFKRecovery(t, e.doCheckpoint())
+	requireFKRecovery(t, e.Close())
+	return last
+}
+
+func appendFKRecoveryRow(t *testing.T, w *wal.WAL, xid uint64, slot uint16, row Row) {
+	t.Helper()
+	tuple, err := encodePageTuple(xid, 0, row)
+	requireFKRecovery(t, err)
+	_, err = w.AppendWithTx(xid, wal.OpPageInsert, wal.WALPageInsertPayload{
+		DB: "demo", Table: "child", PageNo: 0, SlotNo: slot, XID: xid, TupleData: tuple,
+	})
+	requireFKRecovery(t, err)
+}
+
+func assertFKRecoveryRows(t *testing.T, e *PageStorageEngine, want []Row) {
+	t.Helper()
+	rows, err := e.ReadCurrentRows("demo", "child")
+	requireFKRecovery(t, err)
+	if !reflect.DeepEqual(rows, want) {
+		t.Fatalf("child rows %v, want %v", rows, want)
+	}
+	for i, row := range want {
+		key := fmt.Sprint(row[0])
+		if p, ok := e.IndexLookup("demo", "child", "id", key); !ok || !reflect.DeepEqual(p, []int{i}) {
+			t.Fatalf("child index key %s: %v, found %t, want [%d]", key, p, ok, i)
+		}
+	}
+}
+
+func TestW7W8RecoveryCompositeFKNull(t *testing.T) {
+	dir := t.TempDir()
+	xid := seedCompositeFKRecovery(t, dir) + 1
+	want := []Row{
+		{int64(11), int64(1), int64(10)},
+		{int64(12), nil, int64(999)},
+		{int64(13), int64(888), nil},
+		{int64(14), nil, nil},
+		{int64(15), int64(2), int64(20)},
+	}
+	walPath := filepath.Join(dir, "checkpoint.wal")
+	w, err := wal.Open(walPath)
+	requireFKRecovery(t, err)
+	for slot := 1; slot < len(want); slot++ {
+		appendFKRecoveryRow(t, w, xid, uint16(slot), want[slot])
+	}
+	_, err = w.AppendCommitSync(xid, nil)
+	requireFKRecovery(t, err)
+	requireFKRecovery(t, w.Close())
+	for attempt := 1; attempt <= 2; attempt++ {
+		t.Run(fmt.Sprintf("reopen_%d", attempt), func(t *testing.T) {
+			e := checkpointDB(t, dir)
+			t.Cleanup(func() { requireFKRecovery(t, e.Close()) })
+			assertFKRecoveryRows(t, e, want)
+		})
+	}
+
+	t.Run("committed_mixed_parent_pair", func(t *testing.T) {
+		w, err := wal.Open(walPath)
+		requireFKRecovery(t, err)
+		appendFKRecoveryRow(t, w, xid+2, uint16(len(want)), Row{int64(16), int64(1), int64(20)})
+		_, err = w.AppendCommitSync(xid+2, nil)
+		requireFKRecovery(t, err)
+		requireFKRecovery(t, w.Close())
+		before := readPendingWAL(t, dir)
+		e := openBeforeReplay(t, dir)
+		t.Cleanup(func() { requireFKRecovery(t, e.Close()) })
+		err = e.RecoverFromWAL()
+		if err == nil || !strings.Contains(err.Error(), `FOREIGN KEY "fk_pair" on demo/child`) ||
+			!strings.Contains(err.Error(), "missing reference") {
+			t.Fatalf("components from different parents should fail as a pair: %v", err)
+		}
+		if !bytes.Equal(before, readPendingWAL(t, dir)) {
+			t.Fatal("failed FK validation changed WAL")
+		}
+	})
+}
+
+func TestW7W8RecoveryFKLoserUndoneBeforeValidation(t *testing.T) {
+	const dirEnv = "VAULTDB_FK_LOSER_CRASH_DIR"
+	const loserKey = 99
+	loserRow := Row{int64(loserKey), int64(1), int64(20)}
+	if dir := os.Getenv(dirEnv); dir != "" {
+		e := checkpointDB(t, dir)
+		n, err := e.InsertRowsUncommitted("demo", "child", []Row{loserRow})
+		if err != nil || n != 1 {
+			t.Fatalf("log uncommitted reference: %d, %v", n, err)
+		}
+		requireFKRecovery(t, e.bufPool.FlushAll())
+		requireFKRecovery(t, e.tables["demo/child"].heap.Sync())
+		os.Exit(77)
+	}
+	dir := t.TempDir()
+	xid := seedCompositeFKRecovery(t, dir) + 1
+	ctx, cancel := context.WithTimeout(t.Context(), 15*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestW7W8RecoveryFKLoserUndoneBeforeValidation$")
+	cmd.Env = append(os.Environ(), dirEnv+"="+dir)
+	out, err := cmd.CombinedOutput()
+	if cmd.ProcessState == nil || cmd.ProcessState.ExitCode() != 77 {
+		t.Fatalf("crash before FK writer decision: %v\n%s", err, out)
+	}
+
+	e := openBeforeReplay(t, dir)
+	entries, err := e.wal.Recover()
+	requireFKRecovery(t, err)
+	if len(entries) != 1 || entries[0].OpType != wal.OpPageInsert || entries[0].TxID != xid {
+		t.Fatalf("want exactly one undecided insert record for %d, got %v", xid, entries)
+	}
+	redoVisited := false
+	checkFixture := func() {
+		t.Helper()
+		tab := e.tables["demo/child"]
+		var pg page.Page
+		requireFKRecovery(t, tab.heap.ReadPage(tab.pageIDAt(0), &pg))
+		xmin, xmax, row, err := DecodeRow(pg.GetTuple(1), tab.schema)
+		requireFKRecovery(t, err)
+		if xmin != xid || xmax != 0 || !reflect.DeepEqual(row, loserRow) {
+			t.Fatalf("fixture after redo: %v, xmin/xmax %d/%d, want %v / %d/0", row, xmin, xmax, loserRow, xid)
+		}
+		redoVisited = true
+	}
+	want := []Row{{int64(11), int64(1), int64(10)}}
+	checkUndo := func(t *testing.T, e *PageStorageEngine) {
+		t.Helper()
+		assertFKRecoveryRows(t, e, want)
+		history, err := e.AllRowHistory("demo", "child")
+		requireFKRecovery(t, err)
+		if len(history) != 2 || !reflect.DeepEqual(history[1], VersionedRow{xid, xid, loserRow}) {
+			t.Fatalf("undecided row should be an invisible tombstone: %v", history)
+		}
+		if p, ok := e.IndexLookup("demo", "child", "id", fmt.Sprint(loserKey)); ok || len(p) != 0 {
+			t.Fatalf("uncommitted child present in the index: %v", p)
+		}
+	}
+	requireFKRecovery(t, e.recoverFromWAL(checkFixture, nil))
+	if !redoVisited {
+		t.Fatal("recovery fixture missed the post-redo/pre-undo barrier")
+	}
+	t.Logf("crash child exited with an undecided invalid FK; row was physically live immediately before undo, XID %d", xid)
+	checkUndo(t, e)
+	requireFKRecovery(t, e.Close())
+	for attempt := 1; attempt <= 2; attempt++ {
+		t.Run(fmt.Sprintf("reopen_%d", attempt), func(t *testing.T) {
+			e := checkpointDB(t, dir)
+			t.Cleanup(func() { requireFKRecovery(t, e.Close()) })
+			checkUndo(t, e)
+		})
+	}
+}

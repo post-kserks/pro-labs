@@ -1,0 +1,16 @@
+go version go1.26.10 darwin/arm64
+ProductName:		macOS
+ProductVersion:		27.2.1
+BuildVersion:		26B131
+arm64
+68cdc144ea9f37d8e6f1b1775cc44276cbbd29f181b068a9ef68faa93aa8e358  /private/tmp/pf29-before.test
+1ee35e5bf589c5211e285f5174130b3d2353e6f6adca399ef2f71725c936c49f  /private/tmp/pf29-after.test
+4a5805ef61852deac7dfeaeacee659ff2199002b513bf6a19dc0bc1c7cf71470  /private/tmp/pf29-overlay/types_catalog.go
+05d1a2ac5608af201401e9f21bfa78e6977b8f5e0fa6d7aa439636760266ac40  /private/tmp/pf29-overlay/types_cte.go
+827476b33cd92b32db9e5eb96e7cbfa45cf1967830233a52ead52e9c497173ff  /private/tmp/pf29-overlay/types_delete_plan.go
+80ab9f1106f4494588f36e6a6628006e2e483cbe6ff9fd69487c32a926de9fa2  /private/tmp/pf29-overlay/types_dependencies.go
+57c6382e03de8fab1920293e8d5bef240b5a07e26559af2707eac4eb8eb2c8b5  /private/tmp/pf29-overlay/types_eval.go
+c540633ea96e5cf2e322ec7782d9151a1b26d28eb1717de791a87fe734bff510  /private/tmp/pf29-overlay/types_foreign_key_update.go
+0e9fa8bcbaa6cfd5cdb2fa1fdca195606081a8db36f2cbf3fdc658ff8c7ae66d  /private/tmp/pf29-overlay/types_rls.go
+ffc32996d5269fa1fe8b1456ae96470e169fa12841c7af974712422da251dd9b  /private/tmp/pf29-overlay/types_subquery.go
+62e4717636ba246b2221f8caa0d929b68a748f4aaf252aeccd87ec1fac2a75af  /private/tmp/pf29-overlay/types_types.go

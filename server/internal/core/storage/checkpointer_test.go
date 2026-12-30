@@ -98,3 +98,41 @@ func TestCheckpointerWorkerStartStopThreadSafe(t *testing.T) {
 	}
 	wg.Wait()
 }
+
+// Hold completion of the old run, then start a replacement without stopping
+// it. The first Stop must return independently of the replacement's lifetime.
+func TestCheckpointerWorkerRestartDuringStop(t *testing.T) {
+	worker := NewCheckpointerWorker(nil, time.Hour, 1)
+	worker.Start()
+	stop := worker.stopCh
+	worker.wg.Add(1) // deterministic barrier inside the first generation
+	stopped := make(chan struct{})
+	go func() { worker.Stop(); close(stopped) }()
+	<-stop
+	restarted := make(chan struct{})
+	start := func() { worker.Start(); close(restarted) }
+	if worker.mu.TryLock() {
+		// With the old implementation Start can finish while Stop waits.
+		worker.mu.Unlock()
+		start()
+	} else {
+		go start()
+	}
+	worker.wg.Done()
+	defer worker.Stop()
+	select {
+	case <-stopped:
+	case <-time.After(2 * time.Second):
+		t.Fatal("first Stop waited for the replacement")
+	}
+	select {
+	case <-restarted:
+	case <-time.After(2 * time.Second):
+		t.Fatal("replacement never started")
+	}
+	worker.mu.Lock()
+	defer worker.mu.Unlock()
+	if !worker.running || worker.stopCh == stop {
+		t.Fatal("wrong worker generation")
+	}
+}

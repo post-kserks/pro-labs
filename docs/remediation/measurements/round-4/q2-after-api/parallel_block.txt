@@ -1,0 +1,21 @@
+File: audit
+Type: delay
+Time: 2026-12-30 10:19:35 MSK
+Showing nodes accounting for 116.27ms, 100% of 116.28ms total
+Dropped 3 nodes (cum <= 0.58ms)
+      flat  flat%   sum%        cum   cum%
+   83.09ms 71.45% 71.45%    83.09ms 71.45%  runtime.selectgo
+   20.47ms 17.60% 89.05%    20.47ms 17.60%  runtime.chanrecv1
+   12.72ms 10.94%   100%    12.72ms 10.94%  sync.(*WaitGroup).Wait
+         0     0%   100%    12.72ms 10.94%  testing.(*T).Run.gowrap1
+         0     0%   100%    12.72ms 10.94%  testing.tRunner
+         0     0%   100%    83.09ms 71.46%  vaultdb/internal/core/executor.(*Executor).Run
+         0     0%   100%    83.09ms 71.46%  vaultdb/internal/core/executor.(*Session).Execute
+         0     0%   100%    83.09ms 71.46%  vaultdb/internal/core/storage_test.(*rig).point.(*rig).read.func1
+         0     0%   100%    12.72ms 10.94%  vaultdb/internal/core/storage_test.(*rig).profiles
+         0     0%   100%    83.09ms 71.46%  vaultdb/internal/core/storage_test.(*rig).query
+         0     0%   100%    12.72ms 10.94%  vaultdb/internal/core/storage_test.(*rig).sample
+         0     0%   100%   103.56ms 89.06%  vaultdb/internal/core/storage_test.(*rig).sample.func1
+         0     0%   100%   103.56ms 89.06%  vaultdb/internal/core/storage_test.(*rig).sample.gowrap1
+         0     0%   100%    12.72ms 10.94%  vaultdb/internal/core/storage_test.TestPerformanceAudit
+         0     0%   100%    83.09ms 71.45%  vaultdb/internal/core/txmanager.(*Manager).EnterStatement

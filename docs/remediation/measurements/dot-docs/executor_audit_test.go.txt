@@ -1,0 +1,164 @@
+package executor
+
+import (
+ "encoding/json"
+ "fmt"
+ "math"
+ "strconv"
+ "os"
+ "path/filepath"
+ "regexp"
+ "strings"
+ "testing"
+
+ "vaultdb/internal/core/audit"
+ "vaultdb/internal/core/parser"
+)
+
+type docSQLCase struct{File string;Block,Line,Index int;SQL string;Expected *string;Approximate bool}
+
+func TestDocumentationSQLExecution(t *testing.T){
+ b,err:=os.ReadFile(os.Getenv("DOC_SQL_CASES"));if err!=nil{t.Fatal(err)}
+ var cases []docSQLCase
+ if err=json.Unmarshal(b,&cases);err!=nil{t.Fatal(err)}
+ passed,failed,deferred,expected,assertions:=0,0,0,0,0
+ for i:=0;i<len(cases);{
+  j:=i+1
+  for j<len(cases)&&cases[j].File==cases[i].File&&cases[j].Block==cases[i].Block{j++}
+  block:=cases[i:j]
+  i=j
+  t.Run(fmt.Sprintf("%s_%d",block[0].File,block[0].Block),func(t *testing.T){
+   sess:=newSmokeSession(t);t.Cleanup(sess.Close)
+   var joined string
+   for _,c:=range block{joined+=c.SQL+"\n"}
+   upper:=strings.ToUpper(joined)
+   // Each block gets independent disposable tables matching the sample.
+   // Pre-existing schema mentioned in prose is reconstructed, not silently
+   // shared between unrelated examples.
+   fixtures:=map[string]string{
+    "users":"(id INT PRIMARY KEY, name TEXT, email TEXT, age INT, created_at TIMESTAMP, status TEXT, last_login DATE, score INT, data JSONB)",
+    "employees":"(id INT, name TEXT, department TEXT, salary INT, age INT, score INT)",
+    "orders":"(id INT, user_id INT, customer_id INT, order_date DATE, amount FLOAT, total FLOAT, sales FLOAT, region TEXT, name TEXT, status TEXT)",
+    "articles":"(id INT, title TEXT, body TEXT, content TEXT)",
+    "events":"(id INT, created_at TIMESTAMP, time_range TEXT)",
+    "configs":"(id INT, settings JSONB)",
+    "documents":"(id INT PRIMARY KEY, doc_number TEXT, title TEXT, content TEXT)",
+    "docs":"(id INT, content TEXT)",
+    "deals":"(id INT, stage TEXT)",
+    "accounts":"(id INT PRIMARY KEY, balance INT)",
+    "target":"(id INT PRIMARY KEY, name TEXT)",
+    "source":"(id INT, name TEXT)",
+    "items":"(id INT PRIMARY KEY, name TEXT)",
+    "players":"(id INT, name TEXT, score INT)",
+    "audit_log":"(user_id INT, action TEXT)",
+    "logs":"(id INT, name TEXT)",
+    "dim":"(id INT PRIMARY KEY, name TEXT)",
+    "products":"(id INT, price INT, quantity INT, name TEXT)",
+ "results":"(id INT, scores INT)",
+   }
+   if strings.Contains(upper,"COPY USERS")||strings.Contains(upper,"INSERT INTO USERS VALUES (1, 'ALICE')"){
+    fixtures["users"]="(id INT PRIMARY KEY, name TEXT)"
+   } else if strings.Contains(upper,"INSERT INTO USERS VALUES (2, 'BOB'"){
+    fixtures["users"]="(id INT PRIMARY KEY, name TEXT, email TEXT, age INT, created_at TIMESTAMP)"
+   }
+   if strings.Contains(upper,"ACTIVE_USERS")||strings.Contains(upper,"DROP INDEX IDX_USERS_EMAIL") {upper+=" USERS"}
+   for _,name:=range []string{"users","employees","orders","articles","events","configs","documents","docs","deals","accounts","target","source","items","players","audit_log","logs","dim","products","results"} {
+    present:=regexp.MustCompile(`\b`+strings.ToUpper(name)+`\b`).MatchString(upper)
+    creates:=regexp.MustCompile(`CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?`+strings.ToUpper(name)+`\b`).MatchString(upper)
+    if !present||creates{continue}
+    mustExec(t,sess,"CREATE TABLE "+name+" "+fixtures[name]+";")
+    switch name{
+    case "users":
+     if fixtures[name]=="(id INT PRIMARY KEY, name TEXT)" {mustExec(t,sess,"INSERT INTO users VALUES (10,'Alice');")
+     }else{
+      mustExec(t,sess,"INSERT INTO users(id,name,email,age,created_at) VALUES (10,'Alice','alice@example.com',30,'2026-07-01T10:00:00Z'),(20,'Bob','bob@example.com',25,'2026-07-02T10:00:00Z');")
+      if strings.Contains(fixtures[name],"status TEXT"){
+       mustExec(t,sess,`UPDATE users SET status='active', score=95, last_login='2026-06-01', data='{"name":"Alice","email":"a@example.com","active":true}' WHERE id=10;`)
+       mustExec(t,sess,`UPDATE users SET data='{"name":"Bob","active":false}' WHERE id=20;`)
+       if strings.Contains(upper,"GET_USER_EMAIL") {mustExec(t,sess,"INSERT INTO users (id,name,email) VALUES (1,'User','example@example.com');")}
+      }
+     }
+    case "employees":mustExec(t,sess,"INSERT INTO employees VALUES (1,'Alice','sales',100,30,95),(2,'Bob','sales',80,25,90);")
+    case "orders":mustExec(t,sess,"INSERT INTO orders VALUES (1,10,42,'2026-07-01',200,200,200,'west','Alice','active');")
+    case "articles":mustExec(t,sess,"INSERT INTO articles VALUES (1,'A','database indexing','database indexing');")
+    case "events":mustExec(t,sess,"INSERT INTO events VALUES (1,'2026-07-01T10:00:00Z','100-200');")
+    case "configs":mustExec(t,sess,`INSERT INTO configs VALUES (1,'{"theme":"dark"}');`)
+    case "documents":mustExec(t,sess,"INSERT INTO documents VALUES (1,'DOC-001','Report','search terms');")
+    case "docs":mustExec(t,sess,"INSERT INTO docs VALUES (1,'database performance');")
+    case "deals":mustExec(t,sess,"INSERT INTO deals VALUES (1,'new');")
+    case "accounts":mustExec(t,sess,"INSERT INTO accounts VALUES (2,1000);")
+    case "source":mustExec(t,sess,"INSERT INTO source VALUES (1,'Alice');")
+    case "players":mustExec(t,sess,"INSERT INTO players VALUES (1,'Alice',95);")
+    case "dim":mustExec(t,sess,"INSERT INTO dim VALUES (2,'public');")
+    case "results":mustExec(t,sess,"INSERT INTO results VALUES (1,10),(2,20);")
+    case "products":mustExec(t,sess,"INSERT INTO products VALUES (1,100,2,'one');")
+    }
+   }
+   if strings.Contains(upper,"DESCRIBE USERS FROM MYDB")||strings.Contains(upper,"USE MYDB")||strings.Contains(upper,"DROP DATABASE MYDB"){
+    mustExec(t,sess,"CREATE DATABASE mydb;")
+    if strings.Contains(upper,"DESCRIBE USERS FROM MYDB"){mustExec(t,sess,"USE mydb;");mustExec(t,sess,"CREATE TABLE users(id INT);");mustExec(t,sess,"USE smoke;")}
+   }
+   if strings.Contains(upper,"ACTIVE_USERS")&&!strings.Contains(upper,"CREATE VIEW ACTIVE_USERS"){
+    mustExec(t,sess,"CREATE VIEW active_users AS SELECT id,name,email FROM users WHERE status='active';")
+   }
+   if strings.Contains(upper,"DROP INDEX IDX_USERS_EMAIL")&&!strings.Contains(upper,"CREATE INDEX IDX_USERS_EMAIL"){
+    mustExec(t,sess,"CREATE INDEX idx_users_email ON users(email);")
+   }
+   if strings.Contains(upper,"CONSTANT_TWO")&&!strings.Contains(upper,"CREATE FUNCTION CONSTANT_TWO"){
+    mustExec(t,sess,"CREATE FUNCTION constant_two() RETURNS INT AS 'SELECT 2' LANGUAGE SQL;")
+   }
+   if strings.Contains(upper,"UPDATE_STATUS")&&!strings.Contains(upper,"CREATE PROCEDURE UPDATE_STATUS"){
+    if !strings.Contains(upper,"USERS"){mustExec(t,sess,"CREATE TABLE users(id INT, status TEXT);");mustExec(t,sess,"INSERT INTO users VALUES (1,'inactive');")}
+    if !strings.Contains(upper,"AUDIT_LOG"){mustExec(t,sess,"CREATE TABLE audit_log(user_id INT, action TEXT);")}
+    mustExec(t,sess,`CREATE PROCEDURE update_status() AS $$ UPDATE users SET status = 'active' WHERE id = 1; INSERT INTO audit_log (user_id, action) VALUES (1, 'status_update'); $$ LANGUAGE SQL;`)
+   }
+   if strings.Contains(upper,"COPY USERS"){
+    dir:=sess.Storage().DataDir()
+    if err:=os.WriteFile(filepath.Join(dir,"users.csv"),[]byte("id,name\n31,CSV\n"),0600);err!=nil{t.Fatal(err)}
+    if err:=os.WriteFile(filepath.Join(dir,"data.jsonl"),[]byte("{\"id\":32,\"name\":\"JSON\"}\n"),0600);err!=nil{t.Fatal(err)}
+   }
+   if strings.Contains(upper,"VERIFY AUDIT LOG"){
+    sess.AuditTable=audit.NewTableLog(sess.Storage())
+    if err:=sess.AuditTable.EnsureTable();err!=nil{t.Fatal(err)}
+   }
+   for _,c:=range block{
+    id:=fmt.Sprintf("%s:%d/%d/%d",c.File,c.Line,c.Block,c.Index)
+    u:=strings.ToUpper(c.SQL)
+    if strings.Contains(u,"AI_EMBED(")||strings.Contains(u,"SEMANTIC_MATCH")||strings.Contains(u,"LANGUAGE WASM")||strings.Contains(u,"HASH_PII(")||strings.HasPrefix(u,"KILL QUERY")||strings.HasPrefix(u,"REVOKE TOKEN"){
+     deferred++;fmt.Printf("EXEC_DEFERRED %s external fixture or privileged placeholder %q\n",id,c.SQL);continue
+    }
+    st,err:=parser.Parse(c.SQL)
+    if err!=nil{failed++;fmt.Printf("EXEC_FAIL %s parse %v %q\n",id,err,c.SQL);continue}
+    if strings.Contains(u,"LIMIT $1") {st,err=BindParams(st,[]parser.Value{{Type:"int",IntVal:10},{Type:"int",IntVal:0}});if err!=nil{failed++;fmt.Printf("EXEC_FAIL %s bind %v\n",id,err);continue}}
+    res,err:=sess.Execute(st)
+    if strings.Contains(c.SQL,"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ") {
+      if err!=nil{expected++;fmt.Printf("EXEC_EXPECTED_ERROR %s %v\n",id,err);continue}
+      failed++;fmt.Printf("EXEC_FAIL %s expected VARCHAR error\n",id);continue
+    }
+    if err!=nil{failed++;fmt.Printf("EXEC_FAIL %s %v %q\n",id,err,c.SQL);continue}
+    if res==nil||res.Type=="error"{failed++;fmt.Printf("EXEC_FAIL %s result error %v %q\n",id,res,c.SQL);continue}
+    errCell:=false
+    for _,row:=range res.Rows{for _,v:=range row{if v=="ERR"{errCell=true}}}
+    if errCell{failed++;fmt.Printf("EXEC_FAIL %s ERR cell %q %q\n",id,res.Rows,c.SQL);continue}
+    if c.Expected!=nil {
+     match:=len(res.Rows)==1&&len(res.Rows[0])==1
+     if match {
+      actual:=res.Rows[0][0]
+      if c.Approximate {
+       a,e1:=strconv.ParseFloat(actual,64);b,e2:=strconv.ParseFloat(*c.Expected,64)
+       match=e1==nil&&e2==nil&&math.Abs(a-b)<0.001
+      } else {match=actual==*c.Expected}
+     }
+     if !match{failed++;fmt.Printf("EXEC_FAIL %s expected %q got %q\n",id,*c.Expected,res.Rows);continue}
+     assertions++
+    }
+    passed++
+    var rows [][]string
+    if len(res.Rows)>0 {rows=res.Rows;if len(rows)>3{rows=rows[:3]}}
+    fmt.Printf("EXEC_OK %s type=%s affected=%d rows=%q\n",id,res.Type,res.Affected,rows)
+   }
+  })
+ }
+ fmt.Printf("TOTAL %d EXECUTED %d ERROR_EXAMPLES %d DEFERRED %d FAILED %d EXPECTED_VALUE_CHECKS %d\n",len(cases),passed,expected,deferred,failed,assertions)
+ if failed>0{t.Fail()}
+}

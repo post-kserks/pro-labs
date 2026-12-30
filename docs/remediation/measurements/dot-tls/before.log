@@ -1,0 +1,12 @@
+=== RUN   TestTLSRuntimeYAML
+    tls_runtime_test.go:147: HTTPS 63031: Get "https://127.0.0.1:63031/health": http: server gave HTTP response to HTTPS client
+    tls_runtime_test.go:158: plaintext health accepted on 63031
+    tls_runtime_test.go:147: HTTPS 63032: Get "https://127.0.0.1:63032/health": http: server gave HTTP response to HTTPS client
+    tls_runtime_test.go:158: plaintext health accepted on 63032
+    tls_runtime_test.go:171: PGWire plaintext accepted
+    tls_runtime_test.go:180: PGWire TLS 1.3 failed: failed to connect to `user=postgres database=default`: 127.0.0.1:63030 (127.0.0.1): tls error: server refused TLS connection
+    tls_runtime_test.go:196: configured HTTPS health check: exit status 1 health check failed: Get "https://127.0.0.1:5433/health": dial tcp 127.0.0.1:5433: connect: connection refused
+--- FAIL: TestTLSRuntimeYAML (0.83s)
+FAIL
+FAIL	vaultdb/cmd/vaultdb-server	1.749s
+FAIL

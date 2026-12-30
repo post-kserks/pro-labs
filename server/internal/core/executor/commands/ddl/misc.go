@@ -257,6 +257,7 @@ func (c *CreatePolicyCommand) Execute(ctx *types.ExecutionContext) (*types.Resul
 		usingSQL = types.ExprToSQL(c.stmt.Using)
 	}
 	policy := storage.RLSPolicy{
+		Action:    c.stmt.Action,
 		Name:      c.stmt.Name,
 		ToUser:    c.stmt.ToUser,
 		UsingExpr: usingSQL,

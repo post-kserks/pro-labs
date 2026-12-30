@@ -16,6 +16,7 @@ import (
 
 	"vaultdb/internal/core/executor"
 	"vaultdb/internal/core/metrics"
+	"vaultdb/internal/core/storage"
 	"vaultdb/internal/core/wal"
 	"vaultdb/internal/testutil"
 )
@@ -25,16 +26,40 @@ func TestPGWireCommitSync(t *testing.T) {
 		for _, explicit := range []bool{false, true} {
 			for _, fail := range []bool{false, true} {
 				t.Run(fmt.Sprintf("%s/explicit=%t/failure=%t", protocol, explicit, fail), func(t *testing.T) {
-					testPGWireCommitSync(t, protocol, explicit, fail)
+					testPGWireCommitSync(t, protocol, explicit, fail, pgKeepConnected)
 				})
 			}
 		}
 	}
 }
 
-func testPGWireCommitSync(t *testing.T, protocol string, explicit, fail bool) {
+type pgCommitClientAction int
+
+const (
+	pgKeepConnected pgCommitClientAction = iota
+	pgDisconnectBeforeCommit
+	pgDisconnectDuringSync
+)
+
+func TestPGWireCommitDisconnect(t *testing.T) {
+	for _, protocol := range []string{"simple", "extended"} {
+		t.Run(protocol+"/before_commit", func(t *testing.T) {
+			testPGWireCommitSync(t, protocol, true, false, pgDisconnectBeforeCommit)
+		})
+		for _, explicit := range []bool{false, true} {
+			for _, fail := range []bool{false, true} {
+				t.Run(fmt.Sprintf("%s/during_sync/explicit=%t/failure=%t", protocol, explicit, fail), func(t *testing.T) {
+					testPGWireCommitSync(t, protocol, explicit, fail, pgDisconnectDuringSync)
+				})
+			}
+		}
+	}
+}
+
+func testPGWireCommitSync(t *testing.T, protocol string, explicit, fail bool, action pgCommitClientAction) {
 	t.Helper()
-	store, manager, journal, file := testutil.OpenCommitTestDatabase(t)
+	dir := t.TempDir()
+	store, manager, journal, file, closeStore := testutil.OpenCommitTestDatabaseAt(t, dir)
 	srv := NewServer("127.0.0.1:0", store, metrics.New(), manager, executor.NewBroadcaster(), journal, nil, nil)
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
@@ -52,6 +77,27 @@ func testPGWireCommitSync(t *testing.T, protocol string, explicit, fail bool) {
 	deadline, _ := ctx.Deadline()
 	if err := conn.SetDeadline(deadline); err != nil {
 		t.Fatal(err)
+	}
+	disconnect := func() {
+		t.Helper()
+		if err := conn.(*net.TCPConn).SetLinger(0); err != nil {
+			t.Fatal(err)
+		}
+		if err := conn.Close(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	waitForPeer := func() {
+		t.Helper()
+		poll := time.NewTicker(5 * time.Millisecond)
+		defer poll.Stop()
+		for srv.activeConns.Load() != 0 {
+			select {
+			case <-poll.C:
+			case <-ctx.Done():
+				t.Fatal("PGWire handler did not exit after disconnect")
+			}
+		}
 	}
 
 	reader := bufio.NewReader(conn)
@@ -131,6 +177,16 @@ startup:
 		}
 		expectReady(txStatus)
 	}
+	if action == pgDisconnectBeforeCommit {
+		disconnect()
+		waitForPeer()
+		testutil.RequireCommitWALRecords(t, journal, 0, false)
+		if err := closeStore(); err != nil {
+			t.Fatal(err)
+		}
+		requirePGWireCommitAfterReopen(t, dir, "[]")
+		return
+	}
 
 	var syncErr error
 	if fail {
@@ -163,6 +219,28 @@ startup:
 	if err := conn.SetReadDeadline(deadline); err != nil {
 		t.Fatal(err)
 	}
+
+	if action == pgDisconnectDuringSync {
+		disconnect()
+		if active := srv.activeConns.Load(); active != 1 {
+			t.Fatalf("server released connection during Sync: active=%d", active)
+		}
+		release()
+		waitForPeer()
+		if fail {
+			if err := storage.CheckHealthy(store); !errors.Is(err, wal.ErrCommitUnknown) || !errors.Is(err, syncErr) {
+				t.Fatalf("disconnect hid unknown commit outcome: %v", err)
+			}
+		} else if n := journal.UnsyncedRecords(); n != 0 {
+			t.Fatalf("disconnected command left %d pending WAL records", n)
+		}
+		testutil.RequireCommitWALRecords(t, journal, 0, true)
+		if err := closeStore(); err != nil {
+			t.Fatal(err)
+		}
+		requirePGWireCommitAfterReopen(t, dir, "[[1]]")
+		return
+	}
 	release()
 
 	first := receive()
@@ -179,19 +257,32 @@ startup:
 	}
 	// ErrorResponse must be followed by ReadyForQuery with no CommandComplete.
 	expectReady('I')
-	records, err := journal.Recover()
-	if err != nil {
-		t.Fatal(err)
-	}
-	var writes []wal.Entry
-	for _, entry := range records {
-		if entry.OpType == wal.OpPageInsert || entry.OpType == wal.OpCommit {
-			writes = append(writes, entry)
+	if fail {
+		send(&pgproto3.Query{String: "INSERT INTO items VALUES (2)"})
+		msg := receive()
+		if failed, ok := msg.(*pgproto3.ErrorResponse); !ok || !strings.Contains(failed.Message, "commit outcome unknown") {
+			t.Fatalf("write after failed Sync: %T %+v", msg, msg)
 		}
+		expectReady('I')
 	}
-	if len(writes) != 2 || writes[0].OpType != wal.OpPageInsert ||
-		writes[1].OpType != wal.OpCommit || writes[0].TxID != writes[1].TxID {
-		t.Fatalf("want exactly one insert and one commit for the same transaction, got %+v", writes)
+	testutil.RequireCommitWALRecords(t, journal, 0, true)
+}
+
+func requirePGWireCommitAfterReopen(t *testing.T, dir, want string) {
+	t.Helper()
+	for attempt := 1; attempt <= 2; attempt++ {
+		t.Run(fmt.Sprintf("reopen_%d", attempt), func(t *testing.T) {
+			store, manager, _ := testutil.ReopenCommitTestDatabase(t, dir)
+			session := executor.NewSession(store, metrics.New(), manager, executor.NewBroadcaster())
+			t.Cleanup(session.Close)
+			session.SetCurrentDatabase("testdb")
+			for _, sql := range []string{"SELECT id FROM items", "SELECT id FROM items WHERE id = 1"} {
+				result := executor.ExecuteSQL(t, session, sql)
+				if got := fmt.Sprint(result.Rows); got != want {
+					t.Fatalf("%s after reopen %d: want %s, got %s", sql, attempt, want, got)
+				}
+			}
+		})
 	}
 }
 

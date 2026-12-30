@@ -1,0 +1,24 @@
+=== RUN   TestHeapReplacementRetainsBothGenerationsOnRecoveryFailure
+=== RUN   TestHeapReplacementRetainsBothGenerationsOnRecoveryFailure/duplicate_unique_with_wal
+2026/12/30 05:01:38 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 05:01:38 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 05:01:39 INFO WAL recovery: analysis complete committed=0 in_progress=2
+2026/12/30 05:01:39 WARN WAL recovery: incomplete table rewrite detected (OpRewriteBegin without OpRewriteCommit) db=demo table=items txid=6
+    heap_replace_crash_test.go:287: expected directory /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/TestHeapReplacementRetainsBothGenerationsOnRecoveryFailuredupli3905143035/001/pagedb/demo/items.heap.previous, got <nil>, stat /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/TestHeapReplacementRetainsBothGenerationsOnRecoveryFailuredupli3905143035/001/pagedb/demo/items.heap.previous: no such file or directory
+=== RUN   TestHeapReplacementRetainsBothGenerationsOnRecoveryFailure/duplicate_unique_without_wal
+2026/12/30 05:01:39 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 05:01:39 INFO WAL recovery: complete replayed=0 rolled_back=0
+    heap_replace_crash_test.go:287: expected directory /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/TestHeapReplacementRetainsBothGenerationsOnRecoveryFailuredupli3126478282/001/pagedb/demo/items.heap.previous, got <nil>, stat /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/TestHeapReplacementRetainsBothGenerationsOnRecoveryFailuredupli3126478282/001/pagedb/demo/items.heap.previous: no such file or directory
+=== RUN   TestHeapReplacementRetainsBothGenerationsOnRecoveryFailure/before_wal_truncate
+2026/12/30 05:01:39 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 05:01:39 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 05:01:39 INFO WAL recovery: analysis complete committed=0 in_progress=2
+2026/12/30 05:01:39 WARN WAL recovery: incomplete table rewrite detected (OpRewriteBegin without OpRewriteCommit) db=demo table=items txid=6
+    heap_replace_crash_test.go:287: expected directory /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/TestHeapReplacementRetainsBothGenerationsOnRecoveryFailurebefor2737825320/001/pagedb/demo/items.heap.previous, got <nil>, stat /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/TestHeapReplacementRetainsBothGenerationsOnRecoveryFailurebefor2737825320/001/pagedb/demo/items.heap.previous: no such file or directory
+--- FAIL: TestHeapReplacementRetainsBothGenerationsOnRecoveryFailure (0.77s)
+    --- FAIL: TestHeapReplacementRetainsBothGenerationsOnRecoveryFailure/duplicate_unique_with_wal (0.24s)
+    --- FAIL: TestHeapReplacementRetainsBothGenerationsOnRecoveryFailure/duplicate_unique_without_wal (0.25s)
+    --- FAIL: TestHeapReplacementRetainsBothGenerationsOnRecoveryFailure/before_wal_truncate (0.28s)
+FAIL
+FAIL	vaultdb/internal/core/storage	1.037s
+FAIL

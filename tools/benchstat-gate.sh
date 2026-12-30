@@ -1,88 +1,56 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# benchstat-gate.sh — compare two benchmark result files and fail if any
-# benchmark regresses by more than 10%.
-#
 # Usage: benchstat-gate.sh old.txt new.txt [threshold_pct]
-# Exit 0 if OK, exit 1 if regression found.
+# Exit 0 if OK, 1 for a regression, or 2 for an invalid comparison.
 
-THRESHOLD="${3:-10}"
-
-if [ $# -lt 2 ]; then
-  echo "Usage: $0 old.txt new.txt [threshold_pct]"
-  echo "  threshold_pct: regression percentage to trigger failure (default: 10)"
+if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
+  echo "Usage: $0 old.txt new.txt [threshold_pct]" >&2
   exit 2
 fi
 
-OLD="$1"
-NEW="$2"
+old="$1"
+new="$2"
+threshold="${3:-10}"
 
-if [ ! -f "$OLD" ]; then
-  echo "ERROR: Old benchmark file not found: $OLD"
-  exit 2
-fi
-
-if [ ! -f "$NEW" ]; then
-  echo "ERROR: New benchmark file not found: $NEW"
-  exit 2
-fi
-
-echo "=== Benchstat Comparison ==="
-echo "Old: $OLD"
-echo "New: $NEW"
-echo "Regression threshold: ${THRESHOLD}%"
-echo ""
-
-# Ensure GOPATH/bin is on PATH so benchstat can be found after install
-export PATH="$PATH:$(go env GOPATH)/bin"
-
-# Run benchstat (install if missing)
-if ! command -v benchstat &>/dev/null; then
-  echo "Installing benchstat..."
-  go install golang.org/x/perf/cmd/benchstat@latest
-  if ! command -v benchstat &>/dev/null; then
-    echo "ERROR: Could not install benchstat"
+for input in "$old" "$new"; do
+  if [ ! -f "$input" ]; then
+    echo "ERROR: Benchmark file not found: $input" >&2
     exit 2
   fi
+done
+
+if ! command -v python3 >/dev/null; then
+  echo 'ERROR: python3 is required to read the benchstat report' >&2
+  exit 2
 fi
 
-OUTPUT=$(benchstat "$OLD" "$NEW" 2>&1) || true
-echo "$OUTPUT"
-echo ""
-
-# Parse benchstat output for regressions exceeding the threshold.
-# benchstat marks regressions with "~" or shows negative delta%.
-# Lines look like:  BenchmarkFoo-8   100ns ± 5%   120ns ± 3%  +20.00%  (p=0.01 n=5+5)
-# We look for "+XX.XX%" at the end of data lines.
-
-regression_found=0
-while IFS= read -r line; do
-  # geomean carries no significance test, so noise alone can push it over the
-  # threshold; per-benchmark deltas are only printed when significant.
-  case "$line" in geomean*) continue ;; esac
-  # Match lines with a percentage delta like "+20.00%" or "+20%"
-  if echo "$line" | grep -qE '\+[0-9]+\.[0-9]+%'; then
-    pct=$(echo "$line" | grep -oE '\+[0-9]+\.[0-9]+%' | head -1 | tr -d '+%')
-    # Compare using bc if available, else awk
-    if command -v bc &>/dev/null; then
-      exceeded=$(echo "$pct > $THRESHOLD" | bc -l)
-    else
-      exceeded=$(awk "BEGIN { print ($pct > $THRESHOLD) ? 1 : 0 }")
-    fi
-    if [ "$exceeded" = "1" ]; then
-      bench_name=$(echo "$line" | awk '{print $1}')
-      echo "REGRESSION: ${bench_name} regressed by ${pct}% (threshold: ${THRESHOLD}%)"
-      regression_found=1
+if ! command -v benchstat >/dev/null; then
+  if ! go_path=$(go env GOPATH); then
+    exit 2
+  fi
+  export PATH="$PATH:$go_path/bin"
+  if ! command -v benchstat >/dev/null; then
+    echo 'Installing benchstat...'
+    if ! go install golang.org/x/perf/cmd/benchstat@v0.0.0-20261009192801-be2c69fb417e; then
+      exit 2
     fi
   fi
-done <<< "$OUTPUT"
-
-echo ""
-if [ "$regression_found" = "1" ]; then
-  echo "FAIL: Benchmark regression detected exceeding ${THRESHOLD}%"
-  exit 1
-else
-  echo "PASS: No regressions exceeding ${THRESHOLD}%"
-  exit 0
 fi
+
+work=$(mktemp -d) || exit 2
+trap 'rm -rf "$work"' EXIT
+printf '=== Benchstat Comparison ===\nOld: %s\nNew: %s\nRegression threshold: %s%%\n\n' \
+  "$old" "$new" "$threshold"
+
+status=0
+benchstat -format csv "baseline=$old" "candidate=$new" \
+  > "$work/report.csv" 2> "$work/diagnostics" || status=$?
+cat "$work/report.csv"
+cat "$work/diagnostics" >&2
+if [ "$status" -ne 0 ]; then
+  echo "ERROR: benchstat exited with status $status" >&2
+  exit 2
+fi
+
+python3 "$(dirname "$0")/benchstat-gate.py" "$threshold" "$work/report.csv" "$work/diagnostics"

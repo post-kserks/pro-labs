@@ -1,0 +1,80 @@
+=== RUN   TestCommitConflictDetected
+--- PASS: TestCommitConflictDetected (0.16s)
+=== RUN   TestTransactionCleanupAcrossRollbackCloseAndReset
+--- PASS: TestTransactionCleanupAcrossRollbackCloseAndReset (0.19s)
+=== RUN   TestBeginTimesOutWhilePublicationIsBlocked
+--- PASS: TestBeginTimesOutWhilePublicationIsBlocked (0.14s)
+=== RUN   TestRoundFourJoinMetadata
+--- PASS: TestRoundFourJoinMetadata (0.34s)
+=== RUN   TestRoundFourCacheBoundaries
+=== RUN   TestRoundFourCacheBoundaries/false
+=== RUN   TestRoundFourCacheBoundaries/true
+--- PASS: TestRoundFourCacheBoundaries (0.71s)
+    --- PASS: TestRoundFourCacheBoundaries/false (0.35s)
+    --- PASS: TestRoundFourCacheBoundaries/true (0.36s)
+=== RUN   TestRLSActionAndRole
+--- PASS: TestRLSActionAndRole (0.27s)
+=== RUN   TestJoinOrderAfterAnalyze
+--- PASS: TestJoinOrderAfterAnalyze (0.37s)
+=== RUN   TestSelectBypassesResultCache
+--- PASS: TestSelectBypassesResultCache (0.25s)
+=== RUN   TestSelectFreshAcrossSessions
+=== RUN   TestSelectFreshAcrossSessions/false
+=== RUN   TestSelectFreshAcrossSessions/true
+--- PASS: TestSelectFreshAcrossSessions (0.50s)
+    --- PASS: TestSelectFreshAcrossSessions/false (0.25s)
+    --- PASS: TestSelectFreshAcrossSessions/true (0.25s)
+=== RUN   TestCommitConflictDetected
+--- PASS: TestCommitConflictDetected (0.13s)
+=== RUN   TestTransactionCleanupAcrossRollbackCloseAndReset
+--- PASS: TestTransactionCleanupAcrossRollbackCloseAndReset (0.18s)
+=== RUN   TestBeginTimesOutWhilePublicationIsBlocked
+--- PASS: TestBeginTimesOutWhilePublicationIsBlocked (0.15s)
+=== RUN   TestRoundFourJoinMetadata
+--- PASS: TestRoundFourJoinMetadata (0.29s)
+=== RUN   TestRoundFourCacheBoundaries
+=== RUN   TestRoundFourCacheBoundaries/false
+=== RUN   TestRoundFourCacheBoundaries/true
+--- PASS: TestRoundFourCacheBoundaries (0.63s)
+    --- PASS: TestRoundFourCacheBoundaries/false (0.32s)
+    --- PASS: TestRoundFourCacheBoundaries/true (0.31s)
+=== RUN   TestRLSActionAndRole
+--- PASS: TestRLSActionAndRole (0.21s)
+=== RUN   TestJoinOrderAfterAnalyze
+--- PASS: TestJoinOrderAfterAnalyze (0.35s)
+=== RUN   TestSelectBypassesResultCache
+--- PASS: TestSelectBypassesResultCache (0.41s)
+=== RUN   TestSelectFreshAcrossSessions
+=== RUN   TestSelectFreshAcrossSessions/false
+=== RUN   TestSelectFreshAcrossSessions/true
+--- PASS: TestSelectFreshAcrossSessions (1.55s)
+    --- PASS: TestSelectFreshAcrossSessions/false (0.74s)
+    --- PASS: TestSelectFreshAcrossSessions/true (0.80s)
+=== RUN   TestCommitConflictDetected
+--- PASS: TestCommitConflictDetected (0.47s)
+=== RUN   TestTransactionCleanupAcrossRollbackCloseAndReset
+--- PASS: TestTransactionCleanupAcrossRollbackCloseAndReset (0.36s)
+=== RUN   TestBeginTimesOutWhilePublicationIsBlocked
+--- PASS: TestBeginTimesOutWhilePublicationIsBlocked (0.16s)
+=== RUN   TestRoundFourJoinMetadata
+--- PASS: TestRoundFourJoinMetadata (0.36s)
+=== RUN   TestRoundFourCacheBoundaries
+=== RUN   TestRoundFourCacheBoundaries/false
+=== RUN   TestRoundFourCacheBoundaries/true
+--- PASS: TestRoundFourCacheBoundaries (0.78s)
+    --- PASS: TestRoundFourCacheBoundaries/false (0.38s)
+    --- PASS: TestRoundFourCacheBoundaries/true (0.40s)
+=== RUN   TestRLSActionAndRole
+--- PASS: TestRLSActionAndRole (0.25s)
+=== RUN   TestJoinOrderAfterAnalyze
+--- PASS: TestJoinOrderAfterAnalyze (0.56s)
+=== RUN   TestSelectBypassesResultCache
+--- PASS: TestSelectBypassesResultCache (0.44s)
+=== RUN   TestSelectFreshAcrossSessions
+=== RUN   TestSelectFreshAcrossSessions/false
+=== RUN   TestSelectFreshAcrossSessions/true
+--- PASS: TestSelectFreshAcrossSessions (0.84s)
+    --- PASS: TestSelectFreshAcrossSessions/false (0.43s)
+    --- PASS: TestSelectFreshAcrossSessions/true (0.41s)
+PASS
+ok  	vaultdb/internal/core/executor	12.336s

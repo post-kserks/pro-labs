@@ -1,0 +1,201 @@
+=== RUN   TestCheckPermissionAdmin
+--- PASS: TestCheckPermissionAdmin (0.00s)
+=== RUN   TestCheckPermissionReader
+--- PASS: TestCheckPermissionReader (0.00s)
+=== RUN   TestCheckPermissionWriter
+--- PASS: TestCheckPermissionWriter (0.00s)
+=== RUN   TestCheckPermissionUnknownRole
+--- PASS: TestCheckPermissionUnknownRole (0.00s)
+=== RUN   TestCheckPermissionDisabledAuth
+--- PASS: TestCheckPermissionDisabledAuth (0.00s)
+=== RUN   TestCheckPermissionDynamicGrants
+--- PASS: TestCheckPermissionDynamicGrants (0.00s)
+=== RUN   TestCheckPermissionDynamicGrantsFallback
+--- PASS: TestCheckPermissionDynamicGrantsFallback (0.00s)
+=== RUN   TestCheckPermissionIgnoresObjectSpecificGrants
+--- PASS: TestCheckPermissionIgnoresObjectSpecificGrants (0.00s)
+=== RUN   TestSQLRoleCanonicalPermissions
+--- PASS: TestSQLRoleCanonicalPermissions (0.00s)
+=== RUN   TestCheckPermissionAdmin
+--- PASS: TestCheckPermissionAdmin (0.00s)
+=== RUN   TestCheckPermissionReader
+--- PASS: TestCheckPermissionReader (0.00s)
+=== RUN   TestCheckPermissionWriter
+--- PASS: TestCheckPermissionWriter (0.00s)
+=== RUN   TestCheckPermissionUnknownRole
+--- PASS: TestCheckPermissionUnknownRole (0.00s)
+=== RUN   TestCheckPermissionDisabledAuth
+--- PASS: TestCheckPermissionDisabledAuth (0.00s)
+=== RUN   TestCheckPermissionDynamicGrants
+--- PASS: TestCheckPermissionDynamicGrants (0.00s)
+=== RUN   TestCheckPermissionDynamicGrantsFallback
+--- PASS: TestCheckPermissionDynamicGrantsFallback (0.00s)
+=== RUN   TestCheckPermissionIgnoresObjectSpecificGrants
+--- PASS: TestCheckPermissionIgnoresObjectSpecificGrants (0.00s)
+=== RUN   TestSQLRoleCanonicalPermissions
+--- PASS: TestSQLRoleCanonicalPermissions (0.00s)
+=== RUN   TestCheckPermissionAdmin
+--- PASS: TestCheckPermissionAdmin (0.00s)
+=== RUN   TestCheckPermissionReader
+--- PASS: TestCheckPermissionReader (0.00s)
+=== RUN   TestCheckPermissionWriter
+--- PASS: TestCheckPermissionWriter (0.00s)
+=== RUN   TestCheckPermissionUnknownRole
+--- PASS: TestCheckPermissionUnknownRole (0.00s)
+=== RUN   TestCheckPermissionDisabledAuth
+--- PASS: TestCheckPermissionDisabledAuth (0.00s)
+=== RUN   TestCheckPermissionDynamicGrants
+--- PASS: TestCheckPermissionDynamicGrants (0.00s)
+=== RUN   TestCheckPermissionDynamicGrantsFallback
+--- PASS: TestCheckPermissionDynamicGrantsFallback (0.00s)
+=== RUN   TestCheckPermissionIgnoresObjectSpecificGrants
+--- PASS: TestCheckPermissionIgnoresObjectSpecificGrants (0.00s)
+=== RUN   TestSQLRoleCanonicalPermissions
+--- PASS: TestSQLRoleCanonicalPermissions (0.00s)
+PASS
+ok  	vaultdb/internal/auth	1.212s
+=== RUN   TestAdminRoutesRequireAuthenticatedAdmin
+=== RUN   TestAdminRoutesRequireAuthenticatedAdmin/192.0.2.10:12345
+=== RUN   TestAdminRoutesRequireAuthenticatedAdmin/127.0.0.1:12345
+=== RUN   TestAdminRoutesRequireAuthenticatedAdmin/[::1]:12345
+--- PASS: TestAdminRoutesRequireAuthenticatedAdmin (0.24s)
+    --- PASS: TestAdminRoutesRequireAuthenticatedAdmin/192.0.2.10:12345 (0.09s)
+    --- PASS: TestAdminRoutesRequireAuthenticatedAdmin/127.0.0.1:12345 (0.08s)
+    --- PASS: TestAdminRoutesRequireAuthenticatedAdmin/[::1]:12345 (0.08s)
+=== RUN   TestAdminRevokeDisabledAuth
+--- PASS: TestAdminRevokeDisabledAuth (0.07s)
+=== RUN   TestHTTPEnforcesRBAC
+2026/12/30 18:07:55 WARN storage error error="permission denied: role \"reader\" cannot execute INSERT"
+2026/12/30 18:07:55 WARN storage error error="permission denied: role \"reader\" cannot execute INSERT"
+--- PASS: TestHTTPEnforcesRBAC (0.11s)
+=== RUN   TestSQLRoleHTTPTransactionAndDDL
+=== RUN   TestSQLRoleHTTPTransactionAndDDL/reader_still_cannot_modify_schema_or_data
+2026/12/30 18:07:55 WARN storage error error="permission denied: role \"reader\" cannot execute CREATE_TABLE"
+2026/12/30 18:07:55 WARN storage error error="permission denied: role \"reader\" cannot execute DROP_TABLE"
+2026/12/30 18:07:55 WARN storage error error="permission denied: role \"reader\" cannot execute ALTER_TABLE"
+2026/12/30 18:07:55 WARN storage error error="permission denied: role \"reader\" cannot execute CREATE_INDEX"
+2026/12/30 18:07:55 WARN storage error error="permission denied: role \"reader\" cannot execute INSERT"
+2026/12/30 18:07:55 WARN storage error error="permission denied: role \"reader\" cannot execute CREATE_ROLE"
+=== RUN   TestSQLRoleHTTPTransactionAndDDL/writer_cannot_administer
+2026/12/30 18:07:55 WARN storage error error="permission denied: role \"writer\" cannot execute CREATE_DATABASE"
+2026/12/30 18:07:55 WARN storage error error="permission denied: role \"writer\" cannot execute CREATE_ROLE"
+2026/12/30 18:07:55 WARN storage error error="permission denied: role \"writer\" cannot execute CREATE_VIEW"
+2026/12/30 18:07:55 WARN storage error error="permission denied: role \"writer\" cannot execute CREATE_TRIGGER"
+=== RUN   TestSQLRoleHTTPTransactionAndDDL/writer_DDL_and_transaction
+=== RUN   TestSQLRoleHTTPTransactionAndDDL/reader_can_transact_but_cannot_write
+2026/12/30 18:07:55 WARN storage error error="permission denied: role \"reader\" cannot execute DELETE"
+--- PASS: TestSQLRoleHTTPTransactionAndDDL (0.24s)
+    --- PASS: TestSQLRoleHTTPTransactionAndDDL/reader_still_cannot_modify_schema_or_data (0.00s)
+    --- PASS: TestSQLRoleHTTPTransactionAndDDL/writer_cannot_administer (0.00s)
+    --- PASS: TestSQLRoleHTTPTransactionAndDDL/writer_DDL_and_transaction (0.14s)
+    --- PASS: TestSQLRoleHTTPTransactionAndDDL/reader_can_transact_but_cannot_write (0.00s)
+=== RUN   TestAdminRoutesRequireAuthenticatedAdmin
+=== RUN   TestAdminRoutesRequireAuthenticatedAdmin/192.0.2.10:12345
+=== RUN   TestAdminRoutesRequireAuthenticatedAdmin/127.0.0.1:12345
+=== RUN   TestAdminRoutesRequireAuthenticatedAdmin/[::1]:12345
+--- PASS: TestAdminRoutesRequireAuthenticatedAdmin (0.32s)
+    --- PASS: TestAdminRoutesRequireAuthenticatedAdmin/192.0.2.10:12345 (0.07s)
+    --- PASS: TestAdminRoutesRequireAuthenticatedAdmin/127.0.0.1:12345 (0.10s)
+    --- PASS: TestAdminRoutesRequireAuthenticatedAdmin/[::1]:12345 (0.15s)
+=== RUN   TestAdminRevokeDisabledAuth
+--- PASS: TestAdminRevokeDisabledAuth (0.15s)
+=== RUN   TestHTTPEnforcesRBAC
+2026/12/30 18:07:56 WARN storage error error="permission denied: role \"reader\" cannot execute INSERT"
+2026/12/30 18:07:56 WARN storage error error="permission denied: role \"reader\" cannot execute INSERT"
+--- PASS: TestHTTPEnforcesRBAC (0.21s)
+=== RUN   TestSQLRoleHTTPTransactionAndDDL
+=== RUN   TestSQLRoleHTTPTransactionAndDDL/reader_still_cannot_modify_schema_or_data
+2026/12/30 18:07:56 WARN storage error error="permission denied: role \"reader\" cannot execute CREATE_TABLE"
+2026/12/30 18:07:56 WARN storage error error="permission denied: role \"reader\" cannot execute DROP_TABLE"
+2026/12/30 18:07:56 WARN storage error error="permission denied: role \"reader\" cannot execute ALTER_TABLE"
+2026/12/30 18:07:56 WARN storage error error="permission denied: role \"reader\" cannot execute CREATE_INDEX"
+2026/12/30 18:07:56 WARN storage error error="permission denied: role \"reader\" cannot execute INSERT"
+2026/12/30 18:07:56 WARN storage error error="permission denied: role \"reader\" cannot execute CREATE_ROLE"
+=== RUN   TestSQLRoleHTTPTransactionAndDDL/writer_cannot_administer
+2026/12/30 18:07:56 WARN storage error error="permission denied: role \"writer\" cannot execute CREATE_DATABASE"
+2026/12/30 18:07:56 WARN storage error error="permission denied: role \"writer\" cannot execute CREATE_ROLE"
+2026/12/30 18:07:56 WARN storage error error="permission denied: role \"writer\" cannot execute CREATE_VIEW"
+2026/12/30 18:07:56 WARN storage error error="permission denied: role \"writer\" cannot execute CREATE_TRIGGER"
+=== RUN   TestSQLRoleHTTPTransactionAndDDL/writer_DDL_and_transaction
+=== RUN   TestSQLRoleHTTPTransactionAndDDL/reader_can_transact_but_cannot_write
+2026/12/30 18:07:56 WARN storage error error="permission denied: role \"reader\" cannot execute DELETE"
+--- PASS: TestSQLRoleHTTPTransactionAndDDL (0.31s)
+    --- PASS: TestSQLRoleHTTPTransactionAndDDL/reader_still_cannot_modify_schema_or_data (0.00s)
+    --- PASS: TestSQLRoleHTTPTransactionAndDDL/writer_cannot_administer (0.00s)
+    --- PASS: TestSQLRoleHTTPTransactionAndDDL/writer_DDL_and_transaction (0.17s)
+    --- PASS: TestSQLRoleHTTPTransactionAndDDL/reader_can_transact_but_cannot_write (0.00s)
+=== RUN   TestAdminRoutesRequireAuthenticatedAdmin
+=== RUN   TestAdminRoutesRequireAuthenticatedAdmin/192.0.2.10:12345
+=== RUN   TestAdminRoutesRequireAuthenticatedAdmin/127.0.0.1:12345
+=== RUN   TestAdminRoutesRequireAuthenticatedAdmin/[::1]:12345
+--- PASS: TestAdminRoutesRequireAuthenticatedAdmin (0.21s)
+    --- PASS: TestAdminRoutesRequireAuthenticatedAdmin/192.0.2.10:12345 (0.07s)
+    --- PASS: TestAdminRoutesRequireAuthenticatedAdmin/127.0.0.1:12345 (0.07s)
+    --- PASS: TestAdminRoutesRequireAuthenticatedAdmin/[::1]:12345 (0.08s)
+=== RUN   TestAdminRevokeDisabledAuth
+--- PASS: TestAdminRevokeDisabledAuth (0.08s)
+=== RUN   TestHTTPEnforcesRBAC
+2026/12/30 18:07:57 WARN storage error error="permission denied: role \"reader\" cannot execute INSERT"
+2026/12/30 18:07:57 WARN storage error error="permission denied: role \"reader\" cannot execute INSERT"
+--- PASS: TestHTTPEnforcesRBAC (0.10s)
+=== RUN   TestSQLRoleHTTPTransactionAndDDL
+=== RUN   TestSQLRoleHTTPTransactionAndDDL/reader_still_cannot_modify_schema_or_data
+2026/12/30 18:07:57 WARN storage error error="permission denied: role \"reader\" cannot execute CREATE_TABLE"
+2026/12/30 18:07:57 WARN storage error error="permission denied: role \"reader\" cannot execute DROP_TABLE"
+2026/12/30 18:07:57 WARN storage error error="permission denied: role \"reader\" cannot execute ALTER_TABLE"
+2026/12/30 18:07:57 WARN storage error error="permission denied: role \"reader\" cannot execute CREATE_INDEX"
+2026/12/30 18:07:57 WARN storage error error="permission denied: role \"reader\" cannot execute INSERT"
+2026/12/30 18:07:57 WARN storage error error="permission denied: role \"reader\" cannot execute CREATE_ROLE"
+=== RUN   TestSQLRoleHTTPTransactionAndDDL/writer_cannot_administer
+2026/12/30 18:07:57 WARN storage error error="permission denied: role \"writer\" cannot execute CREATE_DATABASE"
+2026/12/30 18:07:57 WARN storage error error="permission denied: role \"writer\" cannot execute CREATE_ROLE"
+2026/12/30 18:07:57 WARN storage error error="permission denied: role \"writer\" cannot execute CREATE_VIEW"
+2026/12/30 18:07:57 WARN storage error error="permission denied: role \"writer\" cannot execute CREATE_TRIGGER"
+=== RUN   TestSQLRoleHTTPTransactionAndDDL/writer_DDL_and_transaction
+=== RUN   TestSQLRoleHTTPTransactionAndDDL/reader_can_transact_but_cannot_write
+2026/12/30 18:07:57 WARN storage error error="permission denied: role \"reader\" cannot execute DELETE"
+--- PASS: TestSQLRoleHTTPTransactionAndDDL (0.24s)
+    --- PASS: TestSQLRoleHTTPTransactionAndDDL/reader_still_cannot_modify_schema_or_data (0.00s)
+    --- PASS: TestSQLRoleHTTPTransactionAndDDL/writer_cannot_administer (0.00s)
+    --- PASS: TestSQLRoleHTTPTransactionAndDDL/writer_DDL_and_transaction (0.14s)
+    --- PASS: TestSQLRoleHTTPTransactionAndDDL/reader_can_transact_but_cannot_write (0.00s)
+PASS
+ok  	vaultdb/internal/httpserver	3.562s
+=== RUN   TestPGWireAuth_RBACAppliesToToken
+2026/12/30 18:07:56 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 18:07:56 INFO PGWireServer stopped
+--- PASS: TestPGWireAuth_RBACAppliesToToken (0.08s)
+=== RUN   TestSQLRolePGWireTransactionAndDDL
+2026/12/30 18:07:56 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestSQLRolePGWireTransactionAndDDL/writer
+=== RUN   TestSQLRolePGWireTransactionAndDDL/reader
+2026/12/30 18:07:56 INFO PGWireServer stopped
+--- PASS: TestSQLRolePGWireTransactionAndDDL (0.14s)
+    --- PASS: TestSQLRolePGWireTransactionAndDDL/writer (0.06s)
+    --- PASS: TestSQLRolePGWireTransactionAndDDL/reader (0.00s)
+=== RUN   TestPGWireAuth_RBACAppliesToToken
+2026/12/30 18:07:56 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 18:07:56 INFO PGWireServer stopped
+--- PASS: TestPGWireAuth_RBACAppliesToToken (0.06s)
+=== RUN   TestSQLRolePGWireTransactionAndDDL
+2026/12/30 18:07:56 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestSQLRolePGWireTransactionAndDDL/writer
+=== RUN   TestSQLRolePGWireTransactionAndDDL/reader
+2026/12/30 18:07:56 INFO PGWireServer stopped
+--- PASS: TestSQLRolePGWireTransactionAndDDL (0.16s)
+    --- PASS: TestSQLRolePGWireTransactionAndDDL/writer (0.06s)
+    --- PASS: TestSQLRolePGWireTransactionAndDDL/reader (0.00s)
+=== RUN   TestPGWireAuth_RBACAppliesToToken
+2026/12/30 18:07:56 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 18:07:56 INFO PGWireServer stopped
+--- PASS: TestPGWireAuth_RBACAppliesToToken (0.07s)
+=== RUN   TestSQLRolePGWireTransactionAndDDL
+2026/12/30 18:07:56 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestSQLRolePGWireTransactionAndDDL/writer
+=== RUN   TestSQLRolePGWireTransactionAndDDL/reader
+2026/12/30 18:07:56 INFO PGWireServer stopped
+--- PASS: TestSQLRolePGWireTransactionAndDDL (0.17s)
+    --- PASS: TestSQLRolePGWireTransactionAndDDL/writer (0.05s)
+    --- PASS: TestSQLRolePGWireTransactionAndDDL/reader (0.00s)
+PASS
+ok  	vaultdb/internal/protocol/pgwire	1.995s

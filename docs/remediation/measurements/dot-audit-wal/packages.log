@@ -1,0 +1,5 @@
+ok  	vaultdb/internal/core/audit	0.702s
+ok  	vaultdb/internal/core/wal	1.588s
+ok  	vaultdb/internal/core/storage	40.134s
+ok  	vaultdb/internal/core/executor/commands/audit	0.391s
+ok  	vaultdb	5.327s

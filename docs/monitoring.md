@@ -2,45 +2,19 @@
 
 VaultDB exposes metrics in Prometheus format and provides health/readiness endpoints for monitoring.
 
-## Health Endpoints
+## Health and readiness
 
-### Liveness Probe
+`GET /health` on port 5433 returns `status`, `version`, `uptime_s`, `connections` and `checks`. The corresponding API route on port 8080 returns fewer details when auth is enabled and no token is supplied. Liveness returns HTTP 200 for both `ok` and `degraded`. Use `GET /ready` for readiness. It returns 200 with `{"status":"ready"}` when storage responds and 503 otherwise.
 
-```bash
-GET /health
-```
-
-Returns:
-```json
-{
-  "status": "ok",
-  "version": "2.1.0",
-  "uptime_seconds": 3600,
-  "active_connections": 5,
-  "storage": "ok"
-}
-```
-
-### Readiness Probe
-
-```bash
-GET /ready
-```
-
-Returns 200 if storage is reachable, 503 otherwise.
-
-### Ports
-
-| Port | Auth Required | Description |
-|------|---------------|-------------|
-| 5433 | No | Monitor port (always accessible) |
-| 8080 | Yes | API port (auth-gated) |
+`GET /metrics` is exposed on both ports. Both paths use auth when auth is enabled, subject to the localhost bypass. `GET /dashboard` is on the API port and returns HTML, but its referenced `/dashboard.js` returns 404 in the current executable. The HTML alone does not establish a working interactive dashboard. Use JSON and Prometheus endpoints for evaluation. See [HTTP API](api-reference.md) for routing and [Deployment](deployment.md) for binding.
 
 ## Prometheus Metrics
 
 ```bash
-GET /metrics
+curl -fsS http://127.0.0.1:5433/metrics
 ```
+
+For a protected or TLS-enabled monitor, supply the appropriate token and verified HTTPS URL.
 
 ### Query Metrics
 
@@ -79,6 +53,8 @@ vaultdb_query_duration_seconds_count 10000
 
 ### Percentile Summary
 
+The collector estimates percentiles from recent samples. Check sample counts and actual request timings for acceptance measurements.
+
 ```
 vaultdb_query_duration_percentile{quantile="0.5"} 0.003
 vaultdb_query_duration_percentile{quantile="0.95"} 0.015
@@ -113,11 +89,11 @@ vaultdb_storage_rows{database="mydb",table="users"} 1000
 vaultdb_storage_rows{database="mydb",table="orders"} 5000
 ```
 
-Capped at 1000 table entries. Overflow indicated by `vaultdb_storage_rows_overflow 1`.
+Capped at the collector's table entry budget. Overflow indicated by `vaultdb_storage_rows_overflow 1`.
 
 ## Grafana Dashboard
 
-Example Prometheus scrape config:
+Example Prometheus scrape config for a loopback server with authentication disabled. With auth enabled, configure the scraper's token and applicable TLS verification:
 
 ```yaml
 scrape_configs:
@@ -177,74 +153,6 @@ DDL operations are logged as structured JSON:
 }
 ```
 
-## Security Dashboard
+## Security status
 
-VaultDB provides a security dashboard endpoint for monitoring security-related metrics.
-
-### Endpoint
-
-```bash
-GET /admin/security-status
-```
-
-### Authentication
-
-Requires admin privileges. Include authentication token:
-
-```
-Authorization: Bearer vdb_sk_your_token_here
-```
-
-### Response
-
-```json
-{
-  "status": "ok",
-  "encryption": {
-    "enabled": true,
-    "algorithm": "AES-256-GCM",
-    "key_source": "passphrase",
-    "databases_encrypted": 3
-  },
-  "authentication": {
-    "enabled": true,
-    "active_tokens": 5,
-    "revoked_tokens": 2
-  },
-  "audit_log": {
-    "enabled": true,
-    "total_entries": 15000,
-    "chain_intact": true
-  },
-  "recent_security_events": [
-    {
-      "timestamp": "2026-07-01T14:30:00Z",
-      "type": "token_revoked",
-      "detail": "Token vdb_sk_*** revoked"
-    }
-  ]
-}
-```
-
-### Security Metrics
-
-| Metric | Description |
-|--------|-------------|
-| `encryption.enabled` | Whether encryption is enabled |
-| `encryption.algorithm` | Encryption algorithm used |
-| `encryption.key_source` | Key management source |
-| `encryption.databases_encrypted` | Number of encrypted databases |
-| `authentication.enabled` | Whether authentication is enabled |
-| `authentication.active_tokens` | Number of active tokens |
-| `authentication.revoked_tokens` | Number of revoked tokens |
-| `audit_log.enabled` | Whether audit logging is enabled |
-| `audit_log.total_entries` | Total audit log entries |
-| `audit_log.chain_intact` | Whether audit log chain is intact |
-
-### Use Cases
-
-- Monitor encryption status across databases
-- Track authentication token usage
-- Verify audit log integrity
-- Detect security anomalies
-- Compliance reporting
+The `/admin/security-status` API route exposes fixed findings and CI status placeholders together with Go version and uptime. It cannot validate configured security features or report the result of a running scan. See [Security](security.md) and [remediation status](remediation/STATUS.md).

@@ -1,0 +1,855 @@
+=== RUN   TestDocumentationSQLExecution
+=== RUN   TestDocumentationSQLExecution/README.md_1
+EXEC_OK README.md:92/1/1 type=message affected=0 rows=[]
+EXEC_OK README.md:92/1/2 type=message affected=0 rows=[]
+EXEC_OK README.md:92/1/3 type=message affected=0 rows=[]
+EXEC_OK README.md:92/1/4 type=message affected=0 rows=[]
+EXEC_OK README.md:92/1/5 type=message affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/README.md_2
+EXEC_OK README.md:102/2/1 type=message affected=0 rows=[]
+EXEC_OK README.md:102/2/2 type=rows affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/README.md_3
+EXEC_OK README.md:118/3/1 type=affected affected=1 rows=[]
+EXEC_OK README.md:118/3/2 type=affected affected=2 rows=[]
+=== RUN   TestDocumentationSQLExecution/README.md_4
+EXEC_OK README.md:127/4/1 type=rows affected=0 rows=[["Alice"]]
+EXEC_OK README.md:127/4/2 type=rows affected=0 rows=[["10" "Alice" "alice@example.com" "30" "2026-07-01T10:00:00Z" "active" "2026-06-01" "95" "{\"name\":\"Alice\",\"email\":\"a@example.com\",\"active\":true}"]]
+=== RUN   TestDocumentationSQLExecution/README.md_5
+EXEC_OK README.md:134/5/1 type=message affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/README.md_6
+EXEC_DEFERRED README.md:140/6/1 external fixture or privileged placeholder "REVOKE TOKEN 'vdb_sk_compromised_token_here';"
+=== RUN   TestDocumentationSQLExecution/README.md_7
+EXEC_OK README.md:146/7/1 type=rows affected=0 rows=[["database performance"]]
+=== RUN   TestDocumentationSQLExecution/README.md_8
+EXEC_OK README.md:152/8/1 type=message affected=0 rows=[]
+EXEC_OK README.md:152/8/2 type=message affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/README.md_9
+EXEC_OK README.md:162/9/1 type=message affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/README.md_10
+EXEC_OK README.md:172/10/1 type=message affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/ai.md_1
+EXEC_DEFERRED docs/ai.md:56/1/1 external fixture or privileged placeholder "SELECT AI_EMBED('VaultDB is a SQL database');"
+=== RUN   TestDocumentationSQLExecution/docs/ai.md_2
+EXEC_DEFERRED docs/ai.md:65/2/1 external fixture or privileged placeholder "SELECT * FROM articles\nWHERE content SEMANTIC_MATCH 'database indexing techniques';"
+=== RUN   TestDocumentationSQLExecution/docs/ai.md_3
+EXEC_OK docs/ai.md:72/3/1 type=message affected=0 rows=[]
+EXEC_OK docs/ai.md:72/3/2 type=affected affected=1 rows=[]
+EXEC_DEFERRED docs/ai.md:72/3/3 external fixture or privileged placeholder "INSERT INTO articles (title, content, embedding)\nVALUES ('Hash Indexes', 'Hash indexes provide...', AI_EMBED('Hash indexes provide fast equality lookups'));"
+=== RUN   TestDocumentationSQLExecution/docs/ai.md_4
+EXEC_DEFERRED docs/ai.md:91/4/1 external fixture or privileged placeholder "SELECT id, title\nFROM articles\nWHERE content SEMANTIC_MATCH 'how to speed up queries'\nORDER BY id\nLIMIT 5;"
+=== RUN   TestDocumentationSQLExecution/docs/configuration.md_1
+EXEC_OK docs/configuration.md:101/1/1 type= affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/data-types.md_1
+EXEC_OK docs/data-types.md:37/1/1 type=message affected=0 rows=[]
+EXEC_OK docs/data-types.md:37/1/2 type=affected affected=1 rows=[]
+EXEC_OK docs/data-types.md:37/1/3 type=affected affected=1 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/data-types.md_2
+EXEC_OK docs/data-types.md:53/2/1 type=message affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/data-types.md_3
+EXEC_OK docs/data-types.md:64/3/1 type=message affected=0 rows=[]
+EXEC_OK docs/data-types.md:64/3/2 type=affected affected=1 rows=[]
+EXEC_OK docs/data-types.md:64/3/3 type=affected affected=1 rows=[]
+EXEC_OK docs/data-types.md:64/3/4 type=affected affected=1 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/data-types.md_4
+EXEC_OK docs/data-types.md:81/4/1 type=message affected=0 rows=[]
+EXEC_OK docs/data-types.md:81/4/2 type=affected affected=1 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/data-types.md_5
+EXEC_OK docs/data-types.md:93/5/1 type=message affected=0 rows=[]
+EXEC_OK docs/data-types.md:93/5/2 type=affected affected=1 rows=[]
+EXEC_OK docs/data-types.md:93/5/3 type=affected affected=1 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/data-types.md_6
+EXEC_OK docs/data-types.md:109/6/1 type=message affected=0 rows=[]
+EXEC_OK docs/data-types.md:109/6/2 type=affected affected=1 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/data-types.md_7
+EXEC_OK docs/data-types.md:125/7/1 type=message affected=0 rows=[]
+EXEC_OK docs/data-types.md:125/7/2 type=affected affected=1 rows=[]
+EXEC_EXPECTED_ERROR docs/data-types.md:125/7/3 column 'username': column 'username': VARCHAR(50) overflow
+=== RUN   TestDocumentationSQLExecution/docs/data-types.md_8
+EXEC_OK docs/data-types.md:141/8/1 type=message affected=0 rows=[]
+EXEC_OK docs/data-types.md:141/8/2 type=affected affected=1 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/data-types.md_9
+EXEC_OK docs/data-types.md:159/9/1 type=message affected=0 rows=[]
+EXEC_OK docs/data-types.md:159/9/2 type=affected affected=1 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/data-types.md_10
+EXEC_OK docs/data-types.md:168/10/1 type=message affected=0 rows=[]
+EXEC_OK docs/data-types.md:168/10/2 type=affected affected=1 rows=[]
+EXEC_OK docs/data-types.md:168/10/3 type=affected affected=1 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/data-types.md_11
+EXEC_OK docs/data-types.md:187/11/1 type=message affected=0 rows=[]
+EXEC_OK docs/data-types.md:187/11/2 type=affected affected=1 rows=[]
+EXEC_OK docs/data-types.md:187/11/3 type=affected affected=1 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/data-types.md_12
+EXEC_OK docs/data-types.md:201/12/1 type=message affected=0 rows=[]
+EXEC_OK docs/data-types.md:201/12/2 type=affected affected=1 rows=[]
+EXEC_OK docs/data-types.md:201/12/3 type=affected affected=1 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/data-types.md_13
+EXEC_OK docs/data-types.md:215/13/1 type=message affected=0 rows=[]
+EXEC_OK docs/data-types.md:215/13/2 type=affected affected=1 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/data-types.md_14
+EXEC_OK docs/data-types.md:226/14/1 type=rows affected=0 rows=[["dark"]]
+EXEC_OK docs/data-types.md:226/14/2 type=rows affected=0 rows=[["dark"]]
+=== RUN   TestDocumentationSQLExecution/docs/data-types.md_15
+EXEC_OK docs/data-types.md:236/15/1 type=rows affected=0 rows=[["1"]]
+EXEC_OK docs/data-types.md:236/15/2 type=rows affected=0 rows=[["object"]]
+EXEC_OK docs/data-types.md:236/15/3 type=rows affected=0 rows=[["3"]]
+=== RUN   TestDocumentationSQLExecution/docs/data-types.md_16
+EXEC_OK docs/data-types.md:246/16/1 type=message affected=0 rows=[]
+EXEC_OK docs/data-types.md:246/16/2 type=affected affected=1 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/data-types.md_17
+EXEC_OK docs/data-types.md:257/17/1 type=rows affected=0 rows=[["3"]]
+EXEC_OK docs/data-types.md:257/17/2 type=rows affected=0 rows=[["true"]]
+EXEC_OK docs/data-types.md:257/17/3 type=rows affected=0 rows=[["[1,2,3]"]]
+EXEC_OK docs/data-types.md:257/17/4 type=rows affected=0 rows=[["[2,3]"]]
+EXEC_OK docs/data-types.md:257/17/5 type=rows affected=0 rows=[["a,b"]]
+=== RUN   TestDocumentationSQLExecution/docs/data-types.md_18
+EXEC_OK docs/data-types.md:269/18/1 type=message affected=0 rows=[]
+EXEC_OK docs/data-types.md:269/18/2 type=affected affected=1 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/data-types.md_19
+EXEC_OK docs/data-types.md:284/19/1 type=message affected=0 rows=[]
+EXEC_OK docs/data-types.md:284/19/2 type=affected affected=1 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/data-types.md_20
+EXEC_OK docs/data-types.md:296/20/1 type=message affected=0 rows=[]
+EXEC_OK docs/data-types.md:296/20/2 type=affected affected=1 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/data-types.md_21
+EXEC_OK docs/data-types.md:308/21/1 type=message affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/data-types.md_22
+EXEC_OK docs/data-types.md:322/22/1 type=message affected=0 rows=[]
+EXEC_OK docs/data-types.md:322/22/2 type=message affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/data-types.md_23
+EXEC_OK docs/data-types.md:339/23/1 type=message affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/data-types.md_24
+EXEC_OK docs/data-types.md:350/24/1 type=message affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/data-types.md_25
+EXEC_OK docs/data-types.md:361/25/1 type=message affected=0 rows=[]
+EXEC_OK docs/data-types.md:361/25/2 type=message affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/data-types.md_26
+EXEC_OK docs/data-types.md:378/26/1 type=message affected=0 rows=[]
+EXEC_OK docs/data-types.md:378/26/2 type=affected affected=1 rows=[]
+EXEC_OK docs/data-types.md:378/26/3 type=rows affected=0 rows=[["50"]]
+=== RUN   TestDocumentationSQLExecution/docs/data-types.md_27
+EXEC_OK docs/data-types.md:394/27/1 type=message affected=0 rows=[]
+EXEC_OK docs/data-types.md:394/27/2 type=message affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/data-types.md_28
+EXEC_OK docs/data-types.md:405/28/1 type=rows affected=0 rows=[["42"]]
+EXEC_OK docs/data-types.md:405/28/2 type=rows affected=0 rows=[["3.14"]]
+EXEC_OK docs/data-types.md:405/28/3 type=rows affected=0 rows=[["true"]]
+EXEC_OK docs/data-types.md:405/28/4 type=rows affected=0 rows=[["2026-07-01T00:00:00Z"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1
+EXEC_OK docs/functions.md:140/1/1 type=rows affected=0 rows=[["2026-07-08T00:00:00Z"]]
+EXEC_OK docs/functions.md:140/1/2 type=rows affected=0 rows=[["2026-11-30T11:12:25Z"]]
+EXEC_OK docs/functions.md:140/1/3 type=rows affected=0 rows=[["2026-04-01T00:00:00Z"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_2
+EXEC_OK docs/functions.md:181/2/1 type=rows affected=0 rows=[["200"]]
+EXEC_OK docs/functions.md:181/2/2 type=rows affected=0 rows=[["200"]]
+EXEC_OK docs/functions.md:181/2/3 type=rows affected=0 rows=[["Alice" "200"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_3
+EXEC_OK docs/functions.md:249/3/1 type=message affected=0 rows=[]
+EXEC_OK docs/functions.md:249/3/2 type=rows affected=0 rows=[["example@example.com"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_4
+EXEC_OK docs/functions.md:263/4/1 type=message affected=0 rows=[]
+EXEC_OK docs/functions.md:263/4/2 type=rows affected=0 rows=[["7500.000000000001"]]
+EXEC_OK docs/functions.md:263/4/3 type=message affected=0 rows=[]
+EXEC_OK docs/functions.md:263/4/4 type=rows affected=0 rows=[["1"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_5
+EXEC_DEFERRED docs/functions.md:298/5/1 external fixture or privileged placeholder "CREATE FUNCTION hash_pii(value TEXT) RETURNS TEXT\nLANGUAGE WASM\nAS 'plugins/hash_pii.wasm'\nWITH (memory_limit = '16MB', timeout = '100ms');"
+EXEC_DEFERRED docs/functions.md:298/5/2 external fixture or privileged placeholder "SELECT hash_pii(email) FROM users;"
+=== RUN   TestDocumentationSQLExecution/docs/indexes.md_1
+EXEC_OK docs/indexes.md:7/1/1 type=message affected=0 rows=[]
+EXEC_OK docs/indexes.md:7/1/2 type=message affected=0 rows=[]
+EXEC_OK docs/indexes.md:7/1/3 type=message affected=0 rows=[]
+EXEC_OK docs/indexes.md:7/1/4 type=message affected=0 rows=[]
+EXEC_OK docs/indexes.md:7/1/5 type=message affected=0 rows=[]
+EXEC_OK docs/indexes.md:7/1/6 type=message affected=0 rows=[]
+EXEC_OK docs/indexes.md:7/1/7 type=message affected=0 rows=[]
+EXEC_OK docs/indexes.md:7/1/8 type=message affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/indexes.md_2
+EXEC_OK docs/indexes.md:31/2/1 type=message affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/indexes.md_3
+EXEC_OK docs/indexes.md:37/3/1 type=rows affected=0 rows=[["pk_users_id"]]
+=== RUN   TestDocumentationSQLExecution/docs/indexes.md_4
+EXEC_OK docs/indexes.md:58/4/1 type=message affected=0 rows=[]
+EXEC_OK docs/indexes.md:58/4/2 type=rows affected=0 rows=[["10" "Alice" "alice@example.com" "30" "2026-07-01T10:00:00Z" "active" "2026-06-01" "95" "{\"name\":\"Alice\",\"email\":\"a@example.com\",\"active\":true}"]]
+EXEC_OK docs/indexes.md:58/4/3 type=rows affected=0 rows=[["10" "Alice" "alice@example.com" "30" "2026-07-01T10:00:00Z" "active" "2026-06-01" "95" "{\"name\":\"Alice\",\"email\":\"a@example.com\",\"active\":true}"]]
+EXEC_OK docs/indexes.md:58/4/4 type=rows affected=0 rows=[["10" "Alice" "alice@example.com" "30" "2026-07-01T10:00:00Z" "active" "2026-06-01" "95" "{\"name\":\"Alice\",\"email\":\"a@example.com\",\"active\":true}"] ["20" "Bob" "bob@example.com" "25" "2026-07-02T10:00:00Z" "" "" "" "{\"name\":\"Bob\",\"active\":false}"]]
+=== RUN   TestDocumentationSQLExecution/docs/indexes.md_5
+EXEC_OK docs/indexes.md:90/5/1 type=message affected=0 rows=[]
+EXEC_OK docs/indexes.md:90/5/2 type=rows affected=0 rows=[["10" "Alice" "alice@example.com" "30" "2026-07-01T10:00:00Z" "active" "2026-06-01" "95" "{\"name\":\"Alice\",\"email\":\"a@example.com\",\"active\":true}"]]
+=== RUN   TestDocumentationSQLExecution/docs/indexes.md_6
+EXEC_OK docs/indexes.md:123/6/1 type=message affected=0 rows=[]
+EXEC_OK docs/indexes.md:123/6/2 type=rows affected=0 rows=[["1" "A" "database indexing" "database indexing"]]
+EXEC_OK docs/indexes.md:123/6/3 type=rows affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/indexes.md_7
+EXEC_OK docs/indexes.md:138/7/1 type=message affected=0 rows=[]
+EXEC_OK docs/indexes.md:138/7/2 type=rows affected=0 rows=[["1" "{\"theme\":\"dark\"}"]]
+EXEC_OK docs/indexes.md:138/7/3 type=rows affected=0 rows=[["1" "{\"theme\":\"dark\"}"]]
+=== RUN   TestDocumentationSQLExecution/docs/indexes.md_8
+EXEC_OK docs/indexes.md:170/8/1 type=message affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/indexes.md_9
+EXEC_OK docs/indexes.md:204/9/1 type=message affected=0 rows=[]
+EXEC_OK docs/indexes.md:204/9/2 type=rows affected=0 rows=[["1" "10" "42" "2026-07-01" "200" "200" "200" "west" "Alice" "active"]]
+EXEC_OK docs/indexes.md:204/9/3 type=rows affected=0 rows=[["1" "10" "42" "2026-07-01" "200" "200" "200" "west" "Alice" "active"]]
+=== RUN   TestDocumentationSQLExecution/docs/indexes.md_10
+EXEC_OK docs/indexes.md:242/10/1 type=message affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/optimizer.md_1
+EXEC_OK docs/optimizer.md:9/1/1 type=message affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/security.md_1
+EXEC_OK docs/security.md:29/1/1 type=message affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/sequences.md_1
+EXEC_OK docs/sequences.md:9/1/1 type=message affected=0 rows=[]
+EXEC_OK docs/sequences.md:9/1/2 type=affected affected=1 rows=[]
+EXEC_OK docs/sequences.md:9/1/3 type=affected affected=1 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/sql-reference.md_1
+EXEC_OK docs/sql-reference.md:13/1/1 type=message affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/sql-reference.md_2
+EXEC_OK docs/sql-reference.md:19/2/1 type= affected=0 rows=[]
+EXEC_OK docs/sql-reference.md:19/2/2 type= affected=0 rows=[]
+EXEC_OK docs/sql-reference.md:19/2/3 type=rows affected=0 rows=[["users" "4" "2" "2" "8" "8" "48.06"]]
+=== RUN   TestDocumentationSQLExecution/docs/sql-reference.md_3
+EXEC_DEFERRED docs/sql-reference.md:29/3/1 external fixture or privileged placeholder "KILL QUERY 42;"
+=== RUN   TestDocumentationSQLExecution/docs/sql-reference.md_4
+EXEC_OK docs/sql-reference.md:37/4/1 type= affected=0 rows=[]
+EXEC_OK docs/sql-reference.md:37/4/2 type= affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/sql-reference.md_6
+EXEC_OK docs/sql-reference.md:58/6/1 type=rows affected=0 rows=[["66" "" "smoke" "RUNNING" "SELECT * FROM system.pg_stat_activity" "0" "0"]]
+EXEC_OK docs/sql-reference.md:58/6/2 type=rows affected=0 rows=[]
+EXEC_OK docs/sql-reference.md:58/6/3 type=rows affected=0 rows=[["users" "name" "0" "2" "[Alice Bob]" "[Alice Alice Alice Alice Alice Bob Bob Bob Bob Bob Bob]"] ["users" "created_at" "0" "2" "[2026-07-01T10:00:00Z 2026-07-02T10:00:00Z]" "[2026-07-01T10:00:00Z 2026-07-01T10:00:00Z 2026-07-01T10:00:00Z 2026-07-01T10:00:00Z 2026-07-01T10:00:00Z 2026-07-02T10:00:00Z 2026-07-02T10:00:00Z 2026-07-02T10:00:00Z 2026-07-02T10:00:00Z 2026-07-02T10:00:00Z 2026-07-02T10:00:00Z]"] ["users" "data" "0" "2" "[{\"name\":\"Alice\",\"email\":\"a@example.com\",\"active\":true} {\"name\":\"Bob\",\"active\":false}]" "[{\"name\":\"Alice\",\"email\":\"a@example.com\",\"active\":true} {\"name\":\"Alice\",\"email\":\"a@example.com\",\"active\":true} {\"name\":\"Alice\",\"email\":\"a@example.com\",\"active\":true} {\"name\":\"Alice\",\"email\":\"a@example.com\",\"active\":true} {\"name\":\"Alice\",\"email\":\"a@example.com\",\"active\":true} {\"name\":\"Bob\",\"active\":false} {\"name\":\"Bob\",\"active\":false} {\"name\":\"Bob\",\"active\":false} {\"name\":\"Bob\",\"active\":false} {\"name\":\"Bob\",\"active\":false} {\"name\":\"Bob\",\"active\":false}]"]]
+=== RUN   TestDocumentationSQLExecution/docs/sql-reference.md_7
+EXEC_OK docs/sql-reference.md:74/7/1 type=message affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/sql-reference.md_8
+EXEC_OK docs/sql-reference.md:80/8/1 type=message affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/sql-reference.md_9
+EXEC_OK docs/sql-reference.md:114/9/1 type=message affected=0 rows=[]
+EXEC_OK docs/sql-reference.md:114/9/2 type=message affected=0 rows=[]
+EXEC_OK docs/sql-reference.md:114/9/3 type=message affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/sql-reference.md_10
+EXEC_OK docs/sql-reference.md:137/10/1 type=message affected=0 rows=[]
+EXEC_OK docs/sql-reference.md:137/10/2 type=message affected=0 rows=[]
+EXEC_OK docs/sql-reference.md:137/10/3 type=message affected=0 rows=[]
+EXEC_OK docs/sql-reference.md:137/10/4 type=message affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/sql-reference.md_11
+EXEC_OK docs/sql-reference.md:148/11/1 type=message affected=0 rows=[]
+EXEC_OK docs/sql-reference.md:148/11/2 type=message affected=0 rows=[]
+EXEC_OK docs/sql-reference.md:148/11/3 type=message affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/sql-reference.md_12
+EXEC_OK docs/sql-reference.md:156/12/1 type=message affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/sql-reference.md_13
+EXEC_OK docs/sql-reference.md:164/13/1 type=message affected=0 rows=[]
+EXEC_OK docs/sql-reference.md:164/13/2 type=message affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/sql-reference.md_14
+EXEC_OK docs/sql-reference.md:184/14/1 type=message affected=0 rows=[]
+EXEC_OK docs/sql-reference.md:184/14/2 type=message affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/sql-reference.md_15
+EXEC_OK docs/sql-reference.md:204/15/1 type=message affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/sql-reference.md_16
+EXEC_OK docs/sql-reference.md:210/16/1 type=message affected=0 rows=[]
+EXEC_OK docs/sql-reference.md:210/16/2 type=message affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/sql-reference.md_17
+EXEC_OK docs/sql-reference.md:221/17/1 type=affected affected=1 rows=[]
+EXEC_OK docs/sql-reference.md:221/17/2 type=affected affected=1 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/sql-reference.md_18
+EXEC_OK docs/sql-reference.md:230/18/1 type=affected affected=1 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/sql-reference.md_19
+EXEC_OK docs/sql-reference.md:236/19/1 type=affected affected=1 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/sql-reference.md_20
+EXEC_OK docs/sql-reference.md:243/20/1 type=affected affected=1 rows=[]
+EXEC_OK docs/sql-reference.md:243/20/2 type=affected affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/sql-reference.md_21
+EXEC_OK docs/sql-reference.md:253/21/1 type=affected affected=0 rows=[]
+EXEC_OK docs/sql-reference.md:253/21/2 type=affected affected=1 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/sql-reference.md_22
+EXEC_OK docs/sql-reference.md:260/22/1 type=affected affected=0 rows=[]
+EXEC_OK docs/sql-reference.md:260/22/2 type=affected affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/sql-reference.md_23
+EXEC_OK docs/sql-reference.md:269/23/1 type=affected affected=1 rows=[]
+EXEC_OK docs/sql-reference.md:269/23/2 type=affected affected=1 rows=[]
+EXEC_OK docs/sql-reference.md:269/23/3 type=affected affected=3 rows=[]
+EXEC_OK docs/sql-reference.md:269/23/4 type=affected affected=3 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/sql-reference.md_24
+EXEC_OK docs/sql-reference.md:290/24/1 type=rows affected=0 rows=[["10" "Alice" "alice@example.com" "30" "2026-07-01T10:00:00Z" "active" "2026-06-01" "95" "{\"name\":\"Alice\",\"email\":\"a@example.com\",\"active\":true}"] ["20" "Bob" "bob@example.com" "25" "2026-07-02T10:00:00Z" "" "" "" "{\"name\":\"Bob\",\"active\":false}"]]
+EXEC_OK docs/sql-reference.md:290/24/2 type=rows affected=0 rows=[["10" "Alice" "alice@example.com"] ["20" "Bob" "bob@example.com"]]
+EXEC_OK docs/sql-reference.md:290/24/3 type=rows affected=0 rows=[["30"] ["25"]]
+=== RUN   TestDocumentationSQLExecution/docs/sql-reference.md_25
+EXEC_OK docs/sql-reference.md:298/25/1 type=rows affected=0 rows=[["sales" "Alice" "100"]]
+=== RUN   TestDocumentationSQLExecution/docs/sql-reference.md_26
+EXEC_OK docs/sql-reference.md:308/26/1 type=rows affected=0 rows=[["10" "Alice" "alice@example.com" "30" "2026-07-01T10:00:00Z" "active" "2026-06-01" "95" "{\"name\":\"Alice\",\"email\":\"a@example.com\",\"active\":true}"]]
+EXEC_OK docs/sql-reference.md:308/26/2 type=rows affected=0 rows=[["10" "Alice" "alice@example.com" "30" "2026-07-01T10:00:00Z" "active" "2026-06-01" "95" "{\"name\":\"Alice\",\"email\":\"a@example.com\",\"active\":true}"]]
+EXEC_OK docs/sql-reference.md:308/26/3 type=rows affected=0 rows=[["10" "Alice" "alice@example.com" "30" "2026-07-01T10:00:00Z" "active" "2026-06-01" "95" "{\"name\":\"Alice\",\"email\":\"a@example.com\",\"active\":true}"]]
+EXEC_OK docs/sql-reference.md:308/26/4 type=rows affected=0 rows=[]
+EXEC_OK docs/sql-reference.md:308/26/5 type=rows affected=0 rows=[["10" "Alice" "alice@example.com" "30" "2026-07-01T10:00:00Z" "active" "2026-06-01" "95" "{\"name\":\"Alice\",\"email\":\"a@example.com\",\"active\":true}"] ["20" "Bob" "bob@example.com" "25" "2026-07-02T10:00:00Z" "" "" "" "{\"name\":\"Bob\",\"active\":false}"]]
+EXEC_OK docs/sql-reference.md:308/26/6 type=rows affected=0 rows=[["10" "Alice" "alice@example.com" "30" "2026-07-01T10:00:00Z" "active" "2026-06-01" "95" "{\"name\":\"Alice\",\"email\":\"a@example.com\",\"active\":true}"] ["20" "Bob" "bob@example.com" "25" "2026-07-02T10:00:00Z" "" "" "" "{\"name\":\"Bob\",\"active\":false}"]]
+=== RUN   TestDocumentationSQLExecution/docs/sql-reference.md_27
+EXEC_OK docs/sql-reference.md:319/27/1 type=rows affected=0 rows=[["1" "DOC-001" "Report" "search terms"]]
+EXEC_OK docs/sql-reference.md:319/27/2 type=rows affected=0 rows=[["1" "DOC-001" "Report" "search terms"]]
+EXEC_OK docs/sql-reference.md:319/27/3 type=rows affected=0 rows=[["1" "Report" "0.5753641449035618"]]
+=== RUN   TestDocumentationSQLExecution/docs/sql-reference.md_28
+EXEC_OK docs/sql-reference.md:335/28/1 type=rows affected=0 rows=[["Alice"] ["Bob"]]
+EXEC_OK docs/sql-reference.md:335/28/2 type=rows affected=0 rows=[["a@example.com"] [""]]
+EXEC_OK docs/sql-reference.md:335/28/3 type=rows affected=0 rows=[["10" "Alice" "alice@example.com" "30" "2026-07-01T10:00:00Z" "active" "2026-06-01" "95" "{\"name\":\"Alice\",\"email\":\"a@example.com\",\"active\":true}"]]
+EXEC_OK docs/sql-reference.md:335/28/4 type=rows affected=0 rows=[["10" "Alice" "alice@example.com" "30" "2026-07-01T10:00:00Z" "active" "2026-06-01" "95" "{\"name\":\"Alice\",\"email\":\"a@example.com\",\"active\":true}"] ["20" "Bob" "bob@example.com" "25" "2026-07-02T10:00:00Z" "" "" "" "{\"name\":\"Bob\",\"active\":false}"]]
+=== RUN   TestDocumentationSQLExecution/docs/sql-reference.md_29
+EXEC_OK docs/sql-reference.md:351/29/1 type=rows affected=0 rows=[["10" "Alice" "alice@example.com" "30" "2026-07-01T10:00:00Z" "active" "2026-06-01" "95" "{\"name\":\"Alice\",\"email\":\"a@example.com\",\"active\":true}"] ["20" "Bob" "bob@example.com" "25" "2026-07-02T10:00:00Z" "" "" "" "{\"name\":\"Bob\",\"active\":false}"]]
+EXEC_OK docs/sql-reference.md:351/29/2 type=rows affected=0 rows=[["10" "Alice" "alice@example.com" "30" "2026-07-01T10:00:00Z" "active" "2026-06-01" "95" "{\"name\":\"Alice\",\"email\":\"a@example.com\",\"active\":true}"] ["20" "Bob" "bob@example.com" "25" "2026-07-02T10:00:00Z" "" "" "" "{\"name\":\"Bob\",\"active\":false}"]]
+=== RUN   TestDocumentationSQLExecution/docs/sql-reference.md_30
+EXEC_OK docs/sql-reference.md:358/30/1 type=rows affected=0 rows=[["10" "Alice" "alice@example.com" "30" "2026-07-01T10:00:00Z" "active" "2026-06-01" "95" "{\"name\":\"Alice\",\"email\":\"a@example.com\",\"active\":true}"] ["20" "Bob" "bob@example.com" "25" "2026-07-02T10:00:00Z" "" "" "" "{\"name\":\"Bob\",\"active\":false}"]]
+EXEC_OK docs/sql-reference.md:358/30/2 type=rows affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/sql-reference.md_31
+EXEC_OK docs/sql-reference.md:365/31/1 type=rows affected=0 rows=[["10" "Alice" "alice@example.com" "30" "2026-07-01T10:00:00Z" "active" "2026-06-01" "95" "{\"name\":\"Alice\",\"email\":\"a@example.com\",\"active\":true}"] ["20" "Bob" "bob@example.com" "25" "2026-07-02T10:00:00Z" "" "" "" "{\"name\":\"Bob\",\"active\":false}"]]
+=== RUN   TestDocumentationSQLExecution/docs/sql-reference.md_32
+EXEC_OK docs/sql-reference.md:371/32/1 type=rows affected=0 rows=[["Alice" "200"]]
+EXEC_OK docs/sql-reference.md:371/32/2 type=rows affected=0 rows=[["Alice" "200"] ["Bob" ""]]
+EXEC_OK docs/sql-reference.md:371/32/3 type=rows affected=0 rows=[["Alice" "200"]]
+=== RUN   TestDocumentationSQLExecution/docs/sql-reference.md_33
+EXEC_OK docs/sql-reference.md:387/33/1 type=rows affected=0 rows=[["2"]]
+EXEC_OK docs/sql-reference.md:387/33/2 type=rows affected=0 rows=[["30" "1"] ["25" "1"]]
+EXEC_OK docs/sql-reference.md:387/33/3 type=rows affected=0 rows=[]
+EXEC_OK docs/sql-reference.md:387/33/4 type=rows affected=0 rows=[["200" "200" "200" "200"]]
+=== RUN   TestDocumentationSQLExecution/docs/sql-reference.md_34
+EXEC_OK docs/sql-reference.md:396/34/1 type=rows affected=0 rows=[["Alice" "30" "2"] ["Bob" "25" "1"]]
+EXEC_OK docs/sql-reference.md:396/34/2 type=rows affected=0 rows=[["Alice" "30" "1"] ["Bob" "25" "2"]]
+EXEC_OK docs/sql-reference.md:396/34/3 type=rows affected=0 rows=[["Alice" "100" "100"] ["Bob" "80" "180"]]
+=== RUN   TestDocumentationSQLExecution/docs/sql-reference.md_35
+EXEC_OK docs/sql-reference.md:404/35/1 type=rows affected=0 rows=[["new" "1"]]
+=== RUN   TestDocumentationSQLExecution/docs/sql-reference.md_36
+EXEC_OK docs/sql-reference.md:417/36/1 type=rows affected=0 rows=[["10" "Alice" "alice@example.com" "30" "2026-07-01T10:00:00Z" "active" "2026-06-01" "95" "{\"name\":\"Alice\",\"email\":\"a@example.com\",\"active\":true}"]]
+=== RUN   TestDocumentationSQLExecution/docs/sql-reference.md_37
+EXEC_OK docs/sql-reference.md:426/37/1 type=rows affected=0 rows=[["10" "Alice" "alice@example.com" "30" "2026-07-01T10:00:00Z" "active" "2026-06-01" "95" "{\"name\":\"Alice\",\"email\":\"a@example.com\",\"active\":true}"]]
+EXEC_OK docs/sql-reference.md:426/37/2 type=rows affected=0 rows=[["10" "Alice" "alice@example.com" "30" "2026-07-01T10:00:00Z" "active" "2026-06-01" "95" "{\"name\":\"Alice\",\"email\":\"a@example.com\",\"active\":true}"]]
+=== RUN   TestDocumentationSQLExecution/docs/sql-reference.md_38
+EXEC_OK docs/sql-reference.md:433/38/1 type=message affected=0 rows=[]
+EXEC_OK docs/sql-reference.md:433/38/2 type=message affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/sql-reference.md_39
+EXEC_OK docs/sql-reference.md:442/39/1 type=message affected=0 rows=[]
+EXEC_OK docs/sql-reference.md:442/39/2 type=message affected=1 rows=[]
+EXEC_OK docs/sql-reference.md:442/39/3 type=message affected=0 rows=[]
+EXEC_OK docs/sql-reference.md:442/39/4 type=message affected=0 rows=[]
+EXEC_OK docs/sql-reference.md:442/39/5 type=message affected=0 rows=[]
+EXEC_OK docs/sql-reference.md:442/39/6 type=message affected=0 rows=[]
+EXEC_OK docs/sql-reference.md:442/39/7 type=message affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/sql-reference.md_40
+EXEC_OK docs/sql-reference.md:460/40/1 type=message affected=0 rows=[]
+EXEC_OK docs/sql-reference.md:460/40/2 type=message affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/sql-reference.md_41
+EXEC_OK docs/sql-reference.md:473/41/1 type=message affected=0 rows=[]
+EXEC_OK docs/sql-reference.md:473/41/2 type=rows affected=0 rows=[["10" "Alice" "alice@example.com" "30" "2026-07-01T10:00:00Z" "active" "2026-06-01" "95" "{\"name\":\"Alice\",\"email\":\"a@example.com\",\"active\":true}"]]
+EXEC_OK docs/sql-reference.md:473/41/3 type=message affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/sql-reference.md_42
+EXEC_OK docs/sql-reference.md:537/42/1 type=message affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/sql-reference.md_43
+EXEC_OK docs/sql-reference.md:547/43/1 type=rows affected=0 rows=[["id" "INT" "NO" "2026-12-30T14:12:33+03:00"] ["name" "TEXT" "YES" "2026-12-30T14:12:33+03:00"] ["email" "TEXT" "YES" "2026-12-30T14:12:33+03:00"]]
+EXEC_OK docs/sql-reference.md:547/43/2 type=rows affected=0 rows=[["id" "INT" "YES" "2026-12-30T14:12:33+03:00"]]
+=== RUN   TestDocumentationSQLExecution/docs/sql-reference.md_44
+EXEC_OK docs/sql-reference.md:558/44/1 type=rows affected=0 rows=[["smoke"]]
+EXEC_OK docs/sql-reference.md:558/44/2 type=rows affected=0 rows=[["people" "5"] ["users" "2"]]
+EXEC_OK docs/sql-reference.md:558/44/3 type=rows affected=0 rows=[["pk_users_id"]]
+EXEC_OK docs/sql-reference.md:558/44/4 type=rows affected=0 rows=[["smoke" "no" "-" "-"]]
+=== RUN   TestDocumentationSQLExecution/docs/sql-reference.md_45
+EXEC_OK docs/sql-reference.md:571/45/1 type=message affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/sql-reference.md_46
+EXEC_DEFERRED docs/sql-reference.md:584/46/1 external fixture or privileged placeholder "REVOKE TOKEN 'vdb_sk_your_token_here';"
+=== RUN   TestDocumentationSQLExecution/docs/sql-reference.md_47
+EXEC_OK docs/sql-reference.md:600/47/1 type=message affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/sql-reference.md_48
+EXEC_OK docs/sql-reference.md:610/48/1 type=message affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/sql-reference.md_49
+EXEC_OK docs/sql-reference.md:624/49/1 type=message affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/sql-reference.md_50
+EXEC_OK docs/sql-reference.md:634/50/1 type=message affected=0 rows=[]
+EXEC_OK docs/sql-reference.md:634/50/2 type=message affected=1 rows=[]
+EXEC_OK docs/sql-reference.md:634/50/3 type=message affected=0 rows=[]
+EXEC_OK docs/sql-reference.md:634/50/4 type=message affected=1 rows=[]
+EXEC_OK docs/sql-reference.md:634/50/5 type=message affected=0 rows=[]
+EXEC_OK docs/sql-reference.md:634/50/6 type=message affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/sql-reference.md_51
+EXEC_OK docs/sql-reference.md:649/51/1 type=rows affected=0 rows=[]
+EXEC_OK docs/sql-reference.md:649/51/2 type=rows affected=0 rows=[]
+EXEC_OK docs/sql-reference.md:649/51/3 type=rows affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/sql-reference.md_52
+EXEC_OK docs/sql-reference.md:666/52/1 type=message affected=0 rows=[]
+EXEC_OK docs/sql-reference.md:666/52/2 type=rows affected=0 rows=[["5"]]
+EXEC_OK docs/sql-reference.md:666/52/3 type=message affected=0 rows=[]
+EXEC_OK docs/sql-reference.md:666/52/4 type=message affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/storage.md_1
+EXEC_OK docs/storage.md:125/1/1 type=message affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/storage.md_2
+EXEC_OK docs/storage.md:141/2/1 type=message affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/transactions.md_1
+EXEC_OK docs/transactions.md:5/1/1 type=message affected=0 rows=[]
+EXEC_OK docs/transactions.md:5/1/2 type=message affected=1 rows=[]
+EXEC_OK docs/transactions.md:5/1/3 type=rows affected=0 rows=[["1" "one"]]
+EXEC_OK docs/transactions.md:5/1/4 type=message affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/transactions.md_2
+EXEC_OK docs/transactions.md:20/2/1 type=message affected=0 rows=[]
+EXEC_OK docs/transactions.md:20/2/2 type=rows affected=0 rows=[]
+EXEC_OK docs/transactions.md:20/2/3 type=message affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/triggers.md_1
+EXEC_OK docs/triggers.md:5/1/1 type=message affected=0 rows=[]
+EXEC_OK docs/triggers.md:5/1/2 type=message affected=0 rows=[]
+EXEC_OK docs/triggers.md:5/1/3 type=message affected=0 rows=[]
+EXEC_OK docs/triggers.md:5/1/4 type=message affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/udf.md_1
+EXEC_OK docs/udf.md:11/1/1 type=message affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/udf.md_2
+EXEC_OK docs/udf.md:17/2/1 type=rows affected=0 rows=[["2"]]
+=== RUN   TestDocumentationSQLExecution/docs/udf.md_3
+EXEC_OK docs/udf.md:23/3/1 type=message affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/udf.md_4
+EXEC_DEFERRED docs/udf.md:33/4/1 external fixture or privileged placeholder "CREATE FUNCTION hash_pii(value TEXT) RETURNS TEXT\nLANGUAGE WASM\nAS 'plugins/hash_pii.wasm'\nWITH (memory_limit = '16MB', timeout = '100ms');"
+=== RUN   TestDocumentationSQLExecution/docs/udf.md_5
+EXEC_DEFERRED docs/udf.md:49/5/1 external fixture or privileged placeholder "SELECT hash_pii(email) FROM users;"
+=== RUN   TestDocumentationSQLExecution/docs/udf.md_6
+EXEC_OK docs/udf.md:69/6/1 type=message affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/udf.md_7
+EXEC_OK docs/udf.md:88/7/1 type=message affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/udf.md_8
+EXEC_OK docs/udf.md:108/8/1 type=message affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/udf.md_9
+EXEC_OK docs/udf.md:117/9/1 type=affected affected=1 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/udf.md_10
+EXEC_OK docs/udf.md:123/10/1 type=message affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/udf.md_11
+EXEC_OK docs/udf.md:131/11/1 type=message affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/views.md_1
+EXEC_OK docs/views.md:7/1/1 type=message affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/views.md_2
+EXEC_OK docs/views.md:16/2/1 type=rows affected=0 rows=[["10" "Alice" "alice@example.com"]]
+=== RUN   TestDocumentationSQLExecution/docs/views.md_3
+EXEC_OK docs/views.md:22/3/1 type=message affected=0 rows=[]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1011
+EXEC_OK docs/functions.md:11/1011/1 type=rows affected=0 rows=[["5"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1012
+EXEC_OK docs/functions.md:12/1012/1 type=rows affected=0 rows=[["6"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1013
+EXEC_OK docs/functions.md:13/1013/1 type=rows affected=0 rows=[["21"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1014
+EXEC_OK docs/functions.md:14/1014/1 type=rows affected=0 rows=[["3.3333333333333335"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1015
+EXEC_FAIL docs/functions.md:15/1015/1 parse invalid query syntax "SELECT 10 % 3;"
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1016
+EXEC_OK docs/functions.md:16/1016/1 type=rows affected=0 rows=[["1"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1024
+EXEC_OK docs/functions.md:24/1024/1 type=rows affected=0 rows=[["true"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1025
+EXEC_OK docs/functions.md:25/1025/1 type=rows affected=0 rows=[["true"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1026
+EXEC_OK docs/functions.md:26/1026/1 type=rows affected=0 rows=[["true"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1027
+EXEC_OK docs/functions.md:27/1027/1 type=rows affected=0 rows=[["true"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1028
+EXEC_OK docs/functions.md:28/1028/1 type=rows affected=0 rows=[["true"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1029
+EXEC_OK docs/functions.md:29/1029/1 type=rows affected=0 rows=[["true"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1035
+EXEC_OK docs/functions.md:35/1035/1 type=rows affected=0 rows=[["false"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1036
+EXEC_OK docs/functions.md:36/1036/1 type=rows affected=0 rows=[["true"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1037
+EXEC_OK docs/functions.md:37/1037/1 type=rows affected=0 rows=[["false"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1043
+EXEC_FAIL docs/functions.md:43/1043/1 parse invalid query syntax "SELECT '{\"key\":1}'->'key';"
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1044
+EXEC_FAIL docs/functions.md:44/1044/1 parse invalid query syntax "SELECT '{\"key\":1}'->>'key';"
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1045
+EXEC_OK docs/functions.md:45/1045/1 type=rows affected=0 rows=[["true"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1046
+EXEC_OK docs/functions.md:46/1046/1 type=rows affected=0 rows=[["true"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1047
+EXEC_OK docs/functions.md:47/1047/1 type=rows affected=0 rows=[["true"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1055
+EXEC_OK docs/functions.md:55/1055/1 type=rows affected=0 rows=[["HELLO"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1056
+EXEC_OK docs/functions.md:56/1056/1 type=rows affected=0 rows=[["hello"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1057
+EXEC_OK docs/functions.md:57/1057/1 type=rows affected=0 rows=[["Hello World"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1058
+EXEC_OK docs/functions.md:58/1058/1 type=rows affected=0 rows=[["5"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1059
+EXEC_OK docs/functions.md:59/1059/1 type=rows affected=0 rows=[["abc"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1060
+EXEC_OK docs/functions.md:60/1060/1 type=rows affected=0 rows=[["ell"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1061
+EXEC_OK docs/functions.md:61/1061/1 type=rows affected=0 rows=[["ell"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1062
+EXEC_OK docs/functions.md:62/1062/1 type=rows affected=0 rows=[["hi"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1063
+EXEC_OK docs/functions.md:63/1063/1 type=rows affected=0 rows=[["hi"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1064
+EXEC_OK docs/functions.md:64/1064/1 type=rows affected=0 rows=[["hi"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1065
+EXEC_OK docs/functions.md:65/1065/1 type=rows affected=0 rows=[["herro"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1066
+EXEC_FAIL docs/functions.md:66/1066/1 parse invalid query syntax "SELECT POSITION('ll' IN 'hello');"
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1067
+EXEC_FAIL docs/functions.md:67/1067/1 parse invalid query syntax "SELECT LEFT('hello', 3);"
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1068
+EXEC_FAIL docs/functions.md:68/1068/1 parse invalid query syntax "SELECT RIGHT('hello', 3);"
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1069
+EXEC_OK docs/functions.md:69/1069/1 type=rows affected=0 rows=[["000hi"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1070
+EXEC_OK docs/functions.md:70/1070/1 type=rows affected=0 rows=[["hi000"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1071
+EXEC_OK docs/functions.md:71/1071/1 type=rows affected=0 rows=[["olleh"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1079
+EXEC_OK docs/functions.md:79/1079/1 type=rows affected=0 rows=[["5"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1080
+EXEC_OK docs/functions.md:80/1080/1 type=rows affected=0 rows=[["4"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1081
+EXEC_OK docs/functions.md:81/1081/1 type=rows affected=0 rows=[["3"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1082
+EXEC_OK docs/functions.md:82/1082/1 type=rows affected=0 rows=[["3.14"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1083
+EXEC_OK docs/functions.md:83/1083/1 type=rows affected=0 rows=[["1024"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1084
+EXEC_OK docs/functions.md:84/1084/1 type=rows affected=0 rows=[["4"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1085
+EXEC_OK docs/functions.md:85/1085/1 type=rows affected=0 rows=[["0.9999999998311266"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1086
+EXEC_OK docs/functions.md:86/1086/1 type=rows affected=0 rows=[["2"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1087
+EXEC_OK docs/functions.md:87/1087/1 type=rows affected=0 rows=[["1"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1088
+EXEC_OK docs/functions.md:88/1088/1 type=rows affected=0 rows=[["-1"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1089
+EXEC_OK docs/functions.md:89/1089/1 type=rows affected=0 rows=[["5"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1090
+EXEC_OK docs/functions.md:90/1090/1 type=rows affected=0 rows=[["1"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1091
+EXEC_OK docs/functions.md:91/1091/1 type=rows affected=0 rows=[["1"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1099
+EXEC_OK docs/functions.md:99/1099/1 type=rows affected=0 rows=[["2026-12-30T11:12:40Z"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1100
+EXEC_OK docs/functions.md:100/1100/1 type=rows affected=0 rows=[["2026-12-30"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1101
+EXEC_OK docs/functions.md:101/1101/1 type=rows affected=0 rows=[["11:12:40"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1102
+EXEC_OK docs/functions.md:102/1102/1 type=rows affected=0 rows=[["2026-12-30T11:12:40Z"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1103
+EXEC_OK docs/functions.md:103/1103/1 type=rows affected=0 rows=[["2026-12-01T00:00:00Z"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1104
+EXEC_FAIL docs/functions.md:104/1104/1 parse invalid query syntax "SELECT EXTRACT(year FROM NOW());"
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1105
+EXEC_OK docs/functions.md:105/1105/1 type=rows affected=0 rows=[["9860 days 11 hours 12 mins 40 secs"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1106
+EXEC_OK docs/functions.md:106/1106/1 type=rows affected=0 rows=[["9678 days 0 hours 0 mins 0 secs"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1107
+EXEC_OK docs/functions.md:107/1107/1 type=rows affected=0 rows=[["2026-07-01"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1108
+EXEC_OK docs/functions.md:108/1108/1 type=rows affected=0 rows=[["2026-12-30"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1109
+EXEC_OK docs/functions.md:109/1109/1 type=rows affected=0 rows=[["2026-07-01T00:00:00Z"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1110
+EXEC_OK docs/functions.md:110/1110/1 type=rows affected=0 rows=[["2027-01-06T11:12:40Z"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1111
+EXEC_OK docs/functions.md:111/1111/1 type=rows affected=0 rows=[["2026-11-30T11:12:41Z"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1112
+EXEC_OK docs/functions.md:112/1112/1 type=rows affected=0 rows=[["181"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1113
+EXEC_FAIL docs/functions.md:113/1113/1 parse invalid query syntax "SELECT INTERVAL('3 days');"
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1152
+EXEC_OK docs/functions.md:152/1152/1 type=rows affected=0 rows=[["2"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1153
+EXEC_OK docs/functions.md:153/1153/1 type=rows affected=0 rows=[["2"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1154
+EXEC_OK docs/functions.md:154/1154/1 type=rows affected=0 rows=[["200"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1155
+EXEC_OK docs/functions.md:155/1155/1 type=rows affected=0 rows=[["100"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1156
+EXEC_OK docs/functions.md:156/1156/1 type=rows affected=0 rows=[["100"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1157
+EXEC_OK docs/functions.md:157/1157/1 type=rows affected=0 rows=[["100"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1158
+EXEC_OK docs/functions.md:158/1158/1 type=rows affected=0 rows=[["50"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1159
+EXEC_OK docs/functions.md:159/1159/1 type=rows affected=0 rows=[["7.0710678118654755"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1169
+EXEC_OK docs/functions.md:169/1169/1 type=rows affected=0 rows=[["1"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1170
+EXEC_OK docs/functions.md:170/1170/1 type=rows affected=0 rows=[["1"] ["2"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1171
+EXEC_OK docs/functions.md:171/1171/1 type=rows affected=0 rows=[["1"] ["2"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1172
+EXEC_OK docs/functions.md:172/1172/1 type=rows affected=0 rows=[[""]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1173
+EXEC_OK docs/functions.md:173/1173/1 type=rows affected=0 rows=[[""]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1174
+EXEC_OK docs/functions.md:174/1174/1 type=rows affected=0 rows=[["200"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1175
+EXEC_OK docs/functions.md:175/1175/1 type=rows affected=0 rows=[["200"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1176
+EXEC_OK docs/functions.md:176/1176/1 type=rows affected=0 rows=[[""]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1177
+EXEC_OK docs/functions.md:177/1177/1 type=rows affected=0 rows=[["200"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1201
+EXEC_OK docs/functions.md:201/1201/1 type=rows affected=0 rows=[["{\"a\":1,\"b\":2}"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1202
+EXEC_OK docs/functions.md:202/1202/1 type=rows affected=0 rows=[["[1,2,3]"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1203
+EXEC_OK docs/functions.md:203/1203/1 type=rows affected=0 rows=[["1"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1206
+EXEC_OK docs/functions.md:206/1206/1 type=rows affected=0 rows=[["1"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1207
+EXEC_OK docs/functions.md:207/1207/1 type=rows affected=0 rows=[["object"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1208
+EXEC_OK docs/functions.md:208/1208/1 type=rows affected=0 rows=[["{\"a\":\"2\"}"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1209
+EXEC_OK docs/functions.md:209/1209/1 type=rows affected=0 rows=[["1"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1221
+EXEC_OK docs/functions.md:221/1221/1 type=rows affected=0 rows=[["[1,2,3]"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1222
+EXEC_OK docs/functions.md:222/1222/1 type=rows affected=0 rows=[["3"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1223
+EXEC_OK docs/functions.md:223/1223/1 type=rows affected=0 rows=[["true"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1224
+EXEC_OK docs/functions.md:224/1224/1 type=rows affected=0 rows=[["a,b"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1225
+EXEC_OK docs/functions.md:225/1225/1 type=rows affected=0 rows=[["[2,3]"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1233
+EXEC_OK docs/functions.md:233/1233/1 type=rows affected=0 rows=[["ca41f3aa-06d2-422d-a7c3-12150c6c3b93"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1234
+EXEC_DEFERRED docs/functions.md:234/1234/1 external fixture or privileged placeholder "SELECT AI_EMBED('hello world');"
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1235
+EXEC_OK docs/functions.md:235/1235/1 type=rows affected=0 rows=[["0"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1236
+EXEC_OK docs/functions.md:236/1236/1 type=rows affected=0 rows=[[""]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1237
+EXEC_OK docs/functions.md:237/1237/1 type=rows affected=0 rows=[["2"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1313
+EXEC_OK docs/functions.md:313/1313/1 type=rows affected=0 rows=[["16MB"]]
+=== RUN   TestDocumentationSQLExecution/docs/functions.md_1314
+EXEC_OK docs/functions.md:314/1314/1 type=rows affected=0 rows=[["100ms"]]
+TOTAL 385 EXECUTED 364 ERROR_EXAMPLES 1 DEFERRED 12 FAILED 8
+--- FAIL: TestDocumentationSQLExecution (23.66s)
+    --- PASS: TestDocumentationSQLExecution/README.md_1 (0.23s)
+    --- PASS: TestDocumentationSQLExecution/README.md_2 (0.17s)
+    --- PASS: TestDocumentationSQLExecution/README.md_3 (0.12s)
+    --- PASS: TestDocumentationSQLExecution/README.md_4 (0.12s)
+    --- PASS: TestDocumentationSQLExecution/README.md_5 (0.11s)
+    --- PASS: TestDocumentationSQLExecution/README.md_6 (0.08s)
+    --- PASS: TestDocumentationSQLExecution/README.md_7 (0.10s)
+    --- PASS: TestDocumentationSQLExecution/README.md_8 (0.16s)
+    --- PASS: TestDocumentationSQLExecution/README.md_9 (0.12s)
+    --- PASS: TestDocumentationSQLExecution/README.md_10 (0.12s)
+    --- PASS: TestDocumentationSQLExecution/docs/ai.md_1 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/ai.md_2 (0.11s)
+    --- PASS: TestDocumentationSQLExecution/docs/ai.md_3 (0.11s)
+    --- PASS: TestDocumentationSQLExecution/docs/ai.md_4 (0.11s)
+    --- PASS: TestDocumentationSQLExecution/docs/configuration.md_1 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/data-types.md_1 (0.10s)
+    --- PASS: TestDocumentationSQLExecution/docs/data-types.md_2 (0.10s)
+    --- PASS: TestDocumentationSQLExecution/docs/data-types.md_3 (0.10s)
+    --- PASS: TestDocumentationSQLExecution/docs/data-types.md_4 (0.11s)
+    --- PASS: TestDocumentationSQLExecution/docs/data-types.md_5 (0.10s)
+    --- PASS: TestDocumentationSQLExecution/docs/data-types.md_6 (0.10s)
+    --- PASS: TestDocumentationSQLExecution/docs/data-types.md_7 (0.10s)
+    --- PASS: TestDocumentationSQLExecution/docs/data-types.md_8 (0.11s)
+    --- PASS: TestDocumentationSQLExecution/docs/data-types.md_9 (0.11s)
+    --- PASS: TestDocumentationSQLExecution/docs/data-types.md_10 (0.11s)
+    --- PASS: TestDocumentationSQLExecution/docs/data-types.md_11 (0.10s)
+    --- PASS: TestDocumentationSQLExecution/docs/data-types.md_12 (0.10s)
+    --- PASS: TestDocumentationSQLExecution/docs/data-types.md_13 (0.11s)
+    --- PASS: TestDocumentationSQLExecution/docs/data-types.md_14 (0.12s)
+    --- PASS: TestDocumentationSQLExecution/docs/data-types.md_15 (0.06s)
+    --- PASS: TestDocumentationSQLExecution/docs/data-types.md_16 (0.10s)
+    --- PASS: TestDocumentationSQLExecution/docs/data-types.md_17 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/data-types.md_18 (0.11s)
+    --- PASS: TestDocumentationSQLExecution/docs/data-types.md_19 (0.10s)
+    --- PASS: TestDocumentationSQLExecution/docs/data-types.md_20 (0.10s)
+    --- PASS: TestDocumentationSQLExecution/docs/data-types.md_21 (0.11s)
+    --- PASS: TestDocumentationSQLExecution/docs/data-types.md_22 (0.14s)
+    --- PASS: TestDocumentationSQLExecution/docs/data-types.md_23 (0.11s)
+    --- PASS: TestDocumentationSQLExecution/docs/data-types.md_24 (0.11s)
+    --- PASS: TestDocumentationSQLExecution/docs/data-types.md_25 (0.13s)
+    --- PASS: TestDocumentationSQLExecution/docs/data-types.md_26 (0.11s)
+    --- PASS: TestDocumentationSQLExecution/docs/data-types.md_27 (0.14s)
+    --- PASS: TestDocumentationSQLExecution/docs/data-types.md_28 (0.08s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_2 (0.10s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_3 (0.12s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_4 (0.11s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_5 (0.11s)
+    --- PASS: TestDocumentationSQLExecution/docs/indexes.md_1 (0.27s)
+    --- PASS: TestDocumentationSQLExecution/docs/indexes.md_2 (0.13s)
+    --- PASS: TestDocumentationSQLExecution/docs/indexes.md_3 (0.12s)
+    --- PASS: TestDocumentationSQLExecution/docs/indexes.md_4 (0.14s)
+    --- PASS: TestDocumentationSQLExecution/docs/indexes.md_5 (0.12s)
+    --- PASS: TestDocumentationSQLExecution/docs/indexes.md_6 (0.11s)
+    --- PASS: TestDocumentationSQLExecution/docs/indexes.md_7 (0.11s)
+    --- PASS: TestDocumentationSQLExecution/docs/indexes.md_8 (0.11s)
+    --- PASS: TestDocumentationSQLExecution/docs/indexes.md_9 (0.12s)
+    --- PASS: TestDocumentationSQLExecution/docs/indexes.md_10 (0.12s)
+    --- PASS: TestDocumentationSQLExecution/docs/optimizer.md_1 (0.12s)
+    --- PASS: TestDocumentationSQLExecution/docs/security.md_1 (0.12s)
+    --- PASS: TestDocumentationSQLExecution/docs/sequences.md_1 (0.11s)
+    --- PASS: TestDocumentationSQLExecution/docs/sql-reference.md_1 (0.10s)
+    --- PASS: TestDocumentationSQLExecution/docs/sql-reference.md_2 (0.17s)
+    --- PASS: TestDocumentationSQLExecution/docs/sql-reference.md_3 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/sql-reference.md_4 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/sql-reference.md_6 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/sql-reference.md_7 (0.12s)
+    --- PASS: TestDocumentationSQLExecution/docs/sql-reference.md_8 (0.11s)
+    --- PASS: TestDocumentationSQLExecution/docs/sql-reference.md_9 (0.17s)
+    --- PASS: TestDocumentationSQLExecution/docs/sql-reference.md_10 (0.38s)
+    --- PASS: TestDocumentationSQLExecution/docs/sql-reference.md_11 (0.14s)
+    --- PASS: TestDocumentationSQLExecution/docs/sql-reference.md_12 (0.13s)
+    --- PASS: TestDocumentationSQLExecution/docs/sql-reference.md_13 (0.17s)
+    --- PASS: TestDocumentationSQLExecution/docs/sql-reference.md_14 (0.28s)
+    --- PASS: TestDocumentationSQLExecution/docs/sql-reference.md_15 (0.13s)
+    --- PASS: TestDocumentationSQLExecution/docs/sql-reference.md_16 (0.13s)
+    --- PASS: TestDocumentationSQLExecution/docs/sql-reference.md_17 (0.11s)
+    --- PASS: TestDocumentationSQLExecution/docs/sql-reference.md_18 (0.11s)
+    --- PASS: TestDocumentationSQLExecution/docs/sql-reference.md_19 (0.11s)
+    --- PASS: TestDocumentationSQLExecution/docs/sql-reference.md_20 (0.12s)
+    --- PASS: TestDocumentationSQLExecution/docs/sql-reference.md_21 (0.11s)
+    --- PASS: TestDocumentationSQLExecution/docs/sql-reference.md_22 (0.10s)
+    --- PASS: TestDocumentationSQLExecution/docs/sql-reference.md_23 (0.10s)
+    --- PASS: TestDocumentationSQLExecution/docs/sql-reference.md_24 (0.12s)
+    --- PASS: TestDocumentationSQLExecution/docs/sql-reference.md_25 (0.10s)
+    --- PASS: TestDocumentationSQLExecution/docs/sql-reference.md_26 (0.11s)
+    --- PASS: TestDocumentationSQLExecution/docs/sql-reference.md_27 (0.12s)
+    --- PASS: TestDocumentationSQLExecution/docs/sql-reference.md_28 (0.11s)
+    --- PASS: TestDocumentationSQLExecution/docs/sql-reference.md_29 (0.12s)
+    --- PASS: TestDocumentationSQLExecution/docs/sql-reference.md_30 (0.12s)
+    --- PASS: TestDocumentationSQLExecution/docs/sql-reference.md_31 (0.12s)
+    --- PASS: TestDocumentationSQLExecution/docs/sql-reference.md_32 (0.14s)
+    --- PASS: TestDocumentationSQLExecution/docs/sql-reference.md_33 (0.15s)
+    --- PASS: TestDocumentationSQLExecution/docs/sql-reference.md_34 (0.15s)
+    --- PASS: TestDocumentationSQLExecution/docs/sql-reference.md_35 (0.10s)
+    --- PASS: TestDocumentationSQLExecution/docs/sql-reference.md_36 (0.11s)
+    --- PASS: TestDocumentationSQLExecution/docs/sql-reference.md_37 (0.14s)
+    --- PASS: TestDocumentationSQLExecution/docs/sql-reference.md_38 (0.11s)
+    --- PASS: TestDocumentationSQLExecution/docs/sql-reference.md_39 (0.11s)
+    --- PASS: TestDocumentationSQLExecution/docs/sql-reference.md_40 (0.13s)
+    --- PASS: TestDocumentationSQLExecution/docs/sql-reference.md_41 (0.12s)
+    --- PASS: TestDocumentationSQLExecution/docs/sql-reference.md_42 (0.10s)
+    --- PASS: TestDocumentationSQLExecution/docs/sql-reference.md_43 (0.17s)
+    --- PASS: TestDocumentationSQLExecution/docs/sql-reference.md_44 (0.11s)
+    --- PASS: TestDocumentationSQLExecution/docs/sql-reference.md_45 (0.11s)
+    --- PASS: TestDocumentationSQLExecution/docs/sql-reference.md_46 (0.08s)
+    --- PASS: TestDocumentationSQLExecution/docs/sql-reference.md_47 (0.14s)
+    --- PASS: TestDocumentationSQLExecution/docs/sql-reference.md_48 (0.11s)
+    --- PASS: TestDocumentationSQLExecution/docs/sql-reference.md_49 (0.11s)
+    --- PASS: TestDocumentationSQLExecution/docs/sql-reference.md_50 (0.12s)
+    --- PASS: TestDocumentationSQLExecution/docs/sql-reference.md_51 (0.13s)
+    --- PASS: TestDocumentationSQLExecution/docs/sql-reference.md_52 (0.11s)
+    --- PASS: TestDocumentationSQLExecution/docs/storage.md_1 (0.17s)
+    --- PASS: TestDocumentationSQLExecution/docs/storage.md_2 (0.20s)
+    --- PASS: TestDocumentationSQLExecution/docs/transactions.md_1 (0.11s)
+    --- PASS: TestDocumentationSQLExecution/docs/transactions.md_2 (0.11s)
+    --- PASS: TestDocumentationSQLExecution/docs/triggers.md_1 (0.14s)
+    --- PASS: TestDocumentationSQLExecution/docs/udf.md_1 (0.08s)
+    --- PASS: TestDocumentationSQLExecution/docs/udf.md_2 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/udf.md_3 (0.08s)
+    --- PASS: TestDocumentationSQLExecution/docs/udf.md_4 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/udf.md_5 (0.10s)
+    --- PASS: TestDocumentationSQLExecution/docs/udf.md_6 (0.08s)
+    --- PASS: TestDocumentationSQLExecution/docs/udf.md_7 (0.10s)
+    --- PASS: TestDocumentationSQLExecution/docs/udf.md_8 (0.15s)
+    --- PASS: TestDocumentationSQLExecution/docs/udf.md_9 (0.14s)
+    --- PASS: TestDocumentationSQLExecution/docs/udf.md_10 (0.13s)
+    --- PASS: TestDocumentationSQLExecution/docs/udf.md_11 (0.11s)
+    --- PASS: TestDocumentationSQLExecution/docs/views.md_1 (0.11s)
+    --- PASS: TestDocumentationSQLExecution/docs/views.md_2 (0.12s)
+    --- PASS: TestDocumentationSQLExecution/docs/views.md_3 (0.12s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1011 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1012 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1013 (0.08s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1014 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1015 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1016 (0.08s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1024 (0.08s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1025 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1026 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1027 (0.08s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1028 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1029 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1035 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1036 (0.08s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1037 (0.08s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1043 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1044 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1045 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1046 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1047 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1055 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1056 (0.08s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1057 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1058 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1059 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1060 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1061 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1062 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1063 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1064 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1065 (0.08s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1066 (0.09s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1067 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1068 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1069 (0.08s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1070 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1071 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1079 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1080 (0.08s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1081 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1082 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1083 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1084 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1085 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1086 (0.08s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1087 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1088 (0.08s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1089 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1090 (0.08s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1091 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1099 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1100 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1101 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1102 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1103 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1104 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1105 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1106 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1107 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1108 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1109 (0.08s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1110 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1111 (0.08s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1112 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1113 (0.08s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1152 (0.11s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1153 (0.11s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1154 (0.11s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1155 (0.11s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1156 (0.11s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1157 (0.11s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1158 (0.11s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1159 (0.11s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1169 (0.10s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1170 (0.11s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1171 (0.10s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1172 (0.10s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1173 (0.11s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1174 (0.10s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1175 (0.10s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1176 (0.10s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1177 (0.10s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1201 (0.08s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1202 (0.08s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1203 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1206 (0.08s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1207 (0.08s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1208 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1209 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1221 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1222 (0.08s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1223 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1224 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1225 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1233 (0.08s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1234 (0.08s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1235 (0.11s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1236 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1237 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1313 (0.07s)
+    --- PASS: TestDocumentationSQLExecution/docs/functions.md_1314 (0.07s)
+FAIL
+FAIL	vaultdb/internal/core/executor	23.985s
+FAIL

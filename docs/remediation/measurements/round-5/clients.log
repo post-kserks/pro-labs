@@ -1,0 +1,1383 @@
+=== RUN   TestEmbeddedCommitSync
+=== RUN   TestEmbeddedCommitSync/explicit=false/failure=false
+2026/12/30 15:16:36 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:36 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestEmbeddedCommitSync/explicit=false/failure=false/reopen_1
+2026/12/30 15:16:36 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 15:16:37 INFO WAL recovery: complete replayed=3 rolled_back=1
+=== RUN   TestEmbeddedCommitSync/explicit=false/failure=false/reopen_2
+2026/12/30 15:16:37 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:37 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestEmbeddedCommitSync/explicit=false/failure=true
+2026/12/30 15:16:37 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:37 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestEmbeddedCommitSync/explicit=false/failure=true/reopen_1
+2026/12/30 15:16:37 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 15:16:38 INFO WAL recovery: complete replayed=3 rolled_back=1
+=== RUN   TestEmbeddedCommitSync/explicit=false/failure=true/reopen_2
+2026/12/30 15:16:38 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:38 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestEmbeddedCommitSync/explicit=true/failure=false
+2026/12/30 15:16:38 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:38 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestEmbeddedCommitSync/explicit=true/failure=false/reopen_1
+2026/12/30 15:16:38 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 15:16:38 INFO WAL recovery: complete replayed=3 rolled_back=1
+=== RUN   TestEmbeddedCommitSync/explicit=true/failure=false/reopen_2
+2026/12/30 15:16:38 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:39 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestEmbeddedCommitSync/explicit=true/failure=true
+2026/12/30 15:16:39 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:39 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestEmbeddedCommitSync/explicit=true/failure=true/reopen_1
+2026/12/30 15:16:39 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 15:16:39 INFO WAL recovery: complete replayed=3 rolled_back=1
+=== RUN   TestEmbeddedCommitSync/explicit=true/failure=true/reopen_2
+2026/12/30 15:16:39 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:40 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestEmbeddedCommitSync (3.76s)
+    --- PASS: TestEmbeddedCommitSync/explicit=false/failure=false (0.97s)
+        --- PASS: TestEmbeddedCommitSync/explicit=false/failure=false/reopen_1 (0.27s)
+        --- PASS: TestEmbeddedCommitSync/explicit=false/failure=false/reopen_2 (0.15s)
+    --- PASS: TestEmbeddedCommitSync/explicit=false/failure=true (0.89s)
+        --- PASS: TestEmbeddedCommitSync/explicit=false/failure=true/reopen_1 (0.26s)
+        --- PASS: TestEmbeddedCommitSync/explicit=false/failure=true/reopen_2 (0.14s)
+    --- PASS: TestEmbeddedCommitSync/explicit=true/failure=false (0.97s)
+        --- PASS: TestEmbeddedCommitSync/explicit=true/failure=false/reopen_1 (0.24s)
+        --- PASS: TestEmbeddedCommitSync/explicit=true/failure=false/reopen_2 (0.15s)
+    --- PASS: TestEmbeddedCommitSync/explicit=true/failure=true (0.93s)
+        --- PASS: TestEmbeddedCommitSync/explicit=true/failure=true/reopen_1 (0.23s)
+        --- PASS: TestEmbeddedCommitSync/explicit=true/failure=true/reopen_2 (0.16s)
+=== RUN   TestEmbeddedCommitInterrupted
+=== RUN   TestEmbeddedCommitInterrupted/explicit=false/failure=false
+2026/12/30 15:16:40 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:40 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestEmbeddedCommitInterrupted/explicit=false/failure=false/reopen_1
+2026/12/30 15:16:40 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 15:16:40 INFO WAL recovery: complete replayed=3 rolled_back=1
+=== RUN   TestEmbeddedCommitInterrupted/explicit=false/failure=false/reopen_2
+2026/12/30 15:16:40 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:41 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestEmbeddedCommitInterrupted/explicit=false/failure=true
+2026/12/30 15:16:41 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:41 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestEmbeddedCommitInterrupted/explicit=false/failure=true/reopen_1
+2026/12/30 15:16:41 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 15:16:41 INFO WAL recovery: complete replayed=3 rolled_back=1
+=== RUN   TestEmbeddedCommitInterrupted/explicit=false/failure=true/reopen_2
+2026/12/30 15:16:41 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:41 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestEmbeddedCommitInterrupted/explicit=true/failure=false
+2026/12/30 15:16:41 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:41 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestEmbeddedCommitInterrupted/explicit=true/failure=false/reopen_1
+2026/12/30 15:16:42 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 15:16:42 INFO WAL recovery: complete replayed=3 rolled_back=1
+=== RUN   TestEmbeddedCommitInterrupted/explicit=true/failure=false/reopen_2
+2026/12/30 15:16:42 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:42 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestEmbeddedCommitInterrupted/explicit=true/failure=true
+2026/12/30 15:16:42 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:42 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestEmbeddedCommitInterrupted/explicit=true/failure=true/reopen_1
+2026/12/30 15:16:43 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 15:16:43 INFO WAL recovery: complete replayed=3 rolled_back=1
+=== RUN   TestEmbeddedCommitInterrupted/explicit=true/failure=true/reopen_2
+2026/12/30 15:16:43 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:43 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestEmbeddedCommitInterrupted (3.65s)
+    --- PASS: TestEmbeddedCommitInterrupted/explicit=false/failure=false (0.95s)
+        --- PASS: TestEmbeddedCommitInterrupted/explicit=false/failure=false/reopen_1 (0.24s)
+        --- PASS: TestEmbeddedCommitInterrupted/explicit=false/failure=false/reopen_2 (0.15s)
+    --- PASS: TestEmbeddedCommitInterrupted/explicit=false/failure=true (0.88s)
+        --- PASS: TestEmbeddedCommitInterrupted/explicit=false/failure=true/reopen_1 (0.21s)
+        --- PASS: TestEmbeddedCommitInterrupted/explicit=false/failure=true/reopen_2 (0.14s)
+    --- PASS: TestEmbeddedCommitInterrupted/explicit=true/failure=false (0.95s)
+        --- PASS: TestEmbeddedCommitInterrupted/explicit=true/failure=false/reopen_1 (0.22s)
+        --- PASS: TestEmbeddedCommitInterrupted/explicit=true/failure=false/reopen_2 (0.15s)
+    --- PASS: TestEmbeddedCommitInterrupted/explicit=true/failure=true (0.88s)
+        --- PASS: TestEmbeddedCommitInterrupted/explicit=true/failure=true/reopen_1 (0.21s)
+        --- PASS: TestEmbeddedCommitInterrupted/explicit=true/failure=true/reopen_2 (0.14s)
+=== RUN   TestAcceptanceEmbeddedInterruptedStatementPreservesTx
+2026/12/30 15:16:43 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:43 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:16:44 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 15:16:44 INFO WAL recovery: complete replayed=3 rolled_back=1
+--- PASS: TestAcceptanceEmbeddedInterruptedStatementPreservesTx (0.61s)
+=== RUN   TestEmbeddedTransactionLifecycle
+2026/12/30 15:16:44 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:44 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:16:44 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 15:16:44 INFO WAL recovery: complete replayed=3 rolled_back=1
+--- PASS: TestEmbeddedTransactionLifecycle (0.60s)
+=== RUN   TestEmbeddedCommitSync
+=== RUN   TestEmbeddedCommitSync/explicit=false/failure=false
+2026/12/30 15:16:44 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:45 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestEmbeddedCommitSync/explicit=false/failure=false/reopen_1
+2026/12/30 15:16:45 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 15:16:45 INFO WAL recovery: complete replayed=3 rolled_back=1
+=== RUN   TestEmbeddedCommitSync/explicit=false/failure=false/reopen_2
+2026/12/30 15:16:45 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:45 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestEmbeddedCommitSync/explicit=false/failure=true
+2026/12/30 15:16:46 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:46 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestEmbeddedCommitSync/explicit=false/failure=true/reopen_1
+2026/12/30 15:16:46 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 15:16:46 INFO WAL recovery: complete replayed=3 rolled_back=1
+=== RUN   TestEmbeddedCommitSync/explicit=false/failure=true/reopen_2
+2026/12/30 15:16:46 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:46 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestEmbeddedCommitSync/explicit=true/failure=false
+2026/12/30 15:16:46 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:46 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestEmbeddedCommitSync/explicit=true/failure=false/reopen_1
+2026/12/30 15:16:47 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 15:16:47 INFO WAL recovery: complete replayed=3 rolled_back=1
+=== RUN   TestEmbeddedCommitSync/explicit=true/failure=false/reopen_2
+2026/12/30 15:16:47 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:47 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestEmbeddedCommitSync/explicit=true/failure=true
+2026/12/30 15:16:47 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:47 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestEmbeddedCommitSync/explicit=true/failure=true/reopen_1
+2026/12/30 15:16:47 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 15:16:47 INFO WAL recovery: complete replayed=3 rolled_back=1
+=== RUN   TestEmbeddedCommitSync/explicit=true/failure=true/reopen_2
+2026/12/30 15:16:48 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:48 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestEmbeddedCommitSync (3.15s)
+    --- PASS: TestEmbeddedCommitSync/explicit=false/failure=false (1.00s)
+        --- PASS: TestEmbeddedCommitSync/explicit=false/failure=false/reopen_1 (0.23s)
+        --- PASS: TestEmbeddedCommitSync/explicit=false/failure=false/reopen_2 (0.14s)
+    --- PASS: TestEmbeddedCommitSync/explicit=false/failure=true (0.73s)
+        --- PASS: TestEmbeddedCommitSync/explicit=false/failure=true/reopen_1 (0.19s)
+        --- PASS: TestEmbeddedCommitSync/explicit=false/failure=true/reopen_2 (0.11s)
+    --- PASS: TestEmbeddedCommitSync/explicit=true/failure=false (0.75s)
+        --- PASS: TestEmbeddedCommitSync/explicit=true/failure=false/reopen_1 (0.16s)
+        --- PASS: TestEmbeddedCommitSync/explicit=true/failure=false/reopen_2 (0.15s)
+    --- PASS: TestEmbeddedCommitSync/explicit=true/failure=true (0.66s)
+        --- PASS: TestEmbeddedCommitSync/explicit=true/failure=true/reopen_1 (0.16s)
+        --- PASS: TestEmbeddedCommitSync/explicit=true/failure=true/reopen_2 (0.09s)
+=== RUN   TestEmbeddedCommitInterrupted
+=== RUN   TestEmbeddedCommitInterrupted/explicit=false/failure=false
+2026/12/30 15:16:48 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:48 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestEmbeddedCommitInterrupted/explicit=false/failure=false/reopen_1
+2026/12/30 15:16:48 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 15:16:48 INFO WAL recovery: complete replayed=3 rolled_back=1
+=== RUN   TestEmbeddedCommitInterrupted/explicit=false/failure=false/reopen_2
+2026/12/30 15:16:48 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:48 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestEmbeddedCommitInterrupted/explicit=false/failure=true
+2026/12/30 15:16:48 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:48 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestEmbeddedCommitInterrupted/explicit=false/failure=true/reopen_1
+2026/12/30 15:16:49 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 15:16:49 INFO WAL recovery: complete replayed=3 rolled_back=1
+=== RUN   TestEmbeddedCommitInterrupted/explicit=false/failure=true/reopen_2
+2026/12/30 15:16:49 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:49 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestEmbeddedCommitInterrupted/explicit=true/failure=false
+2026/12/30 15:16:49 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:49 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestEmbeddedCommitInterrupted/explicit=true/failure=false/reopen_1
+2026/12/30 15:16:49 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 15:16:50 INFO WAL recovery: complete replayed=3 rolled_back=1
+=== RUN   TestEmbeddedCommitInterrupted/explicit=true/failure=false/reopen_2
+2026/12/30 15:16:50 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:50 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestEmbeddedCommitInterrupted/explicit=true/failure=true
+2026/12/30 15:16:50 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:50 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestEmbeddedCommitInterrupted/explicit=true/failure=true/reopen_1
+2026/12/30 15:16:50 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 15:16:50 INFO WAL recovery: complete replayed=3 rolled_back=1
+=== RUN   TestEmbeddedCommitInterrupted/explicit=true/failure=true/reopen_2
+2026/12/30 15:16:50 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:51 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestEmbeddedCommitInterrupted (2.99s)
+    --- PASS: TestEmbeddedCommitInterrupted/explicit=false/failure=false (0.67s)
+        --- PASS: TestEmbeddedCommitInterrupted/explicit=false/failure=false/reopen_1 (0.19s)
+        --- PASS: TestEmbeddedCommitInterrupted/explicit=false/failure=false/reopen_2 (0.12s)
+    --- PASS: TestEmbeddedCommitInterrupted/explicit=false/failure=true (0.64s)
+        --- PASS: TestEmbeddedCommitInterrupted/explicit=false/failure=true/reopen_1 (0.18s)
+        --- PASS: TestEmbeddedCommitInterrupted/explicit=false/failure=true/reopen_2 (0.06s)
+    --- PASS: TestEmbeddedCommitInterrupted/explicit=true/failure=false (0.79s)
+        --- PASS: TestEmbeddedCommitInterrupted/explicit=true/failure=false/reopen_1 (0.23s)
+        --- PASS: TestEmbeddedCommitInterrupted/explicit=true/failure=false/reopen_2 (0.13s)
+    --- PASS: TestEmbeddedCommitInterrupted/explicit=true/failure=true (0.89s)
+        --- PASS: TestEmbeddedCommitInterrupted/explicit=true/failure=true/reopen_1 (0.23s)
+        --- PASS: TestEmbeddedCommitInterrupted/explicit=true/failure=true/reopen_2 (0.12s)
+=== RUN   TestAcceptanceEmbeddedInterruptedStatementPreservesTx
+2026/12/30 15:16:51 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:51 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:16:51 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 15:16:51 INFO WAL recovery: complete replayed=3 rolled_back=1
+--- PASS: TestAcceptanceEmbeddedInterruptedStatementPreservesTx (0.85s)
+=== RUN   TestEmbeddedTransactionLifecycle
+2026/12/30 15:16:51 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:52 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:16:52 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 15:16:52 INFO WAL recovery: complete replayed=3 rolled_back=1
+--- PASS: TestEmbeddedTransactionLifecycle (0.81s)
+=== RUN   TestEmbeddedCommitSync
+=== RUN   TestEmbeddedCommitSync/explicit=false/failure=false
+2026/12/30 15:16:52 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:52 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestEmbeddedCommitSync/explicit=false/failure=false/reopen_1
+2026/12/30 15:16:53 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 15:16:53 INFO WAL recovery: complete replayed=3 rolled_back=1
+=== RUN   TestEmbeddedCommitSync/explicit=false/failure=false/reopen_2
+2026/12/30 15:16:53 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:53 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestEmbeddedCommitSync/explicit=false/failure=true
+2026/12/30 15:16:53 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:53 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestEmbeddedCommitSync/explicit=false/failure=true/reopen_1
+2026/12/30 15:16:54 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 15:16:54 INFO WAL recovery: complete replayed=3 rolled_back=1
+=== RUN   TestEmbeddedCommitSync/explicit=false/failure=true/reopen_2
+2026/12/30 15:16:54 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:54 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestEmbeddedCommitSync/explicit=true/failure=false
+2026/12/30 15:16:54 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:54 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestEmbeddedCommitSync/explicit=true/failure=false/reopen_1
+2026/12/30 15:16:55 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 15:16:55 INFO WAL recovery: complete replayed=3 rolled_back=1
+=== RUN   TestEmbeddedCommitSync/explicit=true/failure=false/reopen_2
+2026/12/30 15:16:55 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:55 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestEmbeddedCommitSync/explicit=true/failure=true
+2026/12/30 15:16:55 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:55 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestEmbeddedCommitSync/explicit=true/failure=true/reopen_1
+2026/12/30 15:16:56 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 15:16:56 INFO WAL recovery: complete replayed=3 rolled_back=1
+=== RUN   TestEmbeddedCommitSync/explicit=true/failure=true/reopen_2
+2026/12/30 15:16:56 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:56 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestEmbeddedCommitSync (3.66s)
+    --- PASS: TestEmbeddedCommitSync/explicit=false/failure=false (1.02s)
+        --- PASS: TestEmbeddedCommitSync/explicit=false/failure=false/reopen_1 (0.22s)
+        --- PASS: TestEmbeddedCommitSync/explicit=false/failure=false/reopen_2 (0.15s)
+    --- PASS: TestEmbeddedCommitSync/explicit=false/failure=true (0.93s)
+        --- PASS: TestEmbeddedCommitSync/explicit=false/failure=true/reopen_1 (0.24s)
+        --- PASS: TestEmbeddedCommitSync/explicit=false/failure=true/reopen_2 (0.15s)
+    --- PASS: TestEmbeddedCommitSync/explicit=true/failure=false (0.92s)
+        --- PASS: TestEmbeddedCommitSync/explicit=true/failure=false/reopen_1 (0.22s)
+        --- PASS: TestEmbeddedCommitSync/explicit=true/failure=false/reopen_2 (0.16s)
+    --- PASS: TestEmbeddedCommitSync/explicit=true/failure=true (0.79s)
+        --- PASS: TestEmbeddedCommitSync/explicit=true/failure=true/reopen_1 (0.16s)
+        --- PASS: TestEmbeddedCommitSync/explicit=true/failure=true/reopen_2 (0.07s)
+=== RUN   TestEmbeddedCommitInterrupted
+=== RUN   TestEmbeddedCommitInterrupted/explicit=false/failure=false
+2026/12/30 15:16:56 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:56 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestEmbeddedCommitInterrupted/explicit=false/failure=false/reopen_1
+2026/12/30 15:16:56 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 15:16:56 INFO WAL recovery: complete replayed=3 rolled_back=1
+=== RUN   TestEmbeddedCommitInterrupted/explicit=false/failure=false/reopen_2
+2026/12/30 15:16:56 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:56 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestEmbeddedCommitInterrupted/explicit=false/failure=true
+2026/12/30 15:16:57 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:57 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestEmbeddedCommitInterrupted/explicit=false/failure=true/reopen_1
+2026/12/30 15:16:57 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 15:16:57 INFO WAL recovery: complete replayed=3 rolled_back=1
+=== RUN   TestEmbeddedCommitInterrupted/explicit=false/failure=true/reopen_2
+2026/12/30 15:16:57 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:57 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestEmbeddedCommitInterrupted/explicit=true/failure=false
+2026/12/30 15:16:57 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:57 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestEmbeddedCommitInterrupted/explicit=true/failure=false/reopen_1
+2026/12/30 15:16:57 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 15:16:57 INFO WAL recovery: complete replayed=3 rolled_back=1
+=== RUN   TestEmbeddedCommitInterrupted/explicit=true/failure=false/reopen_2
+2026/12/30 15:16:57 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:57 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestEmbeddedCommitInterrupted/explicit=true/failure=true
+2026/12/30 15:16:57 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:57 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestEmbeddedCommitInterrupted/explicit=true/failure=true/reopen_1
+2026/12/30 15:16:57 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 15:16:58 INFO WAL recovery: complete replayed=3 rolled_back=1
+=== RUN   TestEmbeddedCommitInterrupted/explicit=true/failure=true/reopen_2
+2026/12/30 15:16:58 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:58 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestEmbeddedCommitInterrupted (1.77s)
+    --- PASS: TestEmbeddedCommitInterrupted/explicit=false/failure=false (0.57s)
+        --- PASS: TestEmbeddedCommitInterrupted/explicit=false/failure=false/reopen_1 (0.16s)
+        --- PASS: TestEmbeddedCommitInterrupted/explicit=false/failure=false/reopen_2 (0.06s)
+    --- PASS: TestEmbeddedCommitInterrupted/explicit=false/failure=true (0.31s)
+        --- PASS: TestEmbeddedCommitInterrupted/explicit=false/failure=true/reopen_1 (0.06s)
+        --- PASS: TestEmbeddedCommitInterrupted/explicit=false/failure=true/reopen_2 (0.05s)
+    --- PASS: TestEmbeddedCommitInterrupted/explicit=true/failure=false (0.39s)
+        --- PASS: TestEmbeddedCommitInterrupted/explicit=true/failure=false/reopen_1 (0.07s)
+        --- PASS: TestEmbeddedCommitInterrupted/explicit=true/failure=false/reopen_2 (0.07s)
+    --- PASS: TestEmbeddedCommitInterrupted/explicit=true/failure=true (0.50s)
+        --- PASS: TestEmbeddedCommitInterrupted/explicit=true/failure=true/reopen_1 (0.17s)
+        --- PASS: TestEmbeddedCommitInterrupted/explicit=true/failure=true/reopen_2 (0.07s)
+=== RUN   TestAcceptanceEmbeddedInterruptedStatementPreservesTx
+2026/12/30 15:16:58 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:58 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:16:58 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 15:16:58 INFO WAL recovery: complete replayed=3 rolled_back=1
+--- PASS: TestAcceptanceEmbeddedInterruptedStatementPreservesTx (0.45s)
+=== RUN   TestEmbeddedTransactionLifecycle
+2026/12/30 15:16:58 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:58 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:16:58 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 15:16:58 INFO WAL recovery: complete replayed=3 rolled_back=1
+--- PASS: TestEmbeddedTransactionLifecycle (0.27s)
+PASS
+ok  	vaultdb	23.701s
+=== RUN   TestHTTPLeaseDisconnectDuringCommit
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=false
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=false/reopen_1
+2026/12/30 15:16:36 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:16:37 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=false/reopen_2
+2026/12/30 15:16:37 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:37 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=true
+2026/12/30 15:16:37 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+2026/12/30 15:16:37 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=true/reopen_1
+2026/12/30 15:16:37 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:16:37 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=true/reopen_2
+2026/12/30 15:16:37 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:37 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=false
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=false/reopen_1
+2026/12/30 15:16:37 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:16:37 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=false/reopen_2
+2026/12/30 15:16:37 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:38 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=true
+2026/12/30 15:16:38 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+2026/12/30 15:16:38 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=true/reopen_1
+2026/12/30 15:16:38 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:16:38 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=true/reopen_2
+2026/12/30 15:16:38 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:38 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=false
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=false/reopen_1
+2026/12/30 15:16:38 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:16:38 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=false/reopen_2
+2026/12/30 15:16:38 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:38 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=true
+2026/12/30 15:16:39 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+2026/12/30 15:16:39 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=true/reopen_1
+2026/12/30 15:16:39 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:16:39 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=true/reopen_2
+2026/12/30 15:16:39 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:39 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=false
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=false/reopen_1
+2026/12/30 15:16:39 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:16:39 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=false/reopen_2
+2026/12/30 15:16:39 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:39 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=true
+2026/12/30 15:16:39 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+2026/12/30 15:16:39 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=true/reopen_1
+2026/12/30 15:16:40 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:16:40 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=true/reopen_2
+2026/12/30 15:16:40 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:40 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestHTTPLeaseDisconnectDuringCommit (3.63s)
+    --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=false (0.55s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=false/reopen_1 (0.17s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=false/reopen_2 (0.13s)
+    --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=true (0.43s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=true/reopen_1 (0.14s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=true/reopen_2 (0.11s)
+    --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=false (0.47s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=false/reopen_1 (0.16s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=false/reopen_2 (0.12s)
+    --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=true (0.41s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=true/reopen_1 (0.15s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=true/reopen_2 (0.12s)
+    --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=false (0.47s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=false/reopen_1 (0.16s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=false/reopen_2 (0.11s)
+    --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=true (0.41s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=true/reopen_1 (0.13s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=true/reopen_2 (0.10s)
+    --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=false (0.49s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=false/reopen_1 (0.17s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=false/reopen_2 (0.11s)
+    --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=true (0.39s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=true/reopen_1 (0.13s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=true/reopen_2 (0.11s)
+=== RUN   TestHTTPCommitSync
+=== RUN   TestHTTPCommitSync/api/query/explicit=false/failure=false
+=== RUN   TestHTTPCommitSync/api/query/explicit=false/failure=true
+2026/12/30 15:16:40 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+=== RUN   TestHTTPCommitSync/api/query/explicit=true/failure=false
+=== RUN   TestHTTPCommitSync/api/query/explicit=true/failure=true
+2026/12/30 15:16:41 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+=== RUN   TestHTTPCommitSync/api/query/stream/explicit=false/failure=false
+=== RUN   TestHTTPCommitSync/api/query/stream/explicit=false/failure=true
+2026/12/30 15:16:42 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+=== RUN   TestHTTPCommitSync/api/query/stream/explicit=true/failure=false
+=== RUN   TestHTTPCommitSync/api/query/stream/explicit=true/failure=true
+2026/12/30 15:16:42 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+--- PASS: TestHTTPCommitSync (2.37s)
+    --- PASS: TestHTTPCommitSync/api/query/explicit=false/failure=false (0.33s)
+    --- PASS: TestHTTPCommitSync/api/query/explicit=false/failure=true (0.27s)
+    --- PASS: TestHTTPCommitSync/api/query/explicit=true/failure=false (0.34s)
+    --- PASS: TestHTTPCommitSync/api/query/explicit=true/failure=true (0.27s)
+    --- PASS: TestHTTPCommitSync/api/query/stream/explicit=false/failure=false (0.32s)
+    --- PASS: TestHTTPCommitSync/api/query/stream/explicit=false/failure=true (0.25s)
+    --- PASS: TestHTTPCommitSync/api/query/stream/explicit=true/failure=false (0.31s)
+    --- PASS: TestHTTPCommitSync/api/query/stream/explicit=true/failure=true (0.27s)
+=== RUN   TestHTTPTransactionReleasesPoolLease
+--- PASS: TestHTTPTransactionReleasesPoolLease (0.23s)
+=== RUN   TestQueryParamPlaceholderInsideString
+--- PASS: TestQueryParamPlaceholderInsideString (0.24s)
+=== RUN   TestAcceptanceHTTPStreamBeginReturnsLeaseID
+--- PASS: TestAcceptanceHTTPStreamBeginReturnsLeaseID (0.32s)
+=== RUN   TestAcceptanceHTTPSessionTerminationAndReuse
+=== RUN   TestAcceptanceHTTPSessionTerminationAndReuse//api/query/sql_error
+2026/12/30 15:16:43 WARN storage error error="table 'missing_items' does not exist"
+=== RUN   TestAcceptanceHTTPSessionTerminationAndReuse//api/query/query_timeout
+2026/12/30 15:16:45 WARN storage error error="context deadline exceeded"
+=== RUN   TestAcceptanceHTTPSessionTerminationAndReuse//api/query/idle_expiry
+=== RUN   TestAcceptanceHTTPSessionTerminationAndReuse//api/query/stream/sql_error
+2026/12/30 15:16:45 WARN storage error error="table 'missing_items' does not exist"
+=== RUN   TestAcceptanceHTTPSessionTerminationAndReuse//api/query/stream/query_timeout
+2026/12/30 15:16:47 WARN storage error error="context deadline exceeded"
+=== RUN   TestAcceptanceHTTPSessionTerminationAndReuse//api/query/stream/idle_expiry
+--- PASS: TestAcceptanceHTTPSessionTerminationAndReuse (4.12s)
+    --- PASS: TestAcceptanceHTTPSessionTerminationAndReuse//api/query/sql_error (0.31s)
+    --- PASS: TestAcceptanceHTTPSessionTerminationAndReuse//api/query/query_timeout (1.36s)
+    --- PASS: TestAcceptanceHTTPSessionTerminationAndReuse//api/query/idle_expiry (0.40s)
+    --- PASS: TestAcceptanceHTTPSessionTerminationAndReuse//api/query/stream/sql_error (0.39s)
+    --- PASS: TestAcceptanceHTTPSessionTerminationAndReuse//api/query/stream/query_timeout (1.35s)
+    --- PASS: TestAcceptanceHTTPSessionTerminationAndReuse//api/query/stream/idle_expiry (0.32s)
+=== RUN   TestAcceptanceHTTPShutdownWithExhaustedPool
+2026/12/30 15:16:47 WARN SECURITY WARNING: TLS is disabled — auth tokens are transmitted in plaintext. Enable TLS (tls.cert_file + tls.key_file) in production.
+2026/12/30 15:16:49 WARN storage error error="context deadline exceeded"
+--- PASS: TestAcceptanceHTTPShutdownWithExhaustedPool (2.47s)
+=== RUN   TestHTTPInvalidSQLReleasesOwnedLease
+=== RUN   TestHTTPInvalidSQLReleasesOwnedLease//api/query/SELECT_(
+=== RUN   TestHTTPInvalidSQLReleasesOwnedLease//api/query/stream/SELECT_(
+=== RUN   TestHTTPInvalidSQLReleasesOwnedLease//api/query/stream/SELECT_id_FROM_items_WHERE_id_=_$1
+=== RUN   TestHTTPInvalidSQLReleasesOwnedLease//api/query/SELECT_id_FROM_items_WHERE_id_=_$2
+--- PASS: TestHTTPInvalidSQLReleasesOwnedLease (1.40s)
+    --- PASS: TestHTTPInvalidSQLReleasesOwnedLease//api/query/SELECT_( (0.31s)
+    --- PASS: TestHTTPInvalidSQLReleasesOwnedLease//api/query/stream/SELECT_( (0.34s)
+    --- PASS: TestHTTPInvalidSQLReleasesOwnedLease//api/query/stream/SELECT_id_FROM_items_WHERE_id_=_$1 (0.36s)
+    --- PASS: TestHTTPInvalidSQLReleasesOwnedLease//api/query/SELECT_id_FROM_items_WHERE_id_=_$2 (0.38s)
+=== RUN   TestHTTPJSONBeginWriteFailure
+--- PASS: TestHTTPJSONBeginWriteFailure (0.40s)
+=== RUN   TestHTTPStreamBeginFlushFailure
+--- PASS: TestHTTPStreamBeginFlushFailure (0.37s)
+=== RUN   TestHTTPDrainJoinsHandlerAfterTimeout
+--- PASS: TestHTTPDrainJoinsHandlerAfterTimeout (0.00s)
+=== RUN   TestTransactionLeaseBoundToBearer
+--- PASS: TestTransactionLeaseBoundToBearer (0.39s)
+=== RUN   TestHTTPLeaseDisconnectDuringCommit
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=false
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=false/reopen_1
+2026/12/30 15:16:52 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:16:52 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=false/reopen_2
+2026/12/30 15:16:52 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:53 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=true
+2026/12/30 15:16:53 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+2026/12/30 15:16:53 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=true/reopen_1
+2026/12/30 15:16:53 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:16:53 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=true/reopen_2
+2026/12/30 15:16:53 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:53 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=false
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=false/reopen_1
+2026/12/30 15:16:53 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:16:53 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=false/reopen_2
+2026/12/30 15:16:53 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:53 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=true
+2026/12/30 15:16:54 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+2026/12/30 15:16:54 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=true/reopen_1
+2026/12/30 15:16:54 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:16:54 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=true/reopen_2
+2026/12/30 15:16:54 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:54 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=false
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=false/reopen_1
+2026/12/30 15:16:54 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:16:54 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=false/reopen_2
+2026/12/30 15:16:54 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:54 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=true
+2026/12/30 15:16:55 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+2026/12/30 15:16:55 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=true/reopen_1
+2026/12/30 15:16:55 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:16:55 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=true/reopen_2
+2026/12/30 15:16:55 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:55 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=false
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=false/reopen_1
+2026/12/30 15:16:55 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:16:55 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=false/reopen_2
+2026/12/30 15:16:55 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:55 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=true
+2026/12/30 15:16:55 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+2026/12/30 15:16:55 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=true/reopen_1
+2026/12/30 15:16:55 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:16:56 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=true/reopen_2
+2026/12/30 15:16:56 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:16:56 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestHTTPLeaseDisconnectDuringCommit (3.57s)
+    --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=false (0.51s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=false/reopen_1 (0.16s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=false/reopen_2 (0.14s)
+    --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=true (0.44s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=true/reopen_1 (0.15s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=true/reopen_2 (0.12s)
+    --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=false (0.48s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=false/reopen_1 (0.15s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=false/reopen_2 (0.12s)
+    --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=true (0.43s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=true/reopen_1 (0.15s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=true/reopen_2 (0.12s)
+    --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=false (0.48s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=false/reopen_1 (0.13s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=false/reopen_2 (0.12s)
+    --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=true (0.36s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=true/reopen_1 (0.09s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=true/reopen_2 (0.11s)
+    --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=false (0.49s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=false/reopen_1 (0.15s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=false/reopen_2 (0.12s)
+    --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=true (0.39s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=true/reopen_1 (0.15s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=true/reopen_2 (0.07s)
+=== RUN   TestHTTPCommitSync
+=== RUN   TestHTTPCommitSync/api/query/explicit=false/failure=false
+=== RUN   TestHTTPCommitSync/api/query/explicit=false/failure=true
+2026/12/30 15:16:56 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+=== RUN   TestHTTPCommitSync/api/query/explicit=true/failure=false
+=== RUN   TestHTTPCommitSync/api/query/explicit=true/failure=true
+2026/12/30 15:16:57 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+=== RUN   TestHTTPCommitSync/api/query/stream/explicit=false/failure=false
+=== RUN   TestHTTPCommitSync/api/query/stream/explicit=false/failure=true
+2026/12/30 15:16:57 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+=== RUN   TestHTTPCommitSync/api/query/stream/explicit=true/failure=false
+=== RUN   TestHTTPCommitSync/api/query/stream/explicit=true/failure=true
+2026/12/30 15:16:57 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+--- PASS: TestHTTPCommitSync (1.71s)
+    --- PASS: TestHTTPCommitSync/api/query/explicit=false/failure=false (0.26s)
+    --- PASS: TestHTTPCommitSync/api/query/explicit=false/failure=true (0.24s)
+    --- PASS: TestHTTPCommitSync/api/query/explicit=true/failure=false (0.26s)
+    --- PASS: TestHTTPCommitSync/api/query/explicit=true/failure=true (0.18s)
+    --- PASS: TestHTTPCommitSync/api/query/stream/explicit=false/failure=false (0.19s)
+    --- PASS: TestHTTPCommitSync/api/query/stream/explicit=false/failure=true (0.18s)
+    --- PASS: TestHTTPCommitSync/api/query/stream/explicit=true/failure=false (0.21s)
+    --- PASS: TestHTTPCommitSync/api/query/stream/explicit=true/failure=true (0.18s)
+=== RUN   TestHTTPTransactionReleasesPoolLease
+--- PASS: TestHTTPTransactionReleasesPoolLease (0.11s)
+=== RUN   TestQueryParamPlaceholderInsideString
+--- PASS: TestQueryParamPlaceholderInsideString (0.15s)
+=== RUN   TestAcceptanceHTTPStreamBeginReturnsLeaseID
+--- PASS: TestAcceptanceHTTPStreamBeginReturnsLeaseID (0.20s)
+=== RUN   TestAcceptanceHTTPSessionTerminationAndReuse
+=== RUN   TestAcceptanceHTTPSessionTerminationAndReuse//api/query/sql_error
+2026/12/30 15:16:58 WARN storage error error="table 'missing_items' does not exist"
+=== RUN   TestAcceptanceHTTPSessionTerminationAndReuse//api/query/query_timeout
+2026/12/30 15:16:59 WARN storage error error="context deadline exceeded"
+=== RUN   TestAcceptanceHTTPSessionTerminationAndReuse//api/query/idle_expiry
+=== RUN   TestAcceptanceHTTPSessionTerminationAndReuse//api/query/stream/sql_error
+2026/12/30 15:16:59 WARN storage error error="table 'missing_items' does not exist"
+=== RUN   TestAcceptanceHTTPSessionTerminationAndReuse//api/query/stream/query_timeout
+2026/12/30 15:17:01 WARN storage error error="context deadline exceeded"
+=== RUN   TestAcceptanceHTTPSessionTerminationAndReuse//api/query/stream/idle_expiry
+--- PASS: TestAcceptanceHTTPSessionTerminationAndReuse (3.15s)
+    --- PASS: TestAcceptanceHTTPSessionTerminationAndReuse//api/query/sql_error (0.20s)
+    --- PASS: TestAcceptanceHTTPSessionTerminationAndReuse//api/query/query_timeout (1.18s)
+    --- PASS: TestAcceptanceHTTPSessionTerminationAndReuse//api/query/idle_expiry (0.11s)
+    --- PASS: TestAcceptanceHTTPSessionTerminationAndReuse//api/query/stream/sql_error (0.12s)
+    --- PASS: TestAcceptanceHTTPSessionTerminationAndReuse//api/query/stream/query_timeout (1.18s)
+    --- PASS: TestAcceptanceHTTPSessionTerminationAndReuse//api/query/stream/idle_expiry (0.36s)
+=== RUN   TestAcceptanceHTTPShutdownWithExhaustedPool
+2026/12/30 15:17:01 WARN SECURITY WARNING: TLS is disabled — auth tokens are transmitted in plaintext. Enable TLS (tls.cert_file + tls.key_file) in production.
+2026/12/30 15:17:03 WARN storage error error="context deadline exceeded"
+--- PASS: TestAcceptanceHTTPShutdownWithExhaustedPool (2.45s)
+=== RUN   TestHTTPInvalidSQLReleasesOwnedLease
+=== RUN   TestHTTPInvalidSQLReleasesOwnedLease//api/query/SELECT_(
+=== RUN   TestHTTPInvalidSQLReleasesOwnedLease//api/query/stream/SELECT_(
+=== RUN   TestHTTPInvalidSQLReleasesOwnedLease//api/query/stream/SELECT_id_FROM_items_WHERE_id_=_$1
+=== RUN   TestHTTPInvalidSQLReleasesOwnedLease//api/query/SELECT_id_FROM_items_WHERE_id_=_$2
+--- PASS: TestHTTPInvalidSQLReleasesOwnedLease (0.67s)
+    --- PASS: TestHTTPInvalidSQLReleasesOwnedLease//api/query/SELECT_( (0.18s)
+    --- PASS: TestHTTPInvalidSQLReleasesOwnedLease//api/query/stream/SELECT_( (0.19s)
+    --- PASS: TestHTTPInvalidSQLReleasesOwnedLease//api/query/stream/SELECT_id_FROM_items_WHERE_id_=_$1 (0.16s)
+    --- PASS: TestHTTPInvalidSQLReleasesOwnedLease//api/query/SELECT_id_FROM_items_WHERE_id_=_$2 (0.14s)
+=== RUN   TestHTTPJSONBeginWriteFailure
+--- PASS: TestHTTPJSONBeginWriteFailure (0.20s)
+=== RUN   TestHTTPStreamBeginFlushFailure
+--- PASS: TestHTTPStreamBeginFlushFailure (0.11s)
+=== RUN   TestHTTPDrainJoinsHandlerAfterTimeout
+--- PASS: TestHTTPDrainJoinsHandlerAfterTimeout (0.00s)
+=== RUN   TestTransactionLeaseBoundToBearer
+--- PASS: TestTransactionLeaseBoundToBearer (0.19s)
+=== RUN   TestHTTPLeaseDisconnectDuringCommit
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=false
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=false/reopen_1
+2026/12/30 15:17:05 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:17:05 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=false/reopen_2
+2026/12/30 15:17:05 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:17:05 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=true
+2026/12/30 15:17:05 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+2026/12/30 15:17:05 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=true/reopen_1
+2026/12/30 15:17:05 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:17:05 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=true/reopen_2
+2026/12/30 15:17:05 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:17:05 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=false
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=false/reopen_1
+2026/12/30 15:17:05 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:17:05 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=false/reopen_2
+2026/12/30 15:17:05 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:17:05 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=true
+2026/12/30 15:17:05 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+2026/12/30 15:17:05 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=true/reopen_1
+2026/12/30 15:17:05 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:17:05 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=true/reopen_2
+2026/12/30 15:17:05 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:17:05 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=false
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=false/reopen_1
+2026/12/30 15:17:06 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:17:06 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=false/reopen_2
+2026/12/30 15:17:06 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:17:06 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=true
+2026/12/30 15:17:06 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+2026/12/30 15:17:06 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=true/reopen_1
+2026/12/30 15:17:06 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:17:06 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=true/reopen_2
+2026/12/30 15:17:06 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:17:06 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=false
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=false/reopen_1
+2026/12/30 15:17:06 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:17:06 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=false/reopen_2
+2026/12/30 15:17:06 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:17:06 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=true
+2026/12/30 15:17:06 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+2026/12/30 15:17:06 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=true/reopen_1
+2026/12/30 15:17:06 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:17:06 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=true/reopen_2
+2026/12/30 15:17:06 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:17:06 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestHTTPLeaseDisconnectDuringCommit (1.79s)
+    --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=false (0.20s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=false/reopen_1 (0.05s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=false/reopen_2 (0.06s)
+    --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=true (0.24s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=true/reopen_1 (0.08s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=true/reopen_2 (0.08s)
+    --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=false (0.20s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=false/reopen_1 (0.05s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=false/reopen_2 (0.08s)
+    --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=true (0.23s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=true/reopen_1 (0.08s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=true/failure=true/reopen_2 (0.07s)
+    --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=false (0.27s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=false/reopen_1 (0.08s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=false/reopen_2 (0.07s)
+    --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=true (0.24s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=true/reopen_1 (0.09s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=false/failure=true/reopen_2 (0.06s)
+    --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=false (0.24s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=false/reopen_1 (0.06s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=false/reopen_2 (0.07s)
+    --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=true (0.18s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=true/reopen_1 (0.05s)
+        --- PASS: TestHTTPLeaseDisconnectDuringCommit//api/query/stream/explicit=true/failure=true/reopen_2 (0.06s)
+=== RUN   TestHTTPCommitSync
+=== RUN   TestHTTPCommitSync/api/query/explicit=false/failure=false
+=== RUN   TestHTTPCommitSync/api/query/explicit=false/failure=true
+2026/12/30 15:17:07 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+=== RUN   TestHTTPCommitSync/api/query/explicit=true/failure=false
+=== RUN   TestHTTPCommitSync/api/query/explicit=true/failure=true
+2026/12/30 15:17:07 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+=== RUN   TestHTTPCommitSync/api/query/stream/explicit=false/failure=false
+=== RUN   TestHTTPCommitSync/api/query/stream/explicit=false/failure=true
+2026/12/30 15:17:08 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+=== RUN   TestHTTPCommitSync/api/query/stream/explicit=true/failure=false
+=== RUN   TestHTTPCommitSync/api/query/stream/explicit=true/failure=true
+2026/12/30 15:17:08 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+--- PASS: TestHTTPCommitSync (1.52s)
+    --- PASS: TestHTTPCommitSync/api/query/explicit=false/failure=false (0.24s)
+    --- PASS: TestHTTPCommitSync/api/query/explicit=false/failure=true (0.20s)
+    --- PASS: TestHTTPCommitSync/api/query/explicit=true/failure=false (0.21s)
+    --- PASS: TestHTTPCommitSync/api/query/explicit=true/failure=true (0.14s)
+    --- PASS: TestHTTPCommitSync/api/query/stream/explicit=false/failure=false (0.18s)
+    --- PASS: TestHTTPCommitSync/api/query/stream/explicit=false/failure=true (0.14s)
+    --- PASS: TestHTTPCommitSync/api/query/stream/explicit=true/failure=false (0.20s)
+    --- PASS: TestHTTPCommitSync/api/query/stream/explicit=true/failure=true (0.21s)
+=== RUN   TestHTTPTransactionReleasesPoolLease
+--- PASS: TestHTTPTransactionReleasesPoolLease (0.18s)
+=== RUN   TestQueryParamPlaceholderInsideString
+--- PASS: TestQueryParamPlaceholderInsideString (0.17s)
+=== RUN   TestAcceptanceHTTPStreamBeginReturnsLeaseID
+--- PASS: TestAcceptanceHTTPStreamBeginReturnsLeaseID (0.28s)
+=== RUN   TestAcceptanceHTTPSessionTerminationAndReuse
+=== RUN   TestAcceptanceHTTPSessionTerminationAndReuse//api/query/sql_error
+2026/12/30 15:17:09 WARN storage error error="table 'missing_items' does not exist"
+=== RUN   TestAcceptanceHTTPSessionTerminationAndReuse//api/query/query_timeout
+2026/12/30 15:17:10 WARN storage error error="context deadline exceeded"
+=== RUN   TestAcceptanceHTTPSessionTerminationAndReuse//api/query/idle_expiry
+=== RUN   TestAcceptanceHTTPSessionTerminationAndReuse//api/query/stream/sql_error
+2026/12/30 15:17:11 WARN storage error error="table 'missing_items' does not exist"
+=== RUN   TestAcceptanceHTTPSessionTerminationAndReuse//api/query/stream/query_timeout
+2026/12/30 15:17:12 WARN storage error error="context deadline exceeded"
+=== RUN   TestAcceptanceHTTPSessionTerminationAndReuse//api/query/stream/idle_expiry
+--- PASS: TestAcceptanceHTTPSessionTerminationAndReuse (3.70s)
+    --- PASS: TestAcceptanceHTTPSessionTerminationAndReuse//api/query/sql_error (0.30s)
+    --- PASS: TestAcceptanceHTTPSessionTerminationAndReuse//api/query/query_timeout (1.27s)
+    --- PASS: TestAcceptanceHTTPSessionTerminationAndReuse//api/query/idle_expiry (0.30s)
+    --- PASS: TestAcceptanceHTTPSessionTerminationAndReuse//api/query/stream/sql_error (0.26s)
+    --- PASS: TestAcceptanceHTTPSessionTerminationAndReuse//api/query/stream/query_timeout (1.29s)
+    --- PASS: TestAcceptanceHTTPSessionTerminationAndReuse//api/query/stream/idle_expiry (0.27s)
+=== RUN   TestAcceptanceHTTPShutdownWithExhaustedPool
+2026/12/30 15:17:12 WARN SECURITY WARNING: TLS is disabled — auth tokens are transmitted in plaintext. Enable TLS (tls.cert_file + tls.key_file) in production.
+2026/12/30 15:17:14 WARN storage error error="context deadline exceeded"
+--- PASS: TestAcceptanceHTTPShutdownWithExhaustedPool (2.40s)
+=== RUN   TestHTTPInvalidSQLReleasesOwnedLease
+=== RUN   TestHTTPInvalidSQLReleasesOwnedLease//api/query/SELECT_(
+=== RUN   TestHTTPInvalidSQLReleasesOwnedLease//api/query/stream/SELECT_(
+=== RUN   TestHTTPInvalidSQLReleasesOwnedLease//api/query/stream/SELECT_id_FROM_items_WHERE_id_=_$1
+=== RUN   TestHTTPInvalidSQLReleasesOwnedLease//api/query/SELECT_id_FROM_items_WHERE_id_=_$2
+--- PASS: TestHTTPInvalidSQLReleasesOwnedLease (0.70s)
+    --- PASS: TestHTTPInvalidSQLReleasesOwnedLease//api/query/SELECT_( (0.15s)
+    --- PASS: TestHTTPInvalidSQLReleasesOwnedLease//api/query/stream/SELECT_( (0.22s)
+    --- PASS: TestHTTPInvalidSQLReleasesOwnedLease//api/query/stream/SELECT_id_FROM_items_WHERE_id_=_$1 (0.18s)
+    --- PASS: TestHTTPInvalidSQLReleasesOwnedLease//api/query/SELECT_id_FROM_items_WHERE_id_=_$2 (0.15s)
+=== RUN   TestHTTPJSONBeginWriteFailure
+--- PASS: TestHTTPJSONBeginWriteFailure (0.12s)
+=== RUN   TestHTTPStreamBeginFlushFailure
+--- PASS: TestHTTPStreamBeginFlushFailure (0.18s)
+=== RUN   TestHTTPDrainJoinsHandlerAfterTimeout
+--- PASS: TestHTTPDrainJoinsHandlerAfterTimeout (0.00s)
+=== RUN   TestTransactionLeaseBoundToBearer
+--- PASS: TestTransactionLeaseBoundToBearer (0.13s)
+PASS
+ok  	vaultdb/internal/httpserver	40.933s
+=== RUN   TestAcceptancePGWireExtendedRollbackWAL
+2026/12/30 15:17:00 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 15:17:00 INFO PGWireServer stopped
+=== RUN   TestAcceptancePGWireExtendedRollbackWAL/reopen_1
+2026/12/30 15:17:00 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:17:00 INFO WAL recovery: complete replayed=0 rolled_back=1
+=== RUN   TestAcceptancePGWireExtendedRollbackWAL/reopen_2
+2026/12/30 15:17:00 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:17:00 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:17:00 INFO PGWireServer stopped
+--- PASS: TestAcceptancePGWireExtendedRollbackWAL (0.11s)
+    --- PASS: TestAcceptancePGWireExtendedRollbackWAL/reopen_1 (0.03s)
+    --- PASS: TestAcceptancePGWireExtendedRollbackWAL/reopen_2 (0.02s)
+=== RUN   TestPGWireExecParamsRejectsInvalidDMLParameters
+2026/12/30 15:17:00 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireExecParamsRejectsInvalidDMLParameters/missing
+=== RUN   TestPGWireExecParamsRejectsInvalidDMLParameters/extra
+=== RUN   TestPGWireExecParamsRejectsInvalidDMLParameters/zero_index
+=== RUN   TestPGWireExecParamsRejectsInvalidDMLParameters/pipeline
+2026/12/30 15:17:00 INFO PGWireServer stopped
+--- PASS: TestPGWireExecParamsRejectsInvalidDMLParameters (0.06s)
+    --- PASS: TestPGWireExecParamsRejectsInvalidDMLParameters/missing (0.00s)
+    --- PASS: TestPGWireExecParamsRejectsInvalidDMLParameters/extra (0.00s)
+    --- PASS: TestPGWireExecParamsRejectsInvalidDMLParameters/zero_index (0.00s)
+    --- PASS: TestPGWireExecParamsRejectsInvalidDMLParameters/pipeline (0.00s)
+=== RUN   TestPGWireCommitSync
+=== RUN   TestPGWireCommitSync/simple/explicit=false/failure=false
+2026/12/30 15:17:00 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 15:17:00 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitSync/simple/explicit=false/failure=true
+2026/12/30 15:17:00 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 15:17:00 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitSync/simple/explicit=true/failure=false
+2026/12/30 15:17:00 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 15:17:01 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitSync/simple/explicit=true/failure=true
+2026/12/30 15:17:01 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 15:17:01 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitSync/extended/explicit=false/failure=false
+2026/12/30 15:17:01 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 15:17:01 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitSync/extended/explicit=false/failure=true
+2026/12/30 15:17:01 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 15:17:02 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitSync/extended/explicit=true/failure=false
+2026/12/30 15:17:02 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 15:17:02 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitSync/extended/explicit=true/failure=true
+2026/12/30 15:17:02 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 15:17:02 INFO PGWireServer stopped
+--- PASS: TestPGWireCommitSync (1.97s)
+    --- PASS: TestPGWireCommitSync/simple/explicit=false/failure=false (0.17s)
+    --- PASS: TestPGWireCommitSync/simple/explicit=false/failure=true (0.16s)
+    --- PASS: TestPGWireCommitSync/simple/explicit=true/failure=false (0.31s)
+    --- PASS: TestPGWireCommitSync/simple/explicit=true/failure=true (0.30s)
+    --- PASS: TestPGWireCommitSync/extended/explicit=false/failure=false (0.31s)
+    --- PASS: TestPGWireCommitSync/extended/explicit=false/failure=true (0.23s)
+    --- PASS: TestPGWireCommitSync/extended/explicit=true/failure=false (0.29s)
+    --- PASS: TestPGWireCommitSync/extended/explicit=true/failure=true (0.21s)
+=== RUN   TestPGWireCommitDisconnect
+=== RUN   TestPGWireCommitDisconnect/simple/before_commit
+2026/12/30 15:17:02 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/simple/before_commit/reopen_1
+2026/12/30 15:17:02 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:17:02 INFO WAL recovery: complete replayed=0 rolled_back=1
+=== RUN   TestPGWireCommitDisconnect/simple/before_commit/reopen_2
+2026/12/30 15:17:02 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:17:02 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:17:02 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=false
+2026/12/30 15:17:02 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=false/reopen_1
+2026/12/30 15:17:03 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:17:03 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=false/reopen_2
+2026/12/30 15:17:03 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:17:03 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:17:03 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=true
+2026/12/30 15:17:03 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=true/reopen_1
+2026/12/30 15:17:03 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:17:03 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=true/reopen_2
+2026/12/30 15:17:03 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:17:03 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:17:03 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=false
+2026/12/30 15:17:03 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=false/reopen_1
+2026/12/30 15:17:03 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:17:03 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=false/reopen_2
+2026/12/30 15:17:03 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:17:03 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:17:03 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=true
+2026/12/30 15:17:03 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=true/reopen_1
+2026/12/30 15:17:03 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:17:04 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=true/reopen_2
+2026/12/30 15:17:04 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:17:04 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:17:04 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitDisconnect/extended/before_commit
+2026/12/30 15:17:04 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/extended/before_commit/reopen_1
+2026/12/30 15:17:04 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:17:04 INFO WAL recovery: complete replayed=0 rolled_back=1
+=== RUN   TestPGWireCommitDisconnect/extended/before_commit/reopen_2
+2026/12/30 15:17:04 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:17:04 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:17:04 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=false
+2026/12/30 15:17:04 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=false/reopen_1
+2026/12/30 15:17:04 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:17:04 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=false/reopen_2
+2026/12/30 15:17:04 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:17:04 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:17:04 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=true
+2026/12/30 15:17:04 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=true/reopen_1
+2026/12/30 15:17:04 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:17:05 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=true/reopen_2
+2026/12/30 15:17:05 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:17:05 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:17:05 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=false
+2026/12/30 15:17:05 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=false/reopen_1
+2026/12/30 15:17:05 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:17:05 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=false/reopen_2
+2026/12/30 15:17:05 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:17:05 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:17:05 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=true
+2026/12/30 15:17:05 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=true/reopen_1
+2026/12/30 15:17:05 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:17:05 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=true/reopen_2
+2026/12/30 15:17:05 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:17:05 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:17:05 INFO PGWireServer stopped
+--- PASS: TestPGWireCommitDisconnect (3.22s)
+    --- PASS: TestPGWireCommitDisconnect/simple/before_commit (0.32s)
+        --- PASS: TestPGWireCommitDisconnect/simple/before_commit/reopen_1 (0.11s)
+        --- PASS: TestPGWireCommitDisconnect/simple/before_commit/reopen_2 (0.09s)
+    --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=false (0.42s)
+        --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=false/reopen_1 (0.09s)
+        --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=false/reopen_2 (0.06s)
+    --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=true (0.22s)
+        --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=true/reopen_1 (0.04s)
+        --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=true/reopen_2 (0.04s)
+    --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=false (0.25s)
+        --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=false/reopen_1 (0.04s)
+        --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=false/reopen_2 (0.03s)
+    --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=true (0.33s)
+        --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=true/reopen_1 (0.09s)
+        --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=true/reopen_2 (0.08s)
+    --- PASS: TestPGWireCommitDisconnect/extended/before_commit (0.24s)
+        --- PASS: TestPGWireCommitDisconnect/extended/before_commit/reopen_1 (0.08s)
+        --- PASS: TestPGWireCommitDisconnect/extended/before_commit/reopen_2 (0.07s)
+    --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=false (0.38s)
+        --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=false/reopen_1 (0.08s)
+        --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=false/reopen_2 (0.07s)
+    --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=true (0.33s)
+        --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=true/reopen_1 (0.09s)
+        --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=true/reopen_2 (0.06s)
+    --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=false (0.36s)
+        --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=false/reopen_1 (0.07s)
+        --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=false/reopen_2 (0.06s)
+    --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=true (0.36s)
+        --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=true/reopen_1 (0.10s)
+        --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=true/reopen_2 (0.07s)
+=== RUN   TestPGWireExtendedTransactionControl
+2026/12/30 15:17:05 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 15:17:05 INFO PGWireServer stopped
+--- PASS: TestPGWireExtendedTransactionControl (0.13s)
+=== RUN   TestPGWireCommitDurability
+2026/12/30 15:17:05 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 15:17:06 INFO PGWireServer stopped
+--- PASS: TestPGWireCommitDurability (0.12s)
+=== RUN   TestAcceptancePGWireExtendedRollbackWAL
+2026/12/30 15:17:06 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 15:17:06 INFO PGWireServer stopped
+=== RUN   TestAcceptancePGWireExtendedRollbackWAL/reopen_1
+2026/12/30 15:17:06 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:17:06 INFO WAL recovery: complete replayed=0 rolled_back=1
+=== RUN   TestAcceptancePGWireExtendedRollbackWAL/reopen_2
+2026/12/30 15:17:06 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:17:06 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:17:06 INFO PGWireServer stopped
+--- PASS: TestAcceptancePGWireExtendedRollbackWAL (0.21s)
+    --- PASS: TestAcceptancePGWireExtendedRollbackWAL/reopen_1 (0.07s)
+    --- PASS: TestAcceptancePGWireExtendedRollbackWAL/reopen_2 (0.05s)
+=== RUN   TestPGWireExecParamsRejectsInvalidDMLParameters
+2026/12/30 15:17:06 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireExecParamsRejectsInvalidDMLParameters/missing
+=== RUN   TestPGWireExecParamsRejectsInvalidDMLParameters/extra
+=== RUN   TestPGWireExecParamsRejectsInvalidDMLParameters/zero_index
+=== RUN   TestPGWireExecParamsRejectsInvalidDMLParameters/pipeline
+2026/12/30 15:17:06 INFO PGWireServer stopped
+--- PASS: TestPGWireExecParamsRejectsInvalidDMLParameters (0.15s)
+    --- PASS: TestPGWireExecParamsRejectsInvalidDMLParameters/missing (0.00s)
+    --- PASS: TestPGWireExecParamsRejectsInvalidDMLParameters/extra (0.00s)
+    --- PASS: TestPGWireExecParamsRejectsInvalidDMLParameters/zero_index (0.00s)
+    --- PASS: TestPGWireExecParamsRejectsInvalidDMLParameters/pipeline (0.00s)
+=== RUN   TestPGWireCommitSync
+=== RUN   TestPGWireCommitSync/simple/explicit=false/failure=false
+2026/12/30 15:17:06 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 15:17:06 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitSync/simple/explicit=false/failure=true
+2026/12/30 15:17:06 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 15:17:06 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitSync/simple/explicit=true/failure=false
+2026/12/30 15:17:06 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 15:17:07 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitSync/simple/explicit=true/failure=true
+2026/12/30 15:17:07 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 15:17:07 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitSync/extended/explicit=false/failure=false
+2026/12/30 15:17:07 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 15:17:07 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitSync/extended/explicit=false/failure=true
+2026/12/30 15:17:07 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 15:17:07 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitSync/extended/explicit=true/failure=false
+2026/12/30 15:17:07 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 15:17:07 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitSync/extended/explicit=true/failure=true
+2026/12/30 15:17:07 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 15:17:07 INFO PGWireServer stopped
+--- PASS: TestPGWireCommitSync (1.54s)
+    --- PASS: TestPGWireCommitSync/simple/explicit=false/failure=false (0.22s)
+    --- PASS: TestPGWireCommitSync/simple/explicit=false/failure=true (0.19s)
+    --- PASS: TestPGWireCommitSync/simple/explicit=true/failure=false (0.26s)
+    --- PASS: TestPGWireCommitSync/simple/explicit=true/failure=true (0.18s)
+    --- PASS: TestPGWireCommitSync/extended/explicit=false/failure=false (0.21s)
+    --- PASS: TestPGWireCommitSync/extended/explicit=false/failure=true (0.16s)
+    --- PASS: TestPGWireCommitSync/extended/explicit=true/failure=false (0.17s)
+    --- PASS: TestPGWireCommitSync/extended/explicit=true/failure=true (0.16s)
+=== RUN   TestPGWireCommitDisconnect
+=== RUN   TestPGWireCommitDisconnect/simple/before_commit
+2026/12/30 15:17:07 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/simple/before_commit/reopen_1
+2026/12/30 15:17:08 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:17:08 INFO WAL recovery: complete replayed=0 rolled_back=1
+=== RUN   TestPGWireCommitDisconnect/simple/before_commit/reopen_2
+2026/12/30 15:17:08 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:17:08 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:17:08 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=false
+2026/12/30 15:17:08 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=false/reopen_1
+2026/12/30 15:17:08 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:17:08 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=false/reopen_2
+2026/12/30 15:17:08 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:17:08 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:17:08 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=true
+2026/12/30 15:17:08 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=true/reopen_1
+2026/12/30 15:17:08 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:17:08 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=true/reopen_2
+2026/12/30 15:17:08 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:17:08 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:17:08 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=false
+2026/12/30 15:17:09 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=false/reopen_1
+2026/12/30 15:17:09 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:17:09 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=false/reopen_2
+2026/12/30 15:17:09 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:17:09 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:17:09 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=true
+2026/12/30 15:17:09 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=true/reopen_1
+2026/12/30 15:17:09 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:17:09 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=true/reopen_2
+2026/12/30 15:17:09 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:17:09 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:17:09 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitDisconnect/extended/before_commit
+2026/12/30 15:17:09 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/extended/before_commit/reopen_1
+2026/12/30 15:17:09 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:17:10 INFO WAL recovery: complete replayed=0 rolled_back=1
+=== RUN   TestPGWireCommitDisconnect/extended/before_commit/reopen_2
+2026/12/30 15:17:10 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:17:10 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:17:10 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=false
+2026/12/30 15:17:10 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=false/reopen_1
+2026/12/30 15:17:10 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:17:10 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=false/reopen_2
+2026/12/30 15:17:10 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:17:10 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:17:10 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=true
+2026/12/30 15:17:10 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=true/reopen_1
+2026/12/30 15:17:10 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:17:10 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=true/reopen_2
+2026/12/30 15:17:10 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:17:10 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:17:10 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=false
+2026/12/30 15:17:10 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=false/reopen_1
+2026/12/30 15:17:11 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:17:11 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=false/reopen_2
+2026/12/30 15:17:11 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:17:11 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:17:11 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=true
+2026/12/30 15:17:11 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=true/reopen_1
+2026/12/30 15:17:11 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:17:11 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=true/reopen_2
+2026/12/30 15:17:11 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:17:11 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:17:11 INFO PGWireServer stopped
+--- PASS: TestPGWireCommitDisconnect (3.85s)
+    --- PASS: TestPGWireCommitDisconnect/simple/before_commit (0.14s)
+        --- PASS: TestPGWireCommitDisconnect/simple/before_commit/reopen_1 (0.07s)
+        --- PASS: TestPGWireCommitDisconnect/simple/before_commit/reopen_2 (0.02s)
+    --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=false (0.39s)
+        --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=false/reopen_1 (0.08s)
+        --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=false/reopen_2 (0.09s)
+    --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=true (0.47s)
+        --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=true/reopen_1 (0.12s)
+        --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=true/reopen_2 (0.10s)
+    --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=false (0.52s)
+        --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=false/reopen_1 (0.13s)
+        --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=false/reopen_2 (0.09s)
+    --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=true (0.39s)
+        --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=true/reopen_1 (0.08s)
+        --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=true/reopen_2 (0.08s)
+    --- PASS: TestPGWireCommitDisconnect/extended/before_commit (0.23s)
+        --- PASS: TestPGWireCommitDisconnect/extended/before_commit/reopen_1 (0.06s)
+        --- PASS: TestPGWireCommitDisconnect/extended/before_commit/reopen_2 (0.07s)
+    --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=false (0.41s)
+        --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=false/reopen_1 (0.08s)
+        --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=false/reopen_2 (0.08s)
+    --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=true (0.43s)
+        --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=true/reopen_1 (0.11s)
+        --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=true/reopen_2 (0.11s)
+    --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=false (0.52s)
+        --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=false/reopen_1 (0.12s)
+        --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=false/reopen_2 (0.12s)
+    --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=true (0.34s)
+        --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=true/reopen_1 (0.09s)
+        --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=true/reopen_2 (0.06s)
+=== RUN   TestPGWireExtendedTransactionControl
+2026/12/30 15:17:11 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 15:17:11 INFO PGWireServer stopped
+--- PASS: TestPGWireExtendedTransactionControl (0.14s)
+=== RUN   TestPGWireCommitDurability
+2026/12/30 15:17:11 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 15:17:12 INFO PGWireServer stopped
+--- PASS: TestPGWireCommitDurability (0.14s)
+=== RUN   TestAcceptancePGWireExtendedRollbackWAL
+2026/12/30 15:17:12 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 15:17:12 INFO PGWireServer stopped
+=== RUN   TestAcceptancePGWireExtendedRollbackWAL/reopen_1
+2026/12/30 15:17:12 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:17:12 INFO WAL recovery: complete replayed=0 rolled_back=1
+=== RUN   TestAcceptancePGWireExtendedRollbackWAL/reopen_2
+2026/12/30 15:17:12 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:17:12 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:17:12 INFO PGWireServer stopped
+--- PASS: TestAcceptancePGWireExtendedRollbackWAL (0.23s)
+    --- PASS: TestAcceptancePGWireExtendedRollbackWAL/reopen_1 (0.08s)
+    --- PASS: TestAcceptancePGWireExtendedRollbackWAL/reopen_2 (0.06s)
+=== RUN   TestPGWireExecParamsRejectsInvalidDMLParameters
+2026/12/30 15:17:12 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireExecParamsRejectsInvalidDMLParameters/missing
+=== RUN   TestPGWireExecParamsRejectsInvalidDMLParameters/extra
+=== RUN   TestPGWireExecParamsRejectsInvalidDMLParameters/zero_index
+=== RUN   TestPGWireExecParamsRejectsInvalidDMLParameters/pipeline
+2026/12/30 15:17:12 INFO PGWireServer stopped
+--- PASS: TestPGWireExecParamsRejectsInvalidDMLParameters (0.16s)
+    --- PASS: TestPGWireExecParamsRejectsInvalidDMLParameters/missing (0.00s)
+    --- PASS: TestPGWireExecParamsRejectsInvalidDMLParameters/extra (0.00s)
+    --- PASS: TestPGWireExecParamsRejectsInvalidDMLParameters/zero_index (0.00s)
+    --- PASS: TestPGWireExecParamsRejectsInvalidDMLParameters/pipeline (0.00s)
+=== RUN   TestPGWireCommitSync
+=== RUN   TestPGWireCommitSync/simple/explicit=false/failure=false
+2026/12/30 15:17:12 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 15:17:12 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitSync/simple/explicit=false/failure=true
+2026/12/30 15:17:12 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 15:17:12 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitSync/simple/explicit=true/failure=false
+2026/12/30 15:17:13 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 15:17:13 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitSync/simple/explicit=true/failure=true
+2026/12/30 15:17:13 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 15:17:13 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitSync/extended/explicit=false/failure=false
+2026/12/30 15:17:13 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 15:17:13 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitSync/extended/explicit=false/failure=true
+2026/12/30 15:17:13 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 15:17:13 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitSync/extended/explicit=true/failure=false
+2026/12/30 15:17:13 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 15:17:14 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitSync/extended/explicit=true/failure=true
+2026/12/30 15:17:14 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 15:17:14 INFO PGWireServer stopped
+--- PASS: TestPGWireCommitSync (1.79s)
+    --- PASS: TestPGWireCommitSync/simple/explicit=false/failure=false (0.28s)
+    --- PASS: TestPGWireCommitSync/simple/explicit=false/failure=true (0.22s)
+    --- PASS: TestPGWireCommitSync/simple/explicit=true/failure=false (0.25s)
+    --- PASS: TestPGWireCommitSync/simple/explicit=true/failure=true (0.20s)
+    --- PASS: TestPGWireCommitSync/extended/explicit=false/failure=false (0.24s)
+    --- PASS: TestPGWireCommitSync/extended/explicit=false/failure=true (0.20s)
+    --- PASS: TestPGWireCommitSync/extended/explicit=true/failure=false (0.25s)
+    --- PASS: TestPGWireCommitSync/extended/explicit=true/failure=true (0.15s)
+=== RUN   TestPGWireCommitDisconnect
+=== RUN   TestPGWireCommitDisconnect/simple/before_commit
+2026/12/30 15:17:14 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/simple/before_commit/reopen_1
+2026/12/30 15:17:14 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:17:14 INFO WAL recovery: complete replayed=0 rolled_back=1
+=== RUN   TestPGWireCommitDisconnect/simple/before_commit/reopen_2
+2026/12/30 15:17:14 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:17:14 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:17:14 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=false
+2026/12/30 15:17:14 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=false/reopen_1
+2026/12/30 15:17:14 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:17:14 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=false/reopen_2
+2026/12/30 15:17:14 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:17:14 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:17:14 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=true
+2026/12/30 15:17:14 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=true/reopen_1
+2026/12/30 15:17:14 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:17:14 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=true/reopen_2
+2026/12/30 15:17:14 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:17:14 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:17:14 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=false
+2026/12/30 15:17:14 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=false/reopen_1
+2026/12/30 15:17:15 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:17:15 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=false/reopen_2
+2026/12/30 15:17:15 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:17:15 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:17:15 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=true
+2026/12/30 15:17:15 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=true/reopen_1
+2026/12/30 15:17:15 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:17:15 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=true/reopen_2
+2026/12/30 15:17:15 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:17:15 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:17:15 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitDisconnect/extended/before_commit
+2026/12/30 15:17:15 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/extended/before_commit/reopen_1
+2026/12/30 15:17:15 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:17:15 INFO WAL recovery: complete replayed=0 rolled_back=1
+=== RUN   TestPGWireCommitDisconnect/extended/before_commit/reopen_2
+2026/12/30 15:17:15 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:17:15 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:17:15 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=false
+2026/12/30 15:17:15 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=false/reopen_1
+2026/12/30 15:17:15 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:17:16 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=false/reopen_2
+2026/12/30 15:17:16 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:17:16 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:17:16 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=true
+2026/12/30 15:17:16 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=true/reopen_1
+2026/12/30 15:17:16 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:17:16 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=true/reopen_2
+2026/12/30 15:17:16 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:17:16 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:17:16 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=false
+2026/12/30 15:17:16 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=false/reopen_1
+2026/12/30 15:17:16 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:17:16 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=false/reopen_2
+2026/12/30 15:17:16 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:17:16 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:17:16 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=true
+2026/12/30 15:17:16 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=true/reopen_1
+2026/12/30 15:17:16 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:17:16 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=true/reopen_2
+2026/12/30 15:17:16 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:17:16 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:17:16 INFO PGWireServer stopped
+--- PASS: TestPGWireCommitDisconnect (2.56s)
+    --- PASS: TestPGWireCommitDisconnect/simple/before_commit (0.12s)
+        --- PASS: TestPGWireCommitDisconnect/simple/before_commit/reopen_1 (0.04s)
+        --- PASS: TestPGWireCommitDisconnect/simple/before_commit/reopen_2 (0.03s)
+    --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=false (0.25s)
+        --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=false/reopen_1 (0.04s)
+        --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=false/reopen_2 (0.03s)
+    --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=true (0.24s)
+        --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=true/reopen_1 (0.05s)
+        --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=true/reopen_2 (0.03s)
+    --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=false (0.27s)
+        --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=false/reopen_1 (0.04s)
+        --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=false/reopen_2 (0.04s)
+    --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=true (0.38s)
+        --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=true/reopen_1 (0.10s)
+        --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=true/reopen_2 (0.09s)
+    --- PASS: TestPGWireCommitDisconnect/extended/before_commit (0.22s)
+        --- PASS: TestPGWireCommitDisconnect/extended/before_commit/reopen_1 (0.07s)
+        --- PASS: TestPGWireCommitDisconnect/extended/before_commit/reopen_2 (0.06s)
+    --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=false (0.37s)
+        --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=false/reopen_1 (0.08s)
+        --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=false/reopen_2 (0.06s)
+    --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=true (0.27s)
+        --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=true/reopen_1 (0.05s)
+        --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=true/reopen_2 (0.03s)
+    --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=false (0.20s)
+        --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=false/reopen_1 (0.02s)
+        --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=false/reopen_2 (0.02s)
+    --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=true (0.24s)
+        --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=true/reopen_1 (0.05s)
+        --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=true/reopen_2 (0.04s)
+=== RUN   TestPGWireExtendedTransactionControl
+2026/12/30 15:17:16 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 15:17:16 INFO PGWireServer stopped
+--- PASS: TestPGWireExtendedTransactionControl (0.09s)
+=== RUN   TestPGWireCommitDurability
+2026/12/30 15:17:16 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 15:17:16 INFO PGWireServer stopped
+--- PASS: TestPGWireCommitDurability (0.08s)
+PASS
+ok  	vaultdb/internal/protocol/pgwire	17.759s

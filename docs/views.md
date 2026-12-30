@@ -27,5 +27,5 @@ DROP VIEW active_users;
 
 - Views are not materialized (re-evaluated on each query)
 - Views cannot be updated (INSERT/UPDATE/DELETE through views is not supported)
-- Views reference tables by name at creation time
-- Views support all SELECT features including JOINs, subqueries, CTEs, and window functions
+- View definitions reference tables by name. Dependency checks apply to DDL that affects their definitions.
+- Views expand into SELECT execution. Verify combinations of nested queries, CTEs and RLS against your schema.

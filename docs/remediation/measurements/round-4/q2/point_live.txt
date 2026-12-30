@@ -1,0 +1,31 @@
+File: audit
+Type: inuse_space
+Time: 2026-12-30 05:14:07 MSK
+Showing nodes accounting for 21716.29kB, 100% of 21716.29kB total
+Showing top 25 nodes out of 63
+      flat  flat%   sum%        cum   cum%
+ 8784.82kB 40.45% 40.45% 12382.84kB 57.02%  vaultdb/internal/core/index.(*BTreeIndex).rebuild
+ 5676.11kB 26.14% 66.59%  5676.11kB 26.14%  vaultdb/internal/core/storage/heap.(*HeapFile).AllocatePage
+ 3598.02kB 16.57% 83.16%  3598.02kB 16.57%  github.com/google/btree.(*items[go.shape.interface { Less(github.com/google/btree.Item) bool }]).insertAt (inline)
+ 1110.92kB  5.12% 88.27%  1110.92kB  5.12%  vaultdb/internal/core/storage.NewBufferPool
+ 1000.34kB  4.61% 92.88%  1000.34kB  4.61%  vaultdb/internal/core/storage.(*PageStorageEngine).ensurePosDirectoryObserved
+  521.05kB  2.40% 95.28%   521.05kB  2.40%  vaultdb/internal/core/executor.NewPlanCacheWithTTL
+     513kB  2.36% 97.64%      513kB  2.36%  runtime.mallocgc
+  512.02kB  2.36%   100%   512.02kB  2.36%  vaultdb/internal/core/executor/commands/auth.init
+         0     0%   100%  3598.02kB 16.57%  github.com/google/btree.(*BTree).ReplaceOrInsert (inline)
+         0     0%   100%  3598.02kB 16.57%  github.com/google/btree.(*BTreeG[go.shape.interface { Less(github.com/google/btree.Item) bool }]).ReplaceOrInsert
+         0     0%   100%  3598.02kB 16.57%  github.com/google/btree.(*node[go.shape.interface { Less(github.com/google/btree.Item) bool }]).insert
+         0     0%   100%      514kB  2.37%  github.com/google/btree.(*node[go.shape.interface { Less(github.com/google/btree.Item) bool }]).maybeSplitChild
+         0     0%   100%      513kB  2.36%  runtime.allocm
+         0     0%   100%   512.02kB  2.36%  runtime.doInit (inline)
+         0     0%   100%   512.02kB  2.36%  runtime.doInit1
+         0     0%   100%   512.02kB  2.36%  runtime.main
+         0     0%   100%      513kB  2.36%  runtime.mstart
+         0     0%   100%      513kB  2.36%  runtime.mstart0
+         0     0%   100%      513kB  2.36%  runtime.mstart1
+         0     0%   100%      513kB  2.36%  runtime.newm
+         0     0%   100%      513kB  2.36%  runtime.newobject
+         0     0%   100%      513kB  2.36%  runtime.resetspinning
+         0     0%   100%      513kB  2.36%  runtime.schedule
+         0     0%   100%      513kB  2.36%  runtime.startm
+         0     0%   100%      513kB  2.36%  runtime.wakep

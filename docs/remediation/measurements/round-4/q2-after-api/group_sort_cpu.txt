@@ -1,0 +1,37 @@
+File: audit
+Type: cpu
+Time: 2026-12-30 10:19:32 MSK
+Duration: 1.11s, Total samples = 940ms (84.72%)
+Showing nodes accounting for 940ms, 100% of 940ms total
+Showing top 30 nodes out of 115
+      flat  flat%   sum%        cum   cum%
+     200ms 21.28% 21.28%      200ms 21.28%  runtime.pthread_cond_signal
+     150ms 15.96% 37.23%      150ms 15.96%  runtime.memmove
+      90ms  9.57% 46.81%      240ms 25.53%  runtime.typedmemmove
+      70ms  7.45% 54.26%      120ms 12.77%  vaultdb/internal/core/executor/commands/sel.(*SelectCommand).applyOrderBy.func1
+      50ms  5.32% 59.57%       50ms  5.32%  runtime.pthread_cond_wait
+      50ms  5.32% 64.89%       50ms  5.32%  vaultdb/internal/core/executor/eval.CompareOrdering
+      40ms  4.26% 69.15%      280ms 29.79%  internal/reflectlite.typedmemmove
+      40ms  4.26% 73.40%      480ms 51.06%  sort.symMerge_func
+      30ms  3.19% 76.60%      320ms 34.04%  internal/reflectlite.Swapper.func9
+      30ms  3.19% 79.79%      330ms 35.11%  sort.swapRange_func (inline)
+      20ms  2.13% 81.91%       20ms  2.13%  runtime.kevent
+      20ms  2.13% 84.04%       20ms  2.13%  runtime.madvise
+      20ms  2.13% 86.17%       20ms  2.13%  runtime.tryDeferToSpanScan
+      20ms  2.13% 88.30%       20ms  2.13%  runtime.usleep
+      10ms  1.06% 89.36%       10ms  1.06%  aeshashbody
+      10ms  1.06% 90.43%       10ms  1.06%  internal/reflectlite.add (inline)
+      10ms  1.06% 91.49%       10ms  1.06%  internal/runtime/maps.(*Iter).Next
+      10ms  1.06% 92.55%       10ms  1.06%  runtime.(*mspan).writeHeapBitsSmall
+      10ms  1.06% 93.62%       10ms  1.06%  runtime.procyieldAsm
+      10ms  1.06% 94.68%       10ms  1.06%  runtime.pthread_kill
+      10ms  1.06% 95.74%      280ms 29.79%  runtime.systemstack
+      10ms  1.06% 96.81%       10ms  1.06%  runtime.typePointers.next
+      10ms  1.06% 97.87%      340ms 36.17%  sort.rotate_func
+      10ms  1.06% 98.94%       10ms  1.06%  vaultdb/internal/core/executor/eval.NewAggregator
+      10ms  1.06%   100%       10ms  1.06%  vaultdb/internal/core/storage/page.(*Page).GetTuple
+         0     0%   100%       10ms  1.06%  internal/reflectlite.arrayAt (inline)
+         0     0%   100%       10ms  1.06%  internal/runtime/maps.(*Map).getWithoutKeySmallFastStr
+         0     0%   100%      240ms 25.53%  reflect.typedmemmove (inline)
+         0     0%   100%       20ms  2.13%  runtime.(*gcControllerState).enlistWorker
+         0     0%   100%       20ms  2.13%  runtime.(*mheap).alloc.func1

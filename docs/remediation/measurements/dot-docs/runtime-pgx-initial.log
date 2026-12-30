@@ -1,0 +1,28 @@
++ go build -trimpath -o /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-doc-smoke-x57ypzo5/bins/vaultdb-server ./cmd/vaultdb-server exit 0
++ go build -trimpath -o /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-doc-smoke-x57ypzo5/bins/vaultdb-backup ./cmd/vaultdb-backup exit 0
++ go build -trimpath -o /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-doc-smoke-x57ypzo5/bins/vaultdb-encrypt ./cmd/vaultdb-encrypt exit 0
++ go build -trimpath -o /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-doc-smoke-x57ypzo5/bins/check-index ./cmd/check-index exit 0
++ /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-doc-smoke-x57ypzo5/bins/vaultdb-server -health-check -monitor-port 64466 exit 0
+actual insert result {"affected": 2, "columns": [], "duration_ms": 4, "rows": [], "status": "ok", "type": "affected"}
+quickstart JSON {"affected": 0, "columns": ["id", "name", "age"], "duration_ms": 0, "rows": [[1, "Alice", 30], [2, "Bob", 25]], "status": "ok", "type": "rows"}
+quickstart SSE PASS
+transaction rollback PASS
+inline HTTP dashboard response PASS (not browser interaction)
++ go run /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-doc-smoke-x57ypzo5/sdk.go exit 0
+Go HTTP SDK documented Query: [[1 Alice]]
+Go HTTP SDK Batch: [[2]]
++ go run /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-doc-smoke-x57ypzo5/pgx.go exit 1
+Traceback (most recent call last):
+  File "/Users/xserx/projects/pro-labs/docs/remediation/measurements/dot-docs/runtime_smoke.py", line 80, in <module>
+    dest=root/(name+".go");shutil.copy2(HERE/source,dest);cmd(["go","run",str(dest)],cwd,dict(ENV,**{envname:envval}))
+                                                          ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/xserx/projects/pro-labs/docs/remediation/measurements/dot-docs/runtime_smoke.py", line 13, in cmd
+    if r.returncode:raise RuntimeError(r.stderr)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: panic: simple protocol queries must be run with standard_conforming_strings=on
+
+goroutine 1 [running]:
+main.main()
+	/var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-doc-smoke-x57ypzo5/pgx.go:7 +0x514
+exit status 2
+

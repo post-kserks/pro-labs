@@ -1,0 +1,151 @@
+=== Benchstat Comparison ===
+Old: docs/remediation/measurements/round-4/q2/bench.log
+New: docs/remediation/measurements/round-4/q2/bench.log
+Regression threshold: 10%
+
+goos: darwin
+goarch: arm64
+pkg: vaultdb/internal/core/storage
+cpu: Apple M4
+,baseline,,candidate,,,
+,sec/op,CI,sec/op,CI,vs base,P
+Audit/parse-4,8.889000000000001e-07,∞,8.889000000000001e-07,∞,~,p=1.000 n=3
+Audit/cached_parse-4,1.008e-08,∞,1.008e-08,∞,~,p=1.000 n=3
+Audit/scan-4,0.000869809,∞,0.000869809,∞,~,p=1.000 n=3
+Audit/index-4,1.542e-06,∞,1.542e-06,∞,~,p=1.000 n=3
+Audit/miss-4,1.255e-06,∞,1.255e-06,∞,~,p=1.000 n=3
+Audit/observed-4,1.565e-06,∞,1.565e-06,∞,~,p=1.000 n=3
+Audit/btree_only-4,1.2280000000000001e-07,∞,1.2280000000000001e-07,∞,~,p=1.000 n=3
+Audit/group-4,0.001345304,∞,0.001345304,∞,~,p=1.000 n=3
+Audit/hash_join-4,0.0008334740000000001,∞,0.0008334740000000001,∞,~,p=1.000 n=3
+geomean,5.291068739435654e-06,,5.291068739435654e-06,,+0.00%,
+
+,baseline,,candidate,,,
+,B/op,CI,B/op,CI,vs base,P
+Audit/parse-4,3871,∞,3871,∞,~,p=1.000 n=3
+Audit/cached_parse-4,0,∞,0,∞,~,p=1.000 n=3
+Audit/scan-4,1.94517e+06,∞,1.94517e+06,∞,~,p=1.000 n=3
+Audit/index-4,2472,∞,2472,∞,~,p=1.000 n=3
+Audit/miss-4,2320,∞,2320,∞,~,p=1.000 n=3
+Audit/observed-4,2472,∞,2472,∞,~,p=1.000 n=3
+Audit/btree_only-4,72,∞,72,∞,~,p=1.000 n=3
+Audit/group-4,2.41417e+06,∞,2.41417e+06,∞,~,p=1.000 n=3
+Audit/hash_join-4,1.661539e+06,∞,1.661539e+06,∞,~,p=1.000 n=3
+geomean,,,,,+0.00%,
+
+,baseline,,candidate,,,
+,allocs/op,CI,allocs/op,CI,vs base,P
+Audit/parse-4,23,∞,23,∞,~,p=1.000 n=3
+Audit/cached_parse-4,0,∞,0,∞,~,p=1.000 n=3
+Audit/scan-4,39811,∞,39811,∞,~,p=1.000 n=3
+Audit/index-4,44,∞,44,∞,~,p=1.000 n=3
+Audit/miss-4,34,∞,34,∞,~,p=1.000 n=3
+Audit/observed-4,44,∞,44,∞,~,p=1.000 n=3
+Audit/btree_only-4,4,∞,4,∞,~,p=1.000 n=3
+Audit/group-4,31528,∞,31528,∞,~,p=1.000 n=3
+Audit/hash_join-4,30272,∞,30272,∞,~,p=1.000 n=3
+geomean,,,,,+0.00%,
+
+,baseline,,candidate,,,
+,samples/op,CI,samples/op,CI,vs base,P
+Audit/observed-4,0,∞,0,∞,~,p=1.000 n=3
+geomean,,,,,+0.00%,
+
+,baseline,,candidate,,,
+,slots/op,CI,slots/op,CI,vs base,P
+Audit/observed-4,1,∞,1,∞,~,p=1.000 n=3
+geomean,1,,1,,+0.00%,
+B7: need >= 6 samples for confidence interval at level 0.95
+D7: need >= 6 samples for confidence interval at level 0.95
+F7: need >= 4 samples to detect a difference at alpha level 0.05
+B8: need >= 6 samples for confidence interval at level 0.95
+D8: need >= 6 samples for confidence interval at level 0.95
+F8: need >= 4 samples to detect a difference at alpha level 0.05
+B9: need >= 6 samples for confidence interval at level 0.95
+D9: need >= 6 samples for confidence interval at level 0.95
+F9: need >= 4 samples to detect a difference at alpha level 0.05
+B10: need >= 6 samples for confidence interval at level 0.95
+D10: need >= 6 samples for confidence interval at level 0.95
+F10: need >= 4 samples to detect a difference at alpha level 0.05
+B11: need >= 6 samples for confidence interval at level 0.95
+D11: need >= 6 samples for confidence interval at level 0.95
+F11: need >= 4 samples to detect a difference at alpha level 0.05
+B12: need >= 6 samples for confidence interval at level 0.95
+D12: need >= 6 samples for confidence interval at level 0.95
+F12: need >= 4 samples to detect a difference at alpha level 0.05
+B13: need >= 6 samples for confidence interval at level 0.95
+D13: need >= 6 samples for confidence interval at level 0.95
+F13: need >= 4 samples to detect a difference at alpha level 0.05
+B14: need >= 6 samples for confidence interval at level 0.95
+D14: need >= 6 samples for confidence interval at level 0.95
+F14: need >= 4 samples to detect a difference at alpha level 0.05
+B15: need >= 6 samples for confidence interval at level 0.95
+D15: need >= 6 samples for confidence interval at level 0.95
+F15: need >= 4 samples to detect a difference at alpha level 0.05
+B20: need >= 6 samples for confidence interval at level 0.95
+D20: need >= 6 samples for confidence interval at level 0.95
+F20: need >= 4 samples to detect a difference at alpha level 0.05
+B21: need >= 6 samples for confidence interval at level 0.95
+D21: need >= 6 samples for confidence interval at level 0.95
+F21: all samples are equal
+B22: need >= 6 samples for confidence interval at level 0.95
+D22: need >= 6 samples for confidence interval at level 0.95
+F22: need >= 4 samples to detect a difference at alpha level 0.05
+B23: need >= 6 samples for confidence interval at level 0.95
+D23: need >= 6 samples for confidence interval at level 0.95
+F23: need >= 4 samples to detect a difference at alpha level 0.05
+B24: need >= 6 samples for confidence interval at level 0.95
+D24: need >= 6 samples for confidence interval at level 0.95
+F24: all samples are equal
+B25: need >= 6 samples for confidence interval at level 0.95
+D25: need >= 6 samples for confidence interval at level 0.95
+F25: all samples are equal
+B26: need >= 6 samples for confidence interval at level 0.95
+D26: need >= 6 samples for confidence interval at level 0.95
+F26: all samples are equal
+B27: need >= 6 samples for confidence interval at level 0.95
+D27: need >= 6 samples for confidence interval at level 0.95
+F27: need >= 4 samples to detect a difference at alpha level 0.05
+B28: need >= 6 samples for confidence interval at level 0.95
+D28: need >= 6 samples for confidence interval at level 0.95
+F28: need >= 4 samples to detect a difference at alpha level 0.05
+B29: summaries must be >0 to compute geomean
+D29: summaries must be >0 to compute geomean
+B33: need >= 6 samples for confidence interval at level 0.95
+D33: need >= 6 samples for confidence interval at level 0.95
+F33: all samples are equal
+B34: need >= 6 samples for confidence interval at level 0.95
+D34: need >= 6 samples for confidence interval at level 0.95
+F34: all samples are equal
+B35: need >= 6 samples for confidence interval at level 0.95
+D35: need >= 6 samples for confidence interval at level 0.95
+F35: all samples are equal
+B36: need >= 6 samples for confidence interval at level 0.95
+D36: need >= 6 samples for confidence interval at level 0.95
+F36: all samples are equal
+B37: need >= 6 samples for confidence interval at level 0.95
+D37: need >= 6 samples for confidence interval at level 0.95
+F37: all samples are equal
+B38: need >= 6 samples for confidence interval at level 0.95
+D38: need >= 6 samples for confidence interval at level 0.95
+F38: all samples are equal
+B39: need >= 6 samples for confidence interval at level 0.95
+D39: need >= 6 samples for confidence interval at level 0.95
+F39: all samples are equal
+B40: need >= 6 samples for confidence interval at level 0.95
+D40: need >= 6 samples for confidence interval at level 0.95
+F40: all samples are equal
+B41: need >= 6 samples for confidence interval at level 0.95
+D41: need >= 6 samples for confidence interval at level 0.95
+F41: all samples are equal
+B42: summaries must be >0 to compute geomean
+D42: summaries must be >0 to compute geomean
+B46: need >= 6 samples for confidence interval at level 0.95
+D46: need >= 6 samples for confidence interval at level 0.95
+F46: all samples are equal
+B47: summaries must be >0 to compute geomean
+D47: summaries must be >0 to compute geomean
+B51: need >= 6 samples for confidence interval at level 0.95
+D51: need >= 6 samples for confidence interval at level 0.95
+F51: all samples are equal
+PASS: No regressions exceeding 10% in 29 comparable benchmark rows

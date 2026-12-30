@@ -333,6 +333,7 @@ type SessionPool struct {
 	wg          sync.WaitGroup
 	active      int32
 	maxOpen     int
+	leased      map[*executor.Session]struct{} // protected by mu
 }
 
 type sessionEntry struct {
@@ -362,6 +363,7 @@ func NewSessionPool(factory func() *executor.Session, maxIdle, maxOpen int, idle
 		idleTimeout: idleTimeout,
 		stopCh:      make(chan struct{}),
 		maxOpen:     maxOpen,
+		leased:      make(map[*executor.Session]struct{}),
 	}
 
 	p.wg.Add(1)
@@ -386,13 +388,31 @@ func (p *SessionPool) Get() (*executor.Session, error) {
 	atomic.AddInt32(&p.active, 1)
 	select {
 	case entry := <-p.sessions:
+		p.leased[entry.session] = struct{}{}
 		p.mu.Unlock()
 		entry.session.Reset()
 		return entry.session, nil
 	default:
 		p.mu.Unlock()
-		return p.factory(), nil
 	}
+	var sess *executor.Session
+	if p.factory != nil {
+		sess = p.factory()
+	}
+	// The factory runs outside the lock. A shutdown or failed creation must
+	// release the reserved slot instead of publishing an unusable lease.
+	p.mu.Lock()
+	if sess == nil || p.closed {
+		atomic.AddInt32(&p.active, -1)
+		p.mu.Unlock()
+		if sess != nil {
+			sess.Close()
+		}
+		return nil, fmt.Errorf("session pool closed or session creation failed")
+	}
+	p.leased[sess] = struct{}{}
+	p.mu.Unlock()
+	return sess, nil
 }
 
 // Put returns a session to the pool for reuse.
@@ -401,7 +421,13 @@ func (p *SessionPool) Put(sess *executor.Session) {
 		return
 	}
 	p.mu.Lock()
+	if _, leased := p.leased[sess]; !leased {
+		p.mu.Unlock()
+		return // duplicate or foreign return must not corrupt accounting
+	}
+	delete(p.leased, sess)
 	atomic.AddInt32(&p.active, -1)
+	sess.SetServerContext(nil)
 	if !p.closed {
 		select {
 		case p.sessions <- &sessionEntry{session: sess, lastUsed: time.Now()}:

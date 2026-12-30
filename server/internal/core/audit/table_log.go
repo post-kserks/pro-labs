@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"log/slog"
+	"math"
+	"sort"
 	"sync"
 	"time"
 
@@ -18,10 +20,11 @@ const (
 // TableLog implements Log using a system table in the page engine.
 // The table is named "vaultdb_audit_log" in the "system" database.
 type TableLog struct {
-	mu       sync.Mutex
-	storage  storage.StorageEngine
-	nextID   uint64
-	lastHash string
+	mu          sync.Mutex
+	storage     storage.StorageEngine
+	nextID      uint64
+	lastHash    string
+	initialized bool
 
 	verifierDone chan struct{}
 	stopOnce     sync.Once
@@ -34,6 +37,9 @@ func NewTableLog(store storage.StorageEngine) *TableLog {
 
 // EnsureTable creates the audit log table and database if they don't exist.
 func (t *TableLog) EnsureTable() error {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	t.initialized = false
 	if !t.storage.DatabaseExists(SystemDB) {
 		if err := t.storage.CreateDatabase(SystemDB); err != nil {
 			return fmt.Errorf("create system database: %w", err)
@@ -56,11 +62,13 @@ func (t *TableLog) EnsureTable() error {
 			RLSEnabled: true,
 			Policies: []storage.RLSPolicy{
 				{
+					Action:    "SELECT",
 					Name:      "audit_admin_all",
 					ToUser:    "admin",
 					UsingExpr: "true",
 				},
 				{
+					Action:    "SELECT",
 					Name:      "audit_user_own_entries",
 					ToUser:    "nonadmin",
 					UsingExpr: "actor = current_user",
@@ -71,6 +79,21 @@ func (t *TableLog) EnsureTable() error {
 			return fmt.Errorf("create audit log table: %w", err)
 		}
 	}
+	entries, err := t.readAllUnlocked()
+	if err != nil {
+		return fmt.Errorf("load audit chain: %w", err)
+	}
+	if _, err = verifyEntries(entries); err != nil {
+		return fmt.Errorf("load audit chain: %w", err)
+	}
+	t.nextID = 0
+	t.lastHash = ""
+	if len(entries) > 0 {
+		last := entries[len(entries)-1]
+		t.nextID = last.ID
+		t.lastHash = last.EntryHash
+	}
+	t.initialized = true
 	return nil
 }
 
@@ -79,9 +102,17 @@ func (t *TableLog) Append(entry Entry) error {
 	t.mu.Lock()
 	defer t.mu.Unlock()
 
+	if !t.initialized {
+		return fmt.Errorf("audit log has not been successfully initialized")
+	}
 	if entry.ID == 0 {
-		t.nextID++
-		entry.ID = t.nextID
+		if t.nextID >= math.MaxInt64 {
+			return fmt.Errorf("audit ID exhausted")
+		}
+		entry.ID = t.nextID + 1
+	}
+	if entry.ID <= t.nextID || entry.ID > math.MaxInt64 {
+		return fmt.Errorf("audit ID %d must be greater than %d and fit INT", entry.ID, t.nextID)
 	}
 	if entry.OccurredAt.IsZero() {
 		entry.OccurredAt = time.Now().UTC()
@@ -115,66 +146,60 @@ func (t *TableLog) Append(entry Entry) error {
 	}
 
 	t.lastHash = entry.EntryHash
+	t.nextID = entry.ID
 	return nil
 }
 
 // ReadAll reads all audit log entries.
 func (t *TableLog) ReadAll() ([]Entry, error) {
-	rows, err := t.storage.ReadCurrentRows(SystemDB, AuditTableName)
-	if err != nil {
-		return nil, err
-	}
-
-	var entries []Entry
-	for _, row := range rows {
-		if len(row) < 9 {
-			continue
-		}
-		var entry Entry
-		if data, ok := row[8].(string); ok {
-			if err := json.Unmarshal([]byte(data), &entry); err != nil {
-				continue
-			}
-		}
-		entries = append(entries, entry)
-	}
-	return entries, nil
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	return t.readAllUnlocked()
 }
 
-// LastHash returns the hash of the most recent entry.
+// LastHash returns the last verified or successfully appended hash.
 func (t *TableLog) LastHash() (string, error) {
 	t.mu.Lock()
 	defer t.mu.Unlock()
-	if t.lastHash != "" {
-		return t.lastHash, nil
+	if !t.initialized {
+		return "", fmt.Errorf("audit log has not been successfully initialized")
 	}
-	// Read from table
-	entries, err := t.ReadAll()
-	if err != nil {
-		return "", err
-	}
-	if len(entries) == 0 {
-		return "", nil
-	}
-	return entries[len(entries)-1].EntryHash, nil
+	return t.lastHash, nil
 }
 
 // VerifyChain checks the integrity of the entire hash chain.
 func (t *TableLog) VerifyChain() (bool, int, error) {
-	entries, err := t.ReadAll()
-	if err != nil {
-		return false, 0, err
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	entries, readErr := t.readAllUnlocked()
+	n, verifyErr := verifyEntries(entries)
+	if verifyErr != nil {
+		return false, n, verifyErr
 	}
+	if readErr != nil {
+		return false, n, readErr
+	}
+	return true, n, nil
+}
 
+func verifyEntries(entries []Entry) (int, error) {
 	prevHash := ""
+	var prevID uint64
 	for i, e := range entries {
-		expected := e.HashChain(prevHash)
-		if expected != e.EntryHash {
-			return false, i, fmt.Errorf("chain broken at entry %d: expected %s, got %s", e.ID, expected, e.EntryHash)
+		if e.ID <= prevID || e.ID > math.MaxInt64 {
+			return i, fmt.Errorf("invalid audit ID %d at row %d", e.ID, i)
 		}
+		if e.PrevHash != prevHash {
+			return i, fmt.Errorf("wrong previous hash at entry %d", e.ID)
+		}
+		expected := e.HashChain(prevHash)
+		if e.EntryHash != expected {
+			return i, fmt.Errorf("chain broken at entry %d: expected %s, got %s", e.ID, expected, e.EntryHash)
+		}
+		prevID = e.ID
 		prevHash = e.EntryHash
 	}
-	return true, len(entries), nil
+	return len(entries), nil
 }
 
 // TruncateKeepLast removes all entries except the last n from the audit log.
@@ -183,10 +208,20 @@ func (t *TableLog) TruncateKeepLast(n int) error {
 	t.mu.Lock()
 	defer t.mu.Unlock()
 
+	if !t.initialized {
+		return fmt.Errorf("audit log has not been successfully initialized")
+	}
+	if n < 0 {
+		return fmt.Errorf("negative audit retention")
+	}
 	entries, err := t.readAllUnlocked()
 	if err != nil {
 		return err
 	}
+	if _, err = verifyEntries(entries); err != nil {
+		return err
+	}
+	t.initialized = false
 
 	// Truncate the table
 	if err := t.storage.TruncateTable(SystemDB, AuditTableName); err != nil {
@@ -232,6 +267,7 @@ func (t *TableLog) TruncateKeepLast(n int) error {
 		t.lastHash = e.EntryHash
 	}
 
+	t.initialized = true
 	return nil
 }
 
@@ -241,20 +277,26 @@ func (t *TableLog) readAllUnlocked() ([]Entry, error) {
 	if err != nil {
 		return nil, err
 	}
-
-	var entries []Entry
-	for _, row := range rows {
+	entries := make([]Entry, 0, len(rows))
+	for i, row := range rows {
 		if len(row) < 9 {
-			continue
+			return entries, fmt.Errorf("short audit row %d", i)
+		}
+		data, ok := row[8].(string)
+		if !ok {
+			return entries, fmt.Errorf("non-text audit entry at row %d", i)
 		}
 		var entry Entry
-		if data, ok := row[8].(string); ok {
-			if err := json.Unmarshal([]byte(data), &entry); err != nil {
-				continue
-			}
+		if err := json.Unmarshal([]byte(data), &entry); err != nil {
+			return entries, fmt.Errorf("invalid audit JSON at row %d: %w", i, err)
+		}
+		if id, ok := row[0].(int64); !ok || id <= 0 || uint64(id) != entry.ID {
+			return entries, fmt.Errorf("audit row ID does not match JSON at row %d", i)
 		}
 		entries = append(entries, entry)
 	}
+	// Heap order is not a chronology guarantee after a reopen or rewrite.
+	sort.Slice(entries, func(i, j int) bool { return entries[i].ID < entries[j].ID })
 	return entries, nil
 }
 

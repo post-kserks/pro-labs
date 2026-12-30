@@ -1,0 +1,29 @@
+=== RUN   TestHTTPLeaseDisconnectDuringCommit
+=== RUN   TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=false
+--- FAIL: TestHTTPLeaseDisconnectDuringCommit (0.06s)
+    --- FAIL: TestHTTPLeaseDisconnectDuringCommit//api/query/explicit=false/failure=false (0.06s)
+panic: httptest: failed to listen on a port: listen tcp6 [::1]:0: bind: operation not permitted [recovered, repanicked]
+
+goroutine 9 [running]:
+testing.tRunner.func1.2({0x103c13c80, 0xc00003afd0})
+	/Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:1974 +0x2b8
+testing.tRunner.func1()
+	/Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:1977 +0x460
+panic({0x103c13c80?, 0xc00003afd0?})
+	/Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/runtime/panic.go:860 +0x12c
+net/http/httptest.newLocalListener()
+	/Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/net/http/httptest/server.go:72 +0x13c
+net/http/httptest.NewUnstartedServer(...)
+	/Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/net/http/httptest/server.go:120
+net/http/httptest.NewServer({0x103d08260, 0xc0000454c0})
+	/Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/net/http/httptest/server.go:107 +0x30
+vaultdb/internal/httpserver.testHTTPLeaseDisconnectDuringCommit(0xc000146b48, {0x10362ba54, 0xa}, 0x0, 0x0)
+	/Users/xserx/projects/pro-labs/server/internal/httpserver/commit_disconnect_test.go:79 +0x62c
+vaultdb/internal/httpserver.TestHTTPLeaseDisconnectDuringCommit.func1(0xc000146b48)
+	/Users/xserx/projects/pro-labs/server/internal/httpserver/commit_disconnect_test.go:25 +0x74
+testing.tRunner(0xc000146b48, 0xc000044a40)
+	/Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x168
+created by testing.(*T).Run in goroutine 8
+	/Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x7c0
+FAIL	vaultdb/internal/httpserver	0.421s
+FAIL

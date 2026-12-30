@@ -1,0 +1,4 @@
+ok  	vaultdb/cmd/vaultdb-server	3.474s
+ok  	vaultdb/internal/config	1.216s
+ok  	vaultdb/internal/core/crypto	7.269s
+ok  	vaultdb/cmd/vaultdb-encrypt	5.618s

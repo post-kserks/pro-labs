@@ -71,6 +71,9 @@ type SessionConfig struct {
 	MaxPreparedStmts int
 	ResultCacheSize  int
 	ResultCacheTTL   time.Duration
+	// LazyCaches defers optional plan/result caches until explicitly accessed.
+	// Intended for short-lived embedded sessions; no session reuse.
+	LazyCaches bool
 }
 
 func NewSession(store storage.StorageEngine, m *metrics.Collector, txm *txmanager.Manager, b *Broadcaster) *Session {
@@ -90,11 +93,13 @@ func NewSessionWithConfig(cfg SessionConfig) *Session {
 		TxManager:          cfg.TxManager,
 		Broadcaster:        cfg.Broadcaster,
 		PreparedStatements: make(map[string]*PreparedStatement),
-		planCache:          NewPlanCache(defaultPlanCacheSize),
-		resultCache:        NewResultCache(defaultResultCacheSize, defaultResultCacheTTL),
 		maxPreparedStmts:   defaultMaxPreparedStatements,
 		id:                 id,
 		Variables:          map[string]string{"synchronous_commit": "on"},
+	}
+	if !cfg.LazyCaches {
+		s.planCache = NewPlanCache(defaultPlanCacheSize)
+		s.resultCache = NewResultCache(defaultResultCacheSize, defaultResultCacheTTL)
 	}
 	GlobalRegistry.RegisterSession(id, "", "", "", 0, nil)
 	GlobalRegistry.UpdateQuery(id, "", StateIdle, 0)
@@ -172,6 +177,8 @@ func (s *Session) SetUser(user string) {
 // SetResultCacheConfig configures result cache size and TTL.
 func (s *Session) SetResultCacheConfig(size int, ttlSec int) {
 	if size > 0 {
+		s.mu.Lock()
+		defer s.mu.Unlock()
 		s.resultCache = NewResultCache(size, time.Duration(ttlSec)*time.Second)
 	}
 }
@@ -412,6 +419,8 @@ func (s *Session) Reset() {
 	s.snapshotTxID = 0
 	s.token = ""
 	s.role = ""
+	s.user = ""
+	s.serverCtx = nil
 	s.PreparedStatements = make(map[string]*PreparedStatement)
 	s.Variables = map[string]string{"synchronous_commit": "on"}
 	s.mu.Unlock()
@@ -489,21 +498,35 @@ func (s *Session) GetExecutorMaxRows() int {
 }
 
 func (s *Session) InvalidateResultCache(tableName string) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
 	if s.resultCache != nil {
 		s.resultCache.Invalidate(tableName)
 	}
 }
 
 func (s *Session) InvalidatePlanCache(tableName string) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
 	if s.planCache != nil {
 		s.planCache.Invalidate(tableName)
 	}
 }
 
 func (s *Session) GetResultCache() interface{} {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.resultCache == nil {
+		s.resultCache = NewResultCache(defaultResultCacheSize, defaultResultCacheTTL)
+	}
 	return s.resultCache
 }
 
 func (s *Session) GetPlanCache() interface{} {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.planCache == nil {
+		s.planCache = NewPlanCache(defaultPlanCacheSize)
+	}
 	return s.planCache
 }

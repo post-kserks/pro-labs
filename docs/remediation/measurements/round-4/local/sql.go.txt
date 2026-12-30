@@ -1,0 +1,81 @@
+package executor
+
+import (
+	"fmt"
+	"reflect"
+	"testing"
+)
+
+func TestRoundFourJoinMetadata(t *testing.T) {
+	a := setupSession(t)
+	for _, sql := range []string{"CREATE TABLE src(id INT)", "CREATE TABLE mid(k INT, v INT)", "CREATE TABLE dst(n INT)", "INSERT INTO src VALUES (1),(2)", "INSERT INTO mid VALUES (1,9),(2,8)", "INSERT INTO dst VALUES (9),(9)"} {
+		executeSQL(t, a, sql)
+	}
+	const q = "SELECT s.id AS sid, m.v AS mv, d.n AS dn FROM src s JOIN mid m ON s.id=m.k LEFT JOIN dst d ON m.v=d.n ORDER BY s.id"
+	const invalid = "SELECT s.id FROM src s JOIN mid m ON s.id=m.k LEFT JOIN dst d ON m.v=d.missing"
+	expected := executeSQL(t, a, q)
+	if fmt.Sprint(expected.Columns) != "[sid mv dn]" || fmt.Sprint(expected.Rows) != "[[1 9 9] [1 9 9] [2 8 ]]" {
+		t.Fatalf("baseline: %v %q", expected.Columns, expected.Rows)
+	}
+	executeSQLExpectError(t, a, invalid)
+	stmt, err := a.Parse(q)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ast := fmt.Sprintf("%#v", stmt)
+	for _, name := range []string{"dst", "mid", "src"} {
+		executeSQL(t, a, "ANALYZE "+name)
+	}
+	for _, s := range []*Session{a, remediationPeer(t, a)} {
+		executeSQLExpectError(t, s, invalid)
+		for range 3 {
+			got, err := s.Execute(stmt)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !reflect.DeepEqual(got.Columns, expected.Columns) || !reflect.DeepEqual(got.Rows, expected.Rows) || !reflect.DeepEqual(got.Schema, expected.Schema) || got.Type != expected.Type || fmt.Sprintf("%#v", stmt) != ast {
+				t.Fatalf("metadata, rows or AST changed: before=%+v after=%+v", expected, got)
+			}
+		}
+	}
+}
+
+func TestRoundFourCacheBoundaries(t *testing.T) {
+	for _, enabled := range []bool{false, true} {
+		t.Run(fmt.Sprint(enabled), func(t *testing.T) {
+			a := setupSession(t)
+			b := remediationPeer(t, a)
+			if enabled {
+				a.SetResultCacheConfig(32, 600)
+			} else {
+				a.resultCache = nil
+			}
+			executeSQL(t, b, "CREATE TABLE rc (id INT)")
+			executeSQL(t, b, "INSERT INTO rc VALUES (1),(2)")
+			const sql = "SELECT id AS x FROM rc ORDER BY id"
+			remediationRows(t, a, sql, "[[1] [2]]")
+			executeSQL(t, b, "TRUNCATE TABLE rc")
+			remediationRows(t, a, sql, "[]")
+			executeSQL(t, b, "DROP TABLE rc")
+			executeSQLExpectError(t, a, sql)
+			executeSQL(t, b, "CREATE TABLE rc (id INT)")
+			executeSQL(t, b, "INSERT INTO rc VALUES (3),(4)")
+			remediationRows(t, a, sql, "[[3] [4]]")
+			executeSQL(t, b, "ENABLE RLS ON rc")
+			executeSQL(t, b, "CREATE POLICY p ON rc FOR SELECT TO admin USING (id=4)")
+			for _, role := range []string{"reader", "admin", "reader", "admin"} {
+				a.SetRole(role)
+				expected := "[]"
+				if role == "admin" {
+					expected = "[[4]]"
+				}
+				remediationRows(t, a, sql, expected)
+			}
+			if enabled {
+				if h, m, n := a.resultCache.Stats(); h != 0 || m != 0 || n != 0 {
+					t.Fatalf("unexpected result cache stats: %d %d %d", h, m, n)
+				}
+			}
+		})
+	}
+}

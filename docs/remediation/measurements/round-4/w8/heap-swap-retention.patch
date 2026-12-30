@@ -1,0 +1,250 @@
+--- a/server/internal/core/storage/heap_replace.go
++++ b/server/internal/core/storage/heap_replace.go
+@@ -39,10 +39,11 @@
+ 	}
+ }
+ 
+-func (e *PageStorageEngine) recoverHeapSwaps() error {
++func (e *PageStorageEngine) recoverHeapSwaps() (map[string]struct{}, error) {
++	previous := make(map[string]struct{})
+ 	dbs, err := os.ReadDir(e.rootDir)
+ 	if err != nil {
+-		return err
++		return nil, err
+ 	}
+ 	for _, db := range dbs {
+ 		if !db.IsDir() {
+@@ -51,7 +52,7 @@
+ 		parent := e.dbPath(db.Name())
+ 		entries, err := os.ReadDir(parent)
+ 		if err != nil {
+-			return err
++			return nil, err
+ 		}
+ 		for _, entry := range entries {
+ 			name, ok := strings.CutSuffix(entry.Name(), previousHeap)
+@@ -62,26 +63,40 @@
+ 			live := filepath.Join(parent, name)
+ 			if _, err := os.Stat(live); os.IsNotExist(err) {
+ 				if err := os.Rename(old, live); err != nil {
+-					return err
++					return nil, err
+ 				}
+ 			} else if err != nil {
+-				return err
++				return nil, err
+ 			} else {
+ 				if err := e.validatePublishedHeap(live, old); err != nil {
+ 					// The live generation can contain later writes. Keep both copies
+ 					// and fail opening instead of silently rolling those writes back.
+-					return fmt.Errorf("invalid published heap %s (previous heap retained at %s): %w", live, old, err)
++					return nil, fmt.Errorf("invalid published heap %s (previous heap retained at %s): %w", live, old, err)
+ 				}
+-				if err := syncDirectory(parent); err != nil {
+-					return err
+-				}
+-				if err := os.RemoveAll(old); err != nil {
+-					return err
+-				}
++				// Page checksum and index definition validation can pass
++				// before replay or rebuilding indexes from the rows fails.
++				previous[old] = struct{}{}
++				continue
+ 			}
+ 			if err := syncDirectory(parent); err != nil {
+-				return err
++				return nil, err
+ 			}
++		}
++	}
++	return previous, nil
++}
++
++func retirePreviousHeaps(previous map[string]struct{}) error {
++	for old := range previous {
++		parent := filepath.Dir(old)
++		if err := syncDirectory(parent); err != nil {
++			return err
++		}
++		if err := os.RemoveAll(old); err != nil {
++			return fmt.Errorf("retire previous heap %s: %w", old, err)
++		}
++		if err := syncDirectory(parent); err != nil {
++			return err
+ 		}
+ 	}
+ 	return nil
+--- a/server/internal/core/storage/heap_replace_crash_test.go
++++ b/server/internal/core/storage/heap_replace_crash_test.go
+@@ -1,6 +1,7 @@
+ package storage
+ 
+ import (
++	"bytes"
+ 	"context"
+ 	"encoding/json"
+ 	"errors"
+@@ -217,6 +218,97 @@
+ 	}
+ }
+ 
++func TestHeapReplacementRetainsBothGenerationsOnRecoveryFailure(t *testing.T) {
++	const operation = "add_column"
++	for _, tc := range []struct {
++		name         string
++		withWAL      bool
++		failTruncate bool
++	}{
++		{name: "duplicate_unique_with_wal", withWAL: true},
++		{name: "duplicate_unique_without_wal"},
++		{name: "before_wal_truncate", withWAL: true, failTruncate: true},
++	} {
++		t.Run(tc.name, func(t *testing.T) {
++			dir := t.TempDir()
++			live, history := seedHeapSwap(t, dir, operation)
++			crashDuringHeapSwap(t, dir, operation, heapBeforeOldRemoval)
++			walBefore := readPendingWAL(t, dir)
++			previous := live + previousHeap
++			backup := make(map[string][]byte)
++			for _, name := range []string{"_schema.json", ".indexes.json", "0000.heap"} {
++				data, err := os.ReadFile(filepath.Join(previous, name))
++				assertHeapSwapOK(t, err)
++				backup[name] = data
++			}
++			indexPath := filepath.Join(live, ".indexes.json")
++			indexBefore, err := os.ReadFile(indexPath)
++			assertHeapSwapOK(t, err)
++			if !tc.failTruncate {
++				defs, err := readIndexDefinitions(indexPath)
++				assertHeapSwapOK(t, err)
++				// The definition binds to a valid column, but every existing
++				// row carries the same value after ADD COLUMN DEFAULT.
++				defs = append(defs, indexMetadata{Name: "unique_payload", Column: "payload", Type: "btree", Unique: true})
++				data, err := json.Marshal(defs)
++				assertHeapSwapOK(t, err)
++				assertHeapSwapOK(t, writeDurableFile(indexPath, data))
++			}
++
++			fault := errors.New("test: truncate rejected before modifying the file")
++			open := func(inject bool) *PageStorageEngine {
++				var journal *wal.WAL
++				path := filepath.Join(dir, "checkpoint.wal")
++				if inject {
++					file, err := os.OpenFile(path, os.O_RDWR, 0600)
++					assertHeapSwapOK(t, err)
++					journal, err = wal.OpenFile(path, &truncateFaultFile{File: file, fault: "before", failure: fault})
++					assertHeapSwapOK(t, err)
++				} else if tc.withWAL {
++					var err error
++					journal, err = wal.Open(path)
++					assertHeapSwapOK(t, err)
++				}
++				e, err := NewPageStorageEngine(dir, journal, newTestTxManager())
++				assertHeapSwapOK(t, err)
++				return e
++			}
++			e := open(tc.failTruncate)
++			err = e.RecoverFromWAL()
++			assertHeapSwapOK(t, e.Close())
++			if tc.failTruncate {
++				if !errors.Is(err, fault) {
++					t.Fatalf("expected injected truncate error, got %v", err)
++				}
++			} else if err == nil || !strings.Contains(err.Error(), "duplicate value for index unique_payload") {
++				t.Fatalf("expected index rebuild to reject duplicate payload, got %v", err)
++			}
++			checkHeapSwapPath(t, live, true)
++			checkHeapSwapPath(t, previous, true)
++			for name, want := range backup {
++				data, err := os.ReadFile(filepath.Join(previous, name))
++				assertHeapSwapOK(t, err)
++				if !bytes.Equal(data, want) {
++					t.Fatalf("recovery altered backup file %s", name)
++				}
++			}
++			walAfter := readPendingWAL(t, dir)
++			if !bytes.HasPrefix(walAfter, walBefore) || (!tc.failTruncate && !bytes.Equal(walBefore, walAfter)) {
++				t.Fatal("recovery discarded WAL entries after failure")
++			}
++
++			assertHeapSwapOK(t, writeDurableFile(indexPath, indexBefore))
++			for range 2 {
++				e := open(false)
++				assertHeapSwapOK(t, e.RecoverFromWAL())
++				checkColumnRewriteState(t, e, operation, true, history)
++				assertHeapSwapOK(t, e.Close())
++				checkHeapSwapPath(t, previous, false)
++			}
++		})
++	}
++}
++
+ func crashDuringHeapSwap(t *testing.T, dir, operation string, phase heapInstallPhase) {
+ 	t.Helper()
+ 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+--- a/server/internal/core/storage/page_engine.go
++++ b/server/internal/core/storage/page_engine.go
+@@ -236,7 +236,8 @@
+ func (e *PageStorageEngine) recoverFromWAL(afterRedo, afterFirstUndo func()) error {
+ 	e.checkpointMu.Lock()
+ 	defer e.checkpointMu.Unlock()
+-	if err := e.recoverHeapSwaps(); err != nil {
++	previous, err := e.recoverHeapSwaps()
++	if err != nil {
+ 		return fmt.Errorf("resolve heap swap: %w", err)
+ 	}
+ 	// Clean up any incomplete ALTER TABLE rewrites before WAL replay
+@@ -246,10 +247,13 @@
+ 	e.recoverOrphanedVacuums()
+ 
+ 	if e.wal == nil {
+-		if err := e.ensureAllTablesOpen(); err != nil {
++		if err := e.ensureAllTablesOpen(previous); err != nil {
+ 			return err
+ 		}
+-		return e.restoreIndexes()
++		if err := e.restoreIndexes(); err != nil {
++			return err
++		}
++		return retirePreviousHeaps(previous)
+ 	}
+ 	if err := e.wal.Err(); err != nil {
+ 		return err
+@@ -284,7 +288,7 @@
+ 	if err := e.redoPhase(); err != nil {
+ 		return fmt.Errorf("wal redo: %w", err)
+ 	}
+-	if err := e.ensureAllTablesOpen(); err != nil {
++	if err := e.ensureAllTablesOpen(previous); err != nil {
+ 		return fmt.Errorf("discover tables during WAL recovery: %w", err)
+ 	}
+ 	if afterRedo != nil {
+@@ -334,6 +338,9 @@
+ 
+ 	if err := e.wal.TruncateWAL(); err != nil {
+ 		return fmt.Errorf("checkpoint: truncate wal after recovery: %w", err)
++	}
++	if err := retirePreviousHeaps(previous); err != nil {
++		return err
+ 	}
+ 
+ 	slog.Info("WAL recovery: complete",
+@@ -384,7 +391,7 @@
+ }
+ 
+ // ensureAllTablesOpen discovers all tables on disk and opens them into e.tables.
+-func (e *PageStorageEngine) ensureAllTablesOpen() error {
++func (e *PageStorageEngine) ensureAllTablesOpen(previous map[string]struct{}) error {
+ 	dbs, err := os.ReadDir(e.rootDir)
+ 	if err != nil {
+ 		return err
+@@ -403,6 +410,9 @@
+ 				continue
+ 			}
+ 			tableName := tblEntry.Name()
++			if _, ok := previous[e.tablePath(dbName, tableName)]; ok {
++				continue
++			}
+ 			key := dbName + "/" + tableName
+ 			if _, ok := e.tables[key]; ok {
+ 				continue

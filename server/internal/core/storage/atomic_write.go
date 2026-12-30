@@ -4,6 +4,7 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
+	"time"
 
 	"vaultdb/internal/core/storage/page"
 	"vaultdb/internal/core/wal"
@@ -101,12 +102,15 @@ func AtomicWrite(s StorageEngine, logicalID uint64, async bool, journal *wal.WAL
 		// A Sync failure after writing the decision cannot be compensated.
 		// A failed append that did not leave a record can still be rolled back.
 		decided = true
+		// Both synchronous and asynchronous decisions need the wall-clock
+		// timestamp for PITR. Compute it inside the publication/write barrier.
+		commit := wal.CommitPayload{Timestamp: time.Now().UnixNano()}
 		if async {
 			// Append in order. The next batch sync, synchronous commit, eviction,
 			// checkpoint or close makes this prefix durable. No deferred append queue.
-			_, err = journal.AppendWithTx(decisionID, wal.OpCommit, nil)
+			_, err = journal.AppendWithTx(decisionID, wal.OpCommit, commit)
 		} else {
-			_, err = journal.AppendCommitSync(decisionID, nil)
+			_, err = journal.AppendCommitSync(decisionID, commit)
 		}
 		if err != nil && (errors.Is(err, wal.ErrCommitUnknown) || journal.Err() != nil) {
 			return err
@@ -158,7 +162,7 @@ func (b *writeBatch) undoTable(t *pageTable) error {
 		return err
 	}
 	for g := uint32(0); g < total; g++ {
-		pid := pageIDAt(t.tableID, g)
+		pid := t.pageIDAt(g)
 		pg, err := b.getPage(pid, t.heap, t.schema.Database, t.schema.Name)
 		if err != nil {
 			return err

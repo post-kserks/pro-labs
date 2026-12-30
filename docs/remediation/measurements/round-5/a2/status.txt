@@ -1,0 +1,5 @@
+before go test exit=1
+after race go test exit=1
+race sandbox failure: loopback bind denied before assertions
+after race go test exit=0
+after hash verification and scoped diff check exit=0

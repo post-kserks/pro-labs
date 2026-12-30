@@ -1,0 +1,21 @@
++ go build -trimpath -o /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-doc-smoke-6vde9vy2/bins/vaultdb-server ./cmd/vaultdb-server exit 0
++ go build -trimpath -o /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-doc-smoke-6vde9vy2/bins/vaultdb-backup ./cmd/vaultdb-backup exit 0
++ go build -trimpath -o /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-doc-smoke-6vde9vy2/bins/vaultdb-encrypt ./cmd/vaultdb-encrypt exit 0
++ go build -trimpath -o /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-doc-smoke-6vde9vy2/bins/check-index ./cmd/check-index exit 0
++ /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-doc-smoke-6vde9vy2/bins/vaultdb-server -health-check -monitor-port 64389 exit 0
+actual insert result {"affected": 2, "columns": [], "duration_ms": 3, "rows": [], "status": "ok", "type": "affected"}
+quickstart JSON {"affected": 0, "columns": ["id", "name", "age"], "duration_ms": 0, "rows": [[1, "Alice", 30], [2, "Bob", 25]], "status": "ok", "type": "rows"}
+quickstart SSE PASS
+transaction rollback PASS
+inline HTTP dashboard response PASS (not browser interaction)
++ go run /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-doc-smoke-6vde9vy2/sdk.go exit 1
+Traceback (most recent call last):
+  File "/Users/xserx/projects/pro-labs/docs/remediation/measurements/dot-docs/runtime_smoke.py", line 80, in <module>
+    dest=root/(name+".go");shutil.copy2(HERE/source,dest);cmd(["go","run",str(dest)],cwd,dict(ENV,**{envname:envval}))
+                                                          ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/xserx/projects/pro-labs/docs/remediation/measurements/dot-docs/runtime_smoke.py", line 13, in cmd
+    if r.returncode:raise RuntimeError(r.stderr)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: # command-line-arguments
+/var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-doc-smoke-6vde9vy2/sdk.go:13:28: cannot use []sdk.BatchQueryItem{…} (value of type []vaultdb.BatchQueryItem) as vaultdb.BatchQueryItem value in argument to c.Batch
+

@@ -1,0 +1,1391 @@
+--- FAIL: TestStatementCachePreservesCaseSensitiveSQL (0.00s)
+    cache_literals_test.go:20: cached AST differs from direct parse for "SELECT 'secret';": &parser.SelectStatement{Columns:[]parser.SelectColumn{parser.SelectColumn{Expr:parser.Value{Type:"string", IntVal:0, FltVal:0, StrVal:"Secret", BoolVal:false}, Alias:""}}, TableName:"", Alias:"", FromSubquery:(*parser.SelectStatement)(nil), FromAlias:"", IsLateral:false, Joins:[]parser.JoinClause(nil), Where:parser.Expression(nil), GroupBy:[]parser.Expression(nil), Having:parser.Expression(nil), OrderBy:[]parser.OrderItem(nil), Limit:0, HasLimit:false, LimitExpr:parser.Expression(nil), Offset:0, HasOffset:false, OffsetExpr:parser.Expression(nil), CountAll:false, AsOf:(*parser.AsOfClause)(nil), CTEs:[]parser.CTEDefinition(nil), Distinct:false, DistinctOn:[]parser.Expression(nil), ForUpdate:false, ForShare:false} vs &parser.SelectStatement{Columns:[]parser.SelectColumn{parser.SelectColumn{Expr:parser.Value{Type:"string", IntVal:0, FltVal:0, StrVal:"secret", BoolVal:false}, Alias:""}}, TableName:"", Alias:"", FromSubquery:(*parser.SelectStatement)(nil), FromAlias:"", IsLateral:false, Joins:[]parser.JoinClause(nil), Where:parser.Expression(nil), GroupBy:[]parser.Expression(nil), Having:parser.Expression(nil), OrderBy:[]parser.OrderItem(nil), Limit:0, HasLimit:false, LimitExpr:parser.Expression(nil), Offset:0, HasOffset:false, OffsetExpr:parser.Expression(nil), CountAll:false, AsOf:(*parser.AsOfClause)(nil), CTEs:[]parser.CTEDefinition(nil), Distinct:false, DistinctOn:[]parser.Expression(nil), ForUpdate:false, ForShare:false}
+FAIL
+FAIL	vaultdb/internal/core/parser	0.751s
+==================
+WARNING: DATA RACE
+Read at 0x00c000183290 by goroutine 11:
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:181 +0x190
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Previous write at 0x00c000183290 by goroutine 16:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:127 +0x30c
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Goroutine 11 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+
+Goroutine 16 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+==================
+==================
+WARNING: DATA RACE
+Read at 0x00c0001832c0 by goroutine 13:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:122 +0x1b4
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Previous write at 0x00c0001832c0 by goroutine 16:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:126 +0x2c0
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Goroutine 13 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+
+Goroutine 16 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+==================
+==================
+WARNING: DATA RACE
+Write at 0x00c0001832f0 by goroutine 13:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:122 +0x1e0
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Previous write at 0x00c0001832f0 by goroutine 16:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:126 +0x2c0
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Goroutine 13 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+
+Goroutine 16 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+==================
+==================
+WARNING: DATA RACE
+Write at 0x00c000183298 by goroutine 13:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:123 +0x240
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Previous write at 0x00c000183298 by goroutine 16:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:123 +0x240
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Goroutine 13 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+
+Goroutine 16 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+==================
+==================
+WARNING: DATA RACE
+Read at 0x00c0001832c8 by goroutine 16:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:122 +0x1cc
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Previous write at 0x00c0001832c8 by goroutine 13:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:125 +0x278
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Goroutine 16 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+
+Goroutine 13 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+==================
+==================
+WARNING: DATA RACE
+Write at 0x00c0001832c8 by goroutine 16:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:125 +0x278
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Previous read at 0x00c0001832c8 by goroutine 13:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:127 +0x2f8
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Goroutine 16 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+
+Goroutine 13 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+==================
+==================
+WARNING: DATA RACE
+Read at 0x00c0001832c8 by goroutine 11:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:122 +0x1cc
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Previous write at 0x00c0001832c8 by goroutine 16:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:128 +0x358
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Goroutine 11 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+
+Goroutine 16 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+==================
+==================
+WARNING: DATA RACE
+Write at 0x00c000183290 by goroutine 11:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:122 +0x1e0
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Previous write at 0x00c000183290 by goroutine 16:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:122 +0x1e0
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Goroutine 11 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+
+Goroutine 16 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+==================
+==================
+WARNING: DATA RACE
+Read at 0x00c0001832c0 by goroutine 11:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:123 +0x228
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Previous write at 0x00c0001832c0 by goroutine 16:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:126 +0x2c0
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Goroutine 11 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+
+Goroutine 16 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+==================
+==================
+WARNING: DATA RACE
+Write at 0x00c000183298 by goroutine 11:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:123 +0x240
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Previous write at 0x00c000183298 by goroutine 16:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:128 +0x358
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Goroutine 11 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+
+Goroutine 16 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+==================
+==================
+WARNING: DATA RACE
+Read at 0x00c0001832c0 by goroutine 9:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:122 +0x1b4
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Previous write at 0x00c0001832c0 by goroutine 16:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:122 +0x1e0
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Goroutine 9 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+
+Goroutine 16 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+==================
+==================
+WARNING: DATA RACE
+Write at 0x00c000183290 by goroutine 9:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:122 +0x1e0
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Previous read at 0x00c000183290 by goroutine 11:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:126 +0x2ac
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Goroutine 9 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+
+Goroutine 11 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+==================
+==================
+WARNING: DATA RACE
+Write at 0x00c0001832c0 by goroutine 11:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:126 +0x2c0
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Previous read at 0x00c0001832c0 by goroutine 13:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:128 +0x340
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Goroutine 11 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+
+Goroutine 13 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+==================
+==================
+WARNING: DATA RACE
+Write at 0x00c000183290 by goroutine 11:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:127 +0x30c
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Previous read at 0x00c000183290 by goroutine 9:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:126 +0x2ac
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Goroutine 11 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+
+Goroutine 9 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+==================
+==================
+WARNING: DATA RACE
+Write at 0x00c0001832c8 by goroutine 11:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:128 +0x358
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Previous write at 0x00c0001832c8 by goroutine 9:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:128 +0x358
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Goroutine 11 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+
+Goroutine 9 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+==================
+==================
+WARNING: DATA RACE
+Write at 0x00c0001832f8 by goroutine 16:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:125 +0x278
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Previous write at 0x00c0001832f8 by goroutine 9:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:125 +0x278
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Goroutine 16 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+
+Goroutine 9 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+==================
+==================
+WARNING: DATA RACE
+Read at 0x00c000183328 by goroutine 11:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:123 +0x218
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Previous write at 0x00c000183328 by goroutine 16:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:125 +0x278
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Goroutine 11 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+
+Goroutine 16 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+==================
+==================
+WARNING: DATA RACE
+Write at 0x00c0001832f8 by goroutine 11:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:123 +0x240
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Previous read at 0x00c0001832f8 by goroutine 13:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:123 +0x218
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Goroutine 11 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+
+Goroutine 13 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+==================
+==================
+WARNING: DATA RACE
+Write at 0x00c0001832f8 by goroutine 16:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:128 +0x358
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Previous read at 0x00c0001832f8 by goroutine 11:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:127 +0x2f8
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Goroutine 16 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+
+Goroutine 11 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+==================
+==================
+WARNING: DATA RACE
+Write at 0x00c000183290 by goroutine 13:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:127 +0x30c
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Previous write at 0x00c000183290 by goroutine 9:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:122 +0x1e0
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Goroutine 13 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+
+Goroutine 9 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+==================
+==================
+WARNING: DATA RACE
+Write at 0x00c0001832f8 by goroutine 9:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:128 +0x358
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Previous write at 0x00c0001832f8 by goroutine 13:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:125 +0x278
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Goroutine 9 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+
+Goroutine 13 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+==================
+==================
+WARNING: DATA RACE
+Read at 0x00c000183358 by goroutine 13:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:122 +0x1cc
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Previous write at 0x00c000183358 by goroutine 16:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:123 +0x240
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Goroutine 13 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+
+Goroutine 16 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+==================
+==================
+WARNING: DATA RACE
+Write at 0x00c000183290 by goroutine 11:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:122 +0x1e0
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Previous read at 0x00c000183290 by goroutine 13:
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:181 +0x190
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Goroutine 11 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+
+Goroutine 13 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+==================
+==================
+WARNING: DATA RACE
+Write at 0x00c0001832f0 by goroutine 16:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:127 +0x30c
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Previous write at 0x00c0001832f0 by goroutine 13:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:126 +0x2c0
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Goroutine 16 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+
+Goroutine 13 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+==================
+==================
+WARNING: DATA RACE
+Write at 0x00c000183350 by goroutine 11:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:122 +0x1e0
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Previous read at 0x00c000183350 by goroutine 16:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:128 +0x340
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Goroutine 11 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+
+Goroutine 16 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+==================
+==================
+WARNING: DATA RACE
+Write at 0x00c000183358 by goroutine 11:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:123 +0x240
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Previous read at 0x00c000183358 by goroutine 16:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:127 +0x2f8
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Goroutine 11 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+
+Goroutine 16 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+==================
+==================
+WARNING: DATA RACE
+Write at 0x00c0001832f0 by goroutine 13:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:122 +0x1e0
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Previous read at 0x00c0001832f0 by goroutine 11:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:123 +0x228
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Goroutine 13 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+
+Goroutine 11 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+==================
+==================
+WARNING: DATA RACE
+Write at 0x00c000183320 by goroutine 13:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:126 +0x2c0
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Previous write at 0x00c000183320 by goroutine 9:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:126 +0x2c0
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Goroutine 13 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+
+Goroutine 9 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+==================
+==================
+WARNING: DATA RACE
+Write at 0x00c000183290 by goroutine 9:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:127 +0x30c
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Previous write at 0x00c000183290 by goroutine 16:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:127 +0x30c
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Goroutine 9 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+
+Goroutine 16 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+==================
+==================
+WARNING: DATA RACE
+Write at 0x00c000183328 by goroutine 11:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:123 +0x240
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Previous write at 0x00c000183328 by goroutine 13:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:125 +0x278
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Goroutine 11 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+
+Goroutine 13 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+==================
+==================
+WARNING: DATA RACE
+Read at 0x00c000183358 by goroutine 9:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:123 +0x218
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Previous write at 0x00c000183358 by goroutine 13:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:128 +0x358
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Goroutine 9 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+
+Goroutine 13 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+==================
+==================
+WARNING: DATA RACE
+Write at 0x00c000183320 by goroutine 11:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:127 +0x30c
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Previous read at 0x00c000183320 by goroutine 13:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:128 +0x340
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Goroutine 11 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+
+Goroutine 13 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+==================
+==================
+WARNING: DATA RACE
+Read at 0x00c0001832f0 by goroutine 9:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:122 +0x1b4
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Previous write at 0x00c0001832f0 by goroutine 11:
+  container/list.(*List).move()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:127 +0x30c
+  container/list.(*List).MoveToFront()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/container/list/list.go:185 +0x1a8
+  vaultdb/internal/core/ai.(*CachedEmbedder).Embed()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache.go:58 +0x150
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.func1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:23 +0xb8
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits.gowrap1()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:25 +0x38
+
+Goroutine 9 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+
+Goroutine 11 (running) created at:
+  vaultdb/internal/core/ai.TestReviewCachedEmbedderConcurrentHits()
+      /Users/xserx/projects/pro-labs/server/internal/core/ai/cache_concurrent_test.go:20 +0x350
+  testing.tRunner()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2036 +0x164
+  testing.(*T).Run.gowrap1()
+      /Users/xserx/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.10.darwin-arm64/src/testing/testing.go:2101 +0x34
+==================
+--- FAIL: TestReviewCachedEmbedderConcurrentHits (0.05s)
+    testing.go:1712: race detected during execution of test
+FAIL
+FAIL	vaultdb/internal/core/ai	0.803s
+FAIL

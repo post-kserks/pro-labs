@@ -1,0 +1,658 @@
+=== RUN   TestReviewCrash
+=== RUN   TestReviewCrash/1
+2026/12/30 15:13:07 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:07 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:07 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:07 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:07 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:07 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestReviewCrash/2
+2026/12/30 15:13:07 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:07 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:07 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:13:07 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 15:13:07 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:07 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestReviewCrash/3
+2026/12/30 15:13:07 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:07 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:07 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:13:07 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 15:13:07 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:07 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestReviewCrash/sync
+2026/12/30 15:13:07 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:07 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:07 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:13:07 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:13:07 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:07 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestReviewCrash/ack
+2026/12/30 15:13:08 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:08 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:08 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:13:08 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:13:08 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:08 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestReviewCrash (1.17s)
+    --- PASS: TestReviewCrash/1 (0.20s)
+    --- PASS: TestReviewCrash/2 (0.26s)
+    --- PASS: TestReviewCrash/3 (0.17s)
+    --- PASS: TestReviewCrash/sync (0.35s)
+    --- PASS: TestReviewCrash/ack (0.19s)
+=== RUN   TestAtomicMixedWrites
+=== RUN   TestAtomicMixedWrites/abort=false
+2026/12/30 15:13:08 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:08 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:08 INFO WAL recovery: analysis complete committed=2 in_progress=1
+2026/12/30 15:13:08 INFO WAL recovery: complete replayed=2 rolled_back=1
+2026/12/30 15:13:08 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:08 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestAtomicMixedWrites/abort=true
+2026/12/30 15:13:08 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:08 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:08 INFO WAL recovery: analysis complete committed=1 in_progress=1
+2026/12/30 15:13:08 INFO WAL recovery: complete replayed=1 rolled_back=1
+2026/12/30 15:13:08 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:08 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestAtomicMixedWrites (0.65s)
+    --- PASS: TestAtomicMixedWrites/abort=false (0.35s)
+    --- PASS: TestAtomicMixedWrites/abort=true (0.30s)
+=== RUN   TestAtomicTriggerFailure
+2026/12/30 15:13:08 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:08 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:09 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 15:13:09 INFO WAL recovery: complete replayed=3 rolled_back=0
+--- PASS: TestAtomicTriggerFailure (0.40s)
+=== RUN   TestRoundFourMixedCrash
+2026/12/30 15:13:09 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:09 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:09 INFO WAL recovery: analysis complete committed=1 in_progress=2
+2026/12/30 15:13:09 INFO WAL recovery: complete replayed=1 rolled_back=2
+=== RUN   TestRoundFourMixedCrash/open
+2026/12/30 15:13:09 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:09 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:10 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:10 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:10 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:10 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRoundFourMixedCrash/barrier
+2026/12/30 15:13:10 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:10 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:11 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:13:11 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:13:11 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:11 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRoundFourMixedCrash/ack
+2026/12/30 15:13:11 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:11 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:11 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:13:11 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:13:11 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:11 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRoundFourMixedCrash/decision-write-fail
+2026/12/30 15:13:11 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:11 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:12 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:12 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:12 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:12 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRoundFourMixedCrash/decision-sync-fail
+2026/12/30 15:13:12 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:12 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:12 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:13:12 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:13:12 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:12 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRoundFourMixedCrash/lose-decision
+2026/12/30 15:13:12 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:13 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:13 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:13:13 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 15:13:13 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:13 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRoundFourMixedCrash/write-1
+2026/12/30 15:13:13 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:13 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:13 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:13 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:13 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:13 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRoundFourMixedCrash/write-2
+2026/12/30 15:13:13 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:13 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:13 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:13:13 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 15:13:13 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:13 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRoundFourMixedCrash/write-3
+2026/12/30 15:13:14 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:14 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:14 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:13:14 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 15:13:14 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:14 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRoundFourMixedCrash/write-4
+2026/12/30 15:13:14 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:14 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:14 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:13:14 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 15:13:14 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:14 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRoundFourMixedCrash/write-5
+2026/12/30 15:13:14 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:14 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:15 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:13:15 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 15:13:15 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:15 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRoundFourMixedCrash/write-6
+2026/12/30 15:13:15 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:15 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:15 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:13:15 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 15:13:15 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:15 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestRoundFourMixedCrash (6.22s)
+    --- PASS: TestRoundFourMixedCrash/open (0.77s)
+    --- PASS: TestRoundFourMixedCrash/barrier (0.74s)
+    --- PASS: TestRoundFourMixedCrash/ack (0.50s)
+    --- PASS: TestRoundFourMixedCrash/decision-write-fail (0.63s)
+    --- PASS: TestRoundFourMixedCrash/decision-sync-fail (0.49s)
+    --- PASS: TestRoundFourMixedCrash/lose-decision (0.34s)
+    --- PASS: TestRoundFourMixedCrash/write-1 (0.40s)
+    --- PASS: TestRoundFourMixedCrash/write-2 (0.30s)
+    --- PASS: TestRoundFourMixedCrash/write-3 (0.29s)
+    --- PASS: TestRoundFourMixedCrash/write-4 (0.35s)
+    --- PASS: TestRoundFourMixedCrash/write-5 (0.51s)
+    --- PASS: TestRoundFourMixedCrash/write-6 (0.31s)
+=== RUN   TestRoundFiveReadDuringCommit
+=== RUN   TestRoundFiveReadDuringCommit/rollback=false
+2026/12/30 15:13:15 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:15 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:15 INFO WAL recovery: analysis complete committed=1 in_progress=2
+2026/12/30 15:13:15 INFO WAL recovery: complete replayed=1 rolled_back=2
+2026/12/30 15:13:15 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:13:15 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:13:15 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:15 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRoundFiveReadDuringCommit/rollback=true
+2026/12/30 15:13:15 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:15 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:15 INFO WAL recovery: analysis complete committed=1 in_progress=2
+2026/12/30 15:13:16 INFO WAL recovery: complete replayed=1 rolled_back=2
+2026/12/30 15:13:16 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:16 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:16 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:16 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestRoundFiveReadDuringCommit (0.83s)
+    --- PASS: TestRoundFiveReadDuringCommit/rollback=false (0.36s)
+    --- PASS: TestRoundFiveReadDuringCommit/rollback=true (0.46s)
+=== RUN   TestReviewCrash
+=== RUN   TestReviewCrash/1
+2026/12/30 15:13:16 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:16 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:16 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:16 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:16 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:16 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestReviewCrash/2
+2026/12/30 15:13:16 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:16 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:16 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:13:16 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 15:13:16 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:16 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestReviewCrash/3
+2026/12/30 15:13:16 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:16 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:17 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:13:17 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 15:13:17 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:17 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestReviewCrash/sync
+2026/12/30 15:13:17 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:17 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:17 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:13:17 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:13:17 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:17 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestReviewCrash/ack
+2026/12/30 15:13:17 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:17 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:17 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:13:17 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:13:17 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:17 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestReviewCrash (1.29s)
+    --- PASS: TestReviewCrash/1 (0.38s)
+    --- PASS: TestReviewCrash/2 (0.28s)
+    --- PASS: TestReviewCrash/3 (0.21s)
+    --- PASS: TestReviewCrash/sync (0.21s)
+    --- PASS: TestReviewCrash/ack (0.20s)
+=== RUN   TestAtomicMixedWrites
+=== RUN   TestAtomicMixedWrites/abort=false
+2026/12/30 15:13:17 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:17 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:17 INFO WAL recovery: analysis complete committed=2 in_progress=1
+2026/12/30 15:13:17 INFO WAL recovery: complete replayed=2 rolled_back=1
+2026/12/30 15:13:17 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:17 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestAtomicMixedWrites/abort=true
+2026/12/30 15:13:17 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:17 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:18 INFO WAL recovery: analysis complete committed=1 in_progress=1
+2026/12/30 15:13:18 INFO WAL recovery: complete replayed=1 rolled_back=1
+2026/12/30 15:13:18 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:18 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestAtomicMixedWrites (0.71s)
+    --- PASS: TestAtomicMixedWrites/abort=false (0.35s)
+    --- PASS: TestAtomicMixedWrites/abort=true (0.36s)
+=== RUN   TestAtomicTriggerFailure
+2026/12/30 15:13:18 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:18 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:18 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 15:13:18 INFO WAL recovery: complete replayed=3 rolled_back=0
+--- PASS: TestAtomicTriggerFailure (0.27s)
+=== RUN   TestRoundFourMixedCrash
+2026/12/30 15:13:18 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:18 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:18 INFO WAL recovery: analysis complete committed=1 in_progress=2
+2026/12/30 15:13:18 INFO WAL recovery: complete replayed=1 rolled_back=2
+=== RUN   TestRoundFourMixedCrash/open
+2026/12/30 15:13:18 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:18 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:18 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:19 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:19 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:19 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRoundFourMixedCrash/barrier
+2026/12/30 15:13:19 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:19 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:19 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:13:19 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:13:19 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:19 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRoundFourMixedCrash/ack
+2026/12/30 15:13:19 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:19 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:19 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:13:19 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:13:19 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:19 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRoundFourMixedCrash/decision-write-fail
+2026/12/30 15:13:19 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:19 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:19 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:19 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:20 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:20 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRoundFourMixedCrash/decision-sync-fail
+2026/12/30 15:13:20 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:20 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:20 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:13:20 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:13:20 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:20 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRoundFourMixedCrash/lose-decision
+2026/12/30 15:13:20 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:20 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:20 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:13:20 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 15:13:20 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:21 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRoundFourMixedCrash/write-1
+2026/12/30 15:13:21 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:21 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:21 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:21 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:21 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:21 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRoundFourMixedCrash/write-2
+2026/12/30 15:13:21 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:21 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:21 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:13:21 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 15:13:22 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:22 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRoundFourMixedCrash/write-3
+2026/12/30 15:13:22 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:22 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:22 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:13:22 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 15:13:22 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:22 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRoundFourMixedCrash/write-4
+2026/12/30 15:13:22 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:22 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:22 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:13:22 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 15:13:22 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:22 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRoundFourMixedCrash/write-5
+2026/12/30 15:13:22 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:22 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:23 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:13:23 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 15:13:23 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:23 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRoundFourMixedCrash/write-6
+2026/12/30 15:13:23 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:23 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:23 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:13:23 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 15:13:23 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:23 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestRoundFourMixedCrash (4.93s)
+    --- PASS: TestRoundFourMixedCrash/open (0.27s)
+    --- PASS: TestRoundFourMixedCrash/barrier (0.35s)
+    --- PASS: TestRoundFourMixedCrash/ack (0.31s)
+    --- PASS: TestRoundFourMixedCrash/decision-write-fail (0.31s)
+    --- PASS: TestRoundFourMixedCrash/decision-sync-fail (0.40s)
+    --- PASS: TestRoundFourMixedCrash/lose-decision (0.60s)
+    --- PASS: TestRoundFourMixedCrash/write-1 (0.55s)
+    --- PASS: TestRoundFourMixedCrash/write-2 (0.50s)
+    --- PASS: TestRoundFourMixedCrash/write-3 (0.31s)
+    --- PASS: TestRoundFourMixedCrash/write-4 (0.39s)
+    --- PASS: TestRoundFourMixedCrash/write-5 (0.34s)
+    --- PASS: TestRoundFourMixedCrash/write-6 (0.37s)
+=== RUN   TestRoundFiveReadDuringCommit
+=== RUN   TestRoundFiveReadDuringCommit/rollback=false
+2026/12/30 15:13:23 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:23 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:23 INFO WAL recovery: analysis complete committed=1 in_progress=2
+2026/12/30 15:13:23 INFO WAL recovery: complete replayed=1 rolled_back=2
+2026/12/30 15:13:23 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:13:23 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:13:23 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:23 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRoundFiveReadDuringCommit/rollback=true
+2026/12/30 15:13:23 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:23 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:24 INFO WAL recovery: analysis complete committed=1 in_progress=2
+2026/12/30 15:13:24 INFO WAL recovery: complete replayed=1 rolled_back=2
+2026/12/30 15:13:24 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:24 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:24 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:24 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestRoundFiveReadDuringCommit (0.73s)
+    --- PASS: TestRoundFiveReadDuringCommit/rollback=false (0.36s)
+    --- PASS: TestRoundFiveReadDuringCommit/rollback=true (0.37s)
+=== RUN   TestReviewCrash
+=== RUN   TestReviewCrash/1
+2026/12/30 15:13:24 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:24 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:24 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:24 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:24 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:24 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestReviewCrash/2
+2026/12/30 15:13:24 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:24 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:24 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:13:24 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 15:13:24 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:24 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestReviewCrash/3
+2026/12/30 15:13:24 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:24 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:24 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:13:24 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 15:13:24 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:24 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestReviewCrash/sync
+2026/12/30 15:13:24 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:24 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:24 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:13:25 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:13:25 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:25 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestReviewCrash/ack
+2026/12/30 15:13:25 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:25 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:25 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:13:25 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:13:25 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:25 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestReviewCrash (1.23s)
+    --- PASS: TestReviewCrash/1 (0.22s)
+    --- PASS: TestReviewCrash/2 (0.20s)
+    --- PASS: TestReviewCrash/3 (0.22s)
+    --- PASS: TestReviewCrash/sync (0.25s)
+    --- PASS: TestReviewCrash/ack (0.34s)
+=== RUN   TestAtomicMixedWrites
+=== RUN   TestAtomicMixedWrites/abort=false
+2026/12/30 15:13:25 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:25 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:25 INFO WAL recovery: analysis complete committed=2 in_progress=1
+2026/12/30 15:13:25 INFO WAL recovery: complete replayed=2 rolled_back=1
+2026/12/30 15:13:25 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:25 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestAtomicMixedWrites/abort=true
+2026/12/30 15:13:25 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:25 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:26 INFO WAL recovery: analysis complete committed=1 in_progress=1
+2026/12/30 15:13:26 INFO WAL recovery: complete replayed=1 rolled_back=1
+2026/12/30 15:13:26 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:26 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestAtomicMixedWrites (0.94s)
+    --- PASS: TestAtomicMixedWrites/abort=false (0.45s)
+    --- PASS: TestAtomicMixedWrites/abort=true (0.49s)
+=== RUN   TestAtomicTriggerFailure
+2026/12/30 15:13:26 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:26 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:26 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 15:13:26 INFO WAL recovery: complete replayed=3 rolled_back=0
+--- PASS: TestAtomicTriggerFailure (0.46s)
+=== RUN   TestRoundFourMixedCrash
+2026/12/30 15:13:26 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:26 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:27 INFO WAL recovery: analysis complete committed=1 in_progress=2
+2026/12/30 15:13:27 INFO WAL recovery: complete replayed=1 rolled_back=2
+=== RUN   TestRoundFourMixedCrash/open
+2026/12/30 15:13:27 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:27 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:27 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:27 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:27 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:27 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRoundFourMixedCrash/barrier
+2026/12/30 15:13:27 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:27 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:28 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:13:28 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:13:28 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:28 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRoundFourMixedCrash/ack
+2026/12/30 15:13:28 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:28 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:28 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:13:28 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:13:28 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:28 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRoundFourMixedCrash/decision-write-fail
+2026/12/30 15:13:28 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:28 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:29 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:29 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:29 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:29 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRoundFourMixedCrash/decision-sync-fail
+2026/12/30 15:13:29 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:29 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:29 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:13:29 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:13:29 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:29 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRoundFourMixedCrash/lose-decision
+2026/12/30 15:13:29 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:29 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:30 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:13:30 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 15:13:30 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:30 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRoundFourMixedCrash/write-1
+2026/12/30 15:13:30 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:30 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:30 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:30 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:30 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:30 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRoundFourMixedCrash/write-2
+2026/12/30 15:13:30 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:30 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:31 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:13:31 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 15:13:31 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:31 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRoundFourMixedCrash/write-3
+2026/12/30 15:13:31 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:31 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:31 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:13:31 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 15:13:31 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:31 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRoundFourMixedCrash/write-4
+2026/12/30 15:13:31 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:31 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:31 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:13:31 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 15:13:31 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:31 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRoundFourMixedCrash/write-5
+2026/12/30 15:13:31 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:32 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:32 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:13:32 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 15:13:32 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:32 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRoundFourMixedCrash/write-6
+2026/12/30 15:13:32 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:32 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:32 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 15:13:32 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 15:13:32 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:32 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestRoundFourMixedCrash (5.67s)
+    --- PASS: TestRoundFourMixedCrash/open (0.48s)
+    --- PASS: TestRoundFourMixedCrash/barrier (0.55s)
+    --- PASS: TestRoundFourMixedCrash/ack (0.56s)
+    --- PASS: TestRoundFourMixedCrash/decision-write-fail (0.49s)
+    --- PASS: TestRoundFourMixedCrash/decision-sync-fail (0.53s)
+    --- PASS: TestRoundFourMixedCrash/lose-decision (0.54s)
+    --- PASS: TestRoundFourMixedCrash/write-1 (0.52s)
+    --- PASS: TestRoundFourMixedCrash/write-2 (0.51s)
+    --- PASS: TestRoundFourMixedCrash/write-3 (0.27s)
+    --- PASS: TestRoundFourMixedCrash/write-4 (0.28s)
+    --- PASS: TestRoundFourMixedCrash/write-5 (0.28s)
+    --- PASS: TestRoundFourMixedCrash/write-6 (0.27s)
+=== RUN   TestRoundFiveReadDuringCommit
+=== RUN   TestRoundFiveReadDuringCommit/rollback=false
+2026/12/30 15:13:32 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:32 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:32 INFO WAL recovery: analysis complete committed=1 in_progress=2
+2026/12/30 15:13:32 INFO WAL recovery: complete replayed=1 rolled_back=2
+2026/12/30 15:13:32 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:13:32 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:13:32 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:32 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRoundFiveReadDuringCommit/rollback=true
+2026/12/30 15:13:32 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:32 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:33 INFO WAL recovery: analysis complete committed=1 in_progress=2
+2026/12/30 15:13:33 INFO WAL recovery: complete replayed=1 rolled_back=2
+2026/12/30 15:13:33 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:33 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:13:33 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:33 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestRoundFiveReadDuringCommit (0.75s)
+    --- PASS: TestRoundFiveReadDuringCommit/rollback=false (0.38s)
+    --- PASS: TestRoundFiveReadDuringCommit/rollback=true (0.38s)
+PASS
+ok  	vaultdb/internal/core/executor/commands/tx	27.899s
+=== RUN   TestCheckpointWriterCrash
+=== RUN   TestCheckpointWriterCrash/insert
+2026/12/30 15:13:09 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:13:09 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:13:09 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:09 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestCheckpointWriterCrash/update
+2026/12/30 15:13:09 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:13:09 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:13:09 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:09 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestCheckpointWriterCrash/delete
+2026/12/30 15:13:10 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:13:10 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:13:10 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:10 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestCheckpointWriterCrash (1.30s)
+    --- PASS: TestCheckpointWriterCrash/insert (0.40s)
+    --- PASS: TestCheckpointWriterCrash/update (0.45s)
+    --- PASS: TestCheckpointWriterCrash/delete (0.45s)
+=== RUN   TestCheckpointCatalogFailureRetainsWAL
+2026/12/30 15:13:10 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:10 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestCheckpointCatalogFailureRetainsWAL (0.23s)
+=== RUN   TestCheckpointerWorkerFlushBatch
+--- PASS: TestCheckpointerWorkerFlushBatch (0.00s)
+=== RUN   TestCheckpointerWorkerStartStopThreadSafe
+--- PASS: TestCheckpointerWorkerStartStopThreadSafe (0.00s)
+=== RUN   TestCheckpointWriterCrash
+=== RUN   TestCheckpointWriterCrash/insert
+2026/12/30 15:13:10 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:13:10 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:13:10 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:10 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestCheckpointWriterCrash/update
+2026/12/30 15:13:11 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:13:11 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:13:11 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:11 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestCheckpointWriterCrash/delete
+2026/12/30 15:13:11 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:13:11 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:13:11 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:11 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestCheckpointWriterCrash (1.12s)
+    --- PASS: TestCheckpointWriterCrash/insert (0.48s)
+    --- PASS: TestCheckpointWriterCrash/update (0.35s)
+    --- PASS: TestCheckpointWriterCrash/delete (0.30s)
+=== RUN   TestCheckpointCatalogFailureRetainsWAL
+2026/12/30 15:13:11 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:11 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestCheckpointCatalogFailureRetainsWAL (0.17s)
+=== RUN   TestCheckpointerWorkerFlushBatch
+--- PASS: TestCheckpointerWorkerFlushBatch (0.00s)
+=== RUN   TestCheckpointerWorkerStartStopThreadSafe
+--- PASS: TestCheckpointerWorkerStartStopThreadSafe (0.00s)
+=== RUN   TestCheckpointWriterCrash
+=== RUN   TestCheckpointWriterCrash/insert
+2026/12/30 15:13:12 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:13:12 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:13:12 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:12 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestCheckpointWriterCrash/update
+2026/12/30 15:13:12 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:13:12 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:13:12 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:12 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestCheckpointWriterCrash/delete
+2026/12/30 15:13:12 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 15:13:12 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 15:13:12 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:12 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestCheckpointWriterCrash (1.05s)
+    --- PASS: TestCheckpointWriterCrash/insert (0.39s)
+    --- PASS: TestCheckpointWriterCrash/update (0.37s)
+    --- PASS: TestCheckpointWriterCrash/delete (0.29s)
+=== RUN   TestCheckpointCatalogFailureRetainsWAL
+2026/12/30 15:13:12 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:13:12 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestCheckpointCatalogFailureRetainsWAL (0.18s)
+=== RUN   TestCheckpointerWorkerFlushBatch
+--- PASS: TestCheckpointerWorkerFlushBatch (0.00s)
+=== RUN   TestCheckpointerWorkerStartStopThreadSafe
+--- PASS: TestCheckpointerWorkerStartStopThreadSafe (0.00s)
+PASS
+ok  	vaultdb/internal/core/storage	5.352s

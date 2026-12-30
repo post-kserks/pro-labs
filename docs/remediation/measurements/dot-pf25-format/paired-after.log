@@ -1,0 +1,70 @@
+pair 1
+goos: darwin
+goarch: arm64
+pkg: vaultdb/internal/core/parser
+cpu: Apple M4
+BenchmarkPF25Format/Chain1-4   	 2517916	        73.11 ns/op	     120 B/op	       4 allocs/op
+BenchmarkPF25Format/Chain16-4  	  412194	       444.2 ns/op	     504 B/op	       6 allocs/op
+BenchmarkPF25Format/Chain128-4 	   50235	      3534 ns/op	    5368 B/op	      10 allocs/op
+BenchmarkPF25Format/Chain1024-4         	    5223	     33692 ns/op	   62968 B/op	      17 allocs/op
+BenchmarkPF25ParseUncached/Short-4      	  204376	       884.7 ns/op	    3904 B/op	      23 allocs/op
+BenchmarkPF25ParseUncached/Insert16-4   	   31680	      5660 ns/op	   14544 B/op	     116 allocs/op
+BenchmarkPF25ParseUncached/Insert256-4  	    1831	     93060 ns/op	  253104 B/op	    1568 allocs/op
+BenchmarkPF25ParseUncached/Insert1024-4 	     381	    471732 ns/op	 1449268 B/op	    6210 allocs/op
+PASS
+pair 2
+goos: darwin
+goarch: arm64
+pkg: vaultdb/internal/core/parser
+cpu: Apple M4
+BenchmarkPF25Format/Chain1-4   	 2444949	        75.09 ns/op	     120 B/op	       4 allocs/op
+BenchmarkPF25Format/Chain16-4  	  404010	       446.4 ns/op	     504 B/op	       6 allocs/op
+BenchmarkPF25Format/Chain128-4 	   50768	      3522 ns/op	    5368 B/op	      10 allocs/op
+BenchmarkPF25Format/Chain1024-4         	    5280	     34439 ns/op	   62968 B/op	      17 allocs/op
+BenchmarkPF25ParseUncached/Short-4      	  204343	       887.5 ns/op	    3904 B/op	      23 allocs/op
+BenchmarkPF25ParseUncached/Insert16-4   	   31431	      5779 ns/op	   14544 B/op	     116 allocs/op
+BenchmarkPF25ParseUncached/Insert256-4  	    1681	     97158 ns/op	  253104 B/op	    1568 allocs/op
+BenchmarkPF25ParseUncached/Insert1024-4 	     376	    473790 ns/op	 1449268 B/op	    6210 allocs/op
+PASS
+pair 3
+goos: darwin
+goarch: arm64
+pkg: vaultdb/internal/core/parser
+cpu: Apple M4
+BenchmarkPF25Format/Chain1-4   	 1804741	        89.13 ns/op	     120 B/op	       4 allocs/op
+BenchmarkPF25Format/Chain16-4  	  380007	       457.9 ns/op	     504 B/op	       6 allocs/op
+BenchmarkPF25Format/Chain128-4 	   50469	      3858 ns/op	    5368 B/op	      10 allocs/op
+BenchmarkPF25Format/Chain1024-4         	    4988	     35441 ns/op	   62968 B/op	      17 allocs/op
+BenchmarkPF25ParseUncached/Short-4      	  196789	       903.0 ns/op	    3904 B/op	      23 allocs/op
+BenchmarkPF25ParseUncached/Insert16-4   	   31012	      5789 ns/op	   14544 B/op	     116 allocs/op
+BenchmarkPF25ParseUncached/Insert256-4  	    1765	     96976 ns/op	  253104 B/op	    1568 allocs/op
+BenchmarkPF25ParseUncached/Insert1024-4 	     373	    605422 ns/op	 1449269 B/op	    6210 allocs/op
+PASS
+pair 4
+goos: darwin
+goarch: arm64
+pkg: vaultdb/internal/core/parser
+cpu: Apple M4
+BenchmarkPF25Format/Chain1-4   	 2435430	        74.46 ns/op	     120 B/op	       4 allocs/op
+BenchmarkPF25Format/Chain16-4  	  396690	       447.2 ns/op	     504 B/op	       6 allocs/op
+BenchmarkPF25Format/Chain128-4 	   51189	      3571 ns/op	    5368 B/op	      10 allocs/op
+BenchmarkPF25Format/Chain1024-4         	    5389	     35011 ns/op	   62968 B/op	      17 allocs/op
+BenchmarkPF25ParseUncached/Short-4      	  203337	       887.9 ns/op	    3904 B/op	      23 allocs/op
+BenchmarkPF25ParseUncached/Insert16-4   	   31221	      5797 ns/op	   14544 B/op	     116 allocs/op
+BenchmarkPF25ParseUncached/Insert256-4  	    1795	     96310 ns/op	  253104 B/op	    1568 allocs/op
+BenchmarkPF25ParseUncached/Insert1024-4 	     376	    475961 ns/op	 1449268 B/op	    6210 allocs/op
+PASS
+pair 5
+goos: darwin
+goarch: arm64
+pkg: vaultdb/internal/core/parser
+cpu: Apple M4
+BenchmarkPF25Format/Chain1-4   	 2420083	        74.92 ns/op	     120 B/op	       4 allocs/op
+BenchmarkPF25Format/Chain16-4  	  397017	       448.3 ns/op	     504 B/op	       6 allocs/op
+BenchmarkPF25Format/Chain128-4 	   48405	      3660 ns/op	    5368 B/op	      10 allocs/op
+BenchmarkPF25Format/Chain1024-4         	    5493	     34662 ns/op	   62968 B/op	      17 allocs/op
+BenchmarkPF25ParseUncached/Short-4      	  190310	       921.5 ns/op	    3904 B/op	      23 allocs/op
+BenchmarkPF25ParseUncached/Insert16-4   	   30610	      5812 ns/op	   14544 B/op	     116 allocs/op
+BenchmarkPF25ParseUncached/Insert256-4  	    1791	     97102 ns/op	  253104 B/op	    1568 allocs/op
+BenchmarkPF25ParseUncached/Insert1024-4 	     378	    474301 ns/op	 1449265 B/op	    6210 allocs/op
+PASS

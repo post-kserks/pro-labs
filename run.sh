@@ -38,10 +38,17 @@ echo "[*] Monitor API: $HOST:$MONITOR_PORT"
 echo "[*] Data directory: $DATA_DIR"
 echo ""
 
+# An absent default YAML means default server settings; an existing file
+# must be readable and valid (server refuses a bad explicit -config).
+config_args=()
+if [ -e "$CONFIG_PATH" ] || [ -L "$CONFIG_PATH" ]; then
+    config_args=(-config "$CONFIG_PATH")
+fi
+
 exec ./build/vaultdb-server \
     -host "$HOST" \
     -port "$PORT" \
     -http-port "$HTTP_PORT" \
     -monitor-port "$MONITOR_PORT" \
     -data "$DATA_DIR" \
-    -config "$CONFIG_PATH"
+    "${config_args[@]}"

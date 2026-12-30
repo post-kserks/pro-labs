@@ -1,0 +1,161 @@
+=== RUN   TestPF24FullPartitionVisits
+=== RUN   TestPF24FullPartitionVisits/1000
+    window_full_partition_test.go:45: 1000 rows: 1000 argument visits
+=== RUN   TestPF24FullPartitionVisits/10000
+    window_full_partition_test.go:45: 10000 rows: 10000 argument visits
+=== RUN   TestPF24FullPartitionVisits/100000
+    window_full_partition_test.go:45: 100000 rows: 100000 argument visits
+--- PASS: TestPF24FullPartitionVisits (0.16s)
+    --- PASS: TestPF24FullPartitionVisits/1000 (0.00s)
+    --- PASS: TestPF24FullPartitionVisits/10000 (0.08s)
+    --- PASS: TestPF24FullPartitionVisits/100000 (0.08s)
+=== RUN   TestPF24FullPartitionAggregateTypes
+=== RUN   TestPF24FullPartitionAggregateTypes/false/false/COUNT
+=== RUN   TestPF24FullPartitionAggregateTypes/false/false/SUM
+=== RUN   TestPF24FullPartitionAggregateTypes/false/false/AVG
+=== RUN   TestPF24FullPartitionAggregateTypes/false/false/MIN
+=== RUN   TestPF24FullPartitionAggregateTypes/false/false/MAX
+=== RUN   TestPF24FullPartitionAggregateTypes/false/true/COUNT
+=== RUN   TestPF24FullPartitionAggregateTypes/false/true/SUM
+=== RUN   TestPF24FullPartitionAggregateTypes/false/true/AVG
+=== RUN   TestPF24FullPartitionAggregateTypes/false/true/MIN
+=== RUN   TestPF24FullPartitionAggregateTypes/false/true/MAX
+=== RUN   TestPF24FullPartitionAggregateTypes/true/false/COUNT
+=== RUN   TestPF24FullPartitionAggregateTypes/true/false/SUM
+=== RUN   TestPF24FullPartitionAggregateTypes/true/false/AVG
+=== RUN   TestPF24FullPartitionAggregateTypes/true/false/MIN
+=== RUN   TestPF24FullPartitionAggregateTypes/true/false/MAX
+=== RUN   TestPF24FullPartitionAggregateTypes/true/true/COUNT
+=== RUN   TestPF24FullPartitionAggregateTypes/true/true/SUM
+=== RUN   TestPF24FullPartitionAggregateTypes/true/true/AVG
+=== RUN   TestPF24FullPartitionAggregateTypes/true/true/MIN
+=== RUN   TestPF24FullPartitionAggregateTypes/true/true/MAX
+--- PASS: TestPF24FullPartitionAggregateTypes (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/false/false/COUNT (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/false/false/SUM (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/false/false/AVG (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/false/false/MIN (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/false/false/MAX (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/false/true/COUNT (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/false/true/SUM (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/false/true/AVG (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/false/true/MIN (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/false/true/MAX (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/true/false/COUNT (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/true/false/SUM (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/true/false/AVG (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/true/false/MIN (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/true/false/MAX (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/true/true/COUNT (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/true/true/SUM (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/true/true/AVG (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/true/true/MIN (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/true/true/MAX (0.00s)
+=== RUN   TestPF24FullPartitionVisits
+=== RUN   TestPF24FullPartitionVisits/1000
+    window_full_partition_test.go:45: 1000 rows: 1000 argument visits
+=== RUN   TestPF24FullPartitionVisits/10000
+    window_full_partition_test.go:45: 10000 rows: 10000 argument visits
+=== RUN   TestPF24FullPartitionVisits/100000
+    window_full_partition_test.go:45: 100000 rows: 100000 argument visits
+--- PASS: TestPF24FullPartitionVisits (0.06s)
+    --- PASS: TestPF24FullPartitionVisits/1000 (0.00s)
+    --- PASS: TestPF24FullPartitionVisits/10000 (0.01s)
+    --- PASS: TestPF24FullPartitionVisits/100000 (0.06s)
+=== RUN   TestPF24FullPartitionAggregateTypes
+=== RUN   TestPF24FullPartitionAggregateTypes/false/false/COUNT
+=== RUN   TestPF24FullPartitionAggregateTypes/false/false/SUM
+=== RUN   TestPF24FullPartitionAggregateTypes/false/false/AVG
+=== RUN   TestPF24FullPartitionAggregateTypes/false/false/MIN
+=== RUN   TestPF24FullPartitionAggregateTypes/false/false/MAX
+=== RUN   TestPF24FullPartitionAggregateTypes/false/true/COUNT
+=== RUN   TestPF24FullPartitionAggregateTypes/false/true/SUM
+=== RUN   TestPF24FullPartitionAggregateTypes/false/true/AVG
+=== RUN   TestPF24FullPartitionAggregateTypes/false/true/MIN
+=== RUN   TestPF24FullPartitionAggregateTypes/false/true/MAX
+=== RUN   TestPF24FullPartitionAggregateTypes/true/false/COUNT
+=== RUN   TestPF24FullPartitionAggregateTypes/true/false/SUM
+=== RUN   TestPF24FullPartitionAggregateTypes/true/false/AVG
+=== RUN   TestPF24FullPartitionAggregateTypes/true/false/MIN
+=== RUN   TestPF24FullPartitionAggregateTypes/true/false/MAX
+=== RUN   TestPF24FullPartitionAggregateTypes/true/true/COUNT
+=== RUN   TestPF24FullPartitionAggregateTypes/true/true/SUM
+=== RUN   TestPF24FullPartitionAggregateTypes/true/true/AVG
+=== RUN   TestPF24FullPartitionAggregateTypes/true/true/MIN
+=== RUN   TestPF24FullPartitionAggregateTypes/true/true/MAX
+--- PASS: TestPF24FullPartitionAggregateTypes (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/false/false/COUNT (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/false/false/SUM (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/false/false/AVG (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/false/false/MIN (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/false/false/MAX (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/false/true/COUNT (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/false/true/SUM (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/false/true/AVG (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/false/true/MIN (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/false/true/MAX (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/true/false/COUNT (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/true/false/SUM (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/true/false/AVG (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/true/false/MIN (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/true/false/MAX (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/true/true/COUNT (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/true/true/SUM (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/true/true/AVG (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/true/true/MIN (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/true/true/MAX (0.00s)
+=== RUN   TestPF24FullPartitionVisits
+=== RUN   TestPF24FullPartitionVisits/1000
+    window_full_partition_test.go:45: 1000 rows: 1000 argument visits
+=== RUN   TestPF24FullPartitionVisits/10000
+    window_full_partition_test.go:45: 10000 rows: 10000 argument visits
+=== RUN   TestPF24FullPartitionVisits/100000
+    window_full_partition_test.go:45: 100000 rows: 100000 argument visits
+--- PASS: TestPF24FullPartitionVisits (0.06s)
+    --- PASS: TestPF24FullPartitionVisits/1000 (0.00s)
+    --- PASS: TestPF24FullPartitionVisits/10000 (0.01s)
+    --- PASS: TestPF24FullPartitionVisits/100000 (0.05s)
+=== RUN   TestPF24FullPartitionAggregateTypes
+=== RUN   TestPF24FullPartitionAggregateTypes/false/false/COUNT
+=== RUN   TestPF24FullPartitionAggregateTypes/false/false/SUM
+=== RUN   TestPF24FullPartitionAggregateTypes/false/false/AVG
+=== RUN   TestPF24FullPartitionAggregateTypes/false/false/MIN
+=== RUN   TestPF24FullPartitionAggregateTypes/false/false/MAX
+=== RUN   TestPF24FullPartitionAggregateTypes/false/true/COUNT
+=== RUN   TestPF24FullPartitionAggregateTypes/false/true/SUM
+=== RUN   TestPF24FullPartitionAggregateTypes/false/true/AVG
+=== RUN   TestPF24FullPartitionAggregateTypes/false/true/MIN
+=== RUN   TestPF24FullPartitionAggregateTypes/false/true/MAX
+=== RUN   TestPF24FullPartitionAggregateTypes/true/false/COUNT
+=== RUN   TestPF24FullPartitionAggregateTypes/true/false/SUM
+=== RUN   TestPF24FullPartitionAggregateTypes/true/false/AVG
+=== RUN   TestPF24FullPartitionAggregateTypes/true/false/MIN
+=== RUN   TestPF24FullPartitionAggregateTypes/true/false/MAX
+=== RUN   TestPF24FullPartitionAggregateTypes/true/true/COUNT
+=== RUN   TestPF24FullPartitionAggregateTypes/true/true/SUM
+=== RUN   TestPF24FullPartitionAggregateTypes/true/true/AVG
+=== RUN   TestPF24FullPartitionAggregateTypes/true/true/MIN
+=== RUN   TestPF24FullPartitionAggregateTypes/true/true/MAX
+--- PASS: TestPF24FullPartitionAggregateTypes (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/false/false/COUNT (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/false/false/SUM (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/false/false/AVG (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/false/false/MIN (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/false/false/MAX (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/false/true/COUNT (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/false/true/SUM (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/false/true/AVG (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/false/true/MIN (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/false/true/MAX (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/true/false/COUNT (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/true/false/SUM (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/true/false/AVG (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/true/false/MIN (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/true/false/MAX (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/true/true/COUNT (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/true/true/SUM (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/true/true/AVG (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/true/true/MIN (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/true/true/MAX (0.00s)
+PASS
+ok  	vaultdb/internal/core/executor/commands/sel	1.551s

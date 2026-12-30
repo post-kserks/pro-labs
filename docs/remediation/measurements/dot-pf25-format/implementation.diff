@@ -1,0 +1,489 @@
+--- a/server/internal/core/parser/parser.go
++++ b/server/internal/core/parser/parser.go
+@@ -80,257 +80,351 @@
+ 
+ // FormatExpression converts a parsed expression back to a SQL string.
+ func FormatExpression(expr Expression) string {
+-	if expr == nil {
+-		return ""
+-	}
++	var sb strings.Builder
++	writeExpression(&sb, expr)
++	return sb.String()
++}
++
++// writeExpression emits recursively into a single buffer instead of materializing
++// intermediate SQL strings at each AST node. In particular, left-associated
++// AND/OR and arithmetic chains now copy only the final output.
++func writeExpression(sb *strings.Builder, expr Expression) {
+ 	switch e := expr.(type) {
++	case nil:
++		return
+ 	case *BinaryExpr:
+-		left := FormatExpression(e.Left)
+-		right := FormatExpression(e.Right)
+-		return fmt.Sprintf("%s %s %s", left, e.Operator, right)
++		writeExpression(sb, e.Left)
++		sb.WriteByte(' ')
++		sb.WriteString(e.Operator)
++		sb.WriteByte(' ')
++		writeExpression(sb, e.Right)
+ 	case *AndExpr:
+-		return fmt.Sprintf("(%s AND %s)", FormatExpression(e.Left), FormatExpression(e.Right))
++		sb.WriteByte('(')
++		writeExpression(sb, e.Left)
++		sb.WriteString(" AND ")
++		writeExpression(sb, e.Right)
++		sb.WriteByte(')')
+ 	case *OrExpr:
+-		return fmt.Sprintf("(%s OR %s)", FormatExpression(e.Left), FormatExpression(e.Right))
++		sb.WriteByte('(')
++		writeExpression(sb, e.Left)
++		sb.WriteString(" OR ")
++		writeExpression(sb, e.Right)
++		sb.WriteByte(')')
+ 	case *NotExpr:
+-		return fmt.Sprintf("NOT %s", FormatExpression(e.Expr))
++		sb.WriteString("NOT ")
++		writeExpression(sb, e.Expr)
+ 	case *ColumnRef:
+ 		if e.Table != "" {
+-			return fmt.Sprintf("%s.%s", e.Table, e.Name)
++			sb.WriteString(e.Table)
++			sb.WriteByte('.')
+ 		}
+-		return e.Name
++		sb.WriteString(e.Name)
+ 	case Value:
+-		return formatValueSQL(e)
++		writeValueSQL(sb, e)
+ 	case *Value:
+-		return formatValueSQL(*e)
++		writeValueSQL(sb, *e)
+ 	case *InExpr:
+-		ops := make([]string, len(e.Right))
+-		for i, r := range e.Right {
+-			ops[i] = FormatExpression(r)
+-		}
+-		not := ""
++		writeExpression(sb, e.Left)
++		sb.WriteByte(' ')
+ 		if e.Not {
+-			not = "NOT "
++			sb.WriteString("NOT ")
+ 		}
+-		return fmt.Sprintf("%s %sIN (%s)", FormatExpression(e.Left), not, strings.Join(ops, ", "))
++		sb.WriteString("IN (")
++		writeExpressionList(sb, e.Right)
++		sb.WriteByte(')')
+ 	case *ParamRef:
+-		return fmt.Sprintf("$%d", e.Index)
++		sb.WriteByte('$')
++		writeSQLInt(sb, int64(e.Index))
+ 	case *FunctionCall:
+-		args := make([]string, len(e.Args))
+-		for i, a := range e.Args {
+-			args[i] = FormatExpression(a)
+-		}
+-		return fmt.Sprintf("%s(%s)", e.Name, strings.Join(args, ", "))
++		sb.WriteString(e.Name)
++		sb.WriteByte('(')
++		writeExpressionList(sb, e.Args)
++		sb.WriteByte(')')
+ 	case *AggregateExpr:
+-		args := make([]string, len(e.Args))
+-		for i, a := range e.Args {
+-			args[i] = FormatExpression(a)
+-		}
+-		distinct := ""
++		sb.WriteString(e.Name)
++		sb.WriteByte('(')
+ 		if e.Distinct {
+-			distinct = "DISTINCT "
++			sb.WriteString("DISTINCT ")
+ 		}
+-		return fmt.Sprintf("%s(%s%s)", e.Name, distinct, strings.Join(args, ", "))
++		writeExpressionList(sb, e.Args)
++		sb.WriteByte(')')
+ 	case *CastExpr:
+-		return fmt.Sprintf("CAST(%s AS %s)", FormatExpression(e.Expr), e.TargetType)
++		sb.WriteString("CAST(")
++		writeExpression(sb, e.Expr)
++		sb.WriteString(" AS ")
++		sb.WriteString(e.TargetType)
++		sb.WriteByte(')')
+ 	case *CaseExpr:
+-		var sb strings.Builder
+ 		sb.WriteString("CASE")
+ 		if e.Base != nil {
+-			sb.WriteString(" ")
+-			sb.WriteString(FormatExpression(e.Base))
++			sb.WriteByte(' ')
++			writeExpression(sb, e.Base)
+ 		}
+ 		for _, w := range e.Whens {
+-			sb.WriteString(fmt.Sprintf(" WHEN %s THEN %s", FormatExpression(w.Condition), FormatExpression(w.Result)))
++			sb.WriteString(" WHEN ")
++			writeExpression(sb, w.Condition)
++			sb.WriteString(" THEN ")
++			writeExpression(sb, w.Result)
+ 		}
+ 		if e.Else != nil {
+-			sb.WriteString(fmt.Sprintf(" ELSE %s", FormatExpression(e.Else)))
++			sb.WriteString(" ELSE ")
++			writeExpression(sb, e.Else)
+ 		}
+ 		sb.WriteString(" END")
+-		return sb.String()
+ 	case *SubqueryExpr:
++		sb.WriteByte('(')
+ 		if e.Query != nil {
+-			return fmt.Sprintf("(%s)", e.Query.StatementType())
++			sb.WriteString(e.Query.StatementType())
++		} else {
++			sb.WriteString("SUBQUERY")
+ 		}
+-		return "(SUBQUERY)"
++		sb.WriteByte(')')
+ 	case *ExistsExpr:
+-		not := ""
+ 		if e.Not {
+-			not = "NOT "
++			sb.WriteString("NOT ")
+ 		}
++		sb.WriteString("EXISTS (")
+ 		if e.Select != nil {
+-			return fmt.Sprintf("%sEXISTS (%s)", not, e.Select.StatementType())
++			sb.WriteString(e.Select.StatementType())
++		} else {
++			sb.WriteString("SUBQUERY")
+ 		}
+-		return fmt.Sprintf("%sEXISTS (SUBQUERY)", not)
++		sb.WriteByte(')')
+ 	case *BetweenExpr:
+-		not := ""
++		writeExpression(sb, e.Expr)
++		sb.WriteByte(' ')
+ 		if e.Not {
+-			not = "NOT "
++			sb.WriteString("NOT ")
+ 		}
+-		return fmt.Sprintf("%s %sBETWEEN %s AND %s", FormatExpression(e.Expr), not, FormatExpression(e.Lower), FormatExpression(e.Upper))
++		sb.WriteString("BETWEEN ")
++		writeExpression(sb, e.Lower)
++		sb.WriteString(" AND ")
++		writeExpression(sb, e.Upper)
+ 	case *JsonPathExpr:
+-		return fmt.Sprintf("%s%s'%s'", FormatExpression(e.Left), e.Op, e.Path)
++		writeExpression(sb, e.Left)
++		sb.WriteString(e.Op)
++		sb.WriteByte('\'')
++		sb.WriteString(e.Path)
++		sb.WriteByte('\'')
+ 	case *JSONAccess:
+-		return fmt.Sprintf("%s %s %s", FormatExpression(e.Expr), e.Operator, FormatExpression(e.Argument))
++		writeExpression(sb, e.Expr)
++		sb.WriteByte(' ')
++		sb.WriteString(e.Operator)
++		sb.WriteByte(' ')
++		writeExpression(sb, e.Argument)
+ 	case *WindowExpr:
+-		return e.String()
+-	case *OrderByClause:
+-		return e.String()
+-	case *WindowFunctionExpr:
+-		args := make([]string, len(e.Args))
+-		for i, a := range e.Args {
+-			args[i] = FormatExpression(a)
++		sb.WriteString(strings.ToUpper(e.Function))
++		sb.WriteString("() OVER (")
++		if len(e.PartitionBy) > 0 {
++			sb.WriteString("PARTITION BY ")
++			writeExpressionList(sb, e.PartitionBy)
+ 		}
+-		var parts []string
+-		if len(e.Over.PartitionBy) > 0 {
+-			partCols := make([]string, len(e.Over.PartitionBy))
+-			for i, p := range e.Over.PartitionBy {
+-				partCols[i] = FormatExpression(p)
++		if len(e.OrderBy) > 0 {
++			if len(e.PartitionBy) > 0 {
++				sb.WriteByte(' ')
+ 			}
+-			parts = append(parts, fmt.Sprintf("PARTITION BY %s", strings.Join(partCols, ", ")))
+-		}
+-		if len(e.Over.OrderBy) > 0 {
+-			orderItems := make([]string, len(e.Over.OrderBy))
+-			for i, o := range e.Over.OrderBy {
+-				dir := ""
+-				if o.Direction != "" {
+-					dir = " " + o.Direction
++			sb.WriteString("ORDER BY ")
++			for i := range e.OrderBy {
++				if i > 0 {
++					sb.WriteString(", ")
+ 				}
+-				orderItems[i] = fmt.Sprintf("%s%s", FormatExpression(o.Expr), dir)
++				writeOrderByClause(sb, &e.OrderBy[i])
+ 			}
+-			parts = append(parts, fmt.Sprintf("ORDER BY %s", strings.Join(orderItems, ", ")))
+ 		}
+-		overClause := ""
+-		if len(parts) > 0 {
+-			overClause = fmt.Sprintf(" OVER (%s)", strings.Join(parts, " "))
+-		}
+-		return fmt.Sprintf("%s(%s)%s", e.FuncName, strings.Join(args, ", "), overClause)
+-	case *ComparisonSubqueryExpr:
+-		return fmt.Sprintf("%s %s %s (SUBQUERY)", FormatExpression(e.Left), e.Operator, e.Quantifier)
+-	default:
+-		return "<expr>"
++		sb.WriteByte(')')
++	case *OrderByClause:
++		writeOrderByClause(sb, e)
++	case *WindowFunctionExpr:
++		sb.WriteString(e.FuncName)
++		sb.WriteByte('(')
++		writeExpressionList(sb, e.Args)
++		sb.WriteByte(')')
++		if len(e.Over.PartitionBy) > 0 || len(e.Over.OrderBy) > 0 {
++			sb.WriteString(" OVER (")
++			if len(e.Over.PartitionBy) > 0 {
++				sb.WriteString("PARTITION BY ")
++				writeExpressionList(sb, e.Over.PartitionBy)
++			}
++			if len(e.Over.OrderBy) > 0 {
++				if len(e.Over.PartitionBy) > 0 {
++					sb.WriteByte(' ')
++				}
++				sb.WriteString("ORDER BY ")
++				for i, o := range e.Over.OrderBy {
++					if i > 0 {
++						sb.WriteString(", ")
++					}
++					writeExpression(sb, o.Expr)
++					if o.Direction != "" {
++						sb.WriteByte(' ')
++						sb.WriteString(o.Direction)
++					}
++				}
++			}
++			sb.WriteByte(')')
++		}
++	case *ComparisonSubqueryExpr:
++		writeExpression(sb, e.Left)
++		sb.WriteByte(' ')
++		sb.WriteString(e.Operator)
++		sb.WriteByte(' ')
++		sb.WriteString(e.Quantifier)
++		sb.WriteString(" (SUBQUERY)")
++	default:
++		sb.WriteString("<expr>")
+ 	}
+ }
+ 
+-func formatValueSQL(v Value) string {
++func writeExpressionList(sb *strings.Builder, exprs []Expression) {
++	for i, expr := range exprs {
++		if i > 0 {
++			sb.WriteString(", ")
++		}
++		writeExpression(sb, expr)
++	}
++}
++
++func writeOrderByClause(sb *strings.Builder, o *OrderByClause) {
++	writeExpression(sb, o.Expr)
++	dir := o.Direction
++	if dir == "" {
++		if o.Asc {
++			dir = "ASC"
++		} else {
++			dir = "DESC"
++		}
++	}
++	sb.WriteByte(' ')
++	sb.WriteString(dir)
++}
++
++func writeSQLInt(sb *strings.Builder, n int64) {
++	var buf [32]byte
++	sb.Write(strconv.AppendInt(buf[:0], n, 10))
++}
++
++func writeValueSQL(sb *strings.Builder, v Value) {
+ 	switch v.Type {
+ 	case "string":
+-		return fmt.Sprintf("'%s'", v.StrVal)
++		sb.WriteByte('\'')
++		sb.WriteString(v.StrVal)
++		sb.WriteByte('\'')
+ 	case "int":
+-		return strconv.FormatInt(v.IntVal, 10)
++		writeSQLInt(sb, v.IntVal)
+ 	case "float":
+-		return strconv.FormatFloat(v.FltVal, 'f', -1, 64)
++		var buf [32]byte
++		sb.Write(strconv.AppendFloat(buf[:0], v.FltVal, 'f', -1, 64))
+ 	case "bool":
+ 		if v.BoolVal {
+-			return "TRUE"
++			sb.WriteString("TRUE")
++		} else {
++			sb.WriteString("FALSE")
+ 		}
+-		return "FALSE"
+ 	case "null":
+-		return "NULL"
++		sb.WriteString("NULL")
+ 	default:
+-		return v.StrVal
++		sb.WriteString(v.StrVal)
+ 	}
+ }
+ 
+ // FormatSelectStatement converts a SelectStatement back to a SQL string.
+ func FormatSelectStatement(sel *SelectStatement) string {
++	var sb strings.Builder
++	writeSelectStatement(&sb, sel)
++	return sb.String()
++}
++
++func writeSelectStatement(sb *strings.Builder, sel *SelectStatement) {
+ 	if sel == nil {
+-		return ""
++		return
+ 	}
+-	var sb strings.Builder
+ 	sb.WriteString("SELECT ")
+-
+ 	if sel.Distinct {
+ 		sb.WriteString("DISTINCT ")
+ 	}
+-
+ 	if len(sel.Columns) == 0 {
+-		sb.WriteString("*")
++		sb.WriteByte('*')
+ 	} else {
+-		parts := make([]string, len(sel.Columns))
+ 		for i, col := range sel.Columns {
+-			s := FormatExpression(col.Expr)
++			if i > 0 {
++				sb.WriteString(", ")
++			}
++			writeExpression(sb, col.Expr)
+ 			if col.Alias != "" {
+-				s += " AS " + col.Alias
++				sb.WriteString(" AS ")
++				sb.WriteString(col.Alias)
+ 			}
+-			parts[i] = s
+ 		}
+-		sb.WriteString(strings.Join(parts, ", "))
+ 	}
+-
+ 	if sel.TableName != "" {
+ 		sb.WriteString(" FROM ")
+ 		sb.WriteString(sel.TableName)
+ 		if sel.Alias != "" {
+-			sb.WriteString(" AS " + sel.Alias)
++			sb.WriteString(" AS ")
++			sb.WriteString(sel.Alias)
+ 		}
+ 	} else if sel.FromSubquery != nil {
+ 		sb.WriteString(" FROM (")
+-		sb.WriteString(FormatSelectStatement(sel.FromSubquery))
+-		sb.WriteString(")")
++		writeSelectStatement(sb, sel.FromSubquery)
++		sb.WriteByte(')')
+ 		if sel.FromAlias != "" {
+-			sb.WriteString(" AS " + sel.FromAlias)
++			sb.WriteString(" AS ")
++			sb.WriteString(sel.FromAlias)
+ 		}
+ 	}
+-
+ 	for _, j := range sel.Joins {
+-		sb.WriteString(fmt.Sprintf(" %s JOIN %s", j.Type, j.TableName))
++		sb.WriteByte(' ')
++		sb.WriteString(j.Type)
++		sb.WriteString(" JOIN ")
++		sb.WriteString(j.TableName)
+ 		if j.Alias != "" {
+-			sb.WriteString(" AS " + j.Alias)
++			sb.WriteString(" AS ")
++			sb.WriteString(j.Alias)
+ 		}
+ 		if j.Condition != nil {
+ 			sb.WriteString(" ON ")
+-			sb.WriteString(FormatExpression(j.Condition))
++			writeExpression(sb, j.Condition)
+ 		}
+ 	}
+-
+ 	if sel.Where != nil {
+ 		sb.WriteString(" WHERE ")
+-		sb.WriteString(FormatExpression(sel.Where))
++		writeExpression(sb, sel.Where)
+ 	}
+-
+ 	if len(sel.GroupBy) > 0 {
+-		parts := make([]string, len(sel.GroupBy))
+-		for i, g := range sel.GroupBy {
+-			parts[i] = FormatExpression(g)
+-		}
+ 		sb.WriteString(" GROUP BY ")
+-		sb.WriteString(strings.Join(parts, ", "))
++		writeExpressionList(sb, sel.GroupBy)
+ 	}
+-
+ 	if sel.Having != nil {
+ 		sb.WriteString(" HAVING ")
+-		sb.WriteString(FormatExpression(sel.Having))
++		writeExpression(sb, sel.Having)
+ 	}
+-
+ 	if len(sel.OrderBy) > 0 {
+-		parts := make([]string, len(sel.OrderBy))
++		sb.WriteString(" ORDER BY ")
+ 		for i, o := range sel.OrderBy {
+-			s := FormatExpression(o.Expr)
+-			if o.Direction != "" {
+-				s += " " + o.Direction
++			if i > 0 {
++				sb.WriteString(", ")
+ 			}
+-			parts[i] = s
++			writeExpression(sb, o.Expr)
++			if o.Direction != "" {
++				sb.WriteByte(' ')
++				sb.WriteString(o.Direction)
++			}
+ 		}
+-		sb.WriteString(" ORDER BY ")
+-		sb.WriteString(strings.Join(parts, ", "))
+ 	}
+-
+ 	if sel.HasLimit {
+-		sb.WriteString(fmt.Sprintf(" LIMIT %d", sel.Limit))
++		sb.WriteString(" LIMIT ")
++		writeSQLInt(sb, int64(sel.Limit))
+ 	} else if sel.LimitExpr != nil {
+ 		sb.WriteString(" LIMIT ")
+-		sb.WriteString(FormatExpression(sel.LimitExpr))
++		writeExpression(sb, sel.LimitExpr)
+ 	}
+-
+ 	if sel.HasOffset {
+-		sb.WriteString(fmt.Sprintf(" OFFSET %d", sel.Offset))
++		sb.WriteString(" OFFSET ")
++		writeSQLInt(sb, int64(sel.Offset))
+ 	} else if sel.OffsetExpr != nil {
+ 		sb.WriteString(" OFFSET ")
+-		sb.WriteString(FormatExpression(sel.OffsetExpr))
++		writeExpression(sb, sel.OffsetExpr)
+ 	}
+-
+-	return sb.String()
+ }
+ 
+ // FormatStatement converts any Statement back to a string representation if possible.

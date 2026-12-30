@@ -141,7 +141,7 @@ func (e *PageStorageEngine) rewriteTable(t *pageTable, newSchema *TableSchema, t
 	}
 
 	// Create a temporary pageTable for writing
-	tmpTable := &pageTable{heap: hf, schema: newSchema, tableID: t.tableID}
+	tmpTable := &pageTable{heap: hf, schema: newSchema, tableID: t.tableID, heapKey: t.heapKey}
 	// The shadow is not part of the live heap. Its slots must never be
 	// replayed into the original schema after an interrupted rewrite.
 	hf.SetTDEEngine(e.tde)
@@ -544,7 +544,7 @@ func (e *PageStorageEngine) AlterTableRenameTable(dbName, oldName, newName strin
 	if err := e.checkpointLocked(nil); err != nil {
 		return err
 	}
-	e.bufPool.InvalidateTableForce(old.tableID)
+	e.bufPool.invalidateHeap(old.tableID, old.heapKey, true)
 	if err := old.heap.Close(); err != nil {
 		return err
 	}

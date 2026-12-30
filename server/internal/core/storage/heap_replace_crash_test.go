@@ -1,6 +1,7 @@
 package storage
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -213,6 +214,97 @@ func TestHeapReplacementPreservesBackupOnCorruption(t *testing.T) {
 			// previous generation with its original schema, rows and indexes.
 			assertHeapSwapOK(t, os.Rename(live, filepath.Join(dir, "damaged")))
 			checkHeapSwapAfterReopen(t, dir, live, tc.operation, false, history)
+		})
+	}
+}
+
+func TestHeapReplacementRetainsBothGenerationsOnRecoveryFailure(t *testing.T) {
+	const operation = "add_column"
+	for _, tc := range []struct {
+		name         string
+		withWAL      bool
+		failTruncate bool
+	}{
+		{name: "duplicate_unique_with_wal", withWAL: true},
+		{name: "duplicate_unique_without_wal"},
+		{name: "before_wal_truncate", withWAL: true, failTruncate: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			dir := t.TempDir()
+			live, history := seedHeapSwap(t, dir, operation)
+			crashDuringHeapSwap(t, dir, operation, heapBeforeOldRemoval)
+			walBefore := readPendingWAL(t, dir)
+			previous := live + previousHeap
+			backup := make(map[string][]byte)
+			for _, name := range []string{"_schema.json", ".indexes.json", "0000.heap"} {
+				data, err := os.ReadFile(filepath.Join(previous, name))
+				assertHeapSwapOK(t, err)
+				backup[name] = data
+			}
+			indexPath := filepath.Join(live, ".indexes.json")
+			indexBefore, err := os.ReadFile(indexPath)
+			assertHeapSwapOK(t, err)
+			if !tc.failTruncate {
+				defs, err := readIndexDefinitions(indexPath)
+				assertHeapSwapOK(t, err)
+				// The definition binds to a valid column, but every existing
+				// row carries the same value after ADD COLUMN DEFAULT.
+				defs = append(defs, indexMetadata{Name: "unique_payload", Column: "payload", Type: "btree", Unique: true})
+				data, err := json.Marshal(defs)
+				assertHeapSwapOK(t, err)
+				assertHeapSwapOK(t, writeDurableFile(indexPath, data))
+			}
+
+			fault := errors.New("test: truncate rejected before modifying the file")
+			open := func(inject bool) *PageStorageEngine {
+				var journal *wal.WAL
+				path := filepath.Join(dir, "checkpoint.wal")
+				if inject {
+					file, err := os.OpenFile(path, os.O_RDWR, 0600)
+					assertHeapSwapOK(t, err)
+					journal, err = wal.OpenFile(path, &truncateFaultFile{File: file, fault: "before", failure: fault})
+					assertHeapSwapOK(t, err)
+				} else if tc.withWAL {
+					var err error
+					journal, err = wal.Open(path)
+					assertHeapSwapOK(t, err)
+				}
+				e, err := NewPageStorageEngine(dir, journal, newTestTxManager())
+				assertHeapSwapOK(t, err)
+				return e
+			}
+			e := open(tc.failTruncate)
+			err = e.RecoverFromWAL()
+			assertHeapSwapOK(t, e.Close())
+			if tc.failTruncate {
+				if !errors.Is(err, fault) {
+					t.Fatalf("expected injected truncate error, got %v", err)
+				}
+			} else if err == nil || !strings.Contains(err.Error(), "duplicate value for index unique_payload") {
+				t.Fatalf("expected index rebuild to reject duplicate payload, got %v", err)
+			}
+			checkHeapSwapPath(t, live, true)
+			checkHeapSwapPath(t, previous, true)
+			for name, want := range backup {
+				data, err := os.ReadFile(filepath.Join(previous, name))
+				assertHeapSwapOK(t, err)
+				if !bytes.Equal(data, want) {
+					t.Fatalf("recovery altered backup file %s", name)
+				}
+			}
+			walAfter := readPendingWAL(t, dir)
+			if !bytes.HasPrefix(walAfter, walBefore) || (!tc.failTruncate && !bytes.Equal(walBefore, walAfter)) {
+				t.Fatal("recovery discarded WAL entries after failure")
+			}
+
+			assertHeapSwapOK(t, writeDurableFile(indexPath, indexBefore))
+			for range 2 {
+				e := open(false)
+				assertHeapSwapOK(t, e.RecoverFromWAL())
+				checkColumnRewriteState(t, e, operation, true, history)
+				assertHeapSwapOK(t, e.Close())
+				checkHeapSwapPath(t, previous, false)
+			}
 		})
 	}
 }

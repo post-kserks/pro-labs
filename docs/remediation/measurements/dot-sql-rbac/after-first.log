@@ -1,0 +1,39 @@
+=== RUN   TestSQLRoleCanonicalPermissions
+--- PASS: TestSQLRoleCanonicalPermissions (0.00s)
+PASS
+ok  	vaultdb/internal/auth	0.190s
+=== RUN   TestSQLRoleHTTPTransactionAndDDL
+=== RUN   TestSQLRoleHTTPTransactionAndDDL/reader_still_cannot_modify_schema_or_data
+2026/12/30 18:07:40 WARN storage error error="permission denied: role \"reader\" cannot execute CREATE_TABLE"
+2026/12/30 18:07:40 WARN storage error error="permission denied: role \"reader\" cannot execute DROP_TABLE"
+2026/12/30 18:07:40 WARN storage error error="permission denied: role \"reader\" cannot execute ALTER_TABLE"
+2026/12/30 18:07:40 WARN storage error error="permission denied: role \"reader\" cannot execute CREATE_INDEX"
+2026/12/30 18:07:40 WARN storage error error="permission denied: role \"reader\" cannot execute INSERT"
+2026/12/30 18:07:40 WARN storage error error="permission denied: role \"reader\" cannot execute CREATE_ROLE"
+=== RUN   TestSQLRoleHTTPTransactionAndDDL/writer_cannot_administer
+2026/12/30 18:07:40 WARN storage error error="permission denied: role \"writer\" cannot execute CREATE_DATABASE"
+2026/12/30 18:07:40 WARN storage error error="permission denied: role \"writer\" cannot execute CREATE_ROLE"
+2026/12/30 18:07:40 WARN storage error error="permission denied: role \"writer\" cannot execute CREATE_VIEW"
+2026/12/30 18:07:40 WARN storage error error="permission denied: role \"writer\" cannot execute CREATE_TRIGGER"
+=== RUN   TestSQLRoleHTTPTransactionAndDDL/writer_DDL_and_transaction
+=== RUN   TestSQLRoleHTTPTransactionAndDDL/reader_can_transact_but_cannot_write
+2026/12/30 18:07:40 WARN storage error error="permission denied: role \"reader\" cannot execute DELETE"
+--- PASS: TestSQLRoleHTTPTransactionAndDDL (0.33s)
+    --- PASS: TestSQLRoleHTTPTransactionAndDDL/reader_still_cannot_modify_schema_or_data (0.00s)
+    --- PASS: TestSQLRoleHTTPTransactionAndDDL/writer_cannot_administer (0.00s)
+    --- PASS: TestSQLRoleHTTPTransactionAndDDL/writer_DDL_and_transaction (0.19s)
+    --- PASS: TestSQLRoleHTTPTransactionAndDDL/reader_can_transact_but_cannot_write (0.00s)
+PASS
+ok  	vaultdb/internal/httpserver	0.589s
+=== RUN   TestSQLRolePGWireTransactionAndDDL
+2026/12/30 18:07:40 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestSQLRolePGWireTransactionAndDDL/writer
+    sql_role_regression_test.go:55: count="" err=simple protocol queries must be run with standard_conforming_strings=on
+=== RUN   TestSQLRolePGWireTransactionAndDDL/reader
+2026/12/30 18:07:40 INFO PGWireServer stopped
+--- FAIL: TestSQLRolePGWireTransactionAndDDL (0.15s)
+    --- FAIL: TestSQLRolePGWireTransactionAndDDL/writer (0.05s)
+    --- PASS: TestSQLRolePGWireTransactionAndDDL/reader (0.00s)
+FAIL
+FAIL	vaultdb/internal/protocol/pgwire	0.388s
+FAIL

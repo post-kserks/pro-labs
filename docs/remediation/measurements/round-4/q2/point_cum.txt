@@ -1,0 +1,42 @@
+File: audit
+Type: cpu
+Time: 2026-12-30 05:14:06 MSK
+Duration: 915.80ms, Total samples = 690ms (75.34%)
+Showing nodes accounting for 190ms, 27.54% of 690ms total
+Showing top 35 nodes out of 179
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      590ms 85.51%  testing.tRunner
+         0     0%     0%      590ms 85.51%  vaultdb/internal/core/storage_test.(*rig).point.(*rig).read.func1
+         0     0%     0%      590ms 85.51%  vaultdb/internal/core/storage_test.(*rig).profiles
+         0     0%     0%      590ms 85.51%  vaultdb/internal/core/storage_test.(*rig).profiles.func2
+         0     0%     0%      590ms 85.51%  vaultdb/internal/core/storage_test.(*rig).profiles.func3
+         0     0%     0%      590ms 85.51%  vaultdb/internal/core/storage_test.(*rig).query
+         0     0%     0%      590ms 85.51%  vaultdb/internal/core/storage_test.TestPerformanceAudit
+         0     0%     0%      580ms 84.06%  vaultdb/internal/core/executor.(*Executor).Run
+         0     0%     0%      580ms 84.06%  vaultdb/internal/core/executor.(*Session).Execute
+         0     0%     0%      360ms 52.17%  vaultdb/internal/core/executor.executeStatement
+         0     0%     0%      360ms 52.17%  vaultdb/internal/core/executor/commands/sel.(*SelectCommand).Execute
+         0     0%     0%      350ms 50.72%  vaultdb/internal/core/executor/commands/sel.(*SelectCommand).executeSimpleSelect
+      60ms  8.70%  8.70%      250ms 36.23%  runtime.mallocgc
+         0     0%  8.70%      200ms 28.99%  vaultdb/internal/core/executor/commands/sel.(*SelectCommand).tryIndexLookup
+         0     0%  8.70%      200ms 28.99%  vaultdb/internal/core/storage.ReadRowsByExactIndex
+      50ms  7.25% 15.94%      130ms 18.84%  runtime.mallocgcSmallScanNoHeader
+         0     0% 15.94%      120ms 17.39%  vaultdb/internal/core/storage.(*PageStorageEngine).lookupExactPositions
+         0     0% 15.94%       90ms 13.04%  path/filepath.Join (inline)
+         0     0% 15.94%       90ms 13.04%  path/filepath.join
+         0     0% 15.94%       90ms 13.04%  vaultdb/internal/core/parser.FormatSelectStatement
+         0     0% 15.94%       90ms 13.04%  vaultdb/internal/core/parser.FormatStatement
+         0     0% 15.94%       90ms 13.04%  vaultdb/internal/core/storage.(*PageStorageEngine).getOrCreateTable
+         0     0% 15.94%       90ms 13.04%  vaultdb/internal/core/storage.(*PageStorageEngine).getTableForLock
+         0     0% 15.94%       90ms 13.04%  vaultdb/internal/core/storage.(*PageStorageEngine).getTableForRead (inline)
+         0     0% 15.94%       90ms 13.04%  vaultdb/internal/core/storage.(*PageStorageEngine).tablePath (inline)
+      50ms  7.25% 23.19%       80ms 11.59%  internal/filepathlite.Clean
+         0     0% 23.19%       80ms 11.59%  path/filepath.Clean (inline)
+         0     0% 23.19%       80ms 11.59%  vaultdb/internal/core/storage.(*PageStorageEngine).ReadRowsByPositions
+      10ms  1.45% 24.64%       80ms 11.59%  vaultdb/internal/core/storage.(*PageStorageEngine).readPositionsObserved
+      10ms  1.45% 26.09%       70ms 10.14%  runtime.growslice
+         0     0% 26.09%       70ms 10.14%  runtime.systemstack
+      10ms  1.45% 27.54%       60ms  8.70%  vaultdb/internal/core/executor/eval.BuildColumnIndex
+         0     0% 27.54%       60ms  8.70%  vaultdb/internal/core/executor/types.EnsureColumnIndex (inline)
+         0     0% 27.54%       60ms  8.70%  vaultdb/internal/core/parser.FormatExpression
+         0     0% 27.54%       50ms  7.25%  runtime.makeslice

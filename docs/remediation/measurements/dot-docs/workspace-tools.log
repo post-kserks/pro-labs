@@ -1,0 +1,2 @@
+benchmark workspace build PASS
+sqlfuzz workspace build PASS

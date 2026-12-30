@@ -42,11 +42,11 @@ This document describes the architecture of VaultDB — a SQL database engine wi
 │   │   ├── logging/           # General logging infrastructure
 │   │   ├── osdisk/            # OS-level disk monitoring and I/O utilities
 │   │   ├── pool/              # Connection pool / tracker
-│   │   ├── protocol/          # Native TCP wire protocol v2
+│   │   ├── protocol/          # HTTP handshake schema and PGWire package
 │   │   │   └── pgwire/        # PostgreSQL Wire Protocol handler
 │   │   ├── security/          # Security utilities and TLS helpers
 │   │   ├── tls/               # TLS/mTLS config loader
-│   │   └── websocket/         # WebSocket bridge for live queries
+│   │   └── websocket/         # Standalone WebSocket package
 │   ├── vaultdb.go             # Embedded engine facade
 │   ├── go.mod / go.sum
 │   └── benchmark/             # Server-side benchmark suite
@@ -97,26 +97,25 @@ graph TB
     subgraph Net ["Networking & Security"]
 
       HTTPSrv["HTTP Server<br/>(internal/httpserver)"]
-      TCPSrv["TCP Server<br/>(cmd/vaultdb-server)"]
+      TCPSrv["PGWire<br/>(internal/protocol/pgwire)"]
       TLS["TLS Provider<br/>(internal/tls)"]
       RateLimit["Rate Limiter<br/>(internal/httpserver/ratelimit)"]
       Auth["Auth Manager<br/>(internal/auth)"]
       Proto["Wire Protocol<br/>(internal/protocol)"]
-      ConnPool["Connection Pool<br/>(internal/pool)"]
-      WS["WebSocket Bridge<br/>(internal/websocket)"]
+      ConnPool["HTTP Session Pool<br/>(internal/pool)"]
+      WS["Standalone WebSocket package<br/>(internal/websocket)"]
 
-      TCPSrv --- Proto
       TCPSrv --- Auth
       TCPSrv --- TLS
-      TCPSrv --- ConnPool
+      HTTPSrv --- ConnPool
       HTTPSrv --- RateLimit
+      HTTPSrv --- Proto
       HTTPSrv --- TLS
       HTTPSrv --- Auth
-      WS --- HTTPSrv
 
     end
 
-    WebUI["Embedded Web UI<br/>(internal/httpserver/web)"]
+    WebUI["React frontend source<br/>(internal/httpserver/web)"]
 
     subgraph Core ["Core SQL Engine"]
 
@@ -286,7 +285,6 @@ graph TB
     end
 
     AI --- Exec
-    HTTPSrv --- WebUI
     Exec -.-### 3.1 SQL Pipeline (Lexer → Parser → Optimizer → Bytecode VM → Executor)
 
 | Component | Package | Responsibility |
@@ -339,9 +337,9 @@ Single-node transaction system. Raft and 2PC are disconnected prototypes:
 
 **Package**: `internal/core/wal` & `internal/core/crypto`
 
-ARIES-inspired WAL with Transparent Data Encryption:
+Local WAL and optional library components:
 - **Fixed record format**: magic(4) + txID(8) + opType(1) + payloadLen(4) + payload + CRC32(4)
-- **TDE Encryption**: AES-256-GCM envelope encryption (`internal/core/crypto/tde.go`) for pages and WAL records.
+- **TDE Encryption**: Experimental components. Server rejects explicit requests for unsupported at-rest encryption before opening storage. See [Encryption](docs/encryption.md).
 - **Operation types**: Insert/Update/Delete, Page operations (insert/delete/XMax), Schema writes, Full-page images, Rewrite (ALTER), Vacuum, Commit/Abort, Checkpoint
 - **Three-phase recovery**: Analysis → Redo → Undo
 - **Commit** — `synchronous_commit=on` waits for WAL Sync. With `off`, pending records have no fixed flush deadline.
@@ -349,23 +347,14 @@ ARIES-inspired WAL with Transparent Data Encryption:
 ### 3.6 Networking & Protocols
 
 | Component | Package / Path | Details |
-|-----------|----------------|---------|
-| **PostgreSQL Wire Protocol** | `internal/protocol/pgwire` | PG wire server on port 5433 / 5432. Simple query protocol, row descriptions, and authentication compatible with standard PostgreSQL drivers (`pgx`, `lib/pq`, `psql`). |
-| **Native TCP Server** | `cmd/vaultdb-server/main.go` | Custom binary/JSON-over-TCP protocol on port 5432. Per-connection goroutine with rate limiter. |
-| **HTTP Server** | `internal/httpserver` | REST API on port 8080 + health/monitor on port 5433. CORS configurable, request size limits. Embedded Web UI (`web/`) and rate limiter (`ratelimit/`). |
-| **Wire Protocol** | `internal/protocol` | Request/Response JSON types shared between TCP and HTTP. |
-| **Connection Pool** | `internal/pool` | Tracks active connections with max limit, idle cleanup, health-check. |
-| **TLS/mTLS** | `internal/tls` | Loads TLS config with optional mTLS (CA verification). |
-| **Auth & Data Masking** | `internal/auth` & `internal/core/security` | HMAC-SHA256 token hashing, per-IP rate limiter, and dynamic column data masking (`masking.go`). |. |
-| **HTTP Server** | `internal/httpserver` | REST API on port 8080 + health/monitor on port 5433. CORS configurable, request size limits. Embedded Web UI (`web/`) and rate limiter (`ratelimit/`). |
-| **Wire Protocol** | `internal/protocol` | Request/Response JSON types shared between TCP and HTTP. |
-| **Connection Pool** | `internal/pool` | Tracks active connections with max limit, idle cleanup, health-check. |
-| **TLS/mTLS** | `internal/tls` | Loads TLS config with optional mTLS (CA verification). |
-| **Auth** | `internal/auth` | HMAC-SHA256 token hashing with server secret. Per-IP rate limiter blocks after N failures in a window. |
-| **WebSocket** | `internal/websocket` | WebSocket bridge for live query subscriptions over HTTP. |
-| **Backup Service** | `internal/backup` | Server-side backup and recovery infrastructure supporting hot backups and point-in-time restore. |
-| **Security Utils** | `internal/security` | General security utilities, TLS helpers, and cryptographic integration wrappers. |
-| **System Utilities** | `internal/osdisk`, `internal/iputil` | OS-level disk monitoring (`osdisk`) and IP/CIDR validation utilities (`iputil`). |
+| --- | --- | --- |
+| PGWire | `internal/protocol/pgwire` | PostgreSQL wire subset on port 5432. See [Wire Protocol](docs/tcp-protocol.md). |
+| HTTP | `internal/httpserver` | JSON API, SSE and inline dashboard on port 8080. Monitor on port 5433. |
+| Session Pool | `internal/pool` | HTTP executor session leases, limits and idle cleanup. |
+| Authentication | `internal/auth` | API token validation, roles and failure tracking. |
+| TLS | `internal/tls`, `internal/protocol/pgwire` | Package helpers and PGWire TLS negotiation. The server takes certificate paths from YAML or CLI and can require PGWire TLS before password authentication. See [Security](docs/security.md#tls). |
+| Backup | `internal/backup` | Offline CLI archives. See [Backup and Restore](docs/backup.md). |
+| System Utilities | `internal/osdisk`, `internal/iputil` | Disk monitoring and address utilities. |
 
 ### 3.7 AI, Crypto & Specialized Core Engines
 
@@ -394,7 +383,7 @@ ARIES-inspired WAL with Transparent Data Encryption:
 - **Shell** (`client/shell`): Interactive REPL (`client/shell`) with syntax highlighting and tab completion.
 - **TUI** (`client/tui`): Panel-based terminal UI (`client/tui`). Screens for database browser, query editor, table viewer, settings. Built with panel-based architecture (screens, components, dialogs).
 - **Client Tests** (`client/tests`): Unit and integration tests for client libraries (`client/tests`).
-- **Web UI** (`internal/httpserver/web`): Embedded React dashboard (`internal/httpserver/web`) for real-time monitoring and query execution.
+- **Web UI** (`internal/httpserver/web`): Separate React frontend sources under `internal/httpserver/web`. The current HTTP process serves an inline monitoring dashboard at `/dashboard`.
 
 ### 3.10 Tools & Utilities
 
@@ -510,7 +499,7 @@ The background page flusher can write individual unpinned pages. It never author
 | **Command pattern via `reflect`** | Flexible statement→command mapping, but registration must be explicit in `init()`. Missing registration detected only at runtime. |
 | **Binary tuple format** | 16-byte fixed header (created_tx + deleted_tx) enables in-place versioning and efficient vacuum. Offset array allows O(1) column access. |
 | **WAL Sync** | Commit synchronization is controlled by `synchronous_commit`; see [WAL](docs/wal.md). |
-| **Page engine + WAL ownership** | Page engine owns both the heap storage and the WAL. This enables ARIES-style recovery where WAL replay directly modifies pages. |
+| **Page engine + WAL ownership** | Page engine owns both the heap storage and the WAL. WAL replay directly modifies pages. See the [recovery criteria](docs/remediation/README.md) for guarantees still under acceptance. |
 | **Connection pool as counter** | Pool effectively tracks max concurrent connections rather than reusing idle ones. Each connection gets its own goroutine. |
 
 ### 7.2 Open issues and evidence

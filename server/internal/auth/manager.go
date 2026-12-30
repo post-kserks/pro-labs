@@ -73,8 +73,8 @@ type TokenInfo struct {
 // A "*" wildcard means all operations are allowed.
 var rolePermissions = map[string][]string{
 	"admin":  {"*"},
-	"writer": {"SELECT", "INSERT", "UPDATE", "DELETE", "CREATE TABLE", "DROP TABLE", "CREATE INDEX", "DROP INDEX", "COPY FROM", "COPY TO", "CREATE VIEW", "DROP VIEW", "CREATE TRIGGER", "DROP TRIGGER", "ALTER TABLE", "TRUNCATE", "MERGE"},
-	"reader": {"SELECT", "EXPLAIN"},
+	"writer": {"SELECT", "INSERT", "UPDATE", "DELETE", "CREATE TABLE", "DROP TABLE", "CREATE INDEX", "DROP INDEX", "COPY FROM", "COPY TO", "CREATE VIEW", "DROP VIEW", "CREATE TRIGGER", "DROP TRIGGER", "ALTER TABLE", "TRUNCATE", "MERGE", "BEGIN", "COMMIT", "ROLLBACK", "SAVEPOINT", "ROLLBACK TO SAVEPOINT", "RELEASE SAVEPOINT"},
+	"reader": {"SELECT", "EXPLAIN", "BEGIN", "COMMIT", "ROLLBACK", "SAVEPOINT", "ROLLBACK TO SAVEPOINT", "RELEASE SAVEPOINT"},
 }
 
 // GrantsProvider supplies dynamic role grants from the system.grants table.
@@ -594,23 +594,46 @@ func (m *Manager) GetTokenRole(token string) string {
 	if !m.enabled {
 		return "admin"
 	}
+	if token == "" {
+		return ""
+	}
 	hash := m.hashToken(token)
 	m.mu.RLock()
 	defer m.mu.RUnlock()
+	if _, revoked := m.revoked[hash]; revoked {
+		return ""
+	}
 	if info, ok := m.tokens[hash]; ok {
 		return info.Role
 	}
 	return ""
 }
 
-// CheckPermission returns true when the token is allowed to perform the given
-// SQL operation. The operation string should be the uppercased first keyword of
-// the statement (e.g. "SELECT", "INSERT", "CREATE TABLE").
+// permissionOperation normalizes audited statement types whose AST uses
+// underscores while the role or global grants use SQL keywords. Do not blanket
+// convert underscores: COPY direction, view/trigger bodies, and other nested
+// operations need separate authorization before their AST paths are enabled.
+func permissionOperation(op string) string {
+	switch strings.ToUpper(op) {
+	case "CREATE_TABLE", "DROP_TABLE", "ALTER_TABLE", "CREATE_INDEX", "DROP_INDEX",
+		"ROLLBACK_TO_SAVEPOINT", "RELEASE_SAVEPOINT":
+		return strings.ReplaceAll(strings.ToUpper(op), "_", " ")
+	default:
+		return strings.ToUpper(op)
+	}
+}
+
+// CheckPermission returns true when a valid token is allowed to perform the
+// given SQL operation by a built-in role or a global grant.
 func (m *Manager) CheckPermission(token, operation string) bool {
 	if !m.enabled {
 		return true
 	}
 	role := m.GetTokenRole(token)
+	if role == "" {
+		return false
+	}
+	operation = permissionOperation(operation)
 
 	// Check dynamic grants from DB first (if provider is set).
 	m.mu.RLock()
@@ -623,7 +646,7 @@ func (m *Manager) CheckPermission(token, operation string) bool {
 			// object context, so an object-specific grant must not be treated
 			// as permission on every object.
 			for _, p := range dynamicPerms["*"] {
-				if p == "ALL" || strings.EqualFold(p, operation) {
+				if p == "ALL" || permissionOperation(p) == operation {
 					return true
 				}
 			}
@@ -636,7 +659,7 @@ func (m *Manager) CheckPermission(token, operation string) bool {
 		return false
 	}
 	for _, p := range perms {
-		if p == "*" || strings.EqualFold(p, operation) {
+		if p == "*" || permissionOperation(p) == operation {
 			return true
 		}
 	}
@@ -653,6 +676,18 @@ func (m *Manager) GetLabel(token string) string {
 }
 
 func (m *Manager) Middleware(next http.HandlerFunc) http.HandlerFunc {
+	return m.middleware(next, false)
+}
+
+// AdminMiddleware requires an authenticated admin whenever auth is enabled.
+// Localhost bypass applies only to ordinary routes, never administrative ones.
+// When auth is disabled, individual mutating handlers must reject operations
+// which require an initialized auth manager.
+func (m *Manager) AdminMiddleware(next http.HandlerFunc) http.HandlerFunc {
+	return m.middleware(next, true)
+}
+
+func (m *Manager) middleware(next http.HandlerFunc, requireAdmin bool) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if !m.enabled {
 			m.warnedOnce.Do(func() {
@@ -666,7 +701,7 @@ func (m *Manager) Middleware(next http.HandlerFunc) http.HandlerFunc {
 
 		ip := iputil.ExtractClientIP(r, nil)
 		// Skip auth for localhost when bypass is enabled — web UI needs to make API calls without tokens
-		if m.localhostBypass.Load() && (ip == "127.0.0.1" || ip == "::1" || ip == "localhost") {
+		if !requireAdmin && m.localhostBypass.Load() && (ip == "127.0.0.1" || ip == "::1" || ip == "localhost") {
 			next(w, r)
 			return
 		}
@@ -699,6 +734,16 @@ func (m *Manager) Middleware(next http.HandlerFunc) http.HandlerFunc {
 			return
 		}
 
+		if requireAdmin && info.Role != "admin" {
+			m.logAuthEvent(info.Label, "AUTH_LOGIN", "denied: admin role required")
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusForbidden)
+			_ = json.NewEncoder(w).Encode(map[string]interface{}{
+				"status":  "error",
+				"message": "Forbidden: admin role required.",
+			})
+			return
+		}
 		m.logAuthEvent(info.Label, "AUTH_LOGIN", "success")
 		ctx := context.WithValue(r.Context(), identityContextKey, &requestIdentity{
 			token: token,

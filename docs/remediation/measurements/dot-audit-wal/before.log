@@ -1,0 +1,15 @@
+--- FAIL: TestReviewAuditAppendAfterReopen (0.10s)
+    reopen_regression_test.go:34: audit cannot continue after reopen: insert audit entry: duplicate primary key value
+--- FAIL: TestAuditMalformedRowNotIgnored (0.00s)
+    reopen_regression_test.go:56: malformed row concealed by verifier
+--- FAIL: TestAuditExplicitIDAndFailedAppend (0.00s)
+    reopen_regression_test.go:74: duplicate ID accepted
+FAIL
+FAIL	vaultdb/internal/core/audit	0.889s
+2026/12/30 00:45:20 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:45:20 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- FAIL: TestReviewSQLCommitHasPITRTimestamp (0.17s)
+    pitr_timestamp_regression_test.go:33: durable SQL commit has no usable timestamp for PITR
+FAIL
+FAIL	vaultdb	0.667s
+FAIL

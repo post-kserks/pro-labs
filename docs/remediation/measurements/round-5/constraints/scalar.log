@@ -1,0 +1,18 @@
+=== RUN   TestCheckPredicates
+=== RUN   TestCheckPredicates/9007199254740993_=_9007199254740992
+=== RUN   TestCheckPredicates/9007199254740993_>_9007199254740992
+=== RUN   TestCheckPredicates/2_IN_(1,_2)_AND_NOT_(4_BETWEEN_1_AND_3)
+=== RUN   TestCheckPredicates/2_NOT_IN_(1,_2)_OR_4_NOT_BETWEEN_1_AND_4
+=== RUN   TestCheckPredicates/NULL_IS_NULL
+=== RUN   TestCheckPredicates/''_IS_NOT_NULL
+--- PASS: TestCheckPredicates (0.00s)
+    --- PASS: TestCheckPredicates/9007199254740993_=_9007199254740992 (0.00s)
+    --- PASS: TestCheckPredicates/9007199254740993_>_9007199254740992 (0.00s)
+    --- PASS: TestCheckPredicates/2_IN_(1,_2)_AND_NOT_(4_BETWEEN_1_AND_3) (0.00s)
+    --- PASS: TestCheckPredicates/2_NOT_IN_(1,_2)_OR_4_NOT_BETWEEN_1_AND_4 (0.00s)
+    --- PASS: TestCheckPredicates/NULL_IS_NULL (0.00s)
+    --- PASS: TestCheckPredicates/''_IS_NOT_NULL (0.00s)
+=== RUN   TestIncompleteIntervalReturnsError
+--- PASS: TestIncompleteIntervalReturnsError (0.00s)
+PASS
+ok  	vaultdb/internal/core/scalar	0.357s

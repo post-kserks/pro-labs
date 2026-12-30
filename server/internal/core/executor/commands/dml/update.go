@@ -50,9 +50,12 @@ func (c *UpdateCommand) Execute(ctx *types.ExecutionContext) (*types.Result, err
 			if err != nil {
 				return nil, err
 			}
-			matches, err := types.PrepareMutationPredicate(ctx, dbName, c.stmt.TableName, schema, frozen.Where)
+			matches, err := types.PrepareMutationPredicate(ctx, dbName, c.stmt.TableName, schema, frozen.Where, "UPDATE")
 			if err != nil {
 				return nil, err
+			}
+			if schema.RLSEnabled {
+				types.EnsureColumnIndex(ctx, schema)
 			}
 			for idx, row := range rows {
 				match, err := matches(row)
@@ -60,6 +63,16 @@ func (c *UpdateCommand) Execute(ctx *types.ExecutionContext) (*types.Result, err
 					return nil, err
 				}
 				if match {
+					if schema.RLSEnabled {
+						probe := UpdateCommand{stmt: frozen}
+						next, err := probe.updatedRow(ctx, schema, row)
+						if err != nil {
+							return nil, err
+						}
+						if err = types.CheckRLSRows(ctx, dbName, c.stmt.TableName, schema, "UPDATE", []storage.Row{next}); err != nil {
+							return nil, err
+						}
+					}
 					oldRows = append(oldRows, row)
 					oldIndices = append(oldIndices, idx)
 				}
@@ -134,7 +147,7 @@ func (c *UpdateCommand) executeImmediateInner(ctx *types.ExecutionContext) (*typ
 	}
 	var matchedRows []storage.Row
 	var newValues []storage.Row
-	matches, err := types.PrepareMutationPredicate(ctx, dbName, c.stmt.TableName, schema, c.stmt.Where)
+	matches, err := types.PrepareMutationPredicate(ctx, dbName, c.stmt.TableName, schema, c.stmt.Where, "UPDATE")
 	if err != nil {
 		return nil, err
 	}
@@ -146,25 +159,10 @@ func (c *UpdateCommand) executeImmediateInner(ctx *types.ExecutionContext) (*typ
 		}
 		return matches(row)
 	}, func(oldRow storage.Row) (storage.Row, error) {
-		newRow := make(storage.Row, len(oldRow))
-		copy(newRow, oldRow)
-
-		for _, assign := range c.stmt.Assignments {
-			val, errEval := types.EvalOperand(assign.Value, oldRow, schema, ctx)
-			if errEval != nil {
-				return nil, fmt.Errorf("column '%s': %w", assign.Column, errEval)
-			}
-			for ci, col := range schema.Columns {
-				if strings.EqualFold(col.Name, assign.Column) && ci < len(newRow) {
-					newRow[ci], errEval = types.NormalizeForColumn(val, col)
-					if errEval != nil {
-						return nil, fmt.Errorf("column '%s': %w", assign.Column, errEval)
-					}
-					break
-				}
-			}
+		newRow, err := c.updatedRow(ctx, schema, oldRow)
+		if err != nil {
+			return nil, err
 		}
-
 		for ci, col := range schema.Columns {
 			if col.NotNull && ci < len(newRow) && newRow[ci] == nil {
 				return nil, fmt.Errorf("NOT NULL constraint failed for column '%s'", col.Name)
@@ -179,6 +177,9 @@ func (c *UpdateCommand) executeImmediateInner(ctx *types.ExecutionContext) (*typ
 
 		return newRow, nil
 	}, func(indices []int, newRows []storage.Row) error {
+		if err := types.CheckRLSRows(ctx, dbName, c.stmt.TableName, schema, "UPDATE", newRows); err != nil {
+			return err
+		}
 		if errFK := types.EnforceForeignKeysOnUpdate(ctx, dbName, c.stmt.TableName, indices, newRows); errFK != nil {
 			return errFK
 		}
@@ -203,4 +204,27 @@ func (c *UpdateCommand) executeImmediateInner(ctx *types.ExecutionContext) (*typ
 	}
 
 	return &types.Result{Type: "affected", Affected: affected}, nil
+}
+
+func (c *UpdateCommand) updatedRow(ctx *types.ExecutionContext, schema *storage.TableSchema, oldRow storage.Row) (storage.Row, error) {
+	newRow := make(storage.Row, len(oldRow))
+	copy(newRow, oldRow)
+
+	for _, assign := range c.stmt.Assignments {
+		val, errEval := types.EvalOperand(assign.Value, oldRow, schema, ctx)
+		if errEval != nil {
+			return nil, fmt.Errorf("column '%s': %w", assign.Column, errEval)
+		}
+		for ci, col := range schema.Columns {
+			if strings.EqualFold(col.Name, assign.Column) && ci < len(newRow) {
+				newRow[ci], errEval = types.NormalizeForColumn(val, col)
+				if errEval != nil {
+					return nil, fmt.Errorf("column '%s': %w", assign.Column, errEval)
+				}
+				break
+			}
+		}
+	}
+
+	return newRow, nil
 }

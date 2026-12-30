@@ -1,0 +1,32 @@
+=== RUN   TestS5StoredFractionalDecimalNumeric
+=== RUN   TestS5StoredFractionalDecimalNumeric/NUMERIC/indexed=false
+=== RUN   TestS5StoredFractionalDecimalNumeric/NUMERIC/indexed=true
+=== RUN   TestS5StoredFractionalDecimalNumeric/DECIMAL/indexed=false
+=== RUN   TestS5StoredFractionalDecimalNumeric/DECIMAL/indexed=true
+--- PASS: TestS5StoredFractionalDecimalNumeric (0.42s)
+    --- PASS: TestS5StoredFractionalDecimalNumeric/NUMERIC/indexed=false (0.10s)
+    --- PASS: TestS5StoredFractionalDecimalNumeric/NUMERIC/indexed=true (0.10s)
+    --- PASS: TestS5StoredFractionalDecimalNumeric/DECIMAL/indexed=false (0.11s)
+    --- PASS: TestS5StoredFractionalDecimalNumeric/DECIMAL/indexed=true (0.11s)
+=== RUN   TestS5StoredFractionalDecimalNumeric
+=== RUN   TestS5StoredFractionalDecimalNumeric/NUMERIC/indexed=false
+=== RUN   TestS5StoredFractionalDecimalNumeric/NUMERIC/indexed=true
+=== RUN   TestS5StoredFractionalDecimalNumeric/DECIMAL/indexed=false
+=== RUN   TestS5StoredFractionalDecimalNumeric/DECIMAL/indexed=true
+--- PASS: TestS5StoredFractionalDecimalNumeric (0.49s)
+    --- PASS: TestS5StoredFractionalDecimalNumeric/NUMERIC/indexed=false (0.09s)
+    --- PASS: TestS5StoredFractionalDecimalNumeric/NUMERIC/indexed=true (0.11s)
+    --- PASS: TestS5StoredFractionalDecimalNumeric/DECIMAL/indexed=false (0.09s)
+    --- PASS: TestS5StoredFractionalDecimalNumeric/DECIMAL/indexed=true (0.19s)
+=== RUN   TestS5StoredFractionalDecimalNumeric
+=== RUN   TestS5StoredFractionalDecimalNumeric/NUMERIC/indexed=false
+=== RUN   TestS5StoredFractionalDecimalNumeric/NUMERIC/indexed=true
+=== RUN   TestS5StoredFractionalDecimalNumeric/DECIMAL/indexed=false
+=== RUN   TestS5StoredFractionalDecimalNumeric/DECIMAL/indexed=true
+--- PASS: TestS5StoredFractionalDecimalNumeric (0.78s)
+    --- PASS: TestS5StoredFractionalDecimalNumeric/NUMERIC/indexed=false (0.19s)
+    --- PASS: TestS5StoredFractionalDecimalNumeric/NUMERIC/indexed=true (0.22s)
+    --- PASS: TestS5StoredFractionalDecimalNumeric/DECIMAL/indexed=false (0.18s)
+    --- PASS: TestS5StoredFractionalDecimalNumeric/DECIMAL/indexed=true (0.18s)
+PASS
+ok  	vaultdb/internal/core/executor	2.999s

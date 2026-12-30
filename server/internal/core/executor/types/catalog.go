@@ -30,18 +30,15 @@ func BuildFKKey(row storage.Row, schema *storage.TableSchema, columns []string) 
 	for i, col := range schema.Columns {
 		colIndex[strings.ToLower(col.Name)] = i
 	}
-	var b strings.Builder
-	for _, colName := range columns {
-		idx, ok := colIndex[strings.ToLower(colName)]
-		if !ok || idx >= len(row) || row[idx] == nil {
+	positions := make([]int, 0, len(columns))
+	for _, name := range columns {
+		idx, ok := colIndex[strings.ToLower(name)]
+		if !ok {
 			return ""
 		}
-		value := ValueToString(row[idx])
-		b.WriteString(strconv.Itoa(len(value)))
-		b.WriteByte(':')
-		b.WriteString(value)
+		positions = append(positions, idx)
 	}
-	return b.String()
+	return storage.ForeignKeyRowKey(row, positions)
 }
 
 // ValidateForeignKeyRows checks a foreign-key definition and all child rows

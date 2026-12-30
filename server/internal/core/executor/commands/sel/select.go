@@ -173,7 +173,7 @@ func (c *SelectCommand) fastPathSelect(ctx *types.ExecutionContext) (*types.Resu
 	rowsScanned := len(rows)
 
 	// Apply RLS
-	rows, err = filterRowsWithRLS(rows, schema, ctx, dbName, c.stmt.TableName)
+	rows, err = types.FilterRowsWithRLS(rows, schema, ctx, dbName, c.stmt.TableName)
 	if err != nil {
 		return nil, err
 	}
@@ -563,7 +563,7 @@ func (c *SelectCommand) executeSimpleSelect(ctx *types.ExecutionContext, dbName 
 					}
 					storageRows[i] = row
 				}
-				filtered, err := filterRowsWithRLS(storageRows, viewSchema, ctx, dbName, c.stmt.TableName)
+				filtered, err := types.FilterRowsWithRLS(storageRows, viewSchema, ctx, dbName, c.stmt.TableName)
 				if err != nil {
 					return nil, err
 				}
@@ -702,7 +702,10 @@ func (c *SelectCommand) executeSimpleSelect(ctx *types.ExecutionContext, dbName 
 
 	// Apply RLS before JOINs and WHERE
 	if c.stmt.TableName != "" {
-		rows, err = filterRowsWithRLS(rows, mainSchema, ctx, dbName, c.stmt.TableName)
+		if mainSchema.RLSEnabled && len(c.stmt.Joins) == 0 {
+			rows = rlsCandidates(rows, mainSchema, c.stmt.Where)
+		}
+		rows, err = types.FilterRowsWithRLS(rows, mainSchema, ctx, dbName, c.stmt.TableName)
 		if err != nil {
 			return nil, err
 		}
@@ -1066,6 +1069,14 @@ func (c *SelectCommand) executePartitionedSelect(ctx *types.ExecutionContext, db
 		if err != nil {
 			return nil, fmt.Errorf("read partition '%s': %w", part.Name, err)
 		}
+		partSchema, err := ctx.Storage.GetTableSchema(dbName, part.TableName)
+		if err != nil {
+			return nil, err
+		}
+		rows, err = types.FilterRowsWithRLS(rows, partSchema, ctx, dbName, part.TableName)
+		if err != nil {
+			return nil, err
+		}
 		allRows = append(allRows, rows...)
 	}
 	rowsScanned := len(allRows)
@@ -1077,7 +1088,7 @@ func (c *SelectCommand) executePartitionedSelect(ctx *types.ExecutionContext, db
 	}
 
 	// Apply RLS
-	allRows, err = filterRowsWithRLS(allRows, schema, ctx, dbName, c.stmt.TableName)
+	allRows, err = types.FilterRowsWithRLS(allRows, schema, ctx, dbName, c.stmt.TableName)
 	if err != nil {
 		return nil, err
 	}
@@ -1159,28 +1170,6 @@ func (c *SelectCommand) executePartitionedSelect(ctx *types.ExecutionContext, db
 // ─── Local helpers that use types hooks ──────────────────────────────────────
 
 // filterRowsWithRLS applies RLS USING policies to filter rows.
-func filterRowsWithRLS(rows []storage.Row, schema *storage.TableSchema, ctx *types.ExecutionContext, dbName, tableName string) ([]storage.Row, error) {
-	predicate, err := types.PrepareRLSPredicate(ctx, dbName, tableName, schema)
-	if err != nil {
-		return nil, err
-	}
-	if predicate == nil {
-		return rows, nil
-	}
-
-	filtered := make([]storage.Row, 0, len(rows))
-	for _, row := range rows {
-		visible, err := predicate(row)
-		if err != nil {
-			return nil, err
-		}
-		if visible {
-			filtered = append(filtered, row)
-		}
-	}
-	return filtered, nil
-}
-
 // Single-source WHERE runs after access-path selection and RLS. Replanning
 // here used to sample the table and evaluate the same predicate twice.
 // Keep the full evaluator for expressions that can fail or need the session:

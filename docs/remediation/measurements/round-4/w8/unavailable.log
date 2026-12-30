@@ -1,0 +1,89 @@
+=== RUN   TestUnavailableRecoveryFiles
+=== RUN   TestUnavailableRecoveryFiles/0000.heap
+2026/12/30 05:06:44 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 05:06:44 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 05:06:44 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 05:06:44 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 05:06:44 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 05:06:44 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 05:06:44 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestUnavailableRecoveryFiles/_schema.json
+2026/12/30 05:06:44 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 05:06:44 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 05:06:44 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 05:06:44 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 05:06:44 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 05:06:44 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 05:06:44 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestUnavailableRecoveryFiles/.indexes.json
+2026/12/30 05:06:44 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 05:06:44 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 05:06:45 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 05:06:45 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 05:06:45 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 05:06:45 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 05:06:45 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestUnavailableRecoveryFiles (1.04s)
+    --- PASS: TestUnavailableRecoveryFiles/0000.heap (0.33s)
+    --- PASS: TestUnavailableRecoveryFiles/_schema.json (0.35s)
+    --- PASS: TestUnavailableRecoveryFiles/.indexes.json (0.35s)
+=== RUN   TestUnavailableRecoveryFiles
+=== RUN   TestUnavailableRecoveryFiles/0000.heap
+2026/12/30 05:06:45 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 05:06:45 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 05:06:45 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 05:06:45 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 05:06:45 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 05:06:45 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 05:06:45 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestUnavailableRecoveryFiles/_schema.json
+2026/12/30 05:06:45 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 05:06:45 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 05:06:45 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 05:06:45 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 05:06:45 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 05:06:45 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 05:06:45 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestUnavailableRecoveryFiles/.indexes.json
+2026/12/30 05:06:45 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 05:06:45 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 05:06:45 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 05:06:46 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 05:06:46 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 05:06:46 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 05:06:46 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestUnavailableRecoveryFiles (0.93s)
+    --- PASS: TestUnavailableRecoveryFiles/0000.heap (0.25s)
+    --- PASS: TestUnavailableRecoveryFiles/_schema.json (0.34s)
+    --- PASS: TestUnavailableRecoveryFiles/.indexes.json (0.34s)
+=== RUN   TestUnavailableRecoveryFiles
+=== RUN   TestUnavailableRecoveryFiles/0000.heap
+2026/12/30 05:06:46 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 05:06:46 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 05:06:46 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 05:06:46 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 05:06:46 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 05:06:46 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 05:06:46 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestUnavailableRecoveryFiles/_schema.json
+2026/12/30 05:06:46 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 05:06:46 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 05:06:46 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 05:06:46 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 05:06:46 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 05:06:46 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 05:06:46 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestUnavailableRecoveryFiles/.indexes.json
+2026/12/30 05:06:46 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 05:06:46 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 05:06:47 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 05:06:47 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 05:06:47 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 05:06:47 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 05:06:47 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestUnavailableRecoveryFiles (1.10s)
+    --- PASS: TestUnavailableRecoveryFiles/0000.heap (0.35s)
+    --- PASS: TestUnavailableRecoveryFiles/_schema.json (0.40s)
+    --- PASS: TestUnavailableRecoveryFiles/.indexes.json (0.35s)
+PASS
+ok  	vaultdb/internal/core/storage	4.331s

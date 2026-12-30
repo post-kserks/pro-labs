@@ -1,0 +1,17 @@
+15:20:50 start vet
+15:20:51 end vet exit=0
+15:20:51 start ordinary
+15:23:37 end ordinary exit=0
+15:23:37 start race
+15:26:26 end race exit=0
+15:26:26 start chaos
+15:26:30 end chaos exit=0
+15:26:30 start compatibility
+15:26:32 end compatibility exit=0
+15:26:32 start reproduce
+15:26:38 end reproduce exit=0
+15:26:38 start diff
+15:26:38 end diff exit=0
+15:26:38 start format
+15:26:38 end format exit=0
+FINGERPRINT_MATCH

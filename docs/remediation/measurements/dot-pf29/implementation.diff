@@ -1,0 +1,105 @@
+--- a/server/vaultdb.go
++++ b/server/vaultdb.go
+@@ -98,9 +98,18 @@
+ }
+ 
+ func (db *VaultDB) newSession(name string) *executor.Session {
++	return db.sessionWithCaches(name, false)
++}
++
++// newQuerySession defers allocation of caches unused by a one-shot query.
++func (db *VaultDB) newQuerySession(name string) *executor.Session {
++	return db.sessionWithCaches(name, true)
++}
++
++func (db *VaultDB) sessionWithCaches(name string, lazyCaches bool) *executor.Session {
+ 	s := executor.NewSessionWithConfig(executor.SessionConfig{
+ 		Store: db.Storage, Metrics: db.Metrics, TxManager: db.TxManager, Broadcaster: db.Broadcaster,
+-		Embedder: db.Embedder, WAL: db.journal,
++		Embedder: db.Embedder, WAL: db.journal, LazyCaches: lazyCaches,
+ 	})
+ 	s.AuditTable = db.AuditTable
+ 	if name != "" {
+@@ -120,7 +129,7 @@
+ 	if db.closed {
+ 		return nil, ErrClosed
+ 	}
+-	s := db.newSession(dbName)
++	s := db.newQuerySession(dbName)
+ 	defer s.Close()
+ 	return executeSQL(ctx, s, sql, false)
+ }
+--- a/server/internal/core/executor/session.go
++++ b/server/internal/core/executor/session.go
+@@ -71,6 +71,9 @@
+ 	MaxPreparedStmts int
+ 	ResultCacheSize  int
+ 	ResultCacheTTL   time.Duration
++	// LazyCaches defers optional plan/result caches until explicitly accessed.
++	// Intended for short-lived embedded sessions; no session reuse.
++	LazyCaches bool
+ }
+ 
+ func NewSession(store storage.StorageEngine, m *metrics.Collector, txm *txmanager.Manager, b *Broadcaster) *Session {
+@@ -90,12 +93,14 @@
+ 		TxManager:          cfg.TxManager,
+ 		Broadcaster:        cfg.Broadcaster,
+ 		PreparedStatements: make(map[string]*PreparedStatement),
+-		planCache:          NewPlanCache(defaultPlanCacheSize),
+-		resultCache:        NewResultCache(defaultResultCacheSize, defaultResultCacheTTL),
+ 		maxPreparedStmts:   defaultMaxPreparedStatements,
+ 		id:                 id,
+ 		Variables:          map[string]string{"synchronous_commit": "on"},
+ 	}
++	if !cfg.LazyCaches {
++		s.planCache = NewPlanCache(defaultPlanCacheSize)
++		s.resultCache = NewResultCache(defaultResultCacheSize, defaultResultCacheTTL)
++	}
+ 	GlobalRegistry.RegisterSession(id, "", "", "", 0, nil)
+ 	GlobalRegistry.UpdateQuery(id, "", StateIdle, 0)
+ 	if cfg.Embedder != nil {
+@@ -172,6 +177,8 @@
+ // SetResultCacheConfig configures result cache size and TTL.
+ func (s *Session) SetResultCacheConfig(size int, ttlSec int) {
+ 	if size > 0 {
++		s.mu.Lock()
++		defer s.mu.Unlock()
+ 		s.resultCache = NewResultCache(size, time.Duration(ttlSec)*time.Second)
+ 	}
+ }
+@@ -491,21 +498,35 @@
+ }
+ 
+ func (s *Session) InvalidateResultCache(tableName string) {
++	s.mu.RLock()
++	defer s.mu.RUnlock()
+ 	if s.resultCache != nil {
+ 		s.resultCache.Invalidate(tableName)
+ 	}
+ }
+ 
+ func (s *Session) InvalidatePlanCache(tableName string) {
++	s.mu.RLock()
++	defer s.mu.RUnlock()
+ 	if s.planCache != nil {
+ 		s.planCache.Invalidate(tableName)
+ 	}
+ }
+ 
+ func (s *Session) GetResultCache() interface{} {
++	s.mu.Lock()
++	defer s.mu.Unlock()
++	if s.resultCache == nil {
++		s.resultCache = NewResultCache(defaultResultCacheSize, defaultResultCacheTTL)
++	}
+ 	return s.resultCache
+ }
+ 
+ func (s *Session) GetPlanCache() interface{} {
++	s.mu.Lock()
++	defer s.mu.Unlock()
++	if s.planCache == nil {
++		s.planCache = NewPlanCache(defaultPlanCacheSize)
++	}
+ 	return s.planCache
+ }

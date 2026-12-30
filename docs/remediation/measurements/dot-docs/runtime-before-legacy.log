@@ -1,0 +1,25 @@
++ go build -trimpath -o /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-doc-smoke-538mdwfd/bins/vaultdb-server ./cmd/vaultdb-server exit 0
++ go build -trimpath -o /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-doc-smoke-538mdwfd/bins/vaultdb-backup ./cmd/vaultdb-backup exit 0
++ go build -trimpath -o /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-doc-smoke-538mdwfd/bins/vaultdb-encrypt ./cmd/vaultdb-encrypt exit 0
++ go build -trimpath -o /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-doc-smoke-538mdwfd/bins/check-index ./cmd/check-index exit 0
++ /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-doc-smoke-538mdwfd/bins/vaultdb-server -health-check -monitor-port 64503 exit 0
+actual insert result {"affected": 2, "columns": [], "duration_ms": 3, "rows": [], "status": "ok", "type": "affected"}
+quickstart JSON {"affected": 0, "columns": ["id", "name", "age"], "duration_ms": 0, "rows": [[1, "Alice", 30], [2, "Bob", 25]], "status": "ok", "type": "rows"}
+quickstart SSE PASS
+transaction rollback PASS
+inline HTTP dashboard response PASS (not browser interaction)
++ go run /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-doc-smoke-538mdwfd/sdk.go exit 0
+Go HTTP SDK documented Query: [[1 Alice]]
+Go HTTP SDK Batch: [[2]]
++ go run /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-doc-smoke-538mdwfd/pgx.go exit 0
+KNOWN LIMITATION pgx high-level simple mode: simple protocol queries must be run with standard_conforming_strings=on
+PGWire raw Q [[1 Alice] [2 Bob]]
+PGWire pgx extended [[1 Alice] [2 Bob]]
++ /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-doc-smoke-538mdwfd/bins/vaultdb-backup -mode backup -data /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-doc-smoke-538mdwfd/run/data -output /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-doc-smoke-538mdwfd/backup.tar.gz exit 0
+backup completed successfully
++ /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-doc-smoke-538mdwfd/bins/vaultdb-backup -mode restore -data /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-doc-smoke-538mdwfd/restored -output /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-doc-smoke-538mdwfd/backup.tar.gz exit 0
+restore completed successfully
+offline backup + reopen SQL rows PASS
++ /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-doc-smoke-538mdwfd/bins/vaultdb-encrypt status -database /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-doc-smoke-538mdwfd/run/data exit 0
+Encryption: not initialized
+DOCUMENTED LOCAL RUNTIME PASS

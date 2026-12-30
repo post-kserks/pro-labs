@@ -1,0 +1,661 @@
+=== RUN   TestAcceptancePGWireExtendedRollbackWAL
+2026/12/30 10:11:08 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 10:11:08 INFO PGWireServer stopped
+=== RUN   TestAcceptancePGWireExtendedRollbackWAL/reopen_1
+2026/12/30 10:11:08 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 10:11:08 INFO WAL recovery: complete replayed=0 rolled_back=1
+=== RUN   TestAcceptancePGWireExtendedRollbackWAL/reopen_2
+2026/12/30 10:11:08 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:11:08 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:11:08 INFO PGWireServer stopped
+--- PASS: TestAcceptancePGWireExtendedRollbackWAL (0.29s)
+    --- PASS: TestAcceptancePGWireExtendedRollbackWAL/reopen_1 (0.11s)
+    --- PASS: TestAcceptancePGWireExtendedRollbackWAL/reopen_2 (0.08s)
+=== RUN   TestPGWireExecParamsRejectsInvalidDMLParameters
+2026/12/30 10:11:08 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireExecParamsRejectsInvalidDMLParameters/missing
+=== RUN   TestPGWireExecParamsRejectsInvalidDMLParameters/extra
+=== RUN   TestPGWireExecParamsRejectsInvalidDMLParameters/zero_index
+=== RUN   TestPGWireExecParamsRejectsInvalidDMLParameters/pipeline
+2026/12/30 10:11:08 INFO PGWireServer stopped
+--- PASS: TestPGWireExecParamsRejectsInvalidDMLParameters (0.16s)
+    --- PASS: TestPGWireExecParamsRejectsInvalidDMLParameters/missing (0.00s)
+    --- PASS: TestPGWireExecParamsRejectsInvalidDMLParameters/extra (0.00s)
+    --- PASS: TestPGWireExecParamsRejectsInvalidDMLParameters/zero_index (0.00s)
+    --- PASS: TestPGWireExecParamsRejectsInvalidDMLParameters/pipeline (0.00s)
+=== RUN   TestBindValidatesResultFormats
+=== RUN   TestBindValidatesResultFormats/missing
+=== RUN   TestBindValidatesResultFormats/short
+=== RUN   TestBindValidatesResultFormats/negative
+=== RUN   TestBindValidatesResultFormats/short_vector
+=== RUN   TestBindValidatesResultFormats/trailing
+=== RUN   TestBindValidatesResultFormats/unknown
+=== RUN   TestBindValidatesResultFormats/text
+=== RUN   TestBindValidatesResultFormats/binary
+=== RUN   TestBindValidatesResultFormats/default
+--- PASS: TestBindValidatesResultFormats (0.00s)
+    --- PASS: TestBindValidatesResultFormats/missing (0.00s)
+    --- PASS: TestBindValidatesResultFormats/short (0.00s)
+    --- PASS: TestBindValidatesResultFormats/negative (0.00s)
+    --- PASS: TestBindValidatesResultFormats/short_vector (0.00s)
+    --- PASS: TestBindValidatesResultFormats/trailing (0.00s)
+    --- PASS: TestBindValidatesResultFormats/unknown (0.00s)
+    --- PASS: TestBindValidatesResultFormats/text (0.00s)
+    --- PASS: TestBindValidatesResultFormats/binary (0.00s)
+    --- PASS: TestBindValidatesResultFormats/default (0.00s)
+=== RUN   TestPGWireCommitSync
+=== RUN   TestPGWireCommitSync/simple/explicit=false/failure=false
+2026/12/30 10:11:08 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 10:11:09 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitSync/simple/explicit=false/failure=true
+2026/12/30 10:11:09 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 10:11:09 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitSync/simple/explicit=true/failure=false
+2026/12/30 10:11:09 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 10:11:09 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitSync/simple/explicit=true/failure=true
+2026/12/30 10:11:09 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 10:11:09 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitSync/extended/explicit=false/failure=false
+2026/12/30 10:11:09 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 10:11:10 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitSync/extended/explicit=false/failure=true
+2026/12/30 10:11:10 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 10:11:10 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitSync/extended/explicit=true/failure=false
+2026/12/30 10:11:10 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 10:11:10 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitSync/extended/explicit=true/failure=true
+2026/12/30 10:11:10 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 10:11:11 INFO PGWireServer stopped
+--- PASS: TestPGWireCommitSync (2.30s)
+    --- PASS: TestPGWireCommitSync/simple/explicit=false/failure=false (0.29s)
+    --- PASS: TestPGWireCommitSync/simple/explicit=false/failure=true (0.25s)
+    --- PASS: TestPGWireCommitSync/simple/explicit=true/failure=false (0.29s)
+    --- PASS: TestPGWireCommitSync/simple/explicit=true/failure=true (0.25s)
+    --- PASS: TestPGWireCommitSync/extended/explicit=false/failure=false (0.31s)
+    --- PASS: TestPGWireCommitSync/extended/explicit=false/failure=true (0.27s)
+    --- PASS: TestPGWireCommitSync/extended/explicit=true/failure=false (0.35s)
+    --- PASS: TestPGWireCommitSync/extended/explicit=true/failure=true (0.29s)
+=== RUN   TestPGWireCommitDisconnect
+=== RUN   TestPGWireCommitDisconnect/simple/before_commit
+2026/12/30 10:11:11 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/simple/before_commit/reopen_1
+2026/12/30 10:11:11 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 10:11:11 INFO WAL recovery: complete replayed=0 rolled_back=1
+=== RUN   TestPGWireCommitDisconnect/simple/before_commit/reopen_2
+2026/12/30 10:11:11 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:11:11 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:11:11 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=false
+2026/12/30 10:11:11 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=false/reopen_1
+2026/12/30 10:11:11 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:11:11 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=false/reopen_2
+2026/12/30 10:11:11 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:11:12 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:11:12 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=true
+2026/12/30 10:11:12 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=true/reopen_1
+2026/12/30 10:11:12 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:11:12 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=true/reopen_2
+2026/12/30 10:11:12 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:11:12 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:11:12 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=false
+2026/12/30 10:11:12 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=false/reopen_1
+2026/12/30 10:11:12 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:11:12 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=false/reopen_2
+2026/12/30 10:11:12 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:11:12 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:11:13 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=true
+2026/12/30 10:11:13 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=true/reopen_1
+2026/12/30 10:11:13 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:11:13 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=true/reopen_2
+2026/12/30 10:11:13 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:11:13 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:11:13 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitDisconnect/extended/before_commit
+2026/12/30 10:11:13 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/extended/before_commit/reopen_1
+2026/12/30 10:11:13 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 10:11:13 INFO WAL recovery: complete replayed=0 rolled_back=1
+=== RUN   TestPGWireCommitDisconnect/extended/before_commit/reopen_2
+2026/12/30 10:11:13 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:11:13 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:11:13 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=false
+2026/12/30 10:11:13 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=false/reopen_1
+2026/12/30 10:11:14 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:11:14 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=false/reopen_2
+2026/12/30 10:11:14 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:11:14 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:11:14 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=true
+2026/12/30 10:11:14 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=true/reopen_1
+2026/12/30 10:11:14 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:11:14 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=true/reopen_2
+2026/12/30 10:11:14 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:11:14 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:11:14 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=false
+2026/12/30 10:11:14 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=false/reopen_1
+2026/12/30 10:11:15 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:11:15 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=false/reopen_2
+2026/12/30 10:11:15 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:11:15 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:11:15 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=true
+2026/12/30 10:11:15 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=true/reopen_1
+2026/12/30 10:11:15 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:11:15 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=true/reopen_2
+2026/12/30 10:11:15 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:11:15 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:11:15 INFO PGWireServer stopped
+--- PASS: TestPGWireCommitDisconnect (4.81s)
+    --- PASS: TestPGWireCommitDisconnect/simple/before_commit (0.38s)
+        --- PASS: TestPGWireCommitDisconnect/simple/before_commit/reopen_1 (0.13s)
+        --- PASS: TestPGWireCommitDisconnect/simple/before_commit/reopen_2 (0.10s)
+    --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=false (0.57s)
+        --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=false/reopen_1 (0.13s)
+        --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=false/reopen_2 (0.09s)
+    --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=true (0.46s)
+        --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=true/reopen_1 (0.13s)
+        --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=true/reopen_2 (0.09s)
+    --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=false (0.49s)
+        --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=false/reopen_1 (0.13s)
+        --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=false/reopen_2 (0.09s)
+    --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=true (0.48s)
+        --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=true/reopen_1 (0.14s)
+        --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=true/reopen_2 (0.10s)
+    --- PASS: TestPGWireCommitDisconnect/extended/before_commit (0.36s)
+        --- PASS: TestPGWireCommitDisconnect/extended/before_commit/reopen_1 (0.12s)
+        --- PASS: TestPGWireCommitDisconnect/extended/before_commit/reopen_2 (0.10s)
+    --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=false (0.52s)
+        --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=false/reopen_1 (0.13s)
+        --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=false/reopen_2 (0.10s)
+    --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=true (0.48s)
+        --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=true/reopen_1 (0.12s)
+        --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=true/reopen_2 (0.11s)
+    --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=false (0.52s)
+        --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=false/reopen_1 (0.15s)
+        --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=false/reopen_2 (0.11s)
+    --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=true (0.56s)
+        --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=true/reopen_1 (0.14s)
+        --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=true/reopen_2 (0.12s)
+=== RUN   TestPGWireExtendedTransactionControl
+2026/12/30 10:11:15 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 10:11:16 INFO PGWireServer stopped
+--- PASS: TestPGWireExtendedTransactionControl (0.23s)
+=== RUN   TestPGWireIntegration_ExtendedQuery
+2026/12/30 10:11:16 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 10:11:16 INFO PGWireServer stopped
+--- PASS: TestPGWireIntegration_ExtendedQuery (0.18s)
+=== RUN   TestPGWireCommitDurability
+2026/12/30 10:11:16 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 10:11:16 INFO PGWireServer stopped
+--- PASS: TestPGWireCommitDurability (0.20s)
+=== RUN   TestAcceptancePGWireExtendedRollbackWAL
+2026/12/30 10:11:16 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 10:11:16 INFO PGWireServer stopped
+=== RUN   TestAcceptancePGWireExtendedRollbackWAL/reopen_1
+2026/12/30 10:11:16 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 10:11:16 INFO WAL recovery: complete replayed=0 rolled_back=1
+=== RUN   TestAcceptancePGWireExtendedRollbackWAL/reopen_2
+2026/12/30 10:11:16 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:11:16 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:11:16 INFO PGWireServer stopped
+--- PASS: TestAcceptancePGWireExtendedRollbackWAL (0.44s)
+    --- PASS: TestAcceptancePGWireExtendedRollbackWAL/reopen_1 (0.15s)
+    --- PASS: TestAcceptancePGWireExtendedRollbackWAL/reopen_2 (0.13s)
+=== RUN   TestPGWireExecParamsRejectsInvalidDMLParameters
+2026/12/30 10:11:16 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireExecParamsRejectsInvalidDMLParameters/missing
+=== RUN   TestPGWireExecParamsRejectsInvalidDMLParameters/extra
+=== RUN   TestPGWireExecParamsRejectsInvalidDMLParameters/zero_index
+=== RUN   TestPGWireExecParamsRejectsInvalidDMLParameters/pipeline
+2026/12/30 10:11:17 INFO PGWireServer stopped
+--- PASS: TestPGWireExecParamsRejectsInvalidDMLParameters (0.23s)
+    --- PASS: TestPGWireExecParamsRejectsInvalidDMLParameters/missing (0.00s)
+    --- PASS: TestPGWireExecParamsRejectsInvalidDMLParameters/extra (0.00s)
+    --- PASS: TestPGWireExecParamsRejectsInvalidDMLParameters/zero_index (0.00s)
+    --- PASS: TestPGWireExecParamsRejectsInvalidDMLParameters/pipeline (0.00s)
+=== RUN   TestBindValidatesResultFormats
+=== RUN   TestBindValidatesResultFormats/missing
+=== RUN   TestBindValidatesResultFormats/short
+=== RUN   TestBindValidatesResultFormats/negative
+=== RUN   TestBindValidatesResultFormats/short_vector
+=== RUN   TestBindValidatesResultFormats/trailing
+=== RUN   TestBindValidatesResultFormats/unknown
+=== RUN   TestBindValidatesResultFormats/text
+=== RUN   TestBindValidatesResultFormats/binary
+=== RUN   TestBindValidatesResultFormats/default
+--- PASS: TestBindValidatesResultFormats (0.00s)
+    --- PASS: TestBindValidatesResultFormats/missing (0.00s)
+    --- PASS: TestBindValidatesResultFormats/short (0.00s)
+    --- PASS: TestBindValidatesResultFormats/negative (0.00s)
+    --- PASS: TestBindValidatesResultFormats/short_vector (0.00s)
+    --- PASS: TestBindValidatesResultFormats/trailing (0.00s)
+    --- PASS: TestBindValidatesResultFormats/unknown (0.00s)
+    --- PASS: TestBindValidatesResultFormats/text (0.00s)
+    --- PASS: TestBindValidatesResultFormats/binary (0.00s)
+    --- PASS: TestBindValidatesResultFormats/default (0.00s)
+=== RUN   TestPGWireCommitSync
+=== RUN   TestPGWireCommitSync/simple/explicit=false/failure=false
+2026/12/30 10:11:17 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 10:11:17 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitSync/simple/explicit=false/failure=true
+2026/12/30 10:11:17 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 10:11:17 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitSync/simple/explicit=true/failure=false
+2026/12/30 10:11:17 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 10:11:17 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitSync/simple/explicit=true/failure=true
+2026/12/30 10:11:18 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 10:11:18 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitSync/extended/explicit=false/failure=false
+2026/12/30 10:11:18 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 10:11:18 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitSync/extended/explicit=false/failure=true
+2026/12/30 10:11:18 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 10:11:18 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitSync/extended/explicit=true/failure=false
+2026/12/30 10:11:18 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 10:11:19 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitSync/extended/explicit=true/failure=true
+2026/12/30 10:11:19 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 10:11:19 INFO PGWireServer stopped
+--- PASS: TestPGWireCommitSync (2.23s)
+    --- PASS: TestPGWireCommitSync/simple/explicit=false/failure=false (0.32s)
+    --- PASS: TestPGWireCommitSync/simple/explicit=false/failure=true (0.24s)
+    --- PASS: TestPGWireCommitSync/simple/explicit=true/failure=false (0.32s)
+    --- PASS: TestPGWireCommitSync/simple/explicit=true/failure=true (0.27s)
+    --- PASS: TestPGWireCommitSync/extended/explicit=false/failure=false (0.31s)
+    --- PASS: TestPGWireCommitSync/extended/explicit=false/failure=true (0.26s)
+    --- PASS: TestPGWireCommitSync/extended/explicit=true/failure=false (0.28s)
+    --- PASS: TestPGWireCommitSync/extended/explicit=true/failure=true (0.23s)
+=== RUN   TestPGWireCommitDisconnect
+=== RUN   TestPGWireCommitDisconnect/simple/before_commit
+2026/12/30 10:11:19 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/simple/before_commit/reopen_1
+2026/12/30 10:11:19 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 10:11:19 INFO WAL recovery: complete replayed=0 rolled_back=1
+=== RUN   TestPGWireCommitDisconnect/simple/before_commit/reopen_2
+2026/12/30 10:11:19 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:11:19 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:11:19 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=false
+2026/12/30 10:11:19 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=false/reopen_1
+2026/12/30 10:11:20 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:11:20 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=false/reopen_2
+2026/12/30 10:11:20 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:11:20 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:11:20 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=true
+2026/12/30 10:11:20 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=true/reopen_1
+2026/12/30 10:11:20 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:11:20 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=true/reopen_2
+2026/12/30 10:11:20 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:11:20 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:11:20 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=false
+2026/12/30 10:11:20 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=false/reopen_1
+2026/12/30 10:11:20 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:11:21 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=false/reopen_2
+2026/12/30 10:11:21 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:11:21 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:11:21 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=true
+2026/12/30 10:11:21 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=true/reopen_1
+2026/12/30 10:11:21 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:11:21 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=true/reopen_2
+2026/12/30 10:11:21 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:11:21 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:11:21 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitDisconnect/extended/before_commit
+2026/12/30 10:11:21 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/extended/before_commit/reopen_1
+2026/12/30 10:11:21 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 10:11:21 INFO WAL recovery: complete replayed=0 rolled_back=1
+=== RUN   TestPGWireCommitDisconnect/extended/before_commit/reopen_2
+2026/12/30 10:11:21 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:11:22 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:11:22 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=false
+2026/12/30 10:11:22 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=false/reopen_1
+2026/12/30 10:11:22 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:11:22 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=false/reopen_2
+2026/12/30 10:11:22 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:11:22 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:11:22 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=true
+2026/12/30 10:11:22 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=true/reopen_1
+2026/12/30 10:11:22 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:11:23 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=true/reopen_2
+2026/12/30 10:11:23 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:11:23 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:11:23 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=false
+2026/12/30 10:11:23 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=false/reopen_1
+2026/12/30 10:11:23 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:11:23 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=false/reopen_2
+2026/12/30 10:11:23 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:11:23 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:11:23 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=true
+2026/12/30 10:11:23 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=true/reopen_1
+2026/12/30 10:11:23 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:11:24 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=true/reopen_2
+2026/12/30 10:11:24 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:11:24 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:11:24 INFO PGWireServer stopped
+--- PASS: TestPGWireCommitDisconnect (4.76s)
+    --- PASS: TestPGWireCommitDisconnect/simple/before_commit (0.38s)
+        --- PASS: TestPGWireCommitDisconnect/simple/before_commit/reopen_1 (0.14s)
+        --- PASS: TestPGWireCommitDisconnect/simple/before_commit/reopen_2 (0.10s)
+    --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=false (0.48s)
+        --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=false/reopen_1 (0.08s)
+        --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=false/reopen_2 (0.06s)
+    --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=true (0.43s)
+        --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=true/reopen_1 (0.11s)
+        --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=true/reopen_2 (0.11s)
+    --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=false (0.52s)
+        --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=false/reopen_1 (0.13s)
+        --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=false/reopen_2 (0.10s)
+    --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=true (0.49s)
+        --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=true/reopen_1 (0.14s)
+        --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=true/reopen_2 (0.11s)
+    --- PASS: TestPGWireCommitDisconnect/extended/before_commit (0.38s)
+        --- PASS: TestPGWireCommitDisconnect/extended/before_commit/reopen_1 (0.11s)
+        --- PASS: TestPGWireCommitDisconnect/extended/before_commit/reopen_2 (0.11s)
+    --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=false (0.56s)
+        --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=false/reopen_1 (0.12s)
+        --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=false/reopen_2 (0.11s)
+    --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=true (0.49s)
+        --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=true/reopen_1 (0.13s)
+        --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=true/reopen_2 (0.11s)
+    --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=false (0.55s)
+        --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=false/reopen_1 (0.14s)
+        --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=false/reopen_2 (0.08s)
+    --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=true (0.48s)
+        --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=true/reopen_1 (0.14s)
+        --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=true/reopen_2 (0.08s)
+=== RUN   TestPGWireExtendedTransactionControl
+2026/12/30 10:11:24 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 10:11:24 INFO PGWireServer stopped
+--- PASS: TestPGWireExtendedTransactionControl (0.22s)
+=== RUN   TestPGWireIntegration_ExtendedQuery
+2026/12/30 10:11:24 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 10:11:24 INFO PGWireServer stopped
+--- PASS: TestPGWireIntegration_ExtendedQuery (0.22s)
+=== RUN   TestPGWireCommitDurability
+2026/12/30 10:11:24 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 10:11:24 INFO PGWireServer stopped
+--- PASS: TestPGWireCommitDurability (0.20s)
+=== RUN   TestAcceptancePGWireExtendedRollbackWAL
+2026/12/30 10:11:24 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 10:11:24 INFO PGWireServer stopped
+=== RUN   TestAcceptancePGWireExtendedRollbackWAL/reopen_1
+2026/12/30 10:11:24 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 10:11:25 INFO WAL recovery: complete replayed=0 rolled_back=1
+=== RUN   TestAcceptancePGWireExtendedRollbackWAL/reopen_2
+2026/12/30 10:11:25 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:11:25 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:11:25 INFO PGWireServer stopped
+--- PASS: TestAcceptancePGWireExtendedRollbackWAL (0.37s)
+    --- PASS: TestAcceptancePGWireExtendedRollbackWAL/reopen_1 (0.12s)
+    --- PASS: TestAcceptancePGWireExtendedRollbackWAL/reopen_2 (0.10s)
+=== RUN   TestPGWireExecParamsRejectsInvalidDMLParameters
+2026/12/30 10:11:25 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireExecParamsRejectsInvalidDMLParameters/missing
+=== RUN   TestPGWireExecParamsRejectsInvalidDMLParameters/extra
+=== RUN   TestPGWireExecParamsRejectsInvalidDMLParameters/zero_index
+=== RUN   TestPGWireExecParamsRejectsInvalidDMLParameters/pipeline
+2026/12/30 10:11:25 INFO PGWireServer stopped
+--- PASS: TestPGWireExecParamsRejectsInvalidDMLParameters (0.22s)
+    --- PASS: TestPGWireExecParamsRejectsInvalidDMLParameters/missing (0.00s)
+    --- PASS: TestPGWireExecParamsRejectsInvalidDMLParameters/extra (0.00s)
+    --- PASS: TestPGWireExecParamsRejectsInvalidDMLParameters/zero_index (0.00s)
+    --- PASS: TestPGWireExecParamsRejectsInvalidDMLParameters/pipeline (0.00s)
+=== RUN   TestBindValidatesResultFormats
+=== RUN   TestBindValidatesResultFormats/missing
+=== RUN   TestBindValidatesResultFormats/short
+=== RUN   TestBindValidatesResultFormats/negative
+=== RUN   TestBindValidatesResultFormats/short_vector
+=== RUN   TestBindValidatesResultFormats/trailing
+=== RUN   TestBindValidatesResultFormats/unknown
+=== RUN   TestBindValidatesResultFormats/text
+=== RUN   TestBindValidatesResultFormats/binary
+=== RUN   TestBindValidatesResultFormats/default
+--- PASS: TestBindValidatesResultFormats (0.00s)
+    --- PASS: TestBindValidatesResultFormats/missing (0.00s)
+    --- PASS: TestBindValidatesResultFormats/short (0.00s)
+    --- PASS: TestBindValidatesResultFormats/negative (0.00s)
+    --- PASS: TestBindValidatesResultFormats/short_vector (0.00s)
+    --- PASS: TestBindValidatesResultFormats/trailing (0.00s)
+    --- PASS: TestBindValidatesResultFormats/unknown (0.00s)
+    --- PASS: TestBindValidatesResultFormats/text (0.00s)
+    --- PASS: TestBindValidatesResultFormats/binary (0.00s)
+    --- PASS: TestBindValidatesResultFormats/default (0.00s)
+=== RUN   TestPGWireCommitSync
+=== RUN   TestPGWireCommitSync/simple/explicit=false/failure=false
+2026/12/30 10:11:25 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 10:11:25 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitSync/simple/explicit=false/failure=true
+2026/12/30 10:11:25 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 10:11:25 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitSync/simple/explicit=true/failure=false
+2026/12/30 10:11:25 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 10:11:26 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitSync/simple/explicit=true/failure=true
+2026/12/30 10:11:26 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 10:11:26 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitSync/extended/explicit=false/failure=false
+2026/12/30 10:11:26 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 10:11:26 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitSync/extended/explicit=false/failure=true
+2026/12/30 10:11:26 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 10:11:26 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitSync/extended/explicit=true/failure=false
+2026/12/30 10:11:27 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 10:11:27 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitSync/extended/explicit=true/failure=true
+2026/12/30 10:11:27 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 10:11:27 INFO PGWireServer stopped
+--- PASS: TestPGWireCommitSync (2.15s)
+    --- PASS: TestPGWireCommitSync/simple/explicit=false/failure=false (0.30s)
+    --- PASS: TestPGWireCommitSync/simple/explicit=false/failure=true (0.23s)
+    --- PASS: TestPGWireCommitSync/simple/explicit=true/failure=false (0.28s)
+    --- PASS: TestPGWireCommitSync/simple/explicit=true/failure=true (0.23s)
+    --- PASS: TestPGWireCommitSync/extended/explicit=false/failure=false (0.29s)
+    --- PASS: TestPGWireCommitSync/extended/explicit=false/failure=true (0.26s)
+    --- PASS: TestPGWireCommitSync/extended/explicit=true/failure=false (0.31s)
+    --- PASS: TestPGWireCommitSync/extended/explicit=true/failure=true (0.26s)
+=== RUN   TestPGWireCommitDisconnect
+=== RUN   TestPGWireCommitDisconnect/simple/before_commit
+2026/12/30 10:11:27 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/simple/before_commit/reopen_1
+2026/12/30 10:11:27 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 10:11:27 INFO WAL recovery: complete replayed=0 rolled_back=1
+=== RUN   TestPGWireCommitDisconnect/simple/before_commit/reopen_2
+2026/12/30 10:11:27 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:11:27 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:11:27 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=false
+2026/12/30 10:11:27 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=false/reopen_1
+2026/12/30 10:11:28 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:11:28 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=false/reopen_2
+2026/12/30 10:11:28 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:11:28 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:11:28 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=true
+2026/12/30 10:11:28 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=true/reopen_1
+2026/12/30 10:11:28 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:11:28 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=true/reopen_2
+2026/12/30 10:11:28 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:11:28 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:11:28 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=false
+2026/12/30 10:11:28 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=false/reopen_1
+2026/12/30 10:11:29 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:11:29 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=false/reopen_2
+2026/12/30 10:11:29 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:11:29 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:11:29 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=true
+2026/12/30 10:11:29 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=true/reopen_1
+2026/12/30 10:11:29 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:11:29 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=true/reopen_2
+2026/12/30 10:11:29 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:11:29 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:11:29 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitDisconnect/extended/before_commit
+2026/12/30 10:11:29 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/extended/before_commit/reopen_1
+2026/12/30 10:11:29 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 10:11:29 INFO WAL recovery: complete replayed=0 rolled_back=1
+=== RUN   TestPGWireCommitDisconnect/extended/before_commit/reopen_2
+2026/12/30 10:11:29 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:11:30 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:11:30 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=false
+2026/12/30 10:11:30 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=false/reopen_1
+2026/12/30 10:11:30 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:11:30 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=false/reopen_2
+2026/12/30 10:11:30 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:11:30 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:11:30 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=true
+2026/12/30 10:11:30 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=true/reopen_1
+2026/12/30 10:11:30 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:11:31 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=true/reopen_2
+2026/12/30 10:11:31 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:11:31 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:11:31 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=false
+2026/12/30 10:11:31 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=false/reopen_1
+2026/12/30 10:11:31 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:11:31 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=false/reopen_2
+2026/12/30 10:11:31 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:11:31 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:11:31 INFO PGWireServer stopped
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=true
+2026/12/30 10:11:31 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=true/reopen_1
+2026/12/30 10:11:31 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:11:31 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=true/reopen_2
+2026/12/30 10:11:31 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:11:31 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:11:31 INFO PGWireServer stopped
+--- PASS: TestPGWireCommitDisconnect (4.35s)
+    --- PASS: TestPGWireCommitDisconnect/simple/before_commit (0.34s)
+        --- PASS: TestPGWireCommitDisconnect/simple/before_commit/reopen_1 (0.12s)
+        --- PASS: TestPGWireCommitDisconnect/simple/before_commit/reopen_2 (0.10s)
+    --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=false (0.38s)
+        --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=false/reopen_1 (0.08s)
+        --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=false/reopen_2 (0.06s)
+    --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=true (0.44s)
+        --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=true/reopen_1 (0.12s)
+        --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=false/failure=true/reopen_2 (0.10s)
+    --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=false (0.51s)
+        --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=false/reopen_1 (0.12s)
+        --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=false/reopen_2 (0.10s)
+    --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=true (0.49s)
+        --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=true/reopen_1 (0.13s)
+        --- PASS: TestPGWireCommitDisconnect/simple/during_sync/explicit=true/failure=true/reopen_2 (0.12s)
+    --- PASS: TestPGWireCommitDisconnect/extended/before_commit (0.36s)
+        --- PASS: TestPGWireCommitDisconnect/extended/before_commit/reopen_1 (0.14s)
+        --- PASS: TestPGWireCommitDisconnect/extended/before_commit/reopen_2 (0.10s)
+    --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=false (0.54s)
+        --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=false/reopen_1 (0.13s)
+        --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=false/reopen_2 (0.08s)
+    --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=true (0.49s)
+        --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=true/reopen_1 (0.14s)
+        --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=false/failure=true/reopen_2 (0.09s)
+    --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=false (0.40s)
+        --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=false/reopen_1 (0.10s)
+        --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=false/reopen_2 (0.07s)
+    --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=true (0.39s)
+        --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=true/reopen_1 (0.11s)
+        --- PASS: TestPGWireCommitDisconnect/extended/during_sync/explicit=true/failure=true/reopen_2 (0.09s)
+=== RUN   TestPGWireExtendedTransactionControl
+2026/12/30 10:11:31 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 10:11:32 INFO PGWireServer stopped
+--- PASS: TestPGWireExtendedTransactionControl (0.17s)
+=== RUN   TestPGWireIntegration_ExtendedQuery
+2026/12/30 10:11:32 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 10:11:32 INFO PGWireServer stopped
+--- PASS: TestPGWireIntegration_ExtendedQuery (0.24s)
+=== RUN   TestPGWireCommitDurability
+2026/12/30 10:11:32 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 10:11:32 INFO PGWireServer stopped
+--- PASS: TestPGWireCommitDurability (0.20s)
+PASS
+ok  	vaultdb/internal/protocol/pgwire	25.464s
+=== RUN   TestBindParameterCountUsesSQLTokens
+--- PASS: TestBindParameterCountUsesSQLTokens (0.00s)
+=== RUN   TestUpsertWritesMixedBatch
+--- PASS: TestUpsertWritesMixedBatch (0.31s)
+=== RUN   TestUpsertRejectsAmbiguousConflictAndRollsBackInsert
+--- PASS: TestUpsertRejectsAmbiguousConflictAndRollsBackInsert (0.32s)
+=== RUN   TestBindParameterCountUsesSQLTokens
+--- PASS: TestBindParameterCountUsesSQLTokens (0.00s)
+=== RUN   TestUpsertWritesMixedBatch
+--- PASS: TestUpsertWritesMixedBatch (0.32s)
+=== RUN   TestUpsertRejectsAmbiguousConflictAndRollsBackInsert
+--- PASS: TestUpsertRejectsAmbiguousConflictAndRollsBackInsert (0.31s)
+=== RUN   TestBindParameterCountUsesSQLTokens
+--- PASS: TestBindParameterCountUsesSQLTokens (0.00s)
+=== RUN   TestUpsertWritesMixedBatch
+--- PASS: TestUpsertWritesMixedBatch (0.37s)
+=== RUN   TestUpsertRejectsAmbiguousConflictAndRollsBackInsert
+--- PASS: TestUpsertRejectsAmbiguousConflictAndRollsBackInsert (0.32s)
+PASS
+ok  	vaultdb/internal/core/executor	3.256s

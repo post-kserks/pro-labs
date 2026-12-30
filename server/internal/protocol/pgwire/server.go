@@ -34,6 +34,8 @@ type PGWireServer struct {
 	// TLSConfig, when non-nil, enables TLS: SSLRequest is answered with 'S'
 	// and the connection is upgraded before the StartupMessage.
 	TLSConfig *tls.Config
+	// RequireTLS rejects plaintext startup before authentication.
+	RequireTLS bool
 	// MaxConnections caps concurrent client connections. Connections beyond
 	// the limit are rejected with SQLSTATE 53300. <= 0 uses DefaultMaxConnections.
 	MaxConnections int
@@ -65,10 +67,13 @@ const (
 )
 
 // LoadTLSConfig builds a server TLS configuration from PEM certificate and key
-// files. It returns (nil, nil) when either path is empty (TLS disabled).
+// files. It returns (nil, nil) only when both paths are empty (TLS disabled).
 func LoadTLSConfig(certFile, keyFile string) (*tls.Config, error) {
-	if certFile == "" || keyFile == "" {
+	if certFile == "" && keyFile == "" {
 		return nil, nil
+	}
+	if certFile == "" || keyFile == "" {
+		return nil, fmt.Errorf("TLS requires both certificate and private key")
 	}
 	cert, err := tls.LoadX509KeyPair(certFile, keyFile)
 	if err != nil {

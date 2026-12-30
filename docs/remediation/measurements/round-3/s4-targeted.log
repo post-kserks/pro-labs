@@ -1,0 +1,263 @@
+=== RUN   TestCommitConflictDetected
+--- PASS: TestCommitConflictDetected (0.23s)
+=== RUN   TestCTEComprehensive
+--- PASS: TestCTEComprehensive (0.22s)
+=== RUN   TestCTEDirectDimNoWAL
+2026/12/30 00:06:42 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:06:42 INFO WAL recovery: complete replayed=0 rolled_back=0
+    cte_local_test.go:126: Write/Sync/Truncate/schema/txID before [104 5 1 1 1] after [104 5 1 1 1]
+--- PASS: TestCTEDirectDimNoWAL (0.32s)
+=== RUN   TestCTECancelDuringExecution
+2026/12/30 00:06:42 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:06:42 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestCTECancelDuringExecution (0.38s)
+=== RUN   TestCTECrashDuringBody
+=== RUN   TestCTECrashDuringBody/open_1
+2026/12/30 00:06:43 INFO WAL recovery: analysis complete committed=1 in_progress=2
+2026/12/30 00:06:43 INFO WAL recovery: complete replayed=1 rolled_back=2
+=== RUN   TestCTECrashDuringBody/open_2
+2026/12/30 00:06:43 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:06:43 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestCTECrashDuringBody (0.56s)
+    --- PASS: TestCTECrashDuringBody/open_1 (0.15s)
+    --- PASS: TestCTECrashDuringBody/open_2 (0.09s)
+=== RUN   TestCTEMaterializationPreservesExistingTable
+=== RUN   TestCTEMaterializationPreservesExistingTable/regular
+=== RUN   TestCTEMaterializationPreservesExistingTable/inline
+=== RUN   TestCTEMaterializationPreservesExistingTable/recursive
+--- PASS: TestCTEMaterializationPreservesExistingTable (0.63s)
+    --- PASS: TestCTEMaterializationPreservesExistingTable/regular (0.21s)
+    --- PASS: TestCTEMaterializationPreservesExistingTable/inline (0.21s)
+    --- PASS: TestCTEMaterializationPreservesExistingTable/recursive (0.21s)
+=== RUN   TestCTEMaterializationCleansUpAfterErrors
+=== RUN   TestCTEMaterializationCleansUpAfterErrors/later_CTE
+=== RUN   TestCTEMaterializationCleansUpAfterErrors/temp_insert
+=== RUN   TestCTEMaterializationCleansUpAfterErrors/recursive_member
+--- PASS: TestCTEMaterializationCleansUpAfterErrors (0.63s)
+    --- PASS: TestCTEMaterializationCleansUpAfterErrors/later_CTE (0.22s)
+    --- PASS: TestCTEMaterializationCleansUpAfterErrors/temp_insert (0.23s)
+    --- PASS: TestCTEMaterializationCleansUpAfterErrors/recursive_member (0.18s)
+=== RUN   TestCTEMaterializationWideValue
+--- PASS: TestCTEMaterializationWideValue (0.16s)
+=== RUN   TestCTEQueryScope
+=== RUN   TestCTEQueryScope/WITH_q(k,v)_AS_(SELECT_id,name_FROM_heroes),_r_AS_(SELECT_q.v_AS_hero,_h.level_AS_lvl_FROM_q_JOIN_heroes_h_ON_h.id=q.k)_SELECT_hero,lvl_FROM_r_ORDER_BY_lvl
+=== RUN   TestCTEQueryScope/WITH_q_AS_(SELECT_id_FROM_heroes)_SELECT_h.name_FROM_heroes_h_JOIN_q_ON_h.id=q.id_ORDER_BY_h.id
+=== RUN   TestCTEQueryScope/WITH_q_AS_(SELECT_id_FROM_heroes_WHERE_level=9)_SELECT_name_FROM_heroes_WHERE_id_IN_(SELECT_id_FROM_q)
+=== RUN   TestCTEQueryScope/WITH_q_AS_(SELECT_1_AS_id),_inner_q_AS_(WITH_q_AS_(SELECT_2_AS_id)_SELECT_id_FROM_q)_SELECT_q.id,_i.id_FROM_q_CROSS_JOIN_inner_q_i
+=== RUN   TestCTEQueryScope/WITH_RECURSIVE_q(n)_AS_(SELECT_1_UNION_ALL_SELECT_n+1_FROM_q_WHERE_n<4)_SELECT_n_FROM_q_ORDER_BY_n
+=== RUN   TestCTEQueryScope/WITH_RECURSIVE_q(n)_AS_(SELECT_1_UNION_ALL_SELECT_n_FROM_q)_SELECT_n_FROM_q
+--- PASS: TestCTEQueryScope (0.20s)
+    --- PASS: TestCTEQueryScope/WITH_q(k,v)_AS_(SELECT_id,name_FROM_heroes),_r_AS_(SELECT_q.v_AS_hero,_h.level_AS_lvl_FROM_q_JOIN_heroes_h_ON_h.id=q.k)_SELECT_hero,lvl_FROM_r_ORDER_BY_lvl (0.00s)
+    --- PASS: TestCTEQueryScope/WITH_q_AS_(SELECT_id_FROM_heroes)_SELECT_h.name_FROM_heroes_h_JOIN_q_ON_h.id=q.id_ORDER_BY_h.id (0.00s)
+    --- PASS: TestCTEQueryScope/WITH_q_AS_(SELECT_id_FROM_heroes_WHERE_level=9)_SELECT_name_FROM_heroes_WHERE_id_IN_(SELECT_id_FROM_q) (0.00s)
+    --- PASS: TestCTEQueryScope/WITH_q_AS_(SELECT_1_AS_id),_inner_q_AS_(WITH_q_AS_(SELECT_2_AS_id)_SELECT_id_FROM_q)_SELECT_q.id,_i.id_FROM_q_CROSS_JOIN_inner_q_i (0.00s)
+    --- PASS: TestCTEQueryScope/WITH_RECURSIVE_q(n)_AS_(SELECT_1_UNION_ALL_SELECT_n+1_FROM_q_WHERE_n<4)_SELECT_n_FROM_q_ORDER_BY_n (0.00s)
+    --- PASS: TestCTEQueryScope/WITH_RECURSIVE_q(n)_AS_(SELECT_1_UNION_ALL_SELECT_n_FROM_q)_SELECT_n_FROM_q (0.00s)
+=== RUN   TestCTETransactionSnapshots
+--- PASS: TestCTETransactionSnapshots (0.07s)
+=== RUN   TestImportedRowsRespectForeignKeys
+--- PASS: TestImportedRowsRespectForeignKeys (0.17s)
+=== RUN   TestDMLSubqueriesReadStatementSnapshot
+--- PASS: TestDMLSubqueriesReadStatementSnapshot (0.11s)
+=== RUN   TestDMLSubqueriesTimeoutBeforePublish
+=== RUN   TestDMLSubqueriesTimeoutBeforePublish/UPDATE_items_SET_v_=_(SELECT_v_FROM_items_LIMIT_1)
+=== RUN   TestDMLSubqueriesTimeoutBeforePublish/UPDATE_items_SET_v=99_WHERE_id=(SELECT_id_FROM_items_LIMIT_1)
+=== RUN   TestDMLSubqueriesTimeoutBeforePublish/DELETE_FROM_items_WHERE_id=(SELECT_id_FROM_items_LIMIT_1)
+--- PASS: TestDMLSubqueriesTimeoutBeforePublish (0.41s)
+    --- PASS: TestDMLSubqueriesTimeoutBeforePublish/UPDATE_items_SET_v_=_(SELECT_v_FROM_items_LIMIT_1) (0.10s)
+    --- PASS: TestDMLSubqueriesTimeoutBeforePublish/UPDATE_items_SET_v=99_WHERE_id=(SELECT_id_FROM_items_LIMIT_1) (0.10s)
+    --- PASS: TestDMLSubqueriesTimeoutBeforePublish/DELETE_FROM_items_WHERE_id=(SELECT_id_FROM_items_LIMIT_1) (0.10s)
+=== RUN   TestRLSUpdateRespectsPolicy
+--- PASS: TestRLSUpdateRespectsPolicy (0.13s)
+=== RUN   TestRLSDeleteWithMultiplePolicies
+--- PASS: TestRLSDeleteWithMultiplePolicies (0.14s)
+=== RUN   TestRLSSelectWithWhere
+--- PASS: TestRLSSelectWithWhere (0.12s)
+=== RUN   TestRLSNoEnableShowsAllRows
+--- PASS: TestRLSNoEnableShowsAllRows (0.11s)
+=== RUN   TestRLSEnableWithoutPoliciesBlocksSelect
+--- PASS: TestRLSEnableWithoutPoliciesBlocksSelect (0.10s)
+=== RUN   TestRLSWithGroupBy
+--- PASS: TestRLSWithGroupBy (0.12s)
+=== RUN   TestInsertSelectBasic
+--- PASS: TestInsertSelectBasic (0.10s)
+=== RUN   TestInsertSelectWithWhere
+--- PASS: TestInsertSelectWithWhere (0.12s)
+=== RUN   TestInsertSelectCTE
+--- PASS: TestInsertSelectCTE (0.10s)
+=== RUN   TestSlowPathSelectWithCTE
+--- PASS: TestSlowPathSelectWithCTE (0.08s)
+=== RUN   TestMergeBasicInsert
+--- PASS: TestMergeBasicInsert (0.14s)
+=== RUN   TestMergeUpdateMatched
+--- PASS: TestMergeUpdateMatched (0.13s)
+=== RUN   TestMergeMixedMatchedAndNotMatched
+--- PASS: TestMergeMixedMatchedAndNotMatched (0.13s)
+=== RUN   TestMergeUpdateWithColumnRef
+--- PASS: TestMergeUpdateWithColumnRef (0.13s)
+=== RUN   TestMergeUpdateWithQualifiedLHS
+--- PASS: TestMergeUpdateWithQualifiedLHS (0.13s)
+=== RUN   TestMergeUsingSubquery
+--- PASS: TestMergeUsingSubquery (0.12s)
+=== RUN   TestMergeUsingSubqueryNoAlias
+--- PASS: TestMergeUsingSubqueryNoAlias (0.13s)
+=== RUN   TestMergeNotMatchedSelect
+--- PASS: TestMergeNotMatchedSelect (0.12s)
+=== RUN   TestMergeNotMatchedSelectWithFilter
+--- PASS: TestMergeNotMatchedSelectWithFilter (0.13s)
+=== RUN   TestMergeValuesSourceMixedMatchedAndNotMatched
+--- PASS: TestMergeValuesSourceMixedMatchedAndNotMatched (0.10s)
+=== RUN   TestMergeValuesSourceNotMatchedOnly
+--- PASS: TestMergeValuesSourceNotMatchedOnly (0.10s)
+=== RUN   TestMergeValuesSourceUpdateOnly
+--- PASS: TestMergeValuesSourceUpdateOnly (0.10s)
+=== RUN   TestCTE
+--- PASS: TestCTE (0.07s)
+=== RUN   TestBeginSnapshotAcrossReadPaths
+--- PASS: TestBeginSnapshotAcrossReadPaths (0.23s)
+=== RUN   TestInsertSelectCapturesOwnRowsAtStatementSnapshot
+--- PASS: TestInsertSelectCapturesOwnRowsAtStatementSnapshot (0.07s)
+=== RUN   TestUpsertTOCTOU
+=== RUN   TestUpsertTOCTOU/insert-then-conflict_detects_re-read
+=== RUN   TestUpsertTOCTOU/update-then-conflict_detects_re-read
+=== RUN   TestUpsertTOCTOU/batch_insert_with_mixed_conflicts
+--- PASS: TestUpsertTOCTOU (0.00s)
+    --- PASS: TestUpsertTOCTOU/insert-then-conflict_detects_re-read (0.00s)
+    --- PASS: TestUpsertTOCTOU/update-then-conflict_detects_re-read (0.00s)
+    --- PASS: TestUpsertTOCTOU/batch_insert_with_mixed_conflicts (0.00s)
+=== RUN   TestRLSActionAndRole
+--- PASS: TestRLSActionAndRole (0.12s)
+=== RUN   TestRLSNewRow
+=== RUN   TestRLSNewRow/tx_false
+=== RUN   TestRLSNewRow/tx_true
+--- PASS: TestRLSNewRow (0.27s)
+    --- PASS: TestRLSNewRow/tx_false (0.14s)
+    --- PASS: TestRLSNewRow/tx_true (0.13s)
+=== RUN   TestMutationPredicateSimpleAllocations
+--- PASS: TestMutationPredicateSimpleAllocations (0.00s)
+=== RUN   TestRLSMigrationAndReopen
+=== RUN   TestRLSMigrationAndReopen/legacy
+2026/12/30 00:06:49 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:06:49 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRLSMigrationAndReopen/migrate
+2026/12/30 00:06:49 INFO WAL recovery: analysis complete committed=1 in_progress=4
+2026/12/30 00:06:49 INFO WAL recovery: complete replayed=1 rolled_back=4
+=== RUN   TestRLSMigrationAndReopen/reopen_1
+2026/12/30 00:06:49 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 00:06:49 INFO WAL recovery: complete replayed=0 rolled_back=1
+=== RUN   TestRLSMigrationAndReopen/reopen_2
+2026/12/30 00:06:49 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 00:06:49 INFO WAL recovery: complete replayed=1 rolled_back=0
+--- PASS: TestRLSMigrationAndReopen (0.30s)
+    --- PASS: TestRLSMigrationAndReopen/legacy (0.13s)
+    --- PASS: TestRLSMigrationAndReopen/migrate (0.08s)
+    --- PASS: TestRLSMigrationAndReopen/reopen_1 (0.04s)
+    --- PASS: TestRLSMigrationAndReopen/reopen_2 (0.03s)
+=== RUN   TestRLSAlternatePaths
+--- PASS: TestRLSAlternatePaths (0.16s)
+=== RUN   TestRLSRecursivePolicies
+=== RUN   TestRLSRecursivePolicies/self_reference_with_alias
+=== RUN   TestRLSRecursivePolicies/mutual_references_through_join
+--- PASS: TestRLSRecursivePolicies (0.31s)
+    --- PASS: TestRLSRecursivePolicies/self_reference_with_alias (0.15s)
+    --- PASS: TestRLSRecursivePolicies/mutual_references_through_join (0.16s)
+=== RUN   TestRLSNonRecursiveNestedPolicies
+--- PASS: TestRLSNonRecursiveNestedPolicies (0.15s)
+=== RUN   TestRLSCycleOnReachedRows
+--- PASS: TestRLSCycleOnReachedRows (0.20s)
+=== RUN   TestRLSPolicyCannotReadCallerScope
+--- PASS: TestRLSPolicyCannotReadCallerScope (0.13s)
+=== RUN   TestSubqueryColumnScope
+=== RUN   TestSubqueryColumnScope/id_IN_(SELECT_id_FROM_allowed_WHERE_name_=_'élu')
+=== RUN   TestSubqueryColumnScope/id_IN_(SELECT_a.id_FROM_allowed_a_WHERE_a.name_=_'élu')
+=== RUN   TestSubqueryColumnScope/EXISTS_(SELECT_1_FROM_allowed_a_WHERE_a.id_=_h.id_AND_name_=_'élu')
+=== RUN   TestSubqueryColumnScope/id_=_(SELECT_id_FROM_allowed_WHERE_name_=_'élu')
+=== RUN   TestSubqueryColumnScope/id_=_ANY_(SELECT_id_FROM_allowed_WHERE_name_=_'élu')
+=== RUN   TestSubqueryColumnScope/id_=_ALL_(SELECT_id_FROM_allowed_WHERE_name_=_'élu')
+=== RUN   TestSubqueryColumnScope/EXISTS_(SELECT_1_FROM_allowed_a_WHERE_a.id_=_h.id_AND_level_=_10)
+=== RUN   TestSubqueryColumnScope/EXISTS_(SELECT_1_FROM_heroes_x_WHERE_x.id_=_h.id_AND_x.id_=_1)
+--- PASS: TestSubqueryColumnScope (0.10s)
+    --- PASS: TestSubqueryColumnScope/id_IN_(SELECT_id_FROM_allowed_WHERE_name_=_'élu') (0.00s)
+    --- PASS: TestSubqueryColumnScope/id_IN_(SELECT_a.id_FROM_allowed_a_WHERE_a.name_=_'élu') (0.00s)
+    --- PASS: TestSubqueryColumnScope/EXISTS_(SELECT_1_FROM_allowed_a_WHERE_a.id_=_h.id_AND_name_=_'élu') (0.00s)
+    --- PASS: TestSubqueryColumnScope/id_=_(SELECT_id_FROM_allowed_WHERE_name_=_'élu') (0.00s)
+    --- PASS: TestSubqueryColumnScope/id_=_ANY_(SELECT_id_FROM_allowed_WHERE_name_=_'élu') (0.00s)
+    --- PASS: TestSubqueryColumnScope/id_=_ALL_(SELECT_id_FROM_allowed_WHERE_name_=_'élu') (0.00s)
+    --- PASS: TestSubqueryColumnScope/EXISTS_(SELECT_1_FROM_allowed_a_WHERE_a.id_=_h.id_AND_level_=_10) (0.00s)
+    --- PASS: TestSubqueryColumnScope/EXISTS_(SELECT_1_FROM_heroes_x_WHERE_x.id_=_h.id_AND_x.id_=_1) (0.00s)
+=== RUN   TestCommitConflictWithAutocommit
+--- PASS: TestCommitConflictWithAutocommit (0.07s)
+=== RUN   TestCommitConflictReadOnlyAccess
+--- PASS: TestCommitConflictReadOnlyAccess (0.08s)
+=== RUN   TestUpsertWritesMixedBatch
+--- PASS: TestUpsertWritesMixedBatch (0.10s)
+=== RUN   TestUpsertRejectsAmbiguousConflictAndRollsBackInsert
+--- PASS: TestUpsertRejectsAmbiguousConflictAndRollsBackInsert (0.10s)
+PASS
+ok  	vaultdb/internal/core/executor	9.291s
+=== RUN   TestInsertSelectCheckConstraint
+--- PASS: TestInsertSelectCheckConstraint (0.53s)
+=== RUN   TestInsertSelectCheckConstraintPass
+--- PASS: TestInsertSelectCheckConstraintPass (0.50s)
+=== RUN   TestMergeWhenNotMatchedValidation
+--- PASS: TestMergeWhenNotMatchedValidation (0.36s)
+=== RUN   TestRLSBasics
+--- PASS: TestRLSBasics (0.38s)
+=== RUN   TestRLSAndCondition
+--- PASS: TestRLSAndCondition (0.37s)
+=== RUN   TestRLSOrCondition
+--- PASS: TestRLSOrCondition (0.34s)
+=== RUN   TestRLSDeleteRespectsPolicy
+--- PASS: TestRLSDeleteRespectsPolicy (0.32s)
+=== RUN   TestRLSViewInheritsTableRLS
+--- PASS: TestRLSViewInheritsTableRLS (0.27s)
+=== RUN   TestRLSViewOwnPolicy
+--- PASS: TestRLSViewOwnPolicy (0.21s)
+PASS
+ok  	vaultdb/internal/core/executor/commands/dml	3.426s
+=== RUN   TestAtomicCommitSync
+=== RUN   TestAtomicCommitSync/explicit=false/failure=false
+2026/12/30 00:06:41 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:06:41 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:06:41 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 00:06:42 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 00:06:42 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 00:06:42 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestAtomicCommitSync/explicit=false/failure=true
+2026/12/30 00:06:42 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:06:42 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:06:42 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 00:06:42 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 00:06:42 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 00:06:42 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestAtomicCommitSync/explicit=true/failure=false
+2026/12/30 00:06:42 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:06:42 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:06:42 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 00:06:42 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 00:06:42 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 00:06:43 INFO WAL recovery: complete replayed=1 rolled_back=0
+=== RUN   TestAtomicCommitSync/explicit=true/failure=true
+2026/12/30 00:06:43 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 00:06:43 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 00:06:43 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 00:06:43 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 00:06:43 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 00:06:43 INFO WAL recovery: complete replayed=1 rolled_back=0
+--- PASS: TestAtomicCommitSync (1.80s)
+    --- PASS: TestAtomicCommitSync/explicit=false/failure=false (0.46s)
+    --- PASS: TestAtomicCommitSync/explicit=false/failure=true (0.45s)
+    --- PASS: TestAtomicCommitSync/explicit=true/failure=false (0.47s)
+    --- PASS: TestAtomicCommitSync/explicit=true/failure=true (0.42s)
+=== RUN   TestCommitInsert
+--- PASS: TestCommitInsert (0.22s)
+=== RUN   TestCommitUpdate
+--- PASS: TestCommitUpdate (0.20s)
+=== RUN   TestCommitDelete
+--- PASS: TestCommitDelete (0.20s)
+=== RUN   TestCommitIsDurableWhenSynchronousCommitOn
+--- PASS: TestCommitIsDurableWhenSynchronousCommitOn (0.22s)
+=== RUN   TestCommitSynchronousCommitOffDoesNotFsync
+--- PASS: TestCommitSynchronousCommitOffDoesNotFsync (0.20s)
+PASS
+ok  	vaultdb/internal/core/executor/commands/tx	2.992s

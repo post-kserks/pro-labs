@@ -36,16 +36,9 @@ func bindTableConstraints(store storage.StorageEngine, schema *storage.TableSche
 		}
 		names[strings.ToLower(name)] = true
 		spec := storage.TableConstraint{Name: name, Type: def.Type, Columns: append([]string(nil), def.Columns...), RefTable: def.RefTable, RefCols: append([]string(nil), def.RefCols...), Expr: def.CheckExpr, OnDeleteCascade: def.OnDeleteCascade}
-		pos, err := storage.UniqueColumnPositions(schema, spec.Columns)
+		pos, err := distinctConstraintColumns(schema, spec.Columns, name)
 		if err != nil {
 			return err
-		}
-		used := map[int]bool{}
-		for _, p := range pos {
-			if used[p] {
-				return fmt.Errorf("duplicate column in constraint %q", name)
-			}
-			used[p] = true
 		}
 		switch spec.Type {
 		case "PRIMARY_KEY":
@@ -92,6 +85,21 @@ func bindTableConstraints(store storage.StorageEngine, schema *storage.TableSche
 		}
 	}
 	return nil
+}
+
+func distinctConstraintColumns(schema *storage.TableSchema, columns []string, name string) ([]int, error) {
+	positions, err := storage.UniqueColumnPositions(schema, columns)
+	if err != nil {
+		return nil, err
+	}
+	used := make(map[int]bool, len(positions))
+	for _, position := range positions {
+		if used[position] {
+			return nil, fmt.Errorf("duplicate column in constraint %q", name)
+		}
+		used[position] = true
+	}
+	return positions, nil
 }
 
 func requireReferenceKey(store storage.StorageEngine, parent *storage.TableSchema, columns []string, creating bool, excluded string) error {

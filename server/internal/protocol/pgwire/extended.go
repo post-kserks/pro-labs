@@ -14,14 +14,13 @@ import (
 	"vaultdb/internal/core/parser"
 )
 
-func (s *PGWireServer) handleParse(conn net.Conn, session *executor.Session, payload []byte, prepared map[string]preparedStmt) {
+func (s *PGWireServer) handleParse(conn net.Conn, session *executor.Session, payload []byte, prepared map[string]preparedStmt) error {
 	r := bytes.NewReader(payload)
 	stmtName := readString(r)
 	query := readString(r)
 	numOIDs := readInt16(r)
 	if numOIDs < 0 || numOIDs > 1000 {
-		_ = sendErrorResponse(conn, fmt.Errorf("invalid numOIDs: %d", numOIDs))
-		return
+		return fmt.Errorf("invalid numOIDs: %d", numOIDs)
 	}
 	paramOIDs := make([]uint32, numOIDs)
 	for i := 0; i < int(numOIDs); i++ {
@@ -30,12 +29,14 @@ func (s *PGWireServer) handleParse(conn net.Conn, session *executor.Session, pay
 
 	stmt, err := session.Parse(query)
 	if err != nil {
-		_ = sendErrorResponse(conn, err)
-		return
+		return err
 	}
 
-	// Count parameters dynamically from AST and expand paramOIDs if needed
-	numParams := countParams(stmt)
+	// Read positional parameters from SQL to fill in unspecified type OIDs.
+	numParams := executor.BindParameterCount(query)
+	if numParams > 1000 {
+		return fmt.Errorf("invalid parameter index: %d", numParams)
+	}
 	if len(paramOIDs) < numParams {
 		extended := make([]uint32, numParams)
 		copy(extended, paramOIDs)
@@ -50,17 +51,17 @@ func (s *PGWireServer) handleParse(conn net.Conn, session *executor.Session, pay
 	}
 
 	_ = WriteMessage(conn, '1', nil) // ParseComplete
+	return nil
 }
 
-func (s *PGWireServer) handleBind(conn net.Conn, session *executor.Session, payload []byte, prepared map[string]preparedStmt, portals map[string]portal) {
+func (s *PGWireServer) handleBind(conn net.Conn, payload []byte, prepared map[string]preparedStmt, portals map[string]portal) error {
 	r := bytes.NewReader(payload)
 	destPortal := readString(r)
 	sourcePrep := readString(r)
 
 	numFormatCodes := readInt16(r)
 	if numFormatCodes < 0 || numFormatCodes > 1000 {
-		_ = sendErrorResponse(conn, fmt.Errorf("invalid numFormatCodes: %d", numFormatCodes))
-		return
+		return fmt.Errorf("invalid numFormatCodes: %d", numFormatCodes)
 	}
 	formatCodes := make([]int16, numFormatCodes)
 	for i := 0; i < int(numFormatCodes); i++ {
@@ -69,11 +70,13 @@ func (s *PGWireServer) handleBind(conn net.Conn, session *executor.Session, payl
 
 	numValues := readInt16(r)
 	if numValues < 0 || numValues > 1000 {
-		_ = sendErrorResponse(conn, fmt.Errorf("invalid numValues: %d", numValues))
-		return
+		return fmt.Errorf("invalid numValues: %d", numValues)
+	}
+	prep, exists := prepared[sourcePrep]
+	if !exists {
+		return fmt.Errorf("prepared statement %q not found", sourcePrep)
 	}
 	paramVals := make([]parser.Value, numValues)
-	prep, exists := prepared[sourcePrep]
 
 	for i := 0; i < int(numValues); i++ {
 		length := readInt32(r)
@@ -81,14 +84,12 @@ func (s *PGWireServer) handleBind(conn net.Conn, session *executor.Session, payl
 			paramVals[i] = parser.Value{Type: "null"}
 			continue
 		}
-		if length < 0 || length > 16*1024*1024 { // max 16MB param limit
-			_ = sendErrorResponse(conn, fmt.Errorf("invalid or too large parameter length: %d", length))
-			return
+		if length < 0 || length > 16*1024*1024 || int(length) > r.Len() { // max 16MB param limit
+			return fmt.Errorf("invalid or too large parameter length: %d", length)
 		}
 		valBytes := make([]byte, length)
 		if _, err := io.ReadFull(r, valBytes); err != nil {
-			_ = sendErrorResponse(conn, fmt.Errorf("failed to read parameter value: %w", err))
-			return
+			return fmt.Errorf("failed to read parameter value: %w", err)
 		}
 
 		var format int16 = 0
@@ -99,7 +100,7 @@ func (s *PGWireServer) handleBind(conn net.Conn, session *executor.Session, payl
 		}
 
 		var oid uint32 = 0
-		if exists && i < len(prep.ParamOIDs) {
+		if i < len(prep.ParamOIDs) {
 			oid = prep.ParamOIDs[i]
 		}
 
@@ -107,30 +108,37 @@ func (s *PGWireServer) handleBind(conn net.Conn, session *executor.Session, payl
 	}
 
 	// Result-column format codes
+	// Result formats are the last field. Validate the entire vector before
+	// allocating or publishing a portal, including a truncated count.
+	if r.Len() < 2 {
+		return fmt.Errorf("missing result format count")
+	}
 	numResultFormats := readInt16(r)
+	if numResultFormats < 0 || 2*int(numResultFormats) != r.Len() {
+		return fmt.Errorf("invalid result format count")
+	}
 	resultFormats := make([]int16, numResultFormats)
 	for i := 0; i < int(numResultFormats); i++ {
 		resultFormats[i] = readInt16(r)
-	}
-
-	if !exists {
-		_ = sendErrorResponse(conn, fmt.Errorf("prepared statement %q not found", sourcePrep))
-		return
+		if resultFormats[i] != 0 && resultFormats[i] != 1 {
+			return fmt.Errorf("invalid result format")
+		}
 	}
 
 	boundStmt := prep.Stmt
 	switch prep.Stmt.(type) {
 	case *parser.BeginStatement, *parser.CommitStatement, *parser.RollbackStatement:
 		if len(paramVals) != 0 {
-			_ = sendErrorResponse(conn, fmt.Errorf("transaction commands do not accept bind parameters"))
-			return
+			return fmt.Errorf("transaction commands do not accept bind parameters")
 		}
 	default:
+		if len(paramVals) != len(prep.ParamOIDs) {
+			return fmt.Errorf("bind supplies %d parameters, but statement requires %d", len(paramVals), len(prep.ParamOIDs))
+		}
 		var err error
 		boundStmt, err = executor.BindParams(prep.Stmt, paramVals)
 		if err != nil {
-			_ = sendErrorResponse(conn, err)
-			return
+			return err
 		}
 	}
 
@@ -141,12 +149,13 @@ func (s *PGWireServer) handleBind(conn net.Conn, session *executor.Session, payl
 	}
 
 	_ = WriteMessage(conn, '2', nil) // BindComplete
+	return nil
 }
 
-func (s *PGWireServer) handleDescribe(conn net.Conn, session *executor.Session, payload []byte, prepared map[string]preparedStmt, portals map[string]portal) {
+func (s *PGWireServer) handleDescribe(conn net.Conn, session *executor.Session, payload []byte, prepared map[string]preparedStmt, portals map[string]portal) error {
 	r := bytes.NewReader(payload)
 	if r.Len() < 1 {
-		return
+		return nil
 	}
 	descType, _ := r.ReadByte()
 	name := readString(r)
@@ -154,8 +163,7 @@ func (s *PGWireServer) handleDescribe(conn net.Conn, session *executor.Session, 
 	if descType == 'S' {
 		prep, ok := prepared[name]
 		if !ok {
-			_ = sendErrorResponse(conn, fmt.Errorf("prepared statement %q not found", name))
-			return
+			return fmt.Errorf("prepared statement %q not found", name)
 		}
 
 		// ParameterDescription ('t')
@@ -170,28 +178,26 @@ func (s *PGWireServer) handleDescribe(conn net.Conn, session *executor.Session, 
 	} else if descType == 'P' {
 		port, ok := portals[name]
 		if !ok {
-			_ = sendErrorResponse(conn, fmt.Errorf("portal %q not found", name))
-			return
+			return fmt.Errorf("portal %q not found", name)
 		}
 		sendStmtDescription(conn, session, port.Stmt)
 	}
+	return nil
 }
 
-func (s *PGWireServer) handleExecute(conn net.Conn, session *executor.Session, payload []byte, portals map[string]portal) {
+func (s *PGWireServer) handleExecute(conn net.Conn, session *executor.Session, payload []byte, portals map[string]portal) error {
 	r := bytes.NewReader(payload)
 	portalName := readString(r)
 	_ = readInt32(r) // maxRows
 
 	port, ok := portals[portalName]
 	if !ok {
-		_ = sendErrorResponse(conn, fmt.Errorf("portal %q not found", portalName))
-		return
+		return fmt.Errorf("portal %q not found", portalName)
 	}
 
 	result, err := session.Execute(port.Stmt)
 	if err != nil {
-		_ = sendErrorResponse(conn, err)
-		return
+		return err
 	}
 
 	if len(result.Columns) > 0 {
@@ -234,6 +240,7 @@ func (s *PGWireServer) handleExecute(conn net.Conn, session *executor.Session, p
 
 	tag := getCommandTag(port.Stmt, result)
 	_ = WriteMessage(conn, 'C', []byte(tag+"\x00"))
+	return nil
 }
 
 func (s *PGWireServer) handleSync(conn net.Conn, session *executor.Session) {
@@ -292,66 +299,6 @@ func getCommandTag(stmt parser.Statement, result *executor.Result) string {
 	default:
 		return tag
 	}
-}
-
-func countParams(stmt parser.Statement) int {
-	if stmt == nil {
-		return 0
-	}
-	m := 0
-	switch s := stmt.(type) {
-	case *parser.SelectStatement:
-		m = maxVal(m, findMaxParam(s.Where))
-		m = maxVal(m, findMaxParam(s.Having))
-		m = maxVal(m, findMaxParam(s.LimitExpr))
-		m = maxVal(m, findMaxParam(s.OffsetExpr))
-		for _, join := range s.Joins {
-			m = maxVal(m, findMaxParam(join.Condition))
-		}
-		for _, col := range s.Columns {
-			m = maxVal(m, findMaxParam(col.Expr))
-		}
-	case *parser.InsertStatement:
-		for _, row := range s.Rows {
-			for _, expr := range row {
-				m = maxVal(m, findMaxParam(expr))
-			}
-		}
-	case *parser.UpdateStatement:
-		for _, a := range s.Assignments {
-			m = maxVal(m, findMaxParam(a.Value))
-		}
-		m = maxVal(m, findMaxParam(s.Where))
-	case *parser.DeleteStatement:
-		m = maxVal(m, findMaxParam(s.Where))
-	}
-	return m
-}
-
-func findMaxParam(expr parser.Expression) int {
-	if expr == nil {
-		return 0
-	}
-	switch e := expr.(type) {
-	case *parser.ParamRef:
-		return e.Index
-	case *parser.BinaryExpr:
-		return maxVal(findMaxParam(e.Left), findMaxParam(e.Right))
-	case *parser.AndExpr:
-		return maxVal(findMaxParam(e.Left), findMaxParam(e.Right))
-	case *parser.OrExpr:
-		return maxVal(findMaxParam(e.Left), findMaxParam(e.Right))
-	case *parser.NotExpr:
-		return findMaxParam(e.Expr)
-	}
-	return 0
-}
-
-func maxVal(a, b int) int {
-	if a > b {
-		return a
-	}
-	return b
 }
 
 func convertBindValue(valBytes []byte, format int16, oid uint32) parser.Value {

@@ -1,0 +1,9 @@
+source before: 476 44bc468ad75f94c1a4eb9c2dc55c9586270ba26c61546d59816a1a2c3e61af6f
+fixture SHA256: 10359ed049e3f3996ec3f1fbd2ee4171708969a222f08346af0e8b6fbc920f64
+go version go1.26.10 darwin/arm64
+go test -p 2 -overlay /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-w3-overlay-cmn0hsjo/overlay.json -race -count=3 -timeout=2m -v -run ^(TestW3PinnedDirtyPageFlushAndEviction|TestW3ReverseXIDCheckpointFailure)$ ./internal/core/storage
+# vaultdb/internal/core/storage [vaultdb/internal/core/storage.test]
+../docs/remediation/measurements/round-5/w3/checkpoint_pinned_order_test.go.txt:16:2: "vaultdb/internal/core/storage/heap" imported and not used
+FAIL	vaultdb/internal/core/storage [build failed]
+FAIL
+source after: 476 44bc468ad75f94c1a4eb9c2dc55c9586270ba26c61546d59816a1a2c3e61af6f

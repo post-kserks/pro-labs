@@ -38,7 +38,14 @@ target_link_libraries(vaultdb-shell PRIVATE vaultdb)
 target_include_directories(vaultdb-shell PRIVATE lib/include)
 
 add_subdirectory(tui)
-add_subdirectory(tests)
+# Keep automatic discovery for local builds. CI requests tests explicitly
+# and must fail if GoogleTest is missing or no tests were discovered.
+find_package(GTest QUIET)
+option(BUILD_TESTING "Build the VaultDB C++ client tests" ${GTest_FOUND})
+if(BUILD_TESTING)
+    enable_testing()
+    add_subdirectory(tests)
+endif()
 
 install(TARGETS vaultdb vaultdb-shell vaultdb-tui
     LIBRARY DESTINATION ${CMAKE_BINARY_DIR}/output

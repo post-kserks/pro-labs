@@ -1,0 +1,7 @@
+syntax OK .gitleaks.toml
+syntax OK client/js/package.json
+syntax OK client/js/package-lock.json
+syntax OK client/js/tsconfig.json
+syntax OK server/internal/httpserver/web/package.json
+syntax OK server/internal/httpserver/web/package-lock.json
+syntax OK server/internal/httpserver/web/tsconfig.json

@@ -33,6 +33,13 @@ func (c *TruncateCommand) Execute(ctx *types.ExecutionContext) (*types.Result, e
 		return nil, fmt.Errorf("table '%s' does not exist", c.stmt.TableName)
 	}
 
+	schema, err := ctx.Storage.GetTableSchema(dbName, c.stmt.TableName)
+	if err != nil {
+		return nil, err
+	}
+	if schema.RLSEnabled {
+		return nil, fmt.Errorf("TRUNCATE cannot enforce RLS on %s", c.stmt.TableName)
+	}
 	if err := types.CheckReferencedTable(ctx.Storage, dbName, c.stmt.TableName, "", true); err != nil {
 		return nil, err
 	}
@@ -187,8 +194,11 @@ func (c *MergeCommand) executeMerge(ctx *types.ExecutionContext, dbName string) 
 		if err != nil {
 			return nil, err
 		}
+		sourceRows, err = types.FilterRowsWithRLS(sourceRows, sourceSchema, ctx, dbName, c.stmt.SourceTable)
+		if err != nil {
+			return nil, err
+		}
 	}
-
 	if len(sourceRows) > maxMergeRows {
 		return nil, fmt.Errorf("MERGE INTO: source table too large (%d rows, max %d)", len(sourceRows), maxMergeRows)
 	}
@@ -199,6 +209,25 @@ func (c *MergeCommand) executeMerge(ctx *types.ExecutionContext, dbName string) 
 		return nil, err
 	}
 
+	// Keep storage positions stable while excluding protected rows from
+	// both match algorithms, including evaluation of the user-supplied ON.
+	if targetSchema.RLSEnabled {
+		visible, err := types.PrepareRLSPredicate(ctx, dbName, c.stmt.TargetTable, targetSchema, "UPDATE")
+		if err != nil {
+			return nil, err
+		}
+		allowedRows := make([]storage.Row, len(targetRows))
+		for idx, row := range targetRows {
+			ok, err := visible(row)
+			if err != nil {
+				return nil, err
+			}
+			if ok {
+				allowedRows[idx] = row
+			}
+		}
+		targetRows = allowedRows
+	}
 	// Create combined schema with qualified names (target alias, source alias)
 	combinedSchema := &storage.TableSchema{
 		Name:    "MERGE",
@@ -328,6 +357,9 @@ func (c *MergeCommand) executeMergeHashJoin(ctx *types.ExecutionContext, dbName 
 
 	targetIndex := make(map[string][]int)
 	for idx, row := range targetRows {
+		if row == nil {
+			continue
+		}
 		key := buildMergeKeyFromCombined(row, eqCols[0][0], combinedColIdx, 0)
 		targetIndex[key] = append(targetIndex[key], idx)
 	}
@@ -410,6 +442,9 @@ func (c *MergeCommand) executeMergeHashJoin(ctx *types.ExecutionContext, dbName 
 			newValues[i] = pu.newRow
 			replaced[i] = pu.oldRow
 		}
+		if err := types.CheckRLSRows(ctx, dbName, c.stmt.TargetTable, targetSchema, "UPDATE", newValues); err != nil {
+			return 0, nil, nil, err
+		}
 		if err := types.EnforceForeignKeysOnUpdate(ctx, dbName, c.stmt.TargetTable, indices, newValues); err != nil {
 			return 0, nil, nil, err
 		}
@@ -451,6 +486,9 @@ func (c *MergeCommand) executeMergeNestedLoop(ctx *types.ExecutionContext, dbNam
 		matched := false
 
 		for _, targetRow := range targetRows {
+			if targetRow == nil {
+				continue
+			}
 			combinedRow := append(append(storage.Row{}, targetRow...), sourceRow...)
 
 			ok, err := types.EvalExpr(c.stmt.OnCondition, combinedRow, combinedSchema, ctx)
@@ -518,6 +556,9 @@ func (c *MergeCommand) executeMergeNestedLoop(ctx *types.ExecutionContext, dbNam
 			indices[i] = pu.targetIdx
 			newValues[i] = pu.newRow
 			replaced[i] = pu.oldRow
+		}
+		if err := types.CheckRLSRows(ctx, dbName, c.stmt.TargetTable, targetSchema, "UPDATE", newValues); err != nil {
+			return 0, nil, nil, err
 		}
 		if err := types.EnforceForeignKeysOnUpdate(ctx, dbName, c.stmt.TargetTable, indices, newValues); err != nil {
 			return 0, nil, nil, err

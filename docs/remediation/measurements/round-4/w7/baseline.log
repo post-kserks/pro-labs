@@ -1,0 +1,109 @@
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions/check_unknown_column
+2026/12/30 10:07:33 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:07:33 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:07:33 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 10:07:33 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 10:07:34 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:07:34 INFO WAL recovery: complete replayed=1 rolled_back=0
+    recovery_constraints_test.go:106: want recovery error for demo/items containing "missing_qty", got <nil>
+    recovery_constraints_test.go:111: recovery modified WAL after seeing an invalid constraint definition
+    recovery_constraints_test.go:115: recovery modified previous schema after seeing an invalid constraint definition: open /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/TestRecoveryRetainsWALOnInvalidConstraintDefinitionscheck_unkno3880670896/001/pagedb/demo/items.heap.previous/_schema.json: no such file or directory
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions/check_nonpredicate
+2026/12/30 10:07:34 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:07:34 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:07:34 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 10:07:34 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 10:07:34 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:07:34 INFO WAL recovery: complete replayed=1 rolled_back=0
+    recovery_constraints_test.go:106: want recovery error for demo/items containing "predicate", got <nil>
+    recovery_constraints_test.go:111: recovery modified WAL after seeing an invalid constraint definition
+    recovery_constraints_test.go:115: recovery modified previous schema after seeing an invalid constraint definition: open /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/TestRecoveryRetainsWALOnInvalidConstraintDefinitionscheck_nonpr904839109/001/pagedb/demo/items.heap.previous/_schema.json: no such file or directory
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions/check_trailing_tokens
+2026/12/30 10:07:34 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:07:34 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:07:34 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 10:07:34 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 10:07:35 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:07:35 INFO WAL recovery: complete replayed=1 rolled_back=0
+    recovery_constraints_test.go:106: want recovery error for demo/items containing "after expression", got <nil>
+    recovery_constraints_test.go:111: recovery modified WAL after seeing an invalid constraint definition
+    recovery_constraints_test.go:115: recovery modified previous schema after seeing an invalid constraint definition: open /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/TestRecoveryRetainsWALOnInvalidConstraintDefinitionscheck_trail1862200033/001/pagedb/demo/items.heap.previous/_schema.json: no such file or directory
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_unknown_column
+2026/12/30 10:07:35 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:07:35 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:07:35 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 10:07:35 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 10:07:35 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:07:35 INFO WAL recovery: complete replayed=1 rolled_back=0
+    recovery_constraints_test.go:106: want recovery error for demo/items containing "missing_id", got <nil>
+    recovery_constraints_test.go:111: recovery modified WAL after seeing an invalid constraint definition
+    recovery_constraints_test.go:115: recovery modified previous schema after seeing an invalid constraint definition: open /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/TestRecoveryRetainsWALOnInvalidConstraintDefinitionsfk_unknown_2498623668/001/pagedb/demo/items.heap.previous/_schema.json: no such file or directory
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_unknown_parent
+2026/12/30 10:07:35 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:07:35 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:07:35 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 10:07:35 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 10:07:36 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:07:36 INFO WAL recovery: complete replayed=1 rolled_back=0
+    recovery_constraints_test.go:106: want recovery error for demo/items containing "missing_parent", got <nil>
+    recovery_constraints_test.go:111: recovery modified WAL after seeing an invalid constraint definition
+    recovery_constraints_test.go:115: recovery modified previous schema after seeing an invalid constraint definition: open /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/TestRecoveryRetainsWALOnInvalidConstraintDefinitionsfk_unknown_1559421695/001/pagedb/demo/items.heap.previous/_schema.json: no such file or directory
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_unknown_parent_column
+2026/12/30 10:07:36 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:07:36 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:07:36 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 10:07:36 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 10:07:36 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:07:36 INFO WAL recovery: complete replayed=1 rolled_back=0
+    recovery_constraints_test.go:106: want recovery error for demo/items containing "missing_parent_id", got <nil>
+    recovery_constraints_test.go:111: recovery modified WAL after seeing an invalid constraint definition
+    recovery_constraints_test.go:115: recovery modified previous schema after seeing an invalid constraint definition: open /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/TestRecoveryRetainsWALOnInvalidConstraintDefinitionsfk_unknown_3007614635/001/pagedb/demo/items.heap.previous/_schema.json: no such file or directory
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_incompatible_type
+2026/12/30 10:07:36 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:07:36 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:07:36 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 10:07:36 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 10:07:36 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:07:36 INFO WAL recovery: complete replayed=1 rolled_back=0
+    recovery_constraints_test.go:106: want recovery error for demo/items containing "incompatible column types", got <nil>
+    recovery_constraints_test.go:111: recovery modified WAL after seeing an invalid constraint definition
+    recovery_constraints_test.go:115: recovery modified previous schema after seeing an invalid constraint definition: open /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/TestRecoveryRetainsWALOnInvalidConstraintDefinitionsfk_incompat3328088448/001/pagedb/demo/items.heap.previous/_schema.json: no such file or directory
+=== RUN   TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_incompatible_arity
+2026/12/30 10:07:36 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:07:36 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:07:37 INFO WAL recovery: analysis complete committed=3 in_progress=0
+2026/12/30 10:07:37 INFO WAL recovery: complete replayed=3 rolled_back=0
+2026/12/30 10:07:37 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 10:07:37 INFO WAL recovery: complete replayed=1 rolled_back=0
+    recovery_constraints_test.go:106: want recovery error for demo/items containing "incompatible column lists", got <nil>
+    recovery_constraints_test.go:111: recovery modified WAL after seeing an invalid constraint definition
+    recovery_constraints_test.go:115: recovery modified previous schema after seeing an invalid constraint definition: open /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/TestRecoveryRetainsWALOnInvalidConstraintDefinitionsfk_incompat3359852276/001/pagedb/demo/items.heap.previous/_schema.json: no such file or directory
+--- FAIL: TestRecoveryRetainsWALOnInvalidConstraintDefinitions (3.62s)
+    --- FAIL: TestRecoveryRetainsWALOnInvalidConstraintDefinitions/check_unknown_column (0.50s)
+    --- FAIL: TestRecoveryRetainsWALOnInvalidConstraintDefinitions/check_nonpredicate (0.47s)
+    --- FAIL: TestRecoveryRetainsWALOnInvalidConstraintDefinitions/check_trailing_tokens (0.42s)
+    --- FAIL: TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_unknown_column (0.63s)
+    --- FAIL: TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_unknown_parent (0.38s)
+    --- FAIL: TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_unknown_parent_column (0.39s)
+    --- FAIL: TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_incompatible_type (0.41s)
+    --- FAIL: TestRecoveryRetainsWALOnInvalidConstraintDefinitions/fk_incompatible_arity (0.41s)
+=== RUN   TestRecoveryValidatesConstraintDefinitionsAfterSchemaReplay
+2026/12/30 10:07:37 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:07:37 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:07:37 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 10:07:37 INFO WAL recovery: complete replayed=0 rolled_back=1
+2026/12/30 10:07:37 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:07:37 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestRecoveryValidatesConstraintDefinitionsAfterSchemaReplay (0.17s)
+FAIL
+FAIL	vaultdb/internal/core/storage	4.017s
+=== RUN   TestDDLRejectsUnpublishableConstraintDefinitions
+    constraint_definition_publication_test.go:35: expect DDL rejection "duplicate column" for "ALTER TABLE items ADD CONSTRAINT bad_fk FOREIGN KEY (parent_id, PARENT_ID) REFERENCES parents (a, b)", got <nil>
+    constraint_definition_publication_test.go:46: child schema changed after rejected ALTER: &{Name:items Database:mydb Columns:[{Name:id Type:INT VarcharLen:0 IsComputed:false ComputedExpr: EnumValues:[] NotNull:false PrimaryKey:false Unique:false AutoIncrement:false Default:<nil>} {Name:parent_id Type:INT VarcharLen:0 IsComputed:false ComputedExpr: EnumValues:[] NotNull:false PrimaryKey:false Unique:false AutoIncrement:false Default:<nil>}] Constraints:[{Name:bad_fk Type:FOREIGN_KEY Columns:[parent_id PARENT_ID] Expr: RefTable:parents RefCols:[a b] OnDeleteCascade:false}] RLSEnabled:false Policies:[] CreatedAt:2026-12-30 10:07:35.197754 +0300 MSK m=+0.152302585 PartitionBy:<nil>}, <nil>
+--- FAIL: TestDDLRejectsUnpublishableConstraintDefinitions (0.35s)
+=== RUN   TestRecoveryKeepsUsableLegacyForeignKeyWithRepeatedChildColumn
+--- PASS: TestRecoveryKeepsUsableLegacyForeignKeyWithRepeatedChildColumn (0.28s)
+FAIL
+FAIL	vaultdb/internal/core/executor	0.950s
+FAIL

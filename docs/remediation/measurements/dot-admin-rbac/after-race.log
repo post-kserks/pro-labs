@@ -1,0 +1,92 @@
+=== RUN   TestAdminRoutesRequireAuthenticatedAdmin
+=== RUN   TestAdminRoutesRequireAuthenticatedAdmin/192.0.2.10:12345
+=== RUN   TestAdminRoutesRequireAuthenticatedAdmin/127.0.0.1:12345
+=== RUN   TestAdminRoutesRequireAuthenticatedAdmin/[::1]:12345
+--- PASS: TestAdminRoutesRequireAuthenticatedAdmin (0.22s)
+    --- PASS: TestAdminRoutesRequireAuthenticatedAdmin/192.0.2.10:12345 (0.08s)
+    --- PASS: TestAdminRoutesRequireAuthenticatedAdmin/127.0.0.1:12345 (0.07s)
+    --- PASS: TestAdminRoutesRequireAuthenticatedAdmin/[::1]:12345 (0.07s)
+=== RUN   TestAdminRevokeDisabledAuth
+--- PASS: TestAdminRevokeDisabledAuth (0.07s)
+=== RUN   TestNewRespectsConfiguredLocalhostBypass
+--- PASS: TestNewRespectsConfiguredLocalhostBypass (0.10s)
+=== RUN   TestJSONEndpointsRejectNonJSONContentType
+--- PASS: TestJSONEndpointsRejectNonJSONContentType (0.10s)
+=== RUN   TestHTTPEnforcesRBAC
+2026/12/30 13:53:39 WARN storage error error="permission denied: role \"reader\" cannot execute INSERT"
+2026/12/30 13:53:39 WARN storage error error="permission denied: role \"reader\" cannot execute INSERT"
+--- PASS: TestHTTPEnforcesRBAC (0.10s)
+=== RUN   TestHandleSecurityStatus
+--- PASS: TestHandleSecurityStatus (0.07s)
+=== RUN   TestHandleSecurityStatusRequiresAuth
+--- PASS: TestHandleSecurityStatusRequiresAuth (0.07s)
+=== RUN   TestHandleRevokeToken
+--- PASS: TestHandleRevokeToken (0.07s)
+=== RUN   TestHandleRevokeTokenEmptyToken
+--- PASS: TestHandleRevokeTokenEmptyToken (0.07s)
+=== RUN   TestHandleRevokeTokenInvalidJSON
+--- PASS: TestHandleRevokeTokenInvalidJSON (0.07s)
+=== RUN   TestHandleRevokeTokenRequiresAuth
+--- PASS: TestHandleRevokeTokenRequiresAuth (0.07s)
+=== RUN   TestAdminRoutesRequireAuthenticatedAdmin
+=== RUN   TestAdminRoutesRequireAuthenticatedAdmin/192.0.2.10:12345
+=== RUN   TestAdminRoutesRequireAuthenticatedAdmin/127.0.0.1:12345
+=== RUN   TestAdminRoutesRequireAuthenticatedAdmin/[::1]:12345
+--- PASS: TestAdminRoutesRequireAuthenticatedAdmin (0.20s)
+    --- PASS: TestAdminRoutesRequireAuthenticatedAdmin/192.0.2.10:12345 (0.07s)
+    --- PASS: TestAdminRoutesRequireAuthenticatedAdmin/127.0.0.1:12345 (0.07s)
+    --- PASS: TestAdminRoutesRequireAuthenticatedAdmin/[::1]:12345 (0.07s)
+=== RUN   TestAdminRevokeDisabledAuth
+--- PASS: TestAdminRevokeDisabledAuth (0.07s)
+=== RUN   TestNewRespectsConfiguredLocalhostBypass
+--- PASS: TestNewRespectsConfiguredLocalhostBypass (0.10s)
+=== RUN   TestJSONEndpointsRejectNonJSONContentType
+--- PASS: TestJSONEndpointsRejectNonJSONContentType (0.11s)
+=== RUN   TestHTTPEnforcesRBAC
+2026/12/30 13:53:40 WARN storage error error="permission denied: role \"reader\" cannot execute INSERT"
+2026/12/30 13:53:40 WARN storage error error="permission denied: role \"reader\" cannot execute INSERT"
+--- PASS: TestHTTPEnforcesRBAC (0.10s)
+=== RUN   TestHandleSecurityStatus
+--- PASS: TestHandleSecurityStatus (0.06s)
+=== RUN   TestHandleSecurityStatusRequiresAuth
+--- PASS: TestHandleSecurityStatusRequiresAuth (0.07s)
+=== RUN   TestHandleRevokeToken
+--- PASS: TestHandleRevokeToken (0.07s)
+=== RUN   TestHandleRevokeTokenEmptyToken
+--- PASS: TestHandleRevokeTokenEmptyToken (0.07s)
+=== RUN   TestHandleRevokeTokenInvalidJSON
+--- PASS: TestHandleRevokeTokenInvalidJSON (0.07s)
+=== RUN   TestHandleRevokeTokenRequiresAuth
+--- PASS: TestHandleRevokeTokenRequiresAuth (0.07s)
+=== RUN   TestAdminRoutesRequireAuthenticatedAdmin
+=== RUN   TestAdminRoutesRequireAuthenticatedAdmin/192.0.2.10:12345
+=== RUN   TestAdminRoutesRequireAuthenticatedAdmin/127.0.0.1:12345
+=== RUN   TestAdminRoutesRequireAuthenticatedAdmin/[::1]:12345
+--- PASS: TestAdminRoutesRequireAuthenticatedAdmin (0.21s)
+    --- PASS: TestAdminRoutesRequireAuthenticatedAdmin/192.0.2.10:12345 (0.07s)
+    --- PASS: TestAdminRoutesRequireAuthenticatedAdmin/127.0.0.1:12345 (0.07s)
+    --- PASS: TestAdminRoutesRequireAuthenticatedAdmin/[::1]:12345 (0.07s)
+=== RUN   TestAdminRevokeDisabledAuth
+--- PASS: TestAdminRevokeDisabledAuth (0.07s)
+=== RUN   TestNewRespectsConfiguredLocalhostBypass
+--- PASS: TestNewRespectsConfiguredLocalhostBypass (0.10s)
+=== RUN   TestJSONEndpointsRejectNonJSONContentType
+--- PASS: TestJSONEndpointsRejectNonJSONContentType (0.11s)
+=== RUN   TestHTTPEnforcesRBAC
+2026/12/30 13:53:41 WARN storage error error="permission denied: role \"reader\" cannot execute INSERT"
+2026/12/30 13:53:41 WARN storage error error="permission denied: role \"reader\" cannot execute INSERT"
+--- PASS: TestHTTPEnforcesRBAC (0.10s)
+=== RUN   TestHandleSecurityStatus
+--- PASS: TestHandleSecurityStatus (0.08s)
+=== RUN   TestHandleSecurityStatusRequiresAuth
+--- PASS: TestHandleSecurityStatusRequiresAuth (0.08s)
+=== RUN   TestHandleRevokeToken
+--- PASS: TestHandleRevokeToken (0.08s)
+=== RUN   TestHandleRevokeTokenEmptyToken
+--- PASS: TestHandleRevokeTokenEmptyToken (0.07s)
+=== RUN   TestHandleRevokeTokenInvalidJSON
+--- PASS: TestHandleRevokeTokenInvalidJSON (0.06s)
+=== RUN   TestHandleRevokeTokenRequiresAuth
+--- PASS: TestHandleRevokeTokenRequiresAuth (0.06s)
+PASS
+ok  	vaultdb/internal/httpserver	4.362s

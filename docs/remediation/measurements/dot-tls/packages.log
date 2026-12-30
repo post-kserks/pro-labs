@@ -1,0 +1,4 @@
+ok  	vaultdb/cmd/vaultdb-server	2.112s
+ok  	vaultdb/internal/protocol/pgwire	5.387s
+ok  	vaultdb/internal/httpserver	31.459s
+ok  	vaultdb/internal/config	0.253s

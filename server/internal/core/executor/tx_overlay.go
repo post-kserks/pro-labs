@@ -103,7 +103,7 @@ func applyTxOverlay(ctx *ExecutionContext, db, table string, base []storage.Row)
 			if !ok {
 				return nil, fmt.Errorf("tx overlay: invalid update payload type %T", op.Payload)
 			}
-			matches, err := types.PrepareMutationPredicate(&opCtx, db, table, schema, s.Where)
+			matches, err := types.PrepareMutationPredicate(&opCtx, db, table, schema, s.Where, "UPDATE")
 			if err != nil {
 				return nil, err
 			}
@@ -142,7 +142,7 @@ func applyTxOverlay(ctx *ExecutionContext, db, table string, base []storage.Row)
 			if !ok {
 				return nil, fmt.Errorf("tx overlay: invalid delete payload type %T", op.Payload)
 			}
-			matches, err := types.PrepareMutationPredicate(&opCtx, db, table, schema, s.Where)
+			matches, err := types.PrepareMutationPredicate(&opCtx, db, table, schema, s.Where, "DELETE")
 			if err != nil {
 				return nil, err
 			}

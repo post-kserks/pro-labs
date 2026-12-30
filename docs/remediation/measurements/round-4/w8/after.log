@@ -1,0 +1,30 @@
+=== RUN   TestHeapReplacementRetainsBothGenerationsOnRecoveryFailure
+=== RUN   TestHeapReplacementRetainsBothGenerationsOnRecoveryFailure/duplicate_unique_with_wal
+2026/12/30 05:02:22 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 05:02:22 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 05:02:23 INFO WAL recovery: analysis complete committed=0 in_progress=2
+2026/12/30 05:02:23 WARN WAL recovery: incomplete table rewrite detected (OpRewriteBegin without OpRewriteCommit) db=demo table=items txid=6
+2026/12/30 05:02:23 INFO WAL recovery: analysis complete committed=0 in_progress=2
+2026/12/30 05:02:23 WARN WAL recovery: incomplete table rewrite detected (OpRewriteBegin without OpRewriteCommit) db=demo table=items txid=6
+2026/12/30 05:02:23 INFO WAL recovery: complete replayed=0 rolled_back=2
+2026/12/30 05:02:23 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 05:02:23 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestHeapReplacementRetainsBothGenerationsOnRecoveryFailure/duplicate_unique_without_wal
+2026/12/30 05:02:23 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 05:02:23 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestHeapReplacementRetainsBothGenerationsOnRecoveryFailure/before_wal_truncate
+2026/12/30 05:02:24 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 05:02:24 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 05:02:24 INFO WAL recovery: analysis complete committed=0 in_progress=2
+2026/12/30 05:02:24 WARN WAL recovery: incomplete table rewrite detected (OpRewriteBegin without OpRewriteCommit) db=demo table=items txid=6
+2026/12/30 05:02:24 INFO WAL recovery: analysis complete committed=0 in_progress=3
+2026/12/30 05:02:24 WARN WAL recovery: incomplete table rewrite detected (OpRewriteBegin without OpRewriteCommit) db=demo table=items txid=6
+2026/12/30 05:02:24 INFO WAL recovery: complete replayed=0 rolled_back=3
+2026/12/30 05:02:25 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 05:02:25 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestHeapReplacementRetainsBothGenerationsOnRecoveryFailure (2.18s)
+    --- PASS: TestHeapReplacementRetainsBothGenerationsOnRecoveryFailure/duplicate_unique_with_wal (0.88s)
+    --- PASS: TestHeapReplacementRetainsBothGenerationsOnRecoveryFailure/duplicate_unique_without_wal (0.64s)
+    --- PASS: TestHeapReplacementRetainsBothGenerationsOnRecoveryFailure/before_wal_truncate (0.66s)
+PASS
+ok  	vaultdb/internal/core/storage	2.452s

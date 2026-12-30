@@ -8,17 +8,17 @@ Thank you for your interest in contributing to VaultDB!
 
 ### Prerequisites
 
-- Go 1.23+
+- Go 1.26+
 - C++17 compiler (g++ or clang++)
 - CMake 3.20+
 - OpenSSL
-- Node.js 18+ (for Web UI)
+- Node.js 18+, 20+, or 22+ (for the Vite 6 web frontend)
 
 ### Clone and Build
 
 ```bash
-git clone https://github.com/post-kserks/vaultdb.git
-cd vaultdb
+git clone https://github.com/post-kserks/pro-labs.git
+cd pro-labs
 
 # Build everything
 ./build.sh
@@ -31,23 +31,27 @@ make build
 
 ```bash
 # Go tests
-cd server && go test ./...
+(cd server && go test ./...)
 
 # Go tests with race detector
-cd server && go test -race ./...
+(cd server && go test -race ./...)
 
 # C++ tests
-cd client && cmake -S . -B build && cmake --build build && cd build && ctest
+cmake -S client -B client/build -DBUILD_TESTING=ON
+cmake --build client/build
+ctest --test-dir client/build --no-tests=error --output-on-failure
 ```
+
+Install GoogleTest before configuring with `-DBUILD_TESTING=ON`. This setting makes a missing test dependency a configuration error. CTest discovers individual cases from the build root and returns an error when the test list is empty.
 
 ### Lint
 
 ```bash
 # Go lint
-cd server && golangci-lint run
+(cd server && go vet ./...)
 
 # Format check
-cd server && gofmt -l .
+(cd server && gofmt -l .)
 ```
 
 ---

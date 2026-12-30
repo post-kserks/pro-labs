@@ -1,0 +1,55 @@
+stable: expected=0 actual=0 OK
+  PASS: No regressions exceeding 10% in 3 comparable benchmark rows
+threshold: expected=0 actual=0 OK
+  PASS: No regressions exceeding 10% in 3 comparable benchmark rows
+time-regression: expected=1 actual=1 OK
+  REGRESSION: Select/rows=a,b-4 (sec/op) increased by 25.00% (threshold: 10%)
+  FAIL: Benchmark regression detected exceeding 10%
+bytes-regression: expected=1 actual=1 OK
+  REGRESSION: Select/rows=a,b-4 (B/op) increased by 100.00% (threshold: 10%)
+  FAIL: Benchmark regression detected exceeding 10%
+allocs-regression: expected=1 actual=1 OK
+  REGRESSION: Select/rows=a,b-4 (allocs/op) increased by 25.00% (threshold: 10%)
+  FAIL: Benchmark regression detected exceeding 10%
+improvement: expected=0 actual=0 OK
+  PASS: No regressions exceeding 10% in 3 comparable benchmark rows
+noise-and-geomean: expected=0 actual=0 OK
+  "Select/rows=a,b-4",3.5000000000000004e-07,71%,5.5e-07,82%,~,p=0.396 n=6
+  Scan-4,3.5000000000000004e-07,71%,5.5e-07,82%,~,p=0.396 n=6
+  geomean,3.499999999999998e-07,,5.499999999999997e-07,,+57.14%,
+  PASS: No regressions exceeding 10% in 6 comparable benchmark rows
+partial-match: expected=0 actual=0 OK
+  PASS: No regressions exceeding 10% in 3 comparable benchmark rows
+no-overlap: expected=2 actual=2 OK
+  ERROR: no comparable benchmark rows
+disjoint-units: expected=2 actual=2 OK
+  ERROR: no comparable benchmark rows
+metadata-mismatch: expected=2 actual=2 OK
+  ERROR: no comparable benchmark rows
+empty-candidate: expected=2 actual=2 OK
+  ERROR: no comparable benchmark rows
+two-empty-inputs: expected=2 actual=2 OK
+  ERROR: no comparable benchmark rows
+malformed-only: expected=2 actual=2 OK
+  /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-benchgate-4cqzsjaf/candidate data.txt:5: parsing measurement: invalid syntax
+  ERROR: benchstat warnings contain input or tool errors
+mixed-malformed: expected=2 actual=2 OK
+  /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-benchgate-4cqzsjaf/candidate data.txt:12: parsing measurement: invalid syntax
+  ERROR: benchstat warnings contain input or tool errors
+zero-to-zero: expected=0 actual=0 OK
+  PASS: No regressions exceeding 10% in 3 comparable benchmark rows
+zero-to-positive: expected=2 actual=2 OK
+  ERROR: Select/rows=a,b-4 (allocs/op): undefined delta from zero baseline
+custom-threshold: expected=1 actual=1 OK
+  REGRESSION: Select/rows=a,b-4 (sec/op) increased by 1.00% (threshold: 0.5%)
+  FAIL: Benchmark regression detected exceeding 0.5%
+invalid-threshold: expected=2 actual=2 OK
+  ERROR: threshold must be a non-negative number
+tool-failure: expected=2 actual=2 OK
+  ERROR: benchstat exited with status 42
+malformed-csv: expected=2 actual=2 OK
+  ERROR: malformed benchstat CSV row: ['not a CSV report']
+truncated-comparison: expected=2 actual=2 OK
+  ERROR: malformed benchstat CSV row: ['Truncated-4', '1e-06', '0%', '1.4e-06', '0%']
+only-geomean: expected=2 actual=2 OK
+  ERROR: no comparable benchmark rows

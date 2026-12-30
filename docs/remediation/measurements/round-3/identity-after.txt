@@ -1,0 +1,5 @@
+ok  	vaultdb/internal/core/storage	26.478s
+ok  	vaultdb/internal/core/storage/fsm	0.205s [no tests to run]
+ok  	vaultdb/internal/core/storage/heap	0.187s [no tests to run]
+ok  	vaultdb/internal/core/storage/page	0.196s [no tests to run]
+ok  	vaultdb/internal/core/storage/toast	0.206s [no tests to run]

@@ -1,0 +1,59 @@
+=== RUN   TestAcceptancePGWireExtendedRollbackWAL
+2026/12/30 10:09:40 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 10:09:40 INFO PGWireServer stopped
+=== RUN   TestAcceptancePGWireExtendedRollbackWAL/reopen_1
+2026/12/30 10:09:40 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 10:09:40 INFO WAL recovery: complete replayed=0 rolled_back=1
+=== RUN   TestAcceptancePGWireExtendedRollbackWAL/reopen_2
+2026/12/30 10:09:40 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:09:40 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 10:09:40 INFO PGWireServer stopped
+--- PASS: TestAcceptancePGWireExtendedRollbackWAL (0.11s)
+    --- PASS: TestAcceptancePGWireExtendedRollbackWAL/reopen_1 (0.03s)
+    --- PASS: TestAcceptancePGWireExtendedRollbackWAL/reopen_2 (0.02s)
+=== RUN   TestPGWireExecParamsRejectsWrongDMLArity
+2026/12/30 10:09:40 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireExecParamsRejectsWrongDMLArity/missing
+=== RUN   TestPGWireExecParamsRejectsWrongDMLArity/extra
+=== RUN   TestPGWireExecParamsRejectsWrongDMLArity/pipeline
+2026/12/30 10:09:40 INFO PGWireServer stopped
+--- PASS: TestPGWireExecParamsRejectsWrongDMLArity (0.06s)
+    --- PASS: TestPGWireExecParamsRejectsWrongDMLArity/missing (0.00s)
+    --- PASS: TestPGWireExecParamsRejectsWrongDMLArity/extra (0.00s)
+    --- PASS: TestPGWireExecParamsRejectsWrongDMLArity/pipeline (0.00s)
+=== RUN   TestBindValidatesResultFormats
+=== RUN   TestBindValidatesResultFormats/missing
+=== RUN   TestBindValidatesResultFormats/short
+=== RUN   TestBindValidatesResultFormats/negative
+=== RUN   TestBindValidatesResultFormats/short_vector
+=== RUN   TestBindValidatesResultFormats/trailing
+=== RUN   TestBindValidatesResultFormats/unknown
+=== RUN   TestBindValidatesResultFormats/text
+=== RUN   TestBindValidatesResultFormats/binary
+=== RUN   TestBindValidatesResultFormats/default
+--- PASS: TestBindValidatesResultFormats (0.00s)
+    --- PASS: TestBindValidatesResultFormats/missing (0.00s)
+    --- PASS: TestBindValidatesResultFormats/short (0.00s)
+    --- PASS: TestBindValidatesResultFormats/negative (0.00s)
+    --- PASS: TestBindValidatesResultFormats/short_vector (0.00s)
+    --- PASS: TestBindValidatesResultFormats/trailing (0.00s)
+    --- PASS: TestBindValidatesResultFormats/unknown (0.00s)
+    --- PASS: TestBindValidatesResultFormats/text (0.00s)
+    --- PASS: TestBindValidatesResultFormats/binary (0.00s)
+    --- PASS: TestBindValidatesResultFormats/default (0.00s)
+=== RUN   TestPGWireExtendedTransactionControl
+2026/12/30 10:09:40 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 10:09:40 INFO PGWireServer stopped
+--- PASS: TestPGWireExtendedTransactionControl (0.05s)
+=== RUN   TestPGWireIntegration_ExtendedQuery
+2026/12/30 10:09:40 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 10:09:40 INFO PGWireServer stopped
+--- PASS: TestPGWireIntegration_ExtendedQuery (0.07s)
+PASS
+ok  	vaultdb/internal/protocol/pgwire	0.698s
+=== RUN   TestBindParameterCountUsesSQLTokens
+    bind_parameter_count_test.go:16: SELECT '$100', "$101", $$ $102 $$ /* $103 */ -- $104: parameter count 104, want 0
+--- FAIL: TestBindParameterCountUsesSQLTokens (0.00s)
+FAIL
+FAIL	vaultdb/internal/core/executor	0.272s
+FAIL

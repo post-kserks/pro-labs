@@ -1,0 +1,101 @@
+ok  	vaultdb	5.404s
+ok  	vaultdb/benchmarks	1.285s
+ok  	vaultdb/cmd/check-index	1.652s
+ok  	vaultdb/cmd/vaultdb-backup	2.927s
+ok  	vaultdb/cmd/vaultdb-encrypt	5.249s
+ok  	vaultdb/cmd/vaultdb-server	3.736s
+ok  	vaultdb/internal/auth	2.488s
+ok  	vaultdb/internal/backup	1.376s
+ok  	vaultdb/internal/cluster/raft	1.341s
+ok  	vaultdb/internal/cluster/tx2pc	1.210s
+ok  	vaultdb/internal/config	1.249s
+ok  	vaultdb/internal/core/ai	2.881s
+ok  	vaultdb/internal/core/audit	1.721s
+ok  	vaultdb/internal/core/crypto	7.513s
+ok  	vaultdb/internal/core/executor	66.535s
+ok  	vaultdb/internal/core/executor/commands/audit	1.450s
+ok  	vaultdb/internal/core/executor/commands/auth	1.602s
+ok  	vaultdb/internal/core/executor/commands/ddl	1.954s
+ok  	vaultdb/internal/core/executor/commands/dml	18.500s
+ok  	vaultdb/internal/core/executor/commands/sel	3.654s
+ok  	vaultdb/internal/core/executor/commands/tx	19.480s
+ok  	vaultdb/internal/core/executor/eval	1.262s
+ok  	vaultdb/internal/core/executor/eval/vm	1.262s
+ok  	vaultdb/internal/core/executor/optimizer	1.218s
+ok  	vaultdb/internal/core/executor/parallel	1.246s
+ok  	vaultdb/internal/core/executor/types	1.452s
+ok  	vaultdb/internal/core/executor/vector	1.225s
+ok  	vaultdb/internal/core/fts	1.451s
+ok  	vaultdb/internal/core/index	1.309s
+ok  	vaultdb/internal/core/lexer	1.251s
+ok  	vaultdb/internal/core/metrics	1.249s
+ok  	vaultdb/internal/core/parser	1.356s
+ok  	vaultdb/internal/core/scalar	1.291s
+ok  	vaultdb/internal/core/security	1.226s
+ok  	vaultdb/internal/core/storage	67.875s
+ok  	vaultdb/internal/core/storage/fsm	1.227s
+ok  	vaultdb/internal/core/storage/heap	1.319s
+ok  	vaultdb/internal/core/storage/page	1.574s
+ok  	vaultdb/internal/core/storage/toast	1.297s
+ok  	vaultdb/internal/core/txmanager	1.548s
+ok  	vaultdb/internal/core/wal	4.147s
+ok  	vaultdb/internal/core/wasmudf	1.482s
+2026/12/30 18:42:30 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 18:42:31 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 18:42:31 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 18:42:31 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 18:42:31 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+2026/12/30 18:42:31 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+2026/12/30 18:42:31 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 18:42:31 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 18:42:31 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 18:42:31 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 18:42:31 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 18:42:31 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 18:42:31 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 18:42:31 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 18:42:31 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+2026/12/30 18:42:31 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+2026/12/30 18:42:31 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 18:42:31 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 18:42:31 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 18:42:32 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 18:42:32 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 18:42:32 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 18:42:32 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 18:42:32 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 18:42:32 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+2026/12/30 18:42:32 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+2026/12/30 18:42:32 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 18:42:32 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 18:42:32 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 18:42:32 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 18:42:32 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 18:42:32 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 18:42:33 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 18:42:33 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 18:42:33 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+2026/12/30 18:42:33 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+2026/12/30 18:42:33 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 18:42:33 INFO WAL recovery: complete replayed=1 rolled_back=0
+2026/12/30 18:42:33 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 18:42:33 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 18:42:33 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+2026/12/30 18:42:34 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+2026/12/30 18:42:34 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+2026/12/30 18:42:35 WARN storage error error="commit outcome unknown for xid 1, reopen database for recovery: wal: commit sync: injected WAL sync failure"
+--- FAIL: TestRequireTLSForTokenRejection (0.36s)
+    middleware_test.go:169: request failed: Get "http://127.0.0.1:59379/api/databases": dial tcp 127.0.0.1:59379: connect: connection refused
+FAIL
+FAIL	vaultdb/internal/httpserver	50.352s
+ok  	vaultdb/internal/iputil	1.238s
+ok  	vaultdb/internal/logging	1.396s
+ok  	vaultdb/internal/osdisk	1.301s
+ok  	vaultdb/internal/pool	1.315s
+ok  	vaultdb/internal/protocol	1.275s
+ok  	vaultdb/internal/protocol/pgwire	6.502s
+ok  	vaultdb/internal/security	4.103s
+?   	vaultdb/internal/testutil	[no test files]
+ok  	vaultdb/internal/tls	2.033s
+ok  	vaultdb/internal/websocket	1.265s
+FAIL

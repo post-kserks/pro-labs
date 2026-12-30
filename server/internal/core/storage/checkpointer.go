@@ -71,16 +71,17 @@ func (c *CheckpointerWorker) Stop() {
 	if c.stopCh != nil {
 		close(c.stopCh)
 	}
-	c.mu.Unlock()
+	// Keep Start and concurrent Stop calls behind this generation until
+	// all in-flight flushes have completed. The worker never takes mu.
 	c.wg.Wait()
+	c.mu.Unlock()
 }
 
 // FlushBatch flushes up to batchSize dirty unpinned pages from the buffer pool cleanly.
 func (c *CheckpointerWorker) FlushBatch() (flushedCount int, err error) {
-	c.mu.Lock()
+	// Both fields are immutable after construction.
 	pool := c.pool
 	batchSize := c.batchSize
-	c.mu.Unlock()
 
 	if pool == nil || batchSize <= 0 {
 		return 0, nil

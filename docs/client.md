@@ -1,184 +1,54 @@
 # Clients
 
-VaultDB provides official TCP clients for Go, Python, JavaScript/TypeScript, and C++.
+| Interface | Current route | Evidence |
+| --- | --- | --- |
+| Embedded Go | `vaultdb.Open`, `Query` and `Begin` | [Embedded transaction lifecycle](../server/tx_test.go) |
+| Go HTTP SDK | JSON requests to port 8080 | [Client source](../client/go/client.go), [client tests](../client/go/client_test.go) |
+| PGWire | Raw Simple Query / pgx extended queries on port 5432; pgx high-level simple-mode limitation | [pgx integration tests](../server/internal/protocol/pgwire/integration_test.go) |
+| Python, JavaScript, C++ and Go TCP SDKs | Legacy NDJSON | [Wire Protocol](tcp-protocol.md) |
 
-All clients implement the [TCP Protocol](tcp-protocol.md) with v2 handshake support.
+## Embedded Go
 
-## Go TCP Client
+The server module is named `vaultdb`. Use the source checkout or your workspace's module setup to import it. [Transactions](transactions.md) and the [embedded API migration guide](remediation/embedded.md) cover session lifetime, errors and transaction control.
 
-### Installation
+## Go HTTP SDK
 
-```bash
-go get github.com/post-kserks/vaultdb/client/go
-```
-
-### Usage
+The [Go client module](../client/go/go.mod) is `github.com/xserx/pro-labs/client/go`. This client exposes JSON Query and Batch methods. For SQL transaction session IDs and SSE, use the [HTTP API](api-reference.md) directly.
 
 ```go
-import vaultdb "github.com/post-kserks/vaultdb/client/go"
+package main
 
-client, err := vaultdb.TCPDial("localhost:5432", "vdb_sk_...")
-if err != nil {
-    log.Fatal(err)
-}
-defer client.Close()
+import (
+    "fmt"
+    "log"
+    vaultdb "github.com/xserx/pro-labs/client/go"
+)
 
-// Query
-result, err := client.Query("mydb", "SELECT * FROM users WHERE id = $1", "42")
-if err != nil {
-    log.Fatal(err)
-}
-fmt.Println(result.Rows)
-
-// Transactions
-client.Begin()
-client.Query("", "INSERT INTO users VALUES (1, 'alice')")
-client.Commit()
-```
-
-### Features
-
-- Protocol v2 handshake with automatic fallback to v1
-- Parameterized queries
-- Database selection per query
-- Transaction support (BEGIN/COMMIT/ROLLBACK)
-- Connection pooling
-- Automatic reconnection
-
-> **Note:** Token revocation is not available through the Go client library. Use the HTTP admin endpoint (`POST /admin/revoke-token`) directly.
-
-## Python TCP Client
-
-### Installation
-
-```bash
-pip install vaultdb
-```
-
-### Usage
-
-```python
-from vaultdb import Client
-
-with Client("localhost", 5432, "vdb_sk_...") as client:
-    client.connect()
-    
-    # Query
-    result = client.query("SELECT * FROM users WHERE id = $1", [42])
-    print(result["rows"])
-    
-    # Transactions
-    client.begin()
-    client.query("INSERT INTO users VALUES (1, 'alice')")
-    client.commit()
-```
-
-### Features
-
-- Context manager support (`with` statement)
-- Protocol v2 handshake
-- Parameterized queries
-- Transaction support
-- Async support (coming soon)
-
-> **Note:** Token revocation is not available through the Python client library. Use the HTTP admin endpoint (`POST /admin/revoke-token`) directly.
-
-## JavaScript/TypeScript TCP Client
-
-### Installation
-
-```bash
-npm install @vaultdb/client
-```
-
-### Usage
-
-```typescript
-import { Client } from '@vaultdb/client';
-
-const client = new Client('localhost', 5432, 'vdb_sk_...');
-await client.connect();
-
-// Query
-const result = await client.query('SELECT * FROM users WHERE id = $1', [42]);
-console.log(result.rows);
-
-// Transactions
-await client.begin();
-await client.query('INSERT INTO users VALUES (1, $1)', ['alice']);
-await client.commit();
-
-await client.close();
-```
-
-### Features
-
-- Promise-based async/await API
-- TypeScript type definitions included
-- Protocol v2 handshake
-- Parameterized queries
-- Transaction support
-
-> **Note:** Token revocation is not available through the JS/TS client library. Use the HTTP admin endpoint (`POST /admin/revoke-token`) directly.
-
-## C++ Client
-
-### Building
-
-#### Prerequisites
-
-- CMake 3.14+
-- C++17 compiler (GCC 7+, Clang 5+, MSVC 2017+)
-- No external dependencies
-
-#### Build Commands
-
-```bash
-cd client
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build -- -j$(nproc)
-```
-
-#### Running Tests
-
-```bash
-cd client/build
-ctest --output-on-failure
-```
-
-### Usage
-
-```cpp
-#include "vaultdb/client.h"
-
-vaultdb::Client client("localhost", 5432);
-client.authenticate("vdb_sk_your_token_here");
-
-auto result = client.query("mydb", "SELECT * FROM users WHERE age > 25;");
-
-for (const auto& row : result.rows()) {
-    std::cout << row[0] << ", " << row[1] << std::endl;
-}
-
-if (result.isError()) {
-    std::cerr << "Error: " << result.errorMessage() << std::endl;
+func main() {
+    client := vaultdb.NewClient("http://127.0.0.1:8080", "")
+    result, err := client.Query("demo", "SELECT id, name FROM users WHERE id = $1", "1")
+    if err != nil {
+        log.Fatal(err)
+    }
+    if result.Status != "ok" {
+        log.Fatal(result.Message)
+    }
+    fmt.Println(result.Rows)
 }
 ```
 
-### CMake Integration
+Save this as an example Go file outside the SDK source tree and run it using `cd client/go && GOWORK=off go run /absolute/path/to/example.go`. The client module is separate from the root workspace. The example uses the database and loopback server from [Quick Start](quickstart.md). For an authenticated server, pass its token as the second argument to `NewClient`.
 
-```cmake
-add_subdirectory(client)
-target_link_libraries(your_target PRIVATE vaultdb_client)
+## Legacy TCP clients
+
+The [Python](../client/python/README.md) and [JavaScript](../client/js/README.md) READMEs describe SDKs for a legacy NDJSON server. The C++ shell and TUI and the Go TCP client also use that wire format. Their own build and mock-based tests do not establish compatibility with the current PGWire listener. In a real local test the Python and Go TCP handshakes received connection resets; JavaScript exited on an unhandled ECONNRESET; the C++ shell reported a socket connection but failed its first query. The legacy `server/cmd/check-index` also sends NDJSON to port 5432 and should not be used against the current server. Use HTTP or PGWire extended mode instead.
+
+Build the C++ targets with CMake 3.20 or newer, a C++17 compiler and OpenSSL:
+
+```bash
+cmake -S client -B client/build -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release
+cmake --build client/build
+ctest --test-dir client/build --no-tests=error --output-on-failure
 ```
 
-### Features
-
-- Simple query execution
-- Prepared statement support
-- Transaction support (BEGIN/COMMIT/ROLLBACK)
-- Connection pooling
-- Automatic reconnection
-- Error handling
-
-> **Note:** Token revocation is not available through the C++ client library. Use the HTTP admin endpoint (`POST /admin/revoke-token`) directly.
+C++ targets are `vaultdb`, `vaultdb-shell` and `vaultdb-tui`. CMake requires GoogleTest to build and register the test executable. The C++ client entry points and command-line flags live in [connection.hpp](../client/lib/include/vaultdb/connection.hpp), [shell/main.cpp](../client/shell/main.cpp) and [tui/main.cpp](../client/tui/main.cpp).

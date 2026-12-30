@@ -1,0 +1,163 @@
+source before: 476 cd4ec73e773e91511f77f693d7f4d9923a9ecf1655e590bcdaa98c37e168a1cd
+fixture SHA256: 6a06bb175216f0d03928dd033ad6059d371fa29ca4915fd335ea2430239f422d
+go version go1.26.10 darwin/arm64
+go test -p 2 -overlay /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-w3-overlay-bmhvaah3/overlay.json -race -count=3 -timeout=2m -v -run ^(TestW3PinnedDirtyPageFlushAndEviction|TestW3ReverseXIDCheckpointFailure)$ ./internal/core/storage
+=== RUN   TestW3PinnedDirtyPageFlushAndEviction
+--- PASS: TestW3PinnedDirtyPageFlushAndEviction (0.02s)
+=== RUN   TestW3ReverseXIDCheckpointFailure
+=== RUN   TestW3ReverseXIDCheckpointFailure/pinned_dirty
+2026/12/30 15:06:58 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:06:58 INFO WAL recovery: complete replayed=0 rolled_back=0
+    checkpoint_pinned_order_test.go:134: === RUN   TestW3ReverseXIDCheckpointFailure
+        2026/12/30 15:06:58 INFO WAL recovery: analysis complete committed=0 in_progress=0
+        2026/12/30 15:06:58 INFO WAL recovery: complete replayed=0 rolled_back=0
+            checkpoint_pinned_order_test.go:101: commit order 4 then 3; undecided 5; 7 WAL records preserved; 2 dirty pages retained; error checkpoint data: buffer_pool: page is pinned
+=== RUN   TestW3ReverseXIDCheckpointFailure/pinned_dirty/reopen_1
+2026/12/30 15:06:58 INFO WAL recovery: analysis complete committed=2 in_progress=1
+2026/12/30 15:06:58 INFO WAL recovery: complete replayed=2 rolled_back=1
+=== RUN   TestW3ReverseXIDCheckpointFailure/pinned_dirty/reopen_2
+2026/12/30 15:06:58 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:06:58 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestW3ReverseXIDCheckpointFailure/write_page
+2026/12/30 15:06:58 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:06:59 INFO WAL recovery: complete replayed=0 rolled_back=0
+    checkpoint_pinned_order_test.go:134: === RUN   TestW3ReverseXIDCheckpointFailure
+        2026/12/30 15:06:59 INFO WAL recovery: analysis complete committed=0 in_progress=0
+        2026/12/30 15:06:59 INFO WAL recovery: complete replayed=0 rolled_back=0
+            checkpoint_pinned_order_test.go:101: commit order 4 then 3; undecided 5; 7 WAL records preserved; 1 dirty pages retained; error checkpoint data: FlushAll: heap file is closed
+=== RUN   TestW3ReverseXIDCheckpointFailure/write_page/reopen_1
+2026/12/30 15:06:59 INFO WAL recovery: analysis complete committed=2 in_progress=1
+2026/12/30 15:06:59 INFO WAL recovery: complete replayed=2 rolled_back=1
+=== RUN   TestW3ReverseXIDCheckpointFailure/write_page/reopen_2
+2026/12/30 15:06:59 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:06:59 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestW3ReverseXIDCheckpointFailure/wal_sync
+2026/12/30 15:06:59 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:06:59 INFO WAL recovery: complete replayed=0 rolled_back=0
+    checkpoint_pinned_order_test.go:134: === RUN   TestW3ReverseXIDCheckpointFailure
+        2026/12/30 15:06:59 INFO WAL recovery: analysis complete committed=0 in_progress=0
+        2026/12/30 15:06:59 INFO WAL recovery: complete replayed=0 rolled_back=0
+            checkpoint_pinned_order_test.go:101: commit order 4 then 3; undecided 5; 7 WAL records preserved; 2 dirty pages retained; error checkpoint data: FlushAll: flush WAL: wal flush: injected WAL file Sync failure
+=== RUN   TestW3ReverseXIDCheckpointFailure/wal_sync/reopen_1
+2026/12/30 15:06:59 INFO WAL recovery: analysis complete committed=2 in_progress=1
+2026/12/30 15:06:59 INFO WAL recovery: complete replayed=2 rolled_back=1
+=== RUN   TestW3ReverseXIDCheckpointFailure/wal_sync/reopen_2
+2026/12/30 15:06:59 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:06:59 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestW3ReverseXIDCheckpointFailure (0.84s)
+    --- PASS: TestW3ReverseXIDCheckpointFailure/pinned_dirty (0.28s)
+        --- PASS: TestW3ReverseXIDCheckpointFailure/pinned_dirty/reopen_1 (0.04s)
+        --- PASS: TestW3ReverseXIDCheckpointFailure/pinned_dirty/reopen_2 (0.03s)
+    --- PASS: TestW3ReverseXIDCheckpointFailure/write_page (0.28s)
+        --- PASS: TestW3ReverseXIDCheckpointFailure/write_page/reopen_1 (0.04s)
+        --- PASS: TestW3ReverseXIDCheckpointFailure/write_page/reopen_2 (0.03s)
+    --- PASS: TestW3ReverseXIDCheckpointFailure/wal_sync (0.28s)
+        --- PASS: TestW3ReverseXIDCheckpointFailure/wal_sync/reopen_1 (0.04s)
+        --- PASS: TestW3ReverseXIDCheckpointFailure/wal_sync/reopen_2 (0.03s)
+=== RUN   TestW3PinnedDirtyPageFlushAndEviction
+--- PASS: TestW3PinnedDirtyPageFlushAndEviction (0.01s)
+=== RUN   TestW3ReverseXIDCheckpointFailure
+=== RUN   TestW3ReverseXIDCheckpointFailure/pinned_dirty
+2026/12/30 15:06:59 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:06:59 INFO WAL recovery: complete replayed=0 rolled_back=0
+    checkpoint_pinned_order_test.go:134: === RUN   TestW3ReverseXIDCheckpointFailure
+        2026/12/30 15:06:59 INFO WAL recovery: analysis complete committed=0 in_progress=0
+        2026/12/30 15:06:59 INFO WAL recovery: complete replayed=0 rolled_back=0
+            checkpoint_pinned_order_test.go:101: commit order 4 then 3; undecided 5; 7 WAL records preserved; 2 dirty pages retained; error checkpoint data: buffer_pool: page is pinned
+=== RUN   TestW3ReverseXIDCheckpointFailure/pinned_dirty/reopen_1
+2026/12/30 15:06:59 INFO WAL recovery: analysis complete committed=2 in_progress=1
+2026/12/30 15:06:59 INFO WAL recovery: complete replayed=2 rolled_back=1
+=== RUN   TestW3ReverseXIDCheckpointFailure/pinned_dirty/reopen_2
+2026/12/30 15:06:59 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:06:59 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestW3ReverseXIDCheckpointFailure/write_page
+2026/12/30 15:06:59 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:06:59 INFO WAL recovery: complete replayed=0 rolled_back=0
+    checkpoint_pinned_order_test.go:134: === RUN   TestW3ReverseXIDCheckpointFailure
+        2026/12/30 15:06:59 INFO WAL recovery: analysis complete committed=0 in_progress=0
+        2026/12/30 15:07:00 INFO WAL recovery: complete replayed=0 rolled_back=0
+            checkpoint_pinned_order_test.go:101: commit order 4 then 3; undecided 5; 7 WAL records preserved; 1 dirty pages retained; error checkpoint data: FlushAll: heap file is closed
+=== RUN   TestW3ReverseXIDCheckpointFailure/write_page/reopen_1
+2026/12/30 15:07:00 INFO WAL recovery: analysis complete committed=2 in_progress=1
+2026/12/30 15:07:00 INFO WAL recovery: complete replayed=2 rolled_back=1
+=== RUN   TestW3ReverseXIDCheckpointFailure/write_page/reopen_2
+2026/12/30 15:07:00 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:07:00 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestW3ReverseXIDCheckpointFailure/wal_sync
+2026/12/30 15:07:00 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:07:00 INFO WAL recovery: complete replayed=0 rolled_back=0
+    checkpoint_pinned_order_test.go:134: === RUN   TestW3ReverseXIDCheckpointFailure
+        2026/12/30 15:07:00 INFO WAL recovery: analysis complete committed=0 in_progress=0
+        2026/12/30 15:07:00 INFO WAL recovery: complete replayed=0 rolled_back=0
+            checkpoint_pinned_order_test.go:101: commit order 4 then 3; undecided 5; 7 WAL records preserved; 2 dirty pages retained; error checkpoint data: FlushAll: flush WAL: wal flush: injected WAL file Sync failure
+=== RUN   TestW3ReverseXIDCheckpointFailure/wal_sync/reopen_1
+2026/12/30 15:07:00 INFO WAL recovery: analysis complete committed=2 in_progress=1
+2026/12/30 15:07:00 INFO WAL recovery: complete replayed=2 rolled_back=1
+=== RUN   TestW3ReverseXIDCheckpointFailure/wal_sync/reopen_2
+2026/12/30 15:07:00 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:07:00 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestW3ReverseXIDCheckpointFailure (0.87s)
+    --- PASS: TestW3ReverseXIDCheckpointFailure/pinned_dirty (0.28s)
+        --- PASS: TestW3ReverseXIDCheckpointFailure/pinned_dirty/reopen_1 (0.04s)
+        --- PASS: TestW3ReverseXIDCheckpointFailure/pinned_dirty/reopen_2 (0.03s)
+    --- PASS: TestW3ReverseXIDCheckpointFailure/write_page (0.29s)
+        --- PASS: TestW3ReverseXIDCheckpointFailure/write_page/reopen_1 (0.05s)
+        --- PASS: TestW3ReverseXIDCheckpointFailure/write_page/reopen_2 (0.04s)
+    --- PASS: TestW3ReverseXIDCheckpointFailure/wal_sync (0.30s)
+        --- PASS: TestW3ReverseXIDCheckpointFailure/wal_sync/reopen_1 (0.04s)
+        --- PASS: TestW3ReverseXIDCheckpointFailure/wal_sync/reopen_2 (0.03s)
+=== RUN   TestW3PinnedDirtyPageFlushAndEviction
+--- PASS: TestW3PinnedDirtyPageFlushAndEviction (0.01s)
+=== RUN   TestW3ReverseXIDCheckpointFailure
+=== RUN   TestW3ReverseXIDCheckpointFailure/pinned_dirty
+2026/12/30 15:07:00 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:07:00 INFO WAL recovery: complete replayed=0 rolled_back=0
+    checkpoint_pinned_order_test.go:134: === RUN   TestW3ReverseXIDCheckpointFailure
+        2026/12/30 15:07:00 INFO WAL recovery: analysis complete committed=0 in_progress=0
+        2026/12/30 15:07:00 INFO WAL recovery: complete replayed=0 rolled_back=0
+            checkpoint_pinned_order_test.go:101: commit order 4 then 3; undecided 5; 7 WAL records preserved; 2 dirty pages retained; error checkpoint data: buffer_pool: page is pinned
+=== RUN   TestW3ReverseXIDCheckpointFailure/pinned_dirty/reopen_1
+2026/12/30 15:07:00 INFO WAL recovery: analysis complete committed=2 in_progress=1
+2026/12/30 15:07:00 INFO WAL recovery: complete replayed=2 rolled_back=1
+=== RUN   TestW3ReverseXIDCheckpointFailure/pinned_dirty/reopen_2
+2026/12/30 15:07:00 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:07:00 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestW3ReverseXIDCheckpointFailure/write_page
+2026/12/30 15:07:00 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:07:00 INFO WAL recovery: complete replayed=0 rolled_back=0
+    checkpoint_pinned_order_test.go:134: === RUN   TestW3ReverseXIDCheckpointFailure
+        2026/12/30 15:07:00 INFO WAL recovery: analysis complete committed=0 in_progress=0
+        2026/12/30 15:07:00 INFO WAL recovery: complete replayed=0 rolled_back=0
+            checkpoint_pinned_order_test.go:101: commit order 4 then 3; undecided 5; 7 WAL records preserved; 1 dirty pages retained; error checkpoint data: FlushAll: heap file is closed
+=== RUN   TestW3ReverseXIDCheckpointFailure/write_page/reopen_1
+2026/12/30 15:07:00 INFO WAL recovery: analysis complete committed=2 in_progress=1
+2026/12/30 15:07:00 INFO WAL recovery: complete replayed=2 rolled_back=1
+=== RUN   TestW3ReverseXIDCheckpointFailure/write_page/reopen_2
+2026/12/30 15:07:00 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:07:00 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestW3ReverseXIDCheckpointFailure/wal_sync
+2026/12/30 15:07:00 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:07:01 INFO WAL recovery: complete replayed=0 rolled_back=0
+    checkpoint_pinned_order_test.go:134: === RUN   TestW3ReverseXIDCheckpointFailure
+        2026/12/30 15:07:01 INFO WAL recovery: analysis complete committed=0 in_progress=0
+        2026/12/30 15:07:01 INFO WAL recovery: complete replayed=0 rolled_back=0
+            checkpoint_pinned_order_test.go:101: commit order 4 then 3; undecided 5; 7 WAL records preserved; 2 dirty pages retained; error checkpoint data: FlushAll: flush WAL: wal flush: injected WAL file Sync failure
+=== RUN   TestW3ReverseXIDCheckpointFailure/wal_sync/reopen_1
+2026/12/30 15:07:01 INFO WAL recovery: analysis complete committed=2 in_progress=1
+2026/12/30 15:07:01 INFO WAL recovery: complete replayed=2 rolled_back=1
+=== RUN   TestW3ReverseXIDCheckpointFailure/wal_sync/reopen_2
+2026/12/30 15:07:01 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:07:01 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestW3ReverseXIDCheckpointFailure (0.86s)
+    --- PASS: TestW3ReverseXIDCheckpointFailure/pinned_dirty (0.28s)
+        --- PASS: TestW3ReverseXIDCheckpointFailure/pinned_dirty/reopen_1 (0.05s)
+        --- PASS: TestW3ReverseXIDCheckpointFailure/pinned_dirty/reopen_2 (0.03s)
+    --- PASS: TestW3ReverseXIDCheckpointFailure/write_page (0.29s)
+        --- PASS: TestW3ReverseXIDCheckpointFailure/write_page/reopen_1 (0.04s)
+        --- PASS: TestW3ReverseXIDCheckpointFailure/write_page/reopen_2 (0.04s)
+    --- PASS: TestW3ReverseXIDCheckpointFailure/wal_sync (0.29s)
+        --- PASS: TestW3ReverseXIDCheckpointFailure/wal_sync/reopen_1 (0.05s)
+        --- PASS: TestW3ReverseXIDCheckpointFailure/wal_sync/reopen_2 (0.03s)
+PASS
+ok  	vaultdb/internal/core/storage	3.872s
+source after: 476 cd4ec73e773e91511f77f693d7f4d9923a9ecf1655e590bcdaa98c37e168a1cd

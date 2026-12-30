@@ -1,0 +1,321 @@
+package tx_test
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strconv"
+	"testing"
+	"time"
+
+	"vaultdb/internal/core/executor"
+	"vaultdb/internal/core/wal"
+)
+
+func prepareRoundFour(t *testing.T, dir string) {
+	d := openAtomicDB(t, dir)
+	d.seed(t)
+	executor.ExecuteSQL(t, d.s, "CREATE TABLE item_log (id INT PRIMARY KEY)")
+	executor.ExecuteSQL(t, d.s, "INSERT INTO items VALUES (1,10),(2,20)")
+	if err := d.engine.FinalCheckpoint(); err != nil {
+		t.Fatal(err)
+	}
+	d.close(t)
+}
+
+func verifyRoundFour(t *testing.T, d *atomicDB, committed bool) {
+	want, log := "[[1 10] [2 20]]", "[]"
+	if committed {
+		want, log = "[[1 11] [4 40]]", "[[3]]"
+	}
+	d.verify(t, want)
+	peer := executor.NewSession(d.engine, nil, d.s.GetTxManager(), nil)
+	defer peer.Close()
+	peer.SetCurrentDatabase("demo")
+	for _, item := range []struct{ q, want string }{
+		{"SELECT id,qty FROM items ORDER BY id", want}, {"SELECT id FROM item_log WHERE id=3", log},
+	} {
+		got := executor.ExecuteSQL(t, peer, item.q)
+		if fmt.Sprint(got.Rows) != item.want {
+			t.Fatalf("independent read %q got %v want %s", item.q, got.Rows, item.want)
+		}
+	}
+	// The preexisting version is never lost. A physical undo may keep a
+	// dead slot, so use visible rows and the index as the logical oracle.
+	history, err := d.engine.RowHistory("demo", "items", int64(1))
+	if err != nil || len(history) == 0 || fmt.Sprint(history[0].Data) != "[1 10]" {
+		t.Fatalf("original version missing: %v %v", history, err)
+	}
+	if committed && (len(history) != 2 || fmt.Sprint(history[1].Data) != "[1 11]" || history[0].DeletedTx != history[1].CreatedTx) {
+		t.Fatalf("bad version chain: %+v", history)
+	}
+}
+
+func runRoundFour(t *testing.T, dir, phase string) int {
+	d := openAtomicDB(t, dir)
+	for _, q := range []string{"BEGIN", "UPDATE items SET qty=11 WHERE id=1", "INSERT INTO item_log VALUES (3)", "DELETE FROM items WHERE id=2", "INSERT INTO items VALUES (4,40)"} {
+		executor.ExecuteSQL(t, d.s, q)
+	}
+	verifyRoundFour(t, d, false)
+	if phase == "open" {
+		if err := d.engine.FinalCheckpoint(); err != nil {
+			t.Fatal(err)
+		}
+		os.Exit(77)
+	}
+	failure := errors.New("injected WAL failure")
+	n := 0
+	var decisionStart int64
+	d.file.beforeWrite = func() error {
+		n++
+		if n == 6 && phase == "lose-decision" {
+			stat, err := d.file.Stat()
+			if err != nil {
+				return err
+			}
+			decisionStart = stat.Size()
+		}
+		if n == 6 && phase == "decision-write-fail" {
+			return failure
+		}
+		if phase == fmt.Sprintf("write-%d", n) {
+			os.Exit(77)
+		}
+		return nil
+	}
+	if phase == "decision-write-fail" {
+		if err := d.run("COMMIT"); !errors.Is(err, failure) || errors.Is(err, wal.ErrCommitUnknown) {
+			t.Fatalf("expected definitive decision failure: %v", err)
+		}
+		d.file.beforeWrite = nil
+		verifyRoundFour(t, d, false)
+		os.Exit(77)
+	}
+	if phase == "decision-sync-fail" || phase == "lose-decision" {
+		d.file.onSync = func() error {
+			if n == 6 {
+				return failure
+			}
+			return nil
+		}
+		if err := d.run("COMMIT"); !errors.Is(err, failure) || !errors.Is(err, wal.ErrCommitUnknown) {
+			t.Fatalf("expected unknown outcome: %v", err)
+		}
+		d.file.onSync = nil
+		if err := d.run("INSERT INTO item_log VALUES (10)"); !errors.Is(err, wal.ErrCommitUnknown) {
+			t.Fatalf("next write: %v", err)
+		}
+		if phase == "lose-decision" {
+			stat, err := d.file.Stat()
+			if err != nil || decisionStart <= 0 || stat.Size() <= decisionStart {
+				t.Fatalf("missing decision offset=%d: %v", decisionStart, err)
+			}
+			if err := os.WriteFile(filepath.Join(dir, "decision-offset"), []byte(strconv.FormatInt(decisionStart, 10)), 0600); err != nil {
+				t.Fatal(err)
+			}
+		}
+		os.Exit(77)
+	}
+	if phase == "barrier" {
+		submitted := make(chan struct{})
+		done := make(chan error, 1)
+		if err := d.engine.RoundFourBarrier(func() {
+			go func() { close(submitted); done <- d.run("COMMIT") }()
+			<-submitted
+		}); err != nil {
+			t.Fatal(err)
+		}
+		if err := <-done; err != nil {
+			t.Fatal(err)
+		}
+	} else {
+		executor.ExecuteSQL(t, d.s, "COMMIT")
+	}
+	d.file.beforeWrite = nil
+	records, err := d.w.Recover()
+	// The checkpoint writes one marker, then truncates it before the
+	// writer obtains checkpointMu.RLock. Only the six SQL records survive.
+	markerWrites := 0
+	if phase == "barrier" {
+		markerWrites = 1
+	}
+	if err != nil || len(records) != 6 || n != len(records)+markerWrites {
+		t.Fatalf("unexpected WAL records=%d writes=%d error=%v", len(records), n, err)
+	}
+	for i, r := range records {
+		if r.TxID != records[0].TxID || (r.OpType == wal.OpCommit) != (i == len(records)-1) {
+			t.Fatalf("unexpected operation %#x, XID %d at %d", r.OpType, r.TxID, i)
+		}
+	}
+	if phase == "ack" || phase == "barrier" {
+		os.Exit(77)
+	}
+	verifyRoundFour(t, d, true)
+	d.close(t)
+	return n
+}
+
+func TestRoundFourMixedCrash(t *testing.T) {
+	const key = "VAULTDB_ROUND_FOUR_CRASH"
+	if root := os.Getenv(key); root != "" {
+		runRoundFour(t, root, os.Getenv("VAULTDB_FOUR_PHASE"))
+		t.Fatal("crash hook missed")
+	}
+	reference := t.TempDir()
+	prepareRoundFour(t, reference)
+	n := runRoundFour(t, reference, "calibrate")
+	phases := []string{"open", "barrier", "ack", "decision-write-fail", "decision-sync-fail", "lose-decision"}
+	for i := 1; i <= n; i++ {
+		phases = append(phases, fmt.Sprintf("write-%d", i))
+	}
+	for _, phase := range phases {
+		t.Run(phase, func(t *testing.T) {
+			dir := filepath.Join(t.TempDir(), "store")
+			if err := os.Mkdir(dir, 0700); err != nil {
+				t.Fatal(err)
+			}
+			prepareRoundFour(t, dir)
+			ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+			defer cancel()
+			child := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestRoundFourMixedCrash$")
+			child.Env = append(os.Environ(), key+"="+dir, "VAULTDB_FOUR_PHASE="+phase)
+			output, err := child.CombinedOutput()
+			if child.ProcessState == nil || child.ProcessState.ExitCode() != 77 {
+				t.Fatalf("%v %s", err, output)
+			}
+			if phase == "lose-decision" {
+				raw, err := os.ReadFile(filepath.Join(dir, "decision-offset"))
+				if err != nil {
+					t.Fatal(err)
+				}
+				offset, err := strconv.ParseInt(string(raw), 10, 64)
+				if err != nil {
+					t.Fatal(err)
+				}
+				path := filepath.Join(dir, "db.wal")
+				for step := 0; step < 2; step++ {
+					if step == 1 {
+						if err := os.Truncate(path, offset); err != nil {
+							t.Fatal(err)
+						}
+					}
+					data, err := os.ReadFile(path)
+					if err != nil {
+						t.Fatal(err)
+					}
+					probe := filepath.Join(t.TempDir(), "probe.wal")
+					if err = os.WriteFile(probe, data, 0600); err != nil {
+						t.Fatal(err)
+					}
+					w, err := wal.Open(probe)
+					if err != nil {
+						t.Fatal(err)
+					}
+					records, err := w.Recover()
+					if err != nil || len(records) != 6-step {
+						t.Fatalf("step %d records=%d err=%v", step, len(records), err)
+					}
+					for i, r := range records {
+						if r.TxID != records[0].TxID || (r.OpType == wal.OpCommit) != (i == 5) {
+							t.Fatalf("unexpected WAL at %d", i)
+						}
+					}
+					if err = w.Close(); err != nil {
+						t.Fatal(err)
+					}
+				}
+			}
+			for range 2 {
+				db := openAtomicDB(t, dir)
+				verifyRoundFour(t, db, phase == "ack" || phase == "barrier" || phase == "decision-sync-fail")
+				db.close(t)
+			}
+		})
+	}
+}
+
+// Stall the real writer after the first UPDATE (two records), at the next
+// table. SQL from B must honor the deadline without observing an intermediate
+// state. On release the same session must see exactly one whole outcome.
+func TestRoundFiveReadDuringCommit(t *testing.T) {
+	for _, fail := range []bool{false, true} {
+		t.Run(fmt.Sprint("rollback=", fail), func(t *testing.T) {
+			dir := t.TempDir()
+			prepareRoundFour(t, dir)
+			d := openAtomicDB(t, dir)
+			peer := executor.NewSession(d.engine, nil, d.s.GetTxManager(), nil)
+			peer.SetCurrentDatabase("demo")
+			query, err := peer.Parse("SELECT id,qty FROM items ORDER BY id")
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, q := range []string{"BEGIN", "UPDATE items SET qty=11 WHERE id=1", "INSERT INTO item_log VALUES (3)", "DELETE FROM items WHERE id=2", "INSERT INTO items VALUES (4,40)"} {
+				executor.ExecuteSQL(t, d.s, q)
+			}
+			failure := errors.New("fail after update")
+			entered, release := make(chan struct{}), make(chan struct{})
+			n := 0
+			d.file.beforeWrite = func() error {
+				n++
+				if n == 3 {
+					close(entered)
+					select {
+					case <-release:
+					case <-time.After(5 * time.Second):
+						return errors.New("release missed")
+					}
+					if fail {
+						return failure
+					}
+				}
+				return nil
+			}
+			done := make(chan error, 1)
+			go func() { done <- d.run("COMMIT") }()
+			select {
+			case <-entered:
+			case err := <-done:
+				t.Fatalf("barrier missed: %v", err)
+			case <-time.After(6 * time.Second):
+				t.Fatal("commit timeout")
+			}
+			peer.SetQueryTimeout(50 * time.Millisecond)
+			result, readErr := peer.Execute(query)
+			close(release)
+			select {
+			case err = <-done:
+			case <-time.After(6 * time.Second):
+				t.Fatal("writer remained blocked")
+			}
+			d.file.beforeWrite = nil
+			if !errors.Is(readErr, context.DeadlineExceeded) {
+				t.Fatalf("read returned %v %v", result, readErr)
+			}
+			if fail && !errors.Is(err, failure) || !fail && err != nil {
+				t.Fatalf("writer: %v", err)
+			}
+			peer.SetQueryTimeout(2 * time.Second)
+			want, other := "[[1 11] [4 40]]", "[[3]]"
+			if fail {
+				want, other = "[[1 10] [2 20]]", "[]"
+			}
+			if got := executor.ExecuteSQL(t, peer, "SELECT id,qty FROM items ORDER BY id"); fmt.Sprint(got.Rows) != want {
+				t.Fatalf("first table %v", got.Rows)
+			}
+			if got := executor.ExecuteSQL(t, peer, "SELECT id FROM item_log"); fmt.Sprint(got.Rows) != other {
+				t.Fatalf("second table %v", got.Rows)
+			}
+			peer.Close()
+			verifyRoundFour(t, d, !fail)
+			d.close(t)
+			for range 2 {
+				d = openAtomicDB(t, dir)
+				verifyRoundFour(t, d, !fail)
+				d.close(t)
+			}
+		})
+	}
+}

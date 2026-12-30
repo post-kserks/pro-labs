@@ -1,0 +1,6 @@
+PASS native HTTP CLI, DDL, DML, index, JSON parameters, SSE framing, transaction rollback, monitor health and frontend root status
+PASS native CLI health-check on HTTP
+PASS SSE BEGIN, JSON INSERT without COMMIT, SIGTERM and reopen 1
+PASS SSE BEGIN, JSON INSERT without COMMIT, SIGTERM and reopen 2
+PASS negative authentication, raw startup bearer token, auth-gated monitor metrics; confirmed TLS YAML left HTTP active
+PASS CLI certificate verified by HTTPS client; built-in health-check exit=1 stderr='health check failed: status=400 body=Client sent an HTTP request to an HTTPS server.'

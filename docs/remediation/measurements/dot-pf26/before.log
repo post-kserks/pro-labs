@@ -1,0 +1,32 @@
+=== RUN   TestPF26LazyParseScaling
+=== RUN   TestPF26LazyParseScaling/early/1000
+    rls_cache_test.go:72: 1000 rows: 1000 parser calls
+    rls_cache_test.go:74: want 1 parses, got 1000
+=== RUN   TestPF26LazyParseScaling/late/1000
+    rls_cache_test.go:72: 1000 rows: 3000 parser calls
+    rls_cache_test.go:74: want 3 parses, got 3000
+=== RUN   TestPF26LazyParseScaling/deny/1000
+    rls_cache_test.go:72: 1000 rows: 3000 parser calls
+    rls_cache_test.go:74: want 3 parses, got 3000
+=== RUN   TestPF26LazyParseScaling/early/2000
+    rls_cache_test.go:72: 2000 rows: 2000 parser calls
+    rls_cache_test.go:74: want 1 parses, got 2000
+=== RUN   TestPF26LazyParseScaling/late/2000
+    rls_cache_test.go:72: 2000 rows: 6000 parser calls
+    rls_cache_test.go:74: want 3 parses, got 6000
+=== RUN   TestPF26LazyParseScaling/deny/2000
+    rls_cache_test.go:72: 2000 rows: 6000 parser calls
+    rls_cache_test.go:74: want 3 parses, got 6000
+--- FAIL: TestPF26LazyParseScaling (0.01s)
+    --- FAIL: TestPF26LazyParseScaling/early/1000 (0.00s)
+    --- FAIL: TestPF26LazyParseScaling/late/1000 (0.00s)
+    --- FAIL: TestPF26LazyParseScaling/deny/1000 (0.00s)
+    --- FAIL: TestPF26LazyParseScaling/early/2000 (0.00s)
+    --- FAIL: TestPF26LazyParseScaling/late/2000 (0.00s)
+    --- FAIL: TestPF26LazyParseScaling/deny/2000 (0.00s)
+=== RUN   TestPF26LazyParseOrderAndConcurrentRows
+    rls_cache_test.go:120: concurrent parses: 106 want 2
+--- FAIL: TestPF26LazyParseOrderAndConcurrentRows (0.00s)
+FAIL
+FAIL	vaultdb/internal/core/executor/types	0.713s
+FAIL

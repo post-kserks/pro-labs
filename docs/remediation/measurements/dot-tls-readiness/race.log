@@ -1,0 +1,42 @@
+=== RUN   TestTLSDisabledWarningLogged
+--- PASS: TestTLSDisabledWarningLogged (0.06s)
+=== RUN   TestRequireTLSForTokenRejection
+--- PASS: TestRequireTLSForTokenRejection (0.46s)
+=== RUN   TestTLSDisabledWarningLogged
+--- PASS: TestTLSDisabledWarningLogged (0.06s)
+=== RUN   TestRequireTLSForTokenRejection
+--- PASS: TestRequireTLSForTokenRejection (0.46s)
+=== RUN   TestTLSDisabledWarningLogged
+--- PASS: TestTLSDisabledWarningLogged (0.07s)
+=== RUN   TestRequireTLSForTokenRejection
+--- PASS: TestRequireTLSForTokenRejection (0.46s)
+=== RUN   TestTLSDisabledWarningLogged
+--- PASS: TestTLSDisabledWarningLogged (0.06s)
+=== RUN   TestRequireTLSForTokenRejection
+--- PASS: TestRequireTLSForTokenRejection (0.46s)
+=== RUN   TestTLSDisabledWarningLogged
+--- PASS: TestTLSDisabledWarningLogged (0.07s)
+=== RUN   TestRequireTLSForTokenRejection
+--- PASS: TestRequireTLSForTokenRejection (0.47s)
+=== RUN   TestTLSDisabledWarningLogged
+--- PASS: TestTLSDisabledWarningLogged (0.05s)
+=== RUN   TestRequireTLSForTokenRejection
+--- PASS: TestRequireTLSForTokenRejection (0.47s)
+=== RUN   TestTLSDisabledWarningLogged
+--- PASS: TestTLSDisabledWarningLogged (0.06s)
+=== RUN   TestRequireTLSForTokenRejection
+--- PASS: TestRequireTLSForTokenRejection (0.46s)
+=== RUN   TestTLSDisabledWarningLogged
+--- PASS: TestTLSDisabledWarningLogged (0.06s)
+=== RUN   TestRequireTLSForTokenRejection
+--- PASS: TestRequireTLSForTokenRejection (0.46s)
+=== RUN   TestTLSDisabledWarningLogged
+--- PASS: TestTLSDisabledWarningLogged (0.06s)
+=== RUN   TestRequireTLSForTokenRejection
+--- PASS: TestRequireTLSForTokenRejection (0.46s)
+=== RUN   TestTLSDisabledWarningLogged
+--- PASS: TestTLSDisabledWarningLogged (0.05s)
+=== RUN   TestRequireTLSForTokenRejection
+--- PASS: TestRequireTLSForTokenRejection (0.46s)
+PASS
+ok  	vaultdb/internal/httpserver	7.067s

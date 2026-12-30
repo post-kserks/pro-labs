@@ -1,0 +1,69 @@
++ go build -trimpath -o /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-doc-smoke-8ysmlr_3/bins/vaultdb-server ./cmd/vaultdb-server exit 0
++ go build -trimpath -o /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-doc-smoke-8ysmlr_3/bins/vaultdb-backup ./cmd/vaultdb-backup exit 0
++ go build -trimpath -o /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-doc-smoke-8ysmlr_3/bins/vaultdb-encrypt ./cmd/vaultdb-encrypt exit 0
++ go build -trimpath -o /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-doc-smoke-8ysmlr_3/bins/check-index ./cmd/check-index exit 0
++ /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-doc-smoke-8ysmlr_3/bins/vaultdb-server -health-check -monitor-port 64684 exit 0
+actual insert result {"affected": 2, "columns": [], "duration_ms": 3, "rows": [], "status": "ok", "type": "affected"}
+quickstart JSON {"affected": 0, "columns": ["id", "name", "age"], "duration_ms": 0, "rows": [[1, "Alice", 30], [2, "Bob", 25]], "status": "ok", "type": "rows"}
+quickstart SSE PASS
+transaction rollback PASS
+inline HTTP dashboard response PASS (not browser interaction)
+KNOWN LIMITATION dashboard JavaScript route is missing (HTTP 404)
++ go run /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-doc-smoke-8ysmlr_3/sdk.go exit 0
+Go HTTP SDK documented Query: [[1 Alice]]
+Go HTTP SDK Batch: [[2]]
+Legacy Go TCP rejected by PGWire: handshake: read handshake response: read: read tcp 127.0.0.1:64709->127.0.0.1:64682: read: connection reset by peer
++ go run /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-doc-smoke-8ysmlr_3/pgx.go exit 0
+KNOWN LIMITATION pgx high-level simple mode: simple protocol queries must be run with standard_conforming_strings=on
+PGWire raw Q [[1 Alice] [2 Bob]]
+PGWire pgx extended [[1 Alice] [2 Bob]]
++ python3 -B -c from vaultdb.client import Client; import sys
+c=Client('127.0.0.1',int(sys.argv[1]))
+try:
+ c.connect()
+except (OSError,ValueError,RuntimeError) as e:
+ print('Legacy Python TCP rejected by PGWire:',type(e).__name__,e)
+else:
+ raise RuntimeError('unexpected legacy handshake success')
+finally:
+ c.close() 64682 exit 0
+Legacy Python TCP rejected by PGWire: ConnectionResetError [Errno 54] Connection reset by peer
+Legacy JavaScript exit 1  node:events:497
+      throw er; // Unhandled 'error' event
+      ^
+
+Error: read ECONNRESET
+    at TCP.onStreamRead (node:internal/stream_base_commons:216:20)
+Emitted 'error' event on Interface instance at:
+    at Socket.onerror (node:internal/readline/interface:246:10)
+    at Socket.emit (node:events:531:35)
+    at emitErrorNT (node:internal/streams/destroy:170:8)
+    at emitErrorCloseNT (node:internal/streams/destroy:129:3)
+    at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+  errno: -54,
+  code: 'ECONNRESET',
+  syscall: 'read'
+}
+
+Node.js v22.23.2
+KNOWN LIMITATION JavaScript legacy connect can terminate the process on PGWire reset
+Legacy C++ shell exit 0 ╔══════════════════════════════════════════════╗
+║           ⚔  VAULT DB  ⚔                    ║
+║      A DATABASE FROM ANOTHER DIMENSION      ║
+║                                              ║
+║  Version 1.2.0  |  Press Ctrl+C to quit     ║
+╚══════════════════════════════════════════════╝
+
+[QUEST LOG] Connecting to dungeon at 127.0.0.1:64682...
+[SUCCESS]   Connected! Your adventure begins.
+
+VaultDB> [GAME OVER]  recv failed: 54
+VaultDB>  
++ /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-doc-smoke-8ysmlr_3/bins/vaultdb-backup -mode backup -data /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-doc-smoke-8ysmlr_3/run/data -output /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-doc-smoke-8ysmlr_3/backup.tar.gz exit 0
+backup completed successfully
++ /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-doc-smoke-8ysmlr_3/bins/vaultdb-backup -mode restore -data /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-doc-smoke-8ysmlr_3/restored -output /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-doc-smoke-8ysmlr_3/backup.tar.gz exit 0
+restore completed successfully
+offline backup + reopen SQL rows PASS
++ /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-doc-smoke-8ysmlr_3/bins/vaultdb-encrypt status -database /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-doc-smoke-8ysmlr_3/run/data exit 0
+Encryption: not initialized
+DOCUMENTED LOCAL RUNTIME PASS

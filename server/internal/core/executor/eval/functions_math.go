@@ -3,6 +3,8 @@ package eval
 import (
 	"fmt"
 	"math"
+
+	"vaultdb/internal/core/scalar"
 )
 
 // FnMod computes modulo.
@@ -111,14 +113,7 @@ func FnSign(args []interface{}, _ interface{}) (interface{}, error) {
 
 // FnAbs computes absolute value.
 func FnAbs(args []interface{}, _ interface{}) (interface{}, error) {
-	if len(args) != 1 {
-		return nil, fmt.Errorf("ABS requires 1 argument")
-	}
-	v, ok := ToFloat(args[0])
-	if !ok {
-		return nil, fmt.Errorf("ABS requires numeric argument")
-	}
-	return math.Abs(v), nil
+	return scalar.FnAbs(args, nil)
 }
 
 // FnCeil rounds up.

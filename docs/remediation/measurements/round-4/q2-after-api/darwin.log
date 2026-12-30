@@ -1,0 +1,8 @@
+=== RUN   TestPerformanceIO
+2026/12/30 10:19:39 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 10:19:39 INFO WAL recovery: complete replayed=0 rolled_back=0
+SEED n=100000 ms=7546.95 writes=100011 bytes=10800735 syncs=1573
+2026/12/30 10:19:48 INFO WAL recovery: analysis complete committed=0 in_progress=2
+2026/12/30 10:19:48 INFO WAL recovery: complete replayed=0 rolled_back=2
+--- PASS: TestPerformanceIO (8.69s)
+PASS

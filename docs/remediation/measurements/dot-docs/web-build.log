@@ -1,0 +1,13 @@
+
+> vaultdb-web@1.2.0 build
+> tsc --noEmit && vite build
+
+vite v6.4.5 building for production...
+transforming...
+✓ 37 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.38 kB │ gzip:  0.26 kB
+dist/assets/index-ELmzQxiI.css    4.81 kB │ gzip:  1.46 kB
+dist/assets/index-BsEpf0O6.js   153.46 kB │ gzip: 49.61 kB
+✓ built in 262ms

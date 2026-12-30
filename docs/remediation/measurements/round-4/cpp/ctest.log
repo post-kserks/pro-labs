@@ -1,0 +1,58 @@
+Internal ctest changing into directory: /tmp/vdb-ctest.wrVagY61/verify/release
+Test project /tmp/vdb-ctest.wrVagY61/verify/release
+      Start  1: JsonParse.SimpleObject
+ 1/26 Test  #1: JsonParse.SimpleObject .............   Passed    0.00 sec
+      Start  2: JsonParse.NestedObject
+ 2/26 Test  #2: JsonParse.NestedObject .............   Passed    0.00 sec
+      Start  3: JsonParse.Array
+ 3/26 Test  #3: JsonParse.Array ....................   Passed    0.00 sec
+      Start  4: JsonParse.EmptyString
+ 4/26 Test  #4: JsonParse.EmptyString ..............   Passed    0.00 sec
+      Start  5: JsonParse.MalformedJson
+ 5/26 Test  #5: JsonParse.MalformedJson ............   Passed    0.00 sec
+      Start  6: JsonParse.BooleanValues
+ 6/26 Test  #6: JsonParse.BooleanValues ............   Passed    0.00 sec
+      Start  7: JsonParse.NullValue
+ 7/26 Test  #7: JsonParse.NullValue ................   Passed    0.00 sec
+      Start  8: JsonParse.IntegerNumber
+ 8/26 Test  #8: JsonParse.IntegerNumber ............   Passed    0.00 sec
+      Start  9: JsonParse.FloatNumber
+ 9/26 Test  #9: JsonParse.FloatNumber ..............   Passed    0.00 sec
+      Start 10: JsonParse.NegativeNumber
+10/26 Test #10: JsonParse.NegativeNumber ...........   Passed    0.00 sec
+      Start 11: JsonParse.EscapedString
+11/26 Test #11: JsonParse.EscapedString ............   Passed    0.00 sec
+      Start 12: JsonParse.DeepNesting
+12/26 Test #12: JsonParse.DeepNesting ..............   Passed    0.00 sec
+      Start 13: JsonEscape.SpecialChars
+13/26 Test #13: JsonEscape.SpecialChars ............   Passed    0.00 sec
+      Start 14: JsonEscape.EmptyString
+14/26 Test #14: JsonEscape.EmptyString .............   Passed    0.00 sec
+      Start 15: StringUtils.TrimLeadingSpaces
+15/26 Test #15: StringUtils.TrimLeadingSpaces ......   Passed    0.00 sec
+      Start 16: StringUtils.TrimTrailingSpaces
+16/26 Test #16: StringUtils.TrimTrailingSpaces .....   Passed    0.00 sec
+      Start 17: StringUtils.TrimBothSides
+17/26 Test #17: StringUtils.TrimBothSides ..........   Passed    0.00 sec
+      Start 18: StringUtils.TrimNoSpaces
+18/26 Test #18: StringUtils.TrimNoSpaces ...........   Passed    0.00 sec
+      Start 19: StringUtils.TrimEmpty
+19/26 Test #19: StringUtils.TrimEmpty ..............   Passed    0.00 sec
+      Start 20: StringUtils.TrimTabs
+20/26 Test #20: StringUtils.TrimTabs ...............   Passed    0.00 sec
+      Start 21: StringUtils.ToLower
+21/26 Test #21: StringUtils.ToLower ................   Passed    0.00 sec
+      Start 22: StringUtils.ToLowerEmpty
+22/26 Test #22: StringUtils.ToLowerEmpty ...........   Passed    0.00 sec
+      Start 23: StringUtils.ToLowerAlready
+23/26 Test #23: StringUtils.ToLowerAlready .........   Passed    0.00 sec
+      Start 24: StringUtils.EnsureSemicolonAdds
+24/26 Test #24: StringUtils.EnsureSemicolonAdds ....   Passed    0.00 sec
+      Start 25: StringUtils.EnsureSemicolonKeeps
+25/26 Test #25: StringUtils.EnsureSemicolonKeeps ...   Passed    0.00 sec
+      Start 26: StringUtils.EnsureSemicolonEmpty
+26/26 Test #26: StringUtils.EnsureSemicolonEmpty ...   Passed    0.00 sec
+
+100% tests passed, 0 tests failed out of 26
+
+Total Test time (real) =   0.10 sec

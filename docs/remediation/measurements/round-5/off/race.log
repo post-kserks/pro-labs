@@ -1,0 +1,281 @@
+HEAD 68a4d8507359e2f7cefc6e332bc7b388dbd5195c
+Go go version go1.26.10 darwin/arm64
+before 478 c7ad91469ecc558bb608a9f345179d1cd7b2379eaf8e1d1132b2bb774e60fdf2
+775717665954fb6ae88ac9fc8f50838768b6bb6ad0e1dd4dd07aa4dfb093757a embedded.go.txt
+acd62a98caeb3424bf286e770e814ff9be8920ccdeddfb70ba1802d33a3263fc http.go.txt
+1f4cbccaafb96cd7ecf60db984551ae06e6791eedfc6125b08e147c1bbc14472 pgwire.go.txt
+8d04ef3a54d9a677a430c0ec45213f224ef19b7e5dba3df125c787919af1b7b9 run.py
+8a75008ac39348993be7e125dda43826d2cb1695cb3e77d718e5511ff9147330 wal.go.txt
+command go test -p 2 -overlay /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/tmprtcgh93u/overlay.json -race -count=3 -timeout=3m -v -run ^TestRoundFive(Embedded|HTTP|PGWire)Off$ . ./internal/httpserver ./internal/protocol/pgwire
+=== RUN   TestRoundFiveEmbeddedOff
+2026/12/30 15:14:59 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:14:59 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRoundFiveEmbeddedOff/reopen_1
+2026/12/30 15:14:59 INFO WAL recovery: analysis complete committed=6 in_progress=0
+2026/12/30 15:14:59 INFO WAL recovery: complete replayed=6 rolled_back=0
+=== RUN   TestRoundFiveEmbeddedOff/reopen_2
+2026/12/30 15:14:59 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:00 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestRoundFiveEmbeddedOff (0.97s)
+    --- PASS: TestRoundFiveEmbeddedOff/reopen_1 (0.22s)
+    --- PASS: TestRoundFiveEmbeddedOff/reopen_2 (0.16s)
+=== RUN   TestRoundFiveEmbeddedOff
+2026/12/30 15:15:00 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:00 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRoundFiveEmbeddedOff/reopen_1
+2026/12/30 15:15:00 INFO WAL recovery: analysis complete committed=6 in_progress=0
+2026/12/30 15:15:01 INFO WAL recovery: complete replayed=6 rolled_back=0
+=== RUN   TestRoundFiveEmbeddedOff/reopen_2
+2026/12/30 15:15:01 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:01 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestRoundFiveEmbeddedOff (1.08s)
+    --- PASS: TestRoundFiveEmbeddedOff/reopen_1 (0.26s)
+    --- PASS: TestRoundFiveEmbeddedOff/reopen_2 (0.14s)
+=== RUN   TestRoundFiveEmbeddedOff
+2026/12/30 15:15:01 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:01 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRoundFiveEmbeddedOff/reopen_1
+2026/12/30 15:15:01 INFO WAL recovery: analysis complete committed=6 in_progress=0
+2026/12/30 15:15:02 INFO WAL recovery: complete replayed=6 rolled_back=0
+=== RUN   TestRoundFiveEmbeddedOff/reopen_2
+2026/12/30 15:15:02 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:02 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestRoundFiveEmbeddedOff (1.16s)
+    --- PASS: TestRoundFiveEmbeddedOff/reopen_1 (0.23s)
+    --- PASS: TestRoundFiveEmbeddedOff/reopen_2 (0.14s)
+PASS
+ok  	vaultdb	4.523s
+=== RUN   TestRoundFiveHTTPOff
+=== RUN   TestRoundFiveHTTPOff/query
+=== RUN   TestRoundFiveHTTPOff/query/reopen_1
+2026/12/30 15:15:00 INFO WAL recovery: analysis complete committed=4 in_progress=0
+2026/12/30 15:15:00 INFO WAL recovery: complete replayed=4 rolled_back=0
+=== RUN   TestRoundFiveHTTPOff/query/reopen_2
+2026/12/30 15:15:00 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:01 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRoundFiveHTTPOff/query/stream
+=== RUN   TestRoundFiveHTTPOff/query/stream/reopen_1
+2026/12/30 15:15:01 INFO WAL recovery: analysis complete committed=4 in_progress=0
+2026/12/30 15:15:01 INFO WAL recovery: complete replayed=4 rolled_back=0
+=== RUN   TestRoundFiveHTTPOff/query/stream/reopen_2
+2026/12/30 15:15:01 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:01 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestRoundFiveHTTPOff (1.32s)
+    --- PASS: TestRoundFiveHTTPOff/query (0.67s)
+        --- PASS: TestRoundFiveHTTPOff/query/reopen_1 (0.15s)
+        --- PASS: TestRoundFiveHTTPOff/query/reopen_2 (0.11s)
+    --- PASS: TestRoundFiveHTTPOff/query/stream (0.65s)
+        --- PASS: TestRoundFiveHTTPOff/query/stream/reopen_1 (0.14s)
+        --- PASS: TestRoundFiveHTTPOff/query/stream/reopen_2 (0.12s)
+=== RUN   TestRoundFiveHTTPOff
+=== RUN   TestRoundFiveHTTPOff/query
+=== RUN   TestRoundFiveHTTPOff/query/reopen_1
+2026/12/30 15:15:02 INFO WAL recovery: analysis complete committed=4 in_progress=0
+2026/12/30 15:15:02 INFO WAL recovery: complete replayed=4 rolled_back=0
+=== RUN   TestRoundFiveHTTPOff/query/reopen_2
+2026/12/30 15:15:02 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:02 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRoundFiveHTTPOff/query/stream
+=== RUN   TestRoundFiveHTTPOff/query/stream/reopen_1
+2026/12/30 15:15:02 INFO WAL recovery: analysis complete committed=4 in_progress=0
+2026/12/30 15:15:02 INFO WAL recovery: complete replayed=4 rolled_back=0
+=== RUN   TestRoundFiveHTTPOff/query/stream/reopen_2
+2026/12/30 15:15:02 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:03 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestRoundFiveHTTPOff (1.37s)
+    --- PASS: TestRoundFiveHTTPOff/query (0.72s)
+        --- PASS: TestRoundFiveHTTPOff/query/reopen_1 (0.16s)
+        --- PASS: TestRoundFiveHTTPOff/query/reopen_2 (0.13s)
+    --- PASS: TestRoundFiveHTTPOff/query/stream (0.65s)
+        --- PASS: TestRoundFiveHTTPOff/query/stream/reopen_1 (0.17s)
+        --- PASS: TestRoundFiveHTTPOff/query/stream/reopen_2 (0.12s)
+=== RUN   TestRoundFiveHTTPOff
+=== RUN   TestRoundFiveHTTPOff/query
+=== RUN   TestRoundFiveHTTPOff/query/reopen_1
+2026/12/30 15:15:03 INFO WAL recovery: analysis complete committed=4 in_progress=0
+2026/12/30 15:15:03 INFO WAL recovery: complete replayed=4 rolled_back=0
+=== RUN   TestRoundFiveHTTPOff/query/reopen_2
+2026/12/30 15:15:03 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:03 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRoundFiveHTTPOff/query/stream
+=== RUN   TestRoundFiveHTTPOff/query/stream/reopen_1
+2026/12/30 15:15:04 INFO WAL recovery: analysis complete committed=4 in_progress=0
+2026/12/30 15:15:04 INFO WAL recovery: complete replayed=4 rolled_back=0
+=== RUN   TestRoundFiveHTTPOff/query/stream/reopen_2
+2026/12/30 15:15:04 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:04 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- PASS: TestRoundFiveHTTPOff (1.41s)
+    --- PASS: TestRoundFiveHTTPOff/query (0.69s)
+        --- PASS: TestRoundFiveHTTPOff/query/reopen_1 (0.18s)
+        --- PASS: TestRoundFiveHTTPOff/query/reopen_2 (0.13s)
+    --- PASS: TestRoundFiveHTTPOff/query/stream (0.72s)
+        --- PASS: TestRoundFiveHTTPOff/query/stream/reopen_1 (0.16s)
+        --- PASS: TestRoundFiveHTTPOff/query/stream/reopen_2 (0.11s)
+PASS
+ok  	vaultdb/internal/httpserver	5.403s
+=== RUN   TestRoundFivePGWireOff
+=== RUN   TestRoundFivePGWireOff/extended=false/explicit=false
+2026/12/30 15:15:05 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 15:15:05 INFO PGWireServer stopped
+=== RUN   TestRoundFivePGWireOff/extended=false/explicit=false/reopen_1
+2026/12/30 15:15:05 INFO WAL recovery: analysis complete committed=4 in_progress=0
+2026/12/30 15:15:05 INFO WAL recovery: complete replayed=4 rolled_back=0
+=== RUN   TestRoundFivePGWireOff/extended=false/explicit=false/reopen_2
+2026/12/30 15:15:05 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:06 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:06 INFO PGWireServer stopped
+=== RUN   TestRoundFivePGWireOff/extended=false/explicit=true
+2026/12/30 15:15:06 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 15:15:06 INFO PGWireServer stopped
+=== RUN   TestRoundFivePGWireOff/extended=false/explicit=true/reopen_1
+2026/12/30 15:15:06 INFO WAL recovery: analysis complete committed=4 in_progress=0
+2026/12/30 15:15:06 INFO WAL recovery: complete replayed=4 rolled_back=0
+=== RUN   TestRoundFivePGWireOff/extended=false/explicit=true/reopen_2
+2026/12/30 15:15:06 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:06 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:06 INFO PGWireServer stopped
+=== RUN   TestRoundFivePGWireOff/extended=true/explicit=false
+2026/12/30 15:15:06 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 15:15:07 INFO PGWireServer stopped
+=== RUN   TestRoundFivePGWireOff/extended=true/explicit=false/reopen_1
+2026/12/30 15:15:07 INFO WAL recovery: analysis complete committed=4 in_progress=0
+2026/12/30 15:15:07 INFO WAL recovery: complete replayed=4 rolled_back=0
+=== RUN   TestRoundFivePGWireOff/extended=true/explicit=false/reopen_2
+2026/12/30 15:15:07 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:07 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:07 INFO PGWireServer stopped
+=== RUN   TestRoundFivePGWireOff/extended=true/explicit=true
+2026/12/30 15:15:07 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 15:15:07 INFO PGWireServer stopped
+=== RUN   TestRoundFivePGWireOff/extended=true/explicit=true/reopen_1
+2026/12/30 15:15:07 INFO WAL recovery: analysis complete committed=4 in_progress=0
+2026/12/30 15:15:07 INFO WAL recovery: complete replayed=4 rolled_back=0
+=== RUN   TestRoundFivePGWireOff/extended=true/explicit=true/reopen_2
+2026/12/30 15:15:07 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:08 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:08 INFO PGWireServer stopped
+--- PASS: TestRoundFivePGWireOff (2.74s)
+    --- PASS: TestRoundFivePGWireOff/extended=false/explicit=false (0.68s)
+        --- PASS: TestRoundFivePGWireOff/extended=false/explicit=false/reopen_1 (0.13s)
+        --- PASS: TestRoundFivePGWireOff/extended=false/explicit=false/reopen_2 (0.11s)
+    --- PASS: TestRoundFivePGWireOff/extended=false/explicit=true (0.69s)
+        --- PASS: TestRoundFivePGWireOff/extended=false/explicit=true/reopen_1 (0.14s)
+        --- PASS: TestRoundFivePGWireOff/extended=false/explicit=true/reopen_2 (0.14s)
+    --- PASS: TestRoundFivePGWireOff/extended=true/explicit=false (0.70s)
+        --- PASS: TestRoundFivePGWireOff/extended=true/explicit=false/reopen_1 (0.16s)
+        --- PASS: TestRoundFivePGWireOff/extended=true/explicit=false/reopen_2 (0.12s)
+    --- PASS: TestRoundFivePGWireOff/extended=true/explicit=true (0.67s)
+        --- PASS: TestRoundFivePGWireOff/extended=true/explicit=true/reopen_1 (0.16s)
+        --- PASS: TestRoundFivePGWireOff/extended=true/explicit=true/reopen_2 (0.13s)
+=== RUN   TestRoundFivePGWireOff
+=== RUN   TestRoundFivePGWireOff/extended=false/explicit=false
+2026/12/30 15:15:08 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 15:15:08 INFO PGWireServer stopped
+=== RUN   TestRoundFivePGWireOff/extended=false/explicit=false/reopen_1
+2026/12/30 15:15:08 INFO WAL recovery: analysis complete committed=4 in_progress=0
+2026/12/30 15:15:08 INFO WAL recovery: complete replayed=4 rolled_back=0
+=== RUN   TestRoundFivePGWireOff/extended=false/explicit=false/reopen_2
+2026/12/30 15:15:08 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:08 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:08 INFO PGWireServer stopped
+=== RUN   TestRoundFivePGWireOff/extended=false/explicit=true
+2026/12/30 15:15:08 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 15:15:09 INFO PGWireServer stopped
+=== RUN   TestRoundFivePGWireOff/extended=false/explicit=true/reopen_1
+2026/12/30 15:15:09 INFO WAL recovery: analysis complete committed=4 in_progress=0
+2026/12/30 15:15:09 INFO WAL recovery: complete replayed=4 rolled_back=0
+=== RUN   TestRoundFivePGWireOff/extended=false/explicit=true/reopen_2
+2026/12/30 15:15:09 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:09 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:09 INFO PGWireServer stopped
+=== RUN   TestRoundFivePGWireOff/extended=true/explicit=false
+2026/12/30 15:15:09 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 15:15:09 INFO PGWireServer stopped
+=== RUN   TestRoundFivePGWireOff/extended=true/explicit=false/reopen_1
+2026/12/30 15:15:09 INFO WAL recovery: analysis complete committed=4 in_progress=0
+2026/12/30 15:15:09 INFO WAL recovery: complete replayed=4 rolled_back=0
+=== RUN   TestRoundFivePGWireOff/extended=true/explicit=false/reopen_2
+2026/12/30 15:15:09 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:10 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:10 INFO PGWireServer stopped
+=== RUN   TestRoundFivePGWireOff/extended=true/explicit=true
+2026/12/30 15:15:10 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 15:15:10 INFO PGWireServer stopped
+=== RUN   TestRoundFivePGWireOff/extended=true/explicit=true/reopen_1
+2026/12/30 15:15:10 INFO WAL recovery: analysis complete committed=4 in_progress=0
+2026/12/30 15:15:10 INFO WAL recovery: complete replayed=4 rolled_back=0
+=== RUN   TestRoundFivePGWireOff/extended=true/explicit=true/reopen_2
+2026/12/30 15:15:10 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:10 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:10 INFO PGWireServer stopped
+--- PASS: TestRoundFivePGWireOff (2.60s)
+    --- PASS: TestRoundFivePGWireOff/extended=false/explicit=false (0.71s)
+        --- PASS: TestRoundFivePGWireOff/extended=false/explicit=false/reopen_1 (0.14s)
+        --- PASS: TestRoundFivePGWireOff/extended=false/explicit=false/reopen_2 (0.15s)
+    --- PASS: TestRoundFivePGWireOff/extended=false/explicit=true (0.63s)
+        --- PASS: TestRoundFivePGWireOff/extended=false/explicit=true/reopen_1 (0.15s)
+        --- PASS: TestRoundFivePGWireOff/extended=false/explicit=true/reopen_2 (0.08s)
+    --- PASS: TestRoundFivePGWireOff/extended=true/explicit=false (0.61s)
+        --- PASS: TestRoundFivePGWireOff/extended=true/explicit=false/reopen_1 (0.12s)
+        --- PASS: TestRoundFivePGWireOff/extended=true/explicit=false/reopen_2 (0.12s)
+    --- PASS: TestRoundFivePGWireOff/extended=true/explicit=true (0.65s)
+        --- PASS: TestRoundFivePGWireOff/extended=true/explicit=true/reopen_1 (0.16s)
+        --- PASS: TestRoundFivePGWireOff/extended=true/explicit=true/reopen_2 (0.12s)
+=== RUN   TestRoundFivePGWireOff
+=== RUN   TestRoundFivePGWireOff/extended=false/explicit=false
+2026/12/30 15:15:10 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 15:15:11 INFO PGWireServer stopped
+=== RUN   TestRoundFivePGWireOff/extended=false/explicit=false/reopen_1
+2026/12/30 15:15:11 INFO WAL recovery: analysis complete committed=4 in_progress=0
+2026/12/30 15:15:11 INFO WAL recovery: complete replayed=4 rolled_back=0
+=== RUN   TestRoundFivePGWireOff/extended=false/explicit=false/reopen_2
+2026/12/30 15:15:11 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:11 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:11 INFO PGWireServer stopped
+=== RUN   TestRoundFivePGWireOff/extended=false/explicit=true
+2026/12/30 15:15:11 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 15:15:11 INFO PGWireServer stopped
+=== RUN   TestRoundFivePGWireOff/extended=false/explicit=true/reopen_1
+2026/12/30 15:15:11 INFO WAL recovery: analysis complete committed=4 in_progress=0
+2026/12/30 15:15:11 INFO WAL recovery: complete replayed=4 rolled_back=0
+=== RUN   TestRoundFivePGWireOff/extended=false/explicit=true/reopen_2
+2026/12/30 15:15:11 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:12 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:12 INFO PGWireServer stopped
+=== RUN   TestRoundFivePGWireOff/extended=true/explicit=false
+2026/12/30 15:15:12 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 15:15:12 INFO PGWireServer stopped
+=== RUN   TestRoundFivePGWireOff/extended=true/explicit=false/reopen_1
+2026/12/30 15:15:12 INFO WAL recovery: analysis complete committed=4 in_progress=0
+2026/12/30 15:15:12 INFO WAL recovery: complete replayed=4 rolled_back=0
+=== RUN   TestRoundFivePGWireOff/extended=true/explicit=false/reopen_2
+2026/12/30 15:15:12 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:12 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:12 INFO PGWireServer stopped
+=== RUN   TestRoundFivePGWireOff/extended=true/explicit=true
+2026/12/30 15:15:12 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+2026/12/30 15:15:13 INFO PGWireServer stopped
+=== RUN   TestRoundFivePGWireOff/extended=true/explicit=true/reopen_1
+2026/12/30 15:15:13 INFO WAL recovery: analysis complete committed=4 in_progress=0
+2026/12/30 15:15:13 INFO WAL recovery: complete replayed=4 rolled_back=0
+=== RUN   TestRoundFivePGWireOff/extended=true/explicit=true/reopen_2
+2026/12/30 15:15:13 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:15:13 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:15:13 INFO PGWireServer stopped
+--- PASS: TestRoundFivePGWireOff (2.78s)
+    --- PASS: TestRoundFivePGWireOff/extended=false/explicit=false (0.67s)
+        --- PASS: TestRoundFivePGWireOff/extended=false/explicit=false/reopen_1 (0.14s)
+        --- PASS: TestRoundFivePGWireOff/extended=false/explicit=false/reopen_2 (0.11s)
+    --- PASS: TestRoundFivePGWireOff/extended=false/explicit=true (0.71s)
+        --- PASS: TestRoundFivePGWireOff/extended=false/explicit=true/reopen_1 (0.18s)
+        --- PASS: TestRoundFivePGWireOff/extended=false/explicit=true/reopen_2 (0.13s)
+    --- PASS: TestRoundFivePGWireOff/extended=true/explicit=false (0.66s)
+        --- PASS: TestRoundFivePGWireOff/extended=true/explicit=false/reopen_1 (0.16s)
+        --- PASS: TestRoundFivePGWireOff/extended=true/explicit=false/reopen_2 (0.12s)
+    --- PASS: TestRoundFivePGWireOff/extended=true/explicit=true (0.74s)
+        --- PASS: TestRoundFivePGWireOff/extended=true/explicit=true/reopen_1 (0.15s)
+        --- PASS: TestRoundFivePGWireOff/extended=true/explicit=true/reopen_2 (0.15s)
+PASS
+ok  	vaultdb/internal/protocol/pgwire	9.453s
+after 478 c7ad91469ecc558bb608a9f345179d1cd7b2379eaf8e1d1132b2bb774e60fdf2
+go test exit 0

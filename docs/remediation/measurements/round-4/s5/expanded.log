@@ -1,0 +1,24 @@
+=== RUN   TestIndexNumericRangeMatchesScan
+--- PASS: TestIndexNumericRangeMatchesScan (0.40s)
+=== RUN   TestS5IndependentExtra
+=== RUN   TestS5IndependentExtra/indexed=false
+=== RUN   TestS5IndependentExtra/indexed=true
+--- PASS: TestS5IndependentExtra (0.61s)
+    --- PASS: TestS5IndependentExtra/indexed=false (0.29s)
+    --- PASS: TestS5IndependentExtra/indexed=true (0.32s)
+=== RUN   TestS5CoveredRangeFallback
+--- PASS: TestS5CoveredRangeFallback (0.33s)
+=== RUN   TestS5TypedDirectDML
+=== RUN   TestS5TypedDirectDML/INT
+=== RUN   TestS5TypedDirectDML/BIGINT
+=== RUN   TestS5TypedDirectDML/FLOAT
+=== RUN   TestS5TypedDirectDML/NUMERIC
+=== RUN   TestS5TypedDirectDML/DECIMAL
+--- PASS: TestS5TypedDirectDML (1.49s)
+    --- PASS: TestS5TypedDirectDML/INT (0.30s)
+    --- PASS: TestS5TypedDirectDML/BIGINT (0.29s)
+    --- PASS: TestS5TypedDirectDML/FLOAT (0.21s)
+    --- PASS: TestS5TypedDirectDML/NUMERIC (0.29s)
+    --- PASS: TestS5TypedDirectDML/DECIMAL (0.39s)
+PASS
+ok  	vaultdb/internal/core/executor	3.093s

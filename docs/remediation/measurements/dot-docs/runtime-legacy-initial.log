@@ -1,0 +1,57 @@
++ go build -trimpath -o /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-doc-smoke-g8k4oul8/bins/vaultdb-server ./cmd/vaultdb-server exit 0
++ go build -trimpath -o /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-doc-smoke-g8k4oul8/bins/vaultdb-backup ./cmd/vaultdb-backup exit 0
++ go build -trimpath -o /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-doc-smoke-g8k4oul8/bins/vaultdb-encrypt ./cmd/vaultdb-encrypt exit 0
++ go build -trimpath -o /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-doc-smoke-g8k4oul8/bins/check-index ./cmd/check-index exit 0
++ /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-doc-smoke-g8k4oul8/bins/vaultdb-server -health-check -monitor-port 64646 exit 0
+actual insert result {"affected": 2, "columns": [], "duration_ms": 3, "rows": [], "status": "ok", "type": "affected"}
+quickstart JSON {"affected": 0, "columns": ["id", "name", "age"], "duration_ms": 0, "rows": [[1, "Alice", 30], [2, "Bob", 25]], "status": "ok", "type": "rows"}
+quickstart SSE PASS
+transaction rollback PASS
+inline HTTP dashboard response PASS (not browser interaction)
+KNOWN LIMITATION dashboard JavaScript route is missing (HTTP 404)
++ go run /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-doc-smoke-g8k4oul8/sdk.go exit 0
+Go HTTP SDK documented Query: [[1 Alice]]
+Go HTTP SDK Batch: [[2]]
+Legacy Go TCP rejected by PGWire: handshake: read handshake response: read: read tcp 127.0.0.1:64672->127.0.0.1:64644: read: connection reset by peer
++ go run /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-doc-smoke-g8k4oul8/pgx.go exit 0
+KNOWN LIMITATION pgx high-level simple mode: simple protocol queries must be run with standard_conforming_strings=on
+PGWire raw Q [[1 Alice] [2 Bob]]
+PGWire pgx extended [[1 Alice] [2 Bob]]
++ python3 -B -c from vaultdb.client import Client; import sys
+c=Client('127.0.0.1',int(sys.argv[1]))
+try:
+ c.connect()
+except (OSError,ValueError,RuntimeError) as e:
+ print('Legacy Python TCP rejected by PGWire:',type(e).__name__,e)
+else:
+ raise RuntimeError('unexpected legacy handshake success')
+finally:
+ c.close() 64644 exit 0
+Legacy Python TCP rejected by PGWire: ConnectionResetError [Errno 54] Connection reset by peer
++ /Users/xserx/.npm/_npx/fd45a72a545557e9/node_modules/.bin/tsx -e import {Client} from './src/client.ts'; (async()=>{const c=new Client('127.0.0.1',Number(process.env.DOC_PG_PORT));let timer;try{ await Promise.race([c.connect(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('handshake timeout')),2000)})]); throw new Error('unexpected legacy success'); }catch(e){if(String(e).includes('unexpected legacy success'))throw e;console.log('Legacy JS TCP rejected by PGWire:',String(e));}finally{clearTimeout(timer);await c.close()}})().catch(e=>{console.error(e);process.exitCode=1}); exit 1
+Traceback (most recent call last):
+  File "/Users/xserx/projects/pro-labs/docs/remediation/measurements/dot-docs/runtime_smoke.py", line 93, in <module>
+    cmd([str(tsx),"-e",js],ROOT/"client/js",dict(ENV,DOC_PG_PORT=str(pg)))
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/xserx/projects/pro-labs/docs/remediation/measurements/dot-docs/runtime_smoke.py", line 13, in cmd
+    if r.returncode:raise RuntimeError(r.stderr)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: node:events:497
+      throw er; // Unhandled 'error' event
+      ^
+
+Error: read ECONNRESET
+    at TCP.onStreamRead (node:internal/stream_base_commons:216:20)
+Emitted 'error' event on Interface instance at:
+    at Socket.onerror (node:internal/readline/interface:246:10)
+    at Socket.emit (node:events:531:35)
+    at emitErrorNT (node:internal/streams/destroy:170:8)
+    at emitErrorCloseNT (node:internal/streams/destroy:129:3)
+    at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+  errno: -54,
+  code: 'ECONNRESET',
+  syscall: 'read'
+}
+
+Node.js v22.23.2
+

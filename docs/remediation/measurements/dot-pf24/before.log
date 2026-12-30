@@ -1,0 +1,69 @@
+=== RUN   TestPF24FullPartitionVisits
+=== RUN   TestPF24FullPartitionVisits/1000
+    window_full_partition_test.go:45: 1000 rows: 1001000 argument visits
+    window_full_partition_test.go:47: want 1000 visits; got 1001000
+--- FAIL: TestPF24FullPartitionVisits (0.01s)
+    --- FAIL: TestPF24FullPartitionVisits/1000 (0.01s)
+=== RUN   TestPF24FullPartitionAggregateTypes
+=== RUN   TestPF24FullPartitionAggregateTypes/false/false/COUNT
+=== RUN   TestPF24FullPartitionAggregateTypes/false/false/SUM
+=== RUN   TestPF24FullPartitionAggregateTypes/false/false/AVG
+=== RUN   TestPF24FullPartitionAggregateTypes/false/false/MIN
+=== RUN   TestPF24FullPartitionAggregateTypes/false/false/MAX
+=== RUN   TestPF24FullPartitionAggregateTypes/false/true/COUNT
+    window_full_partition_test.go:95: COUNT got 3 (int64), want 2 (int64)
+    window_full_partition_test.go:95: COUNT got 3 (int64), want 2 (int64)
+    window_full_partition_test.go:95: COUNT got 3 (int64), want 2 (int64)
+=== RUN   TestPF24FullPartitionAggregateTypes/false/true/SUM
+    window_full_partition_test.go:95: SUM got 3.58 (float64), want 3.5802300000000002 (float64)
+    window_full_partition_test.go:95: SUM got 3.58 (float64), want 3.5802300000000002 (float64)
+    window_full_partition_test.go:95: SUM got 3.58 (float64), want 3.5802300000000002 (float64)
+=== RUN   TestPF24FullPartitionAggregateTypes/false/true/AVG
+    window_full_partition_test.go:95: AVG got 1.193 (float64), want 1.7901150000000001 (float64)
+    window_full_partition_test.go:95: AVG got 1.193 (float64), want 1.7901150000000001 (float64)
+    window_full_partition_test.go:95: AVG got 1.193 (float64), want 1.7901150000000001 (float64)
+=== RUN   TestPF24FullPartitionAggregateTypes/false/true/MIN
+    window_full_partition_test.go:95: MIN got <nil> (<nil>), want 1.23456 (float64)
+    window_full_partition_test.go:95: MIN got <nil> (<nil>), want 1.23456 (float64)
+    window_full_partition_test.go:95: MIN got <nil> (<nil>), want 1.23456 (float64)
+=== RUN   TestPF24FullPartitionAggregateTypes/false/true/MAX
+=== RUN   TestPF24FullPartitionAggregateTypes/true/false/COUNT
+=== RUN   TestPF24FullPartitionAggregateTypes/true/false/SUM
+=== RUN   TestPF24FullPartitionAggregateTypes/true/false/AVG
+=== RUN   TestPF24FullPartitionAggregateTypes/true/false/MIN
+=== RUN   TestPF24FullPartitionAggregateTypes/true/false/MAX
+=== RUN   TestPF24FullPartitionAggregateTypes/true/true/COUNT
+    window_full_partition_test.go:95: COUNT got 2 (int64), want 0 (int64)
+    window_full_partition_test.go:95: COUNT got 2 (int64), want 0 (int64)
+=== RUN   TestPF24FullPartitionAggregateTypes/true/true/SUM
+    window_full_partition_test.go:95: SUM got 0 (float64), want <nil> (<nil>)
+    window_full_partition_test.go:95: SUM got 0 (float64), want <nil> (<nil>)
+=== RUN   TestPF24FullPartitionAggregateTypes/true/true/AVG
+    window_full_partition_test.go:95: AVG got 0 (float64), want <nil> (<nil>)
+    window_full_partition_test.go:95: AVG got 0 (float64), want <nil> (<nil>)
+=== RUN   TestPF24FullPartitionAggregateTypes/true/true/MIN
+=== RUN   TestPF24FullPartitionAggregateTypes/true/true/MAX
+--- FAIL: TestPF24FullPartitionAggregateTypes (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/false/false/COUNT (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/false/false/SUM (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/false/false/AVG (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/false/false/MIN (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/false/false/MAX (0.00s)
+    --- FAIL: TestPF24FullPartitionAggregateTypes/false/true/COUNT (0.00s)
+    --- FAIL: TestPF24FullPartitionAggregateTypes/false/true/SUM (0.00s)
+    --- FAIL: TestPF24FullPartitionAggregateTypes/false/true/AVG (0.00s)
+    --- FAIL: TestPF24FullPartitionAggregateTypes/false/true/MIN (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/false/true/MAX (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/true/false/COUNT (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/true/false/SUM (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/true/false/AVG (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/true/false/MIN (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/true/false/MAX (0.00s)
+    --- FAIL: TestPF24FullPartitionAggregateTypes/true/true/COUNT (0.00s)
+    --- FAIL: TestPF24FullPartitionAggregateTypes/true/true/SUM (0.00s)
+    --- FAIL: TestPF24FullPartitionAggregateTypes/true/true/AVG (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/true/true/MIN (0.00s)
+    --- PASS: TestPF24FullPartitionAggregateTypes/true/true/MAX (0.00s)
+FAIL
+FAIL	vaultdb/internal/core/executor/commands/sel	0.331s
+FAIL

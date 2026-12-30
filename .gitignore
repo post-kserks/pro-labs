@@ -40,7 +40,8 @@ coverage.html
 coverage.out
 
 # Binaries
-vaultdb-server
+/vaultdb-server
+/server/cmd/vaultdb-server/vaultdb-server
 vaultdb-backup
 server/parser.test
 *.test

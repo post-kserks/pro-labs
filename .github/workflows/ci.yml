@@ -108,18 +108,13 @@ jobs:
           sudo apt-get install -y cmake g++ make libgtest-dev
 
       - name: Configure CMake
-        run: cmake -S client -B client/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=.
+        run: cmake -S client -B client/build -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=.
 
       - name: Build C++ targets
         run: cmake --build client/build -- -j"$(nproc)"
 
       - name: Run C++ tests
-        run: |
-          if [ -f client/build/tests/vaultdb-tests ]; then
-            cd client/build && ctest --output-on-failure
-          else
-            echo "C++ tests not built (GoogleTest not available)"
-          fi
+        run: ctest --test-dir client/build --no-tests=error --output-on-failure
 
   docker-smoke:
     name: Docker build and smoke test

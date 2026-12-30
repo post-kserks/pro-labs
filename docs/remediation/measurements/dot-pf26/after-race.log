@@ -1,0 +1,232 @@
+=== RUN   TestPF26LazyParseScaling
+=== RUN   TestPF26LazyParseScaling/early/1000
+    rls_cache_test.go:72: 1000 rows: 1 parser calls
+=== RUN   TestPF26LazyParseScaling/late/1000
+    rls_cache_test.go:72: 1000 rows: 3 parser calls
+=== RUN   TestPF26LazyParseScaling/deny/1000
+    rls_cache_test.go:72: 1000 rows: 3 parser calls
+=== RUN   TestPF26LazyParseScaling/early/2000
+    rls_cache_test.go:72: 2000 rows: 1 parser calls
+=== RUN   TestPF26LazyParseScaling/late/2000
+    rls_cache_test.go:72: 2000 rows: 3 parser calls
+=== RUN   TestPF26LazyParseScaling/deny/2000
+    rls_cache_test.go:72: 2000 rows: 3 parser calls
+--- PASS: TestPF26LazyParseScaling (0.01s)
+    --- PASS: TestPF26LazyParseScaling/early/1000 (0.00s)
+    --- PASS: TestPF26LazyParseScaling/late/1000 (0.00s)
+    --- PASS: TestPF26LazyParseScaling/deny/1000 (0.00s)
+    --- PASS: TestPF26LazyParseScaling/early/2000 (0.00s)
+    --- PASS: TestPF26LazyParseScaling/late/2000 (0.00s)
+    --- PASS: TestPF26LazyParseScaling/deny/2000 (0.00s)
+=== RUN   TestPF26LazyParseOrderAndConcurrentRows
+--- PASS: TestPF26LazyParseOrderAndConcurrentRows (0.00s)
+=== RUN   TestPF26LazyParseScaling
+=== RUN   TestPF26LazyParseScaling/early/1000
+    rls_cache_test.go:72: 1000 rows: 1 parser calls
+=== RUN   TestPF26LazyParseScaling/late/1000
+    rls_cache_test.go:72: 1000 rows: 3 parser calls
+=== RUN   TestPF26LazyParseScaling/deny/1000
+    rls_cache_test.go:72: 1000 rows: 3 parser calls
+=== RUN   TestPF26LazyParseScaling/early/2000
+    rls_cache_test.go:72: 2000 rows: 1 parser calls
+=== RUN   TestPF26LazyParseScaling/late/2000
+    rls_cache_test.go:72: 2000 rows: 3 parser calls
+=== RUN   TestPF26LazyParseScaling/deny/2000
+    rls_cache_test.go:72: 2000 rows: 3 parser calls
+--- PASS: TestPF26LazyParseScaling (0.01s)
+    --- PASS: TestPF26LazyParseScaling/early/1000 (0.00s)
+    --- PASS: TestPF26LazyParseScaling/late/1000 (0.00s)
+    --- PASS: TestPF26LazyParseScaling/deny/1000 (0.00s)
+    --- PASS: TestPF26LazyParseScaling/early/2000 (0.00s)
+    --- PASS: TestPF26LazyParseScaling/late/2000 (0.00s)
+    --- PASS: TestPF26LazyParseScaling/deny/2000 (0.00s)
+=== RUN   TestPF26LazyParseOrderAndConcurrentRows
+--- PASS: TestPF26LazyParseOrderAndConcurrentRows (0.00s)
+=== RUN   TestPF26LazyParseScaling
+=== RUN   TestPF26LazyParseScaling/early/1000
+    rls_cache_test.go:72: 1000 rows: 1 parser calls
+=== RUN   TestPF26LazyParseScaling/late/1000
+    rls_cache_test.go:72: 1000 rows: 3 parser calls
+=== RUN   TestPF26LazyParseScaling/deny/1000
+    rls_cache_test.go:72: 1000 rows: 3 parser calls
+=== RUN   TestPF26LazyParseScaling/early/2000
+    rls_cache_test.go:72: 2000 rows: 1 parser calls
+=== RUN   TestPF26LazyParseScaling/late/2000
+    rls_cache_test.go:72: 2000 rows: 3 parser calls
+=== RUN   TestPF26LazyParseScaling/deny/2000
+    rls_cache_test.go:72: 2000 rows: 3 parser calls
+--- PASS: TestPF26LazyParseScaling (0.01s)
+    --- PASS: TestPF26LazyParseScaling/early/1000 (0.00s)
+    --- PASS: TestPF26LazyParseScaling/late/1000 (0.00s)
+    --- PASS: TestPF26LazyParseScaling/deny/1000 (0.00s)
+    --- PASS: TestPF26LazyParseScaling/early/2000 (0.00s)
+    --- PASS: TestPF26LazyParseScaling/late/2000 (0.00s)
+    --- PASS: TestPF26LazyParseScaling/deny/2000 (0.00s)
+=== RUN   TestPF26LazyParseOrderAndConcurrentRows
+--- PASS: TestPF26LazyParseOrderAndConcurrentRows (0.00s)
+PASS
+ok  	vaultdb/internal/core/executor/types	1.242s
+=== RUN   TestRLSUpdateRespectsPolicy
+--- PASS: TestRLSUpdateRespectsPolicy (0.14s)
+=== RUN   TestRLSDeleteWithMultiplePolicies
+--- PASS: TestRLSDeleteWithMultiplePolicies (0.17s)
+=== RUN   TestRLSSelectWithWhere
+--- PASS: TestRLSSelectWithWhere (0.15s)
+=== RUN   TestRLSNoEnableShowsAllRows
+--- PASS: TestRLSNoEnableShowsAllRows (0.13s)
+=== RUN   TestRLSEnableWithoutPoliciesBlocksSelect
+--- PASS: TestRLSEnableWithoutPoliciesBlocksSelect (0.12s)
+=== RUN   TestRLSWithGroupBy
+--- PASS: TestRLSWithGroupBy (0.15s)
+=== RUN   TestRLSActionAndRole
+--- PASS: TestRLSActionAndRole (0.12s)
+=== RUN   TestRLSNewRow
+=== RUN   TestRLSNewRow/tx_false
+=== RUN   TestRLSNewRow/tx_true
+--- PASS: TestRLSNewRow (0.31s)
+    --- PASS: TestRLSNewRow/tx_false (0.15s)
+    --- PASS: TestRLSNewRow/tx_true (0.16s)
+=== RUN   TestMutationPredicateSimpleAllocations
+--- PASS: TestMutationPredicateSimpleAllocations (0.00s)
+=== RUN   TestRLSMigrationAndReopen
+=== RUN   TestRLSMigrationAndReopen/legacy
+2026/12/30 18:17:31 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 18:17:31 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRLSMigrationAndReopen/migrate
+2026/12/30 18:17:32 INFO WAL recovery: analysis complete committed=1 in_progress=4
+2026/12/30 18:17:32 INFO WAL recovery: complete replayed=1 rolled_back=4
+=== RUN   TestRLSMigrationAndReopen/reopen_1
+2026/12/30 18:17:32 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 18:17:32 INFO WAL recovery: complete replayed=0 rolled_back=1
+=== RUN   TestRLSMigrationAndReopen/reopen_2
+2026/12/30 18:17:32 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 18:17:32 INFO WAL recovery: complete replayed=1 rolled_back=0
+--- PASS: TestRLSMigrationAndReopen (0.36s)
+    --- PASS: TestRLSMigrationAndReopen/legacy (0.16s)
+    --- PASS: TestRLSMigrationAndReopen/migrate (0.10s)
+    --- PASS: TestRLSMigrationAndReopen/reopen_1 (0.05s)
+    --- PASS: TestRLSMigrationAndReopen/reopen_2 (0.04s)
+=== RUN   TestRLSAlternatePaths
+--- PASS: TestRLSAlternatePaths (0.21s)
+=== RUN   TestRLSRecursivePolicies
+=== RUN   TestRLSRecursivePolicies/self_reference_with_alias
+=== RUN   TestRLSRecursivePolicies/mutual_references_through_join
+--- PASS: TestRLSRecursivePolicies (0.41s)
+    --- PASS: TestRLSRecursivePolicies/self_reference_with_alias (0.21s)
+    --- PASS: TestRLSRecursivePolicies/mutual_references_through_join (0.20s)
+=== RUN   TestRLSNonRecursiveNestedPolicies
+--- PASS: TestRLSNonRecursiveNestedPolicies (0.17s)
+=== RUN   TestRLSCycleOnReachedRows
+--- PASS: TestRLSCycleOnReachedRows (0.19s)
+=== RUN   TestRLSPolicyCannotReadCallerScope
+--- PASS: TestRLSPolicyCannotReadCallerScope (0.14s)
+=== RUN   TestRLSUpdateRespectsPolicy
+--- PASS: TestRLSUpdateRespectsPolicy (0.16s)
+=== RUN   TestRLSDeleteWithMultiplePolicies
+--- PASS: TestRLSDeleteWithMultiplePolicies (0.17s)
+=== RUN   TestRLSSelectWithWhere
+--- PASS: TestRLSSelectWithWhere (0.15s)
+=== RUN   TestRLSNoEnableShowsAllRows
+--- PASS: TestRLSNoEnableShowsAllRows (0.12s)
+=== RUN   TestRLSEnableWithoutPoliciesBlocksSelect
+--- PASS: TestRLSEnableWithoutPoliciesBlocksSelect (0.12s)
+=== RUN   TestRLSWithGroupBy
+--- PASS: TestRLSWithGroupBy (0.14s)
+=== RUN   TestRLSActionAndRole
+--- PASS: TestRLSActionAndRole (0.13s)
+=== RUN   TestRLSNewRow
+=== RUN   TestRLSNewRow/tx_false
+=== RUN   TestRLSNewRow/tx_true
+--- PASS: TestRLSNewRow (0.28s)
+    --- PASS: TestRLSNewRow/tx_false (0.15s)
+    --- PASS: TestRLSNewRow/tx_true (0.13s)
+=== RUN   TestMutationPredicateSimpleAllocations
+--- PASS: TestMutationPredicateSimpleAllocations (0.00s)
+=== RUN   TestRLSMigrationAndReopen
+=== RUN   TestRLSMigrationAndReopen/legacy
+2026/12/30 18:17:34 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 18:17:34 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRLSMigrationAndReopen/migrate
+2026/12/30 18:17:34 INFO WAL recovery: analysis complete committed=1 in_progress=4
+2026/12/30 18:17:34 INFO WAL recovery: complete replayed=1 rolled_back=4
+=== RUN   TestRLSMigrationAndReopen/reopen_1
+2026/12/30 18:17:34 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 18:17:34 INFO WAL recovery: complete replayed=0 rolled_back=1
+=== RUN   TestRLSMigrationAndReopen/reopen_2
+2026/12/30 18:17:34 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 18:17:34 INFO WAL recovery: complete replayed=1 rolled_back=0
+--- PASS: TestRLSMigrationAndReopen (0.34s)
+    --- PASS: TestRLSMigrationAndReopen/legacy (0.15s)
+    --- PASS: TestRLSMigrationAndReopen/migrate (0.10s)
+    --- PASS: TestRLSMigrationAndReopen/reopen_1 (0.05s)
+    --- PASS: TestRLSMigrationAndReopen/reopen_2 (0.04s)
+=== RUN   TestRLSAlternatePaths
+--- PASS: TestRLSAlternatePaths (0.21s)
+=== RUN   TestRLSRecursivePolicies
+=== RUN   TestRLSRecursivePolicies/self_reference_with_alias
+=== RUN   TestRLSRecursivePolicies/mutual_references_through_join
+--- PASS: TestRLSRecursivePolicies (0.35s)
+    --- PASS: TestRLSRecursivePolicies/self_reference_with_alias (0.16s)
+    --- PASS: TestRLSRecursivePolicies/mutual_references_through_join (0.19s)
+=== RUN   TestRLSNonRecursiveNestedPolicies
+--- PASS: TestRLSNonRecursiveNestedPolicies (0.16s)
+=== RUN   TestRLSCycleOnReachedRows
+--- PASS: TestRLSCycleOnReachedRows (0.24s)
+=== RUN   TestRLSPolicyCannotReadCallerScope
+--- PASS: TestRLSPolicyCannotReadCallerScope (0.15s)
+=== RUN   TestRLSUpdateRespectsPolicy
+--- PASS: TestRLSUpdateRespectsPolicy (0.15s)
+=== RUN   TestRLSDeleteWithMultiplePolicies
+--- PASS: TestRLSDeleteWithMultiplePolicies (0.16s)
+=== RUN   TestRLSSelectWithWhere
+--- PASS: TestRLSSelectWithWhere (0.15s)
+=== RUN   TestRLSNoEnableShowsAllRows
+--- PASS: TestRLSNoEnableShowsAllRows (0.13s)
+=== RUN   TestRLSEnableWithoutPoliciesBlocksSelect
+--- PASS: TestRLSEnableWithoutPoliciesBlocksSelect (0.13s)
+=== RUN   TestRLSWithGroupBy
+--- PASS: TestRLSWithGroupBy (0.16s)
+=== RUN   TestRLSActionAndRole
+--- PASS: TestRLSActionAndRole (0.12s)
+=== RUN   TestRLSNewRow
+=== RUN   TestRLSNewRow/tx_false
+=== RUN   TestRLSNewRow/tx_true
+--- PASS: TestRLSNewRow (0.30s)
+    --- PASS: TestRLSNewRow/tx_false (0.15s)
+    --- PASS: TestRLSNewRow/tx_true (0.15s)
+=== RUN   TestMutationPredicateSimpleAllocations
+--- PASS: TestMutationPredicateSimpleAllocations (0.00s)
+=== RUN   TestRLSMigrationAndReopen
+=== RUN   TestRLSMigrationAndReopen/legacy
+2026/12/30 18:17:37 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 18:17:37 INFO WAL recovery: complete replayed=0 rolled_back=0
+=== RUN   TestRLSMigrationAndReopen/migrate
+2026/12/30 18:17:37 INFO WAL recovery: analysis complete committed=1 in_progress=4
+2026/12/30 18:17:37 INFO WAL recovery: complete replayed=1 rolled_back=4
+=== RUN   TestRLSMigrationAndReopen/reopen_1
+2026/12/30 18:17:37 INFO WAL recovery: analysis complete committed=0 in_progress=1
+2026/12/30 18:17:37 INFO WAL recovery: complete replayed=0 rolled_back=1
+=== RUN   TestRLSMigrationAndReopen/reopen_2
+2026/12/30 18:17:37 INFO WAL recovery: analysis complete committed=1 in_progress=0
+2026/12/30 18:17:37 INFO WAL recovery: complete replayed=1 rolled_back=0
+--- PASS: TestRLSMigrationAndReopen (0.36s)
+    --- PASS: TestRLSMigrationAndReopen/legacy (0.16s)
+    --- PASS: TestRLSMigrationAndReopen/migrate (0.09s)
+    --- PASS: TestRLSMigrationAndReopen/reopen_1 (0.05s)
+    --- PASS: TestRLSMigrationAndReopen/reopen_2 (0.04s)
+=== RUN   TestRLSAlternatePaths
+--- PASS: TestRLSAlternatePaths (0.19s)
+=== RUN   TestRLSRecursivePolicies
+=== RUN   TestRLSRecursivePolicies/self_reference_with_alias
+=== RUN   TestRLSRecursivePolicies/mutual_references_through_join
+--- PASS: TestRLSRecursivePolicies (0.39s)
+    --- PASS: TestRLSRecursivePolicies/self_reference_with_alias (0.19s)
+    --- PASS: TestRLSRecursivePolicies/mutual_references_through_join (0.20s)
+=== RUN   TestRLSNonRecursiveNestedPolicies
+--- PASS: TestRLSNonRecursiveNestedPolicies (0.16s)
+=== RUN   TestRLSCycleOnReachedRows
+--- PASS: TestRLSCycleOnReachedRows (0.24s)
+=== RUN   TestRLSPolicyCannotReadCallerScope
+--- PASS: TestRLSPolicyCannotReadCallerScope (0.16s)
+PASS
+ok  	vaultdb/internal/core/executor	9.626s

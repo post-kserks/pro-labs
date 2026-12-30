@@ -25,7 +25,13 @@ func (p *sqlParser) parseCreatePolicy() (Statement, error) {
 	if err := p.consume(lexer.TOKEN_FOR, "FOR"); err != nil {
 		return nil, err
 	}
-	p.advance() // ALL or other actions
+	switch p.current().Type {
+	case lexer.TOKEN_ALL, lexer.TOKEN_SELECT, lexer.TOKEN_UPDATE, lexer.TOKEN_INSERT, lexer.TOKEN_DELETE:
+	default:
+		return nil, fmt.Errorf("invalid policy action %q", p.current().Literal)
+	}
+	action := strings.ToUpper(p.current().Literal)
+	p.advance()
 	if err := p.consume(lexer.TOKEN_TO, "TO"); err != nil {
 		return nil, err
 	}
@@ -50,7 +56,7 @@ func (p *sqlParser) parseCreatePolicy() (Statement, error) {
 	}
 	return &CreatePolicyStatement{
 		Name: name, TableName: tableName, ToUser: user, Using: using,
-		UsingSQL: p.policySource(start, end),
+		Action: action, UsingSQL: p.policySource(start, end),
 	}, nil
 }
 

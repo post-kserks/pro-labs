@@ -1,0 +1,28 @@
+File: audit
+Type: delay
+Time: 2026-12-30 10:19:35 MSK
+Showing nodes accounting for 10292ns, 100% of 10292ns total
+      flat  flat%   sum%        cum   cum%
+    6251ns 60.74% 60.74%     6251ns 60.74%  runtime.unlock (inline)
+    4041ns 39.26%   100%     4041ns 39.26%  sync.(*Mutex).Unlock (inline)
+         0     0%   100%     4834ns 46.97%  runtime.copystack
+         0     0%   100%     1417ns 13.77%  runtime.goschedImpl
+         0     0%   100%     1417ns 13.77%  runtime.gosched_m
+         0     0%   100%     1417ns 13.77%  runtime.mcall
+         0     0%   100%     4834ns 46.97%  runtime.newstack
+         0     0%   100%      417ns  4.05%  runtime.resetspinning
+         0     0%   100%      417ns  4.05%  runtime.schedule
+         0     0%   100%     4834ns 46.97%  runtime.stackalloc
+         0     0%   100%     4834ns 46.97%  runtime.stackcacherefill
+         0     0%   100%     1417ns 13.77%  runtime.wakep
+         0     0%   100%     4041ns 39.26%  sync.(*RWMutex).Unlock
+         0     0%   100%     4834ns 46.97%  time.Now
+         0     0%   100%     4834ns 46.97%  time.runtimeNow
+         0     0%   100%     8875ns 86.23%  vaultdb/internal/core/executor.(*Executor).Run
+         0     0%   100%     8875ns 86.23%  vaultdb/internal/core/executor.(*Session).Execute
+         0     0%   100%     4041ns 39.26%  vaultdb/internal/core/executor.(*SessionRegistry).RegisterSession
+         0     0%   100%     4041ns 39.26%  vaultdb/internal/core/executor.(*SessionRegistry).RegisterSession.deferwrap1
+         0     0%   100%     8875ns 86.23%  vaultdb/internal/core/storage_test.(*rig).point.(*rig).read.func1
+         0     0%   100%     8875ns 86.23%  vaultdb/internal/core/storage_test.(*rig).query
+         0     0%   100%     8875ns 86.23%  vaultdb/internal/core/storage_test.(*rig).sample.func1
+         0     0%   100%     4041ns 39.26%  vaultdb/internal/core/storage_test.(*rig).sample.gowrap1

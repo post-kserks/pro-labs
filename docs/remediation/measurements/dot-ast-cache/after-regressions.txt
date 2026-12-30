@@ -1,0 +1,2 @@
+ok  	vaultdb/internal/core/parser	1.207s
+ok  	vaultdb/internal/core/ai	1.337s

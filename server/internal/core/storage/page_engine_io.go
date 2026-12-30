@@ -30,7 +30,13 @@ func pageIDAt(tableID uint32, global uint32) page.PageID {
 	}
 }
 
-// tableIDFromPath computes a unique table ID from the path.
+func (t *pageTable) pageIDAt(global uint32) page.PageID {
+	pid := pageIDAt(t.tableID, global)
+	pid.HeapKey = t.heapKey
+	return pid
+}
+
+// tableIDFromPath preserves the legacy disk hash. It is not unique.
 func tableIDFromPath(path string) uint32 {
 	h := uint32(2166136261) // FNV-1a offset basis
 	for i := 0; i < len(path); i++ {
@@ -68,7 +74,7 @@ func (e *PageStorageEngine) scanSlots(t *pageTable, visit slotVisitor) error {
 	}
 
 	for g := uint32(0); g < total; g++ {
-		pid := pageIDAt(t.tableID, g)
+		pid := t.pageIDAt(g)
 		pg, err := e.getPage(pid, t.heap, t.schema.Database, t.schema.Name)
 		if err != nil {
 			return err
@@ -117,11 +123,11 @@ func (e *PageStorageEngine) scanSlots(t *pageTable, visit slotVisitor) error {
 	return nil
 }
 
-func (e *PageStorageEngine) ensurePosDirectory(t *pageTable) ([]PageSlot, error) {
+func (e *PageStorageEngine) ensurePosDirectory(t *pageTable) ([]tupleAddress, error) {
 	return e.ensurePosDirectoryObserved(t, nil)
 }
 
-func (e *PageStorageEngine) ensurePosDirectoryObserved(t *pageTable, visits *readVisits) ([]PageSlot, error) {
+func (e *PageStorageEngine) ensurePosDirectoryObserved(t *pageTable, visits *readVisits) ([]tupleAddress, error) {
 	t.posMu.RLock()
 	if t.posDirectoryValid && t.posDirectory != nil {
 		dir := t.posDirectory
@@ -136,11 +142,11 @@ func (e *PageStorageEngine) ensurePosDirectoryObserved(t *pageTable, visits *rea
 		return t.posDirectory, nil
 	}
 
-	dir := make([]PageSlot, 0, t.rowCount.Load())
+	dir := make([]tupleAddress, 0, t.rowCount.Load())
 	err := e.scanSlots(t, func(pid page.PageID, _ *page.Page, slot uint16, _, deletedTx uint64, _ []byte) (bool, error) {
 		visits.slot()
 		if deletedTx == 0 {
-			dir = append(dir, PageSlot{PID: pid, Slot: slot})
+			dir = append(dir, addressOf(pid, slot))
 		}
 		return false, nil
 	})
@@ -175,7 +181,7 @@ func (e *PageStorageEngine) scanTuples(t *pageTable, visit tupleVisitor) error {
 		}
 		pids := make([]page.PageID, count)
 		for i := 0; i < count; i++ {
-			pids[i] = pageIDAt(t.tableID, from+uint32(i))
+			pids[i] = t.pageIDAt(from + uint32(i))
 		}
 		prefetchWg.Add(1)
 		go func() {
@@ -186,7 +192,7 @@ func (e *PageStorageEngine) scanTuples(t *pageTable, visit tupleVisitor) error {
 	startPrefetch(0)
 
 	for g := uint32(0); g < total; g++ {
-		pid := pageIDAt(t.tableID, g)
+		pid := t.pageIDAt(g)
 		pg, err := e.getPage(pid, t.heap, t.schema.Database, t.schema.Name)
 		if err != nil {
 			return err
@@ -268,7 +274,7 @@ func (e *PageStorageEngine) scanTuplesRaw(t *pageTable, visit rawTupleVisitor) e
 		}
 		pids := make([]page.PageID, count)
 		for i := 0; i < count; i++ {
-			pids[i] = pageIDAt(t.tableID, from+uint32(i))
+			pids[i] = t.pageIDAt(from + uint32(i))
 		}
 		prefetchWg.Add(1)
 		go func() {
@@ -279,7 +285,7 @@ func (e *PageStorageEngine) scanTuplesRaw(t *pageTable, visit rawTupleVisitor) e
 	startPrefetch(0)
 
 	for g := uint32(0); g < total; g++ {
-		pid := pageIDAt(t.tableID, g)
+		pid := t.pageIDAt(g)
 		pg, err := e.getPage(pid, t.heap, t.schema.Database, t.schema.Name)
 		if err != nil {
 			return err
@@ -335,8 +341,8 @@ func (e *PageStorageEngine) scanTuplesRaw(t *pageTable, visit rawTupleVisitor) e
 
 // appendTuplesLocked is shared by INSERT and UPDATE. Once an insert record
 // reaches the WAL, recovery expects its slot to remain reserved.
-func (e *PageStorageEngine) appendTuplesLocked(t *pageTable, tuples [][]byte, txID uint64) ([]PageSlot, error) {
-	slots := make([]PageSlot, 0, len(tuples))
+func (e *PageStorageEngine) appendTuplesLocked(t *pageTable, tuples [][]byte, txID uint64) ([]tupleAddress, error) {
+	slots := make([]tupleAddress, 0, len(tuples))
 	// Cache page count — avoid syscall per tuple in batch inserts.
 	cachedPageCount, err := t.heap.PageCount()
 	if err != nil {
@@ -350,7 +356,7 @@ func (e *PageStorageEngine) appendTuplesLocked(t *pageTable, tuples [][]byte, tx
 		pageLocked := false
 
 		if cachedPageCount > 0 {
-			pid = pageIDAt(t.tableID, cachedPageCount-1)
+			pid = t.pageIDAt(cachedPageCount - 1)
 			e.pageLock.LockPage(pid)
 			pg, err = e.getPage(pid, t.heap, t.schema.Database, t.schema.Name)
 			if err != nil {
@@ -368,7 +374,7 @@ func (e *PageStorageEngine) appendTuplesLocked(t *pageTable, tuples [][]byte, tx
 				if err != nil {
 					return nil, err
 				}
-				newPid.TableID = t.tableID
+				newPid.TableID, newPid.HeapKey = t.tableID, t.heapKey
 				if err := e.bufPool.CachePage(newPid, newPg, t.heap, t.schema.Database, t.schema.Name); err != nil {
 					return nil, err
 				}
@@ -410,7 +416,7 @@ func (e *PageStorageEngine) appendTuplesLocked(t *pageTable, tuples [][]byte, tx
 					}
 				}
 
-				slots = append(slots, PageSlot{PID: pid, Slot: slot})
+				slots = append(slots, addressOf(pid, slot))
 				e.bufPool.UnpinPageDirty(pid, lsn)
 				e.pageLock.UnlockPageWrite(pid)
 				pageLocked = false
@@ -624,7 +630,7 @@ func (e *PageStorageEngine) mutateRows(txID uint64, dbName, tableName string, in
 			continue
 		}
 		seen[idx] = true
-		loc := dir[idx]
+		loc := dir[idx].resolve(t)
 		pg, err := e.getPage(loc.PID, t.heap, dbName, tableName)
 		if err != nil {
 			return 0, err
@@ -793,7 +799,8 @@ func (b *writeBatch) UpdateRowsDirect(dbName, tableName string, indices []int, n
 			return 0, err
 		}
 		newVersions = append(newVersions, encoded)
-		located = append(located, locatedTuple{pid: dir[idx].PID, slot: dir[idx].Slot})
+		loc := dir[idx].resolve(t)
+		located = append(located, locatedTuple{pid: loc.PID, slot: loc.Slot})
 	}
 	affected := len(located)
 	if e.wal != nil {
@@ -1063,7 +1070,7 @@ func (e *PageStorageEngine) readPositionsObserved(dbName, tableName string, posi
 		result := make([]Row, 0, len(positions))
 		for _, p := range positions {
 			if p >= 0 && p < len(dir) {
-				loc := dir[p]
+				loc := dir[p].resolve(t)
 				pg, errPg := e.getPage(loc.PID, t.heap, dbName, tableName)
 				if errPg == nil {
 					visits.slot()
@@ -1255,7 +1262,7 @@ func (e *PageStorageEngine) collectMutationTargets(t *pageTable, dbName, tableNa
 				continue
 			}
 		}
-		loc := dir[idx]
+		loc := dir[idx].resolve(t)
 		raw, err := e.copyMutationTuple(t, dbName, tableName, loc)
 		if err != nil {
 			return nil, err

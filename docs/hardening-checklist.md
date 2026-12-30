@@ -1,6 +1,6 @@
 # VaultDB Phase 7 — Hardening Checklist
 
-> **Purpose**: Track crash testing, benchmark regression gates, edge cases, security hardening, documentation validation, fuzz testing, and test coverage for Phase 7 readiness.
+> **Purpose**: Historical Phase 7 checklist. These entries are evidence for their original revision, not acceptance of VaultDB 2.1's current working tree. For current verified scenarios and open requirements, consult [remediation status](remediation/STATUS.md). Full security acceptance is pending.
 >
 > **Legend**: ✅ = done, ⬜ = TODO
 

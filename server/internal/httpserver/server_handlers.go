@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"regexp"
 	"strconv"
@@ -89,6 +90,18 @@ func bindAuth(r *http.Request, sess *executor.Session) {
 	sess.SetRole(auth.RoleFromContext(ctx))
 }
 
+// executeRequestStatement applies server limits on every lease, including
+// reused sessions, and binds cancellation only to the current HTTP statement.
+// Never retain a cancelled HTTP request context in an idle or transaction session.
+func (s *Server) executeRequestStatement(r *http.Request, sess *executor.Session, stmt parser.Statement) (*executor.Result, error) {
+	sess.SetMaxRows(s.cfg.MaxRows)
+	sess.SetQueryTimeout(time.Duration(s.cfg.QueryTimeoutSec) * time.Second)
+	bindAuth(r, sess)
+	sess.SetServerContext(r.Context())
+	defer sess.SetServerContext(context.Background())
+	return sess.Execute(stmt)
+}
+
 // denyWithoutPermission writes 403 and returns true when the request carries a
 // token whose role may not perform op. Used by handlers that bypass the executor.
 func (s *Server) denyWithoutPermission(w http.ResponseWriter, r *http.Request, op string) bool {
@@ -98,6 +111,18 @@ func (s *Server) denyWithoutPermission(w http.ResponseWriter, r *http.Request, o
 	}
 	writeError(w, http.StatusForbidden, errCodeBadRequest, fmt.Sprintf("permission denied: role %q cannot execute %s", auth.RoleFromContext(r.Context()), op))
 	return true
+}
+
+// A rejected statement ends only its caller's idle transaction. Use the same
+// ownership and busy checks as an executing statement before recycling it.
+func (s *Server) discardIdleTransaction(r *http.Request, id string) {
+	if id == "" {
+		return
+	}
+	if entry, release := s.sessions.lease(id, auth.TokenFromContext(r.Context())); entry != nil {
+		defer release()
+		s.sessions.remove(id)
+	}
 }
 
 func (s *Server) handleQuery(w http.ResponseWriter, r *http.Request) {
@@ -119,19 +144,29 @@ func (s *Server) handleQuery(w http.ResponseWriter, r *http.Request) {
 
 	query := strings.TrimSpace(req.Query)
 	if query == "" {
+		s.discardIdleTransaction(r, req.SessionID)
 		writeError(w, http.StatusBadRequest, errCodeBadRequest, "query cannot be empty")
 		return
 	}
 
 	stmt, err := parser.Parse(query)
 	if err != nil {
+		s.discardIdleTransaction(r, req.SessionID)
 		writeError(w, http.StatusBadRequest, errCodeParseError, err.Error())
 		return
 	}
 
+	// Keep accepting unused HTTP parameters for existing clients. A missing
+	// positional value must never be treated as an explicit SQL NULL.
+	if required := executor.BindParameterCount(query); required > len(req.Params) {
+		s.discardIdleTransaction(r, req.SessionID)
+		writeError(w, http.StatusBadRequest, errCodeBadRequest, fmt.Sprintf("expected at least %d parameters", required))
+		return
+	}
 	if len(req.Params) > 0 {
 		stmt, err = bindHTTPParams(stmt, req.Params)
 		if err != nil {
+			s.discardIdleTransaction(r, req.SessionID)
 			writeError(w, http.StatusBadRequest, errCodeBadRequest, err.Error())
 			return
 		}
@@ -146,7 +181,7 @@ func (s *Server) handleQuery(w http.ResponseWriter, r *http.Request) {
 	ephemeral := false
 
 	if req.SessionID != "" {
-		entry, release := s.sessions.lease(req.SessionID)
+		entry, release := s.sessions.lease(req.SessionID, auth.TokenFromContext(r.Context()))
 		if entry == nil {
 			writeError(w, http.StatusBadRequest, errCodeTxUnsupported,
 				"unknown session_id; BEGIN a new transaction first")
@@ -171,10 +206,6 @@ func (s *Server) handleQuery(w http.ResponseWriter, r *http.Request) {
 				"session pool exhausted, try again later")
 			return
 		}
-		// Apply config settings to pooled session
-		if s.cfg.MaxRows > 0 {
-			session.SetMaxRows(s.cfg.MaxRows)
-		}
 		if req.Database != "" {
 			session.SetCurrentDatabase(req.Database)
 		}
@@ -182,8 +213,7 @@ func (s *Server) handleQuery(w http.ResponseWriter, r *http.Request) {
 	}
 
 	start := time.Now()
-	bindAuth(r, session)
-	result, err := session.Execute(stmt)
+	result, err := s.executeRequestStatement(r, session, stmt)
 	duration := time.Since(start).Milliseconds()
 
 	if err != nil {
@@ -231,7 +261,9 @@ func (s *Server) handleQuery(w http.ResponseWriter, r *http.Request) {
 		response["as_of_note"] = result.AsOfNote
 	}
 
-	writeJSON(w, http.StatusOK, response)
+	if err := writeJSON(w, http.StatusOK, response); err != nil && isTx {
+		s.discardIdleTransaction(r, sessionID)
+	}
 }
 
 func (s *Server) handleTransaction(w http.ResponseWriter, r *http.Request) {
@@ -272,8 +304,7 @@ func (s *Server) handleTransaction(w http.ResponseWriter, r *http.Request) {
 	}
 
 	start := time.Now()
-	bindAuth(r, session)
-	result, err := session.Execute(stmt)
+	result, err := s.executeRequestStatement(r, session, stmt)
 	if err != nil {
 		writeStorageError(w, http.StatusBadRequest, errCodeStorageError, err, s.cfg.Logger)
 		return
@@ -333,6 +364,10 @@ func (s *Server) handleBatch(w http.ResponseWriter, r *http.Request) {
 			continue
 		}
 
+		if required := executor.BindParameterCount(query); required > len(q.Params) {
+			results = append(results, BatchResponseResult{Status: "error", Error: fmt.Sprintf("expected at least %d parameters", required)})
+			continue
+		}
 		if len(q.Params) > 0 {
 			stmt, err = bindHTTPParams(stmt, q.Params)
 			if err != nil {
@@ -348,7 +383,7 @@ func (s *Server) handleBatch(w http.ResponseWriter, r *http.Request) {
 		case *parser.BeginStatement, *parser.CommitStatement, *parser.RollbackStatement:
 			results = append(results, BatchResponseResult{
 				Status: "error",
-				Error:  "transactions are not supported over the stateless HTTP API; use the TCP client on port 5432",
+				Error:  "transactions are not supported in a stateless batch; use /api/query with session_id",
 			})
 			continue
 		}
@@ -366,8 +401,7 @@ func (s *Server) handleBatch(w http.ResponseWriter, r *http.Request) {
 		}
 
 		start := time.Now()
-		bindAuth(r, session)
-		result, err := session.Execute(stmt)
+		result, err := s.executeRequestStatement(r, session, stmt)
 		duration := time.Since(start).Milliseconds()
 		s.sessionPool.Put(session)
 
@@ -686,9 +720,7 @@ func (s *Server) handleLiveQuery(w http.ResponseWriter, r *http.Request) {
 		sess.SetCurrentDatabase(db)
 	}
 
-	bindAuth(r, sess)
-
-	res, err := sess.Execute(selectStmt)
+	res, err := s.executeRequestStatement(r, sess, selectStmt)
 	if err == nil {
 		data, _ := json.Marshal(res)
 		fmt.Fprintf(w, "data: %s\n\n", data)
@@ -829,8 +861,7 @@ func (s *Server) handleGetTableData(w http.ResponseWriter, r *http.Request, dbNa
 	}
 	defer s.sessionPool.Put(sess)
 	sess.SetCurrentDatabase(dbName)
-	bindAuth(r, sess)
-	res, err := sess.Execute(stmt)
+	res, err := s.executeRequestStatement(r, sess, stmt)
 	if err != nil {
 		writeStorageError(w, http.StatusBadRequest, errCodeStorageError, err, s.cfg.Logger)
 		return
@@ -855,56 +886,94 @@ func filterLiteral(raw string) parser.Expression {
 }
 
 func (s *Server) handlePostTableData(w http.ResponseWriter, r *http.Request, dbName, tableName string) {
-	// Rows are inserted directly into storage, bypassing executor RBAC.
+	// Use a single typed INSERT so the SQL constraint checks, transaction
+	// boundary and policy checks also apply to the REST endpoint.
 	if s.denyWithoutPermission(w, r, "INSERT") {
 		return
 	}
 	r.Body = http.MaxBytesReader(w, r.Body, int64(s.cfg.MaxRequestSizeBytes))
-	var body interface{}
-	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
-		writeError(w, http.StatusBadRequest, errCodeBadRequest, "invalid JSON body")
+	dec := json.NewDecoder(r.Body)
+	dec.UseNumber()
+	var rows []map[string]any
+	if err := dec.Decode(&rows); err != nil || rows == nil || dec.Decode(new(any)) != io.EOF {
+		writeError(w, http.StatusBadRequest, errCodeBadRequest, "expected a JSON array of row objects")
 		return
 	}
-
-	rows, ok := body.([]interface{})
-	if !ok {
-		writeError(w, http.StatusBadRequest, errCodeBadRequest, "expected JSON array of row objects")
-		return
-	}
-
 	schema, err := s.cfg.Storage.GetTableSchema(dbName, tableName)
 	if err != nil {
 		writeStorageError(w, http.StatusBadRequest, errCodeStorageError, err, s.cfg.Logger)
 		return
 	}
-
-	storageRows := make([]storage.Row, 0, len(rows))
-	for _, row := range rows {
-		rowMap, ok := row.(map[string]interface{})
-		if !ok {
-			writeError(w, http.StatusBadRequest, errCodeBadRequest, "each row must be a JSON object")
+	stmt := &parser.InsertStatement{TableName: tableName}
+	for _, col := range schema.Columns {
+		stmt.Columns = append(stmt.Columns, col.Name)
+	}
+	for _, obj := range rows {
+		if obj == nil {
+			writeError(w, http.StatusBadRequest, errCodeBadRequest, "each row must be an object")
 			return
 		}
-		values := make([]storage.Value, len(schema.Columns))
+		values := make([]parser.Expression, len(schema.Columns))
 		for i, col := range schema.Columns {
-			if v, exists := rowMap[col.Name]; exists {
-				values[i] = parseHTTPRowValue(v)
-			} else {
-				values[i] = nil
+			val, err := httpInsertLiteral(obj[col.Name])
+			if err != nil {
+				writeError(w, http.StatusBadRequest, errCodeBadRequest, err.Error())
+				return
 			}
+			values[i] = val
+			delete(obj, col.Name)
 		}
-		storageRows = append(storageRows, storage.Row(values))
+		if len(obj) > 0 {
+			writeError(w, http.StatusBadRequest, errCodeBadRequest, "unknown column")
+			return
+		}
+		stmt.Rows = append(stmt.Rows, values)
 	}
-
-	n, err := s.cfg.Storage.InsertRows(dbName, tableName, storageRows)
-	if err != nil {
-		writeStorageError(w, http.StatusInternalServerError, errCodeStorageError, err, s.cfg.Logger)
-		return
+	n := 0
+	if len(stmt.Rows) > 0 {
+		sess, err := s.sessionPool.Get()
+		if err != nil {
+			writeError(w, http.StatusServiceUnavailable, errCodeInternal, "session pool exhausted, try again later")
+			return
+		}
+		defer s.sessionPool.Put(sess)
+		sess.SetCurrentDatabase(dbName)
+		result, err := s.executeRequestStatement(r, sess, stmt)
+		if err != nil {
+			writeStorageError(w, http.StatusBadRequest, errCodeStorageError, err, s.cfg.Logger)
+			return
+		}
+		n = result.Affected
 	}
+	writeJSON(w, http.StatusCreated, map[string]interface{}{"message": fmt.Sprintf("inserted %d rows", n)})
+}
 
-	writeJSON(w, http.StatusCreated, map[string]interface{}{
-		"message": fmt.Sprintf("inserted %d rows", n),
-	})
+func httpInsertLiteral(raw any) (parser.Value, error) {
+	if number, ok := raw.(json.Number); ok {
+		if i, err := number.Int64(); err == nil {
+			return parser.Value{Type: "int", IntVal: i}, nil
+		}
+		if !strings.ContainsAny(number.String(), ".eE") {
+			return parser.Value{}, fmt.Errorf("integer out of range")
+		}
+		f, err := number.Float64()
+		if err != nil {
+			return parser.Value{}, fmt.Errorf("number out of range")
+		}
+		raw = f
+	}
+	switch v := parseHTTPRowValue(raw).(type) {
+	case int64:
+		return parser.Value{Type: "int", IntVal: v}, nil
+	case float64:
+		return parser.Value{Type: "float", FltVal: v}, nil
+	case bool:
+		return parser.Value{Type: "bool", BoolVal: v}, nil
+	case string:
+		return parser.Value{Type: "string", StrVal: v}, nil
+	default:
+		return parser.Value{Type: "null"}, nil
+	}
 }
 
 func (s *Server) handleQueryStream(w http.ResponseWriter, r *http.Request) {
@@ -925,13 +994,21 @@ func (s *Server) handleQueryStream(w http.ResponseWriter, r *http.Request) {
 
 	query := strings.TrimSpace(req.Query)
 	if query == "" {
+		s.discardIdleTransaction(r, req.SessionID)
 		writeError(w, http.StatusBadRequest, errCodeBadRequest, "query cannot be empty")
 		return
 	}
 
 	stmt, err := parser.Parse(query)
 	if err != nil {
+		s.discardIdleTransaction(r, req.SessionID)
 		writeError(w, http.StatusBadRequest, errCodeParseError, err.Error())
+		return
+	}
+
+	if executor.BindParameterCount(query) > 0 {
+		s.discardIdleTransaction(r, req.SessionID)
+		writeError(w, http.StatusBadRequest, errCodeBadRequest, "streaming queries do not bind parameters")
 		return
 	}
 
@@ -944,7 +1021,7 @@ func (s *Server) handleQueryStream(w http.ResponseWriter, r *http.Request) {
 	ephemeral := false
 
 	if req.SessionID != "" {
-		entry, release := s.sessions.lease(req.SessionID)
+		entry, release := s.sessions.lease(req.SessionID, auth.TokenFromContext(r.Context()))
 		if entry == nil {
 			writeError(w, http.StatusBadRequest, errCodeTxUnsupported,
 				"unknown session_id; BEGIN a new transaction first")
@@ -988,9 +1065,7 @@ func (s *Server) handleQueryStream(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-cache")
 	w.Header().Set("Connection", "keep-alive")
 
-	bindAuth(r, session)
-
-	result, err := session.Execute(stmt)
+	result, err := s.executeRequestStatement(r, session, stmt)
 	if err != nil {
 		if !ephemeral {
 			s.sessions.remove(sessionID)
@@ -1012,6 +1087,17 @@ func (s *Server) handleQueryStream(w http.ResponseWriter, r *http.Request) {
 			release:    s.sessionPool.Put,
 		}
 		s.sessions.put(sessionID, entry)
+		// BEGIN has no row stream. Publish its lease in the terminal event
+		// and reclaim it if the transport reports a failed delivery.
+		payload, _ := json.Marshal(map[string]string{"session_id": sessionID})
+		_, err := fmt.Fprintf(w, "event: done\ndata: %s\n\n", payload)
+		if err == nil {
+			err = http.NewResponseController(w).Flush()
+		}
+		if err != nil {
+			s.discardIdleTransaction(r, sessionID)
+		}
+		return
 	} else if isCommit || isRollback {
 		s.sessions.remove(sessionID)
 	} else if ephemeral {

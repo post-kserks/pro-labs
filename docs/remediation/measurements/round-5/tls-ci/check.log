@@ -1,0 +1,17 @@
+syntax OK Build Docker image
+syntax OK Start server with TLS
+syntax OK Install testssl.sh
+syntax OK Run testssl.sh
+syntax OK Check results
+syntax OK Cleanup
+missing expected 2 actual 2
+malformed expected 2 actual 2
+empty expected 2 actual 2
+shape expected 2 actual 2
+incomplete expected 2 actual 2
+unknown expected 2 actual 2
+error expected 2 actual 2
+only metadata expected 2 actual 2
+high expected 1 actual 1
+critical expected 1 actual 1
+evaluated expected 0 actual 0

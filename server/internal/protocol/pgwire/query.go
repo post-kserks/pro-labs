@@ -54,6 +54,9 @@ func (b *pgBuffer) writeBytes(bytes []byte) {
 }
 
 func sendErrorResponse(conn net.Conn, err error) error {
+	if conn == nil {
+		return net.ErrClosed
+	}
 	buf := &pgBuffer{}
 	buf.writeByte('S')
 	buf.writeString("ERROR")
@@ -236,7 +239,7 @@ func (s *PGWireServer) handleConn(conn net.Conn) {
 		return
 	}
 
-	opts := HandshakeOptions{TLSConfig: s.TLSConfig}
+	opts := HandshakeOptions{TLSConfig: s.TLSConfig, RequireTLS: s.RequireTLS}
 	authEnabled := s.AuthManager != nil && s.AuthManager.Enabled()
 	if authEnabled {
 		opts.Authenticate = s.authenticate
@@ -288,25 +291,33 @@ func (s *PGWireServer) handleConn(conn net.Conn) {
 	prepared := make(map[string]preparedStmt)
 	portals := make(map[string]portal)
 
-	// Message Loop
+	awaitingSync := false
 	for {
 		typeByte, msgPayload, err := ReadMessage(conn)
 		if err != nil {
 			break
 		}
 
+		// After an extended-query error, discard the rest of the batch.
+		// In particular, Execute after a failed Bind must not run an old portal.
+		if awaitingSync && typeByte != 'S' && typeByte != 'X' {
+			continue
+		}
+
+		var extendedErr error
 		switch typeByte {
 		case 'Q': // Simple Query
 			s.handleSimpleQuery(conn, session, msgPayload)
 		case 'P': // Parse
-			s.handleParse(conn, session, msgPayload, prepared)
+			extendedErr = s.handleParse(conn, session, msgPayload, prepared)
 		case 'B': // Bind
-			s.handleBind(conn, session, msgPayload, prepared, portals)
+			extendedErr = s.handleBind(conn, msgPayload, prepared, portals)
 		case 'D': // Describe
-			s.handleDescribe(conn, session, msgPayload, prepared, portals)
+			extendedErr = s.handleDescribe(conn, session, msgPayload, prepared, portals)
 		case 'E': // Execute
-			s.handleExecute(conn, session, msgPayload, portals)
+			extendedErr = s.handleExecute(conn, session, msgPayload, portals)
 		case 'S': // Sync
+			awaitingSync = false
 			s.handleSync(conn, session)
 		case 'H': // Flush
 			// No-op for network flush (conn writes are unbuffered/immediate)
@@ -316,6 +327,12 @@ func (s *PGWireServer) handleConn(conn net.Conn) {
 			s.Logger.Warn("Unsupported message type received", "type", string(typeByte))
 			_ = sendErrorResponse(conn, fmt.Errorf("unsupported message type: %c", typeByte))
 			_ = WriteMessage(conn, 'Z', []byte{getTxStatusChar(session)})
+		}
+		if extendedErr != nil {
+			if err := sendErrorResponse(conn, extendedErr); err != nil {
+				return
+			}
+			awaitingSync = true
 		}
 	}
 }

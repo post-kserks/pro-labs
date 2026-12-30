@@ -1,0 +1,5 @@
+--- FAIL: TestRecoveredNestedInKeepsComparisonErrors (0.00s)
+    recovery_constraints_test.go:289: expected type mismatch in nested IN, got <nil>
+FAIL
+FAIL	vaultdb/internal/core/storage	0.298s
+FAIL

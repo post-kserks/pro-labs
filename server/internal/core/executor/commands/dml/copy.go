@@ -155,6 +155,10 @@ func (c *CopyToCommand) Execute(ctx *types.ExecutionContext) (*types.Result, err
 		return nil, err
 	}
 
+	rows, err = types.FilterRowsWithRLS(rows, schema, ctx, dbName, c.stmt.TableName)
+	if err != nil {
+		return nil, err
+	}
 	var writer io.Writer
 	var closeFn func()
 

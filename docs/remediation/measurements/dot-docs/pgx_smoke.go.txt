@@ -1,0 +1,25 @@
+package main
+import("context";"fmt";"os";"reflect";"strings";"time";"github.com/jackc/pgx/v5")
+func main(){
+ ctx,cancel:=context.WithTimeout(context.Background(),8*time.Second);defer cancel()
+ conn,err:=pgx.Connect(ctx,os.Getenv("DOC_PG"));if err!=nil{panic(err)};defer conn.Close(ctx)
+ sql:="SELECT id, name FROM users ORDER BY id;"
+ // The high-level pgx simple-mode safety gate refuses to proceed unless
+ // standard_conforming_strings=on was advertised. Do not spoof it.
+ rows,err:=conn.Query(ctx,sql,pgx.QueryExecModeSimpleProtocol)
+ if err==nil{rows.Close();fmt.Println("pgx high-level simple-mode allowed")}
+ if err!=nil{if !strings.Contains(err.Error(),"standard_conforming_strings"){panic(err)};fmt.Println("KNOWN LIMITATION pgx high-level simple mode:",err)}
+ // Low-level constant query, no parameter interpolation: actual Q protocol.
+ all,err:=conn.PgConn().Exec(ctx,sql).ReadAll();if err!=nil||len(all)!=1{panic(fmt.Sprintf("raw Q %v %v",all,err))}
+ var raw [][]string
+ for _,row:=range all[0].Rows{var text []string;for _,v:=range row{text=append(text,string(v))};raw=append(raw,text)}
+ want:=[][]string{{"1","Alice"},{"2","Bob"}}
+ if !reflect.DeepEqual(raw,want){panic(fmt.Sprint(raw))}
+ fmt.Println("PGWire raw Q",raw)
+ rows,err=conn.Query(ctx,sql,pgx.QueryExecModeExec);if err!=nil{panic(err)}
+ var got [][]string
+ for rows.Next(){var id,name string;if err=rows.Scan(&id,&name);err!=nil{panic(err)};got=append(got,[]string{id,name})}
+ if err=rows.Err();err!=nil{panic(err)};rows.Close()
+ if !reflect.DeepEqual(got,want){panic(fmt.Sprint(got))}
+ fmt.Println("PGWire pgx extended",got)
+}

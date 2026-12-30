@@ -1,0 +1,166 @@
+=== RUN   TestPF24SQLFullPartitionAndFrames
+=== RUN   TestPF24SQLFullPartitionAndFrames/PARTITION_BY_grp
+=== RUN   TestPF24SQLFullPartitionAndFrames/PARTITION_BY_grp_ORDER_BY_ord_DESC_ROWS_BETWEEN_UNBOUNDED_PRECEDING_AND_UNBOUNDED_FOLLOWING
+--- PASS: TestPF24SQLFullPartitionAndFrames (0.12s)
+    --- PASS: TestPF24SQLFullPartitionAndFrames/PARTITION_BY_grp (0.00s)
+    --- PASS: TestPF24SQLFullPartitionAndFrames/PARTITION_BY_grp_ORDER_BY_ord_DESC_ROWS_BETWEEN_UNBOUNDED_PRECEDING_AND_UNBOUNDED_FOLLOWING (0.00s)
+=== RUN   TestWindowRankTies
+--- PASS: TestWindowRankTies (0.11s)
+=== RUN   TestWindowDenseRankTies
+--- PASS: TestWindowDenseRankTies (0.10s)
+=== RUN   TestWindowRankWithPartition
+--- PASS: TestWindowRankWithPartition (0.09s)
+=== RUN   TestWindowSumRunning
+--- PASS: TestWindowSumRunning (0.10s)
+=== RUN   TestWindowCountRunning
+--- PASS: TestWindowCountRunning (0.11s)
+=== RUN   TestWindowAvgRunning
+--- PASS: TestWindowAvgRunning (0.11s)
+=== RUN   TestWindowRowNumberPartitionBy
+--- PASS: TestWindowRowNumberPartitionBy (0.11s)
+=== RUN   TestPF24SQLFullPartitionAndFrames
+=== RUN   TestPF24SQLFullPartitionAndFrames/PARTITION_BY_grp
+=== RUN   TestPF24SQLFullPartitionAndFrames/PARTITION_BY_grp_ORDER_BY_ord_DESC_ROWS_BETWEEN_UNBOUNDED_PRECEDING_AND_UNBOUNDED_FOLLOWING
+--- PASS: TestPF24SQLFullPartitionAndFrames (0.10s)
+    --- PASS: TestPF24SQLFullPartitionAndFrames/PARTITION_BY_grp (0.00s)
+    --- PASS: TestPF24SQLFullPartitionAndFrames/PARTITION_BY_grp_ORDER_BY_ord_DESC_ROWS_BETWEEN_UNBOUNDED_PRECEDING_AND_UNBOUNDED_FOLLOWING (0.00s)
+=== RUN   TestWindowRankTies
+--- PASS: TestWindowRankTies (0.09s)
+=== RUN   TestWindowDenseRankTies
+--- PASS: TestWindowDenseRankTies (0.10s)
+=== RUN   TestWindowRankWithPartition
+--- PASS: TestWindowRankWithPartition (0.09s)
+=== RUN   TestWindowSumRunning
+--- PASS: TestWindowSumRunning (0.09s)
+=== RUN   TestWindowCountRunning
+--- PASS: TestWindowCountRunning (0.09s)
+=== RUN   TestWindowAvgRunning
+--- PASS: TestWindowAvgRunning (0.09s)
+=== RUN   TestWindowRowNumberPartitionBy
+--- PASS: TestWindowRowNumberPartitionBy (0.15s)
+=== RUN   TestPF24SQLFullPartitionAndFrames
+=== RUN   TestPF24SQLFullPartitionAndFrames/PARTITION_BY_grp
+=== RUN   TestPF24SQLFullPartitionAndFrames/PARTITION_BY_grp_ORDER_BY_ord_DESC_ROWS_BETWEEN_UNBOUNDED_PRECEDING_AND_UNBOUNDED_FOLLOWING
+--- PASS: TestPF24SQLFullPartitionAndFrames (0.18s)
+    --- PASS: TestPF24SQLFullPartitionAndFrames/PARTITION_BY_grp (0.00s)
+    --- PASS: TestPF24SQLFullPartitionAndFrames/PARTITION_BY_grp_ORDER_BY_ord_DESC_ROWS_BETWEEN_UNBOUNDED_PRECEDING_AND_UNBOUNDED_FOLLOWING (0.00s)
+=== RUN   TestWindowRankTies
+--- PASS: TestWindowRankTies (0.19s)
+=== RUN   TestWindowDenseRankTies
+--- PASS: TestWindowDenseRankTies (0.18s)
+=== RUN   TestWindowRankWithPartition
+--- PASS: TestWindowRankWithPartition (0.20s)
+=== RUN   TestWindowSumRunning
+--- PASS: TestWindowSumRunning (0.18s)
+=== RUN   TestWindowCountRunning
+--- PASS: TestWindowCountRunning (0.19s)
+=== RUN   TestWindowAvgRunning
+--- PASS: TestWindowAvgRunning (0.17s)
+=== RUN   TestWindowRowNumberPartitionBy
+--- PASS: TestWindowRowNumberPartitionBy (0.18s)
+PASS
+ok  	vaultdb/internal/core/executor/commands/sel	4.362s
+=== RUN   TestMultipleWindowFunctions
+--- PASS: TestMultipleWindowFunctions (0.13s)
+=== RUN   TestWindowFunctionsComprehensive
+--- PASS: TestWindowFunctionsComprehensive (0.13s)
+=== RUN   TestWindowRowNumber
+--- PASS: TestWindowRowNumber (0.18s)
+=== RUN   TestWindowRank
+--- PASS: TestWindowRank (0.18s)
+=== RUN   TestWindowDenseRank
+--- PASS: TestWindowDenseRank (0.19s)
+=== RUN   TestWindowLag
+--- PASS: TestWindowLag (0.18s)
+=== RUN   TestWindowLead
+--- PASS: TestWindowLead (0.19s)
+=== RUN   TestWindowLagWithOffset
+--- PASS: TestWindowLagWithOffset (0.18s)
+=== RUN   TestWindowLeadWithOffset
+--- PASS: TestWindowLeadWithOffset (0.19s)
+=== RUN   TestWindowRowNumberWithPartition
+--- PASS: TestWindowRowNumberWithPartition (0.11s)
+=== RUN   TestWindowSumOverPartition
+--- PASS: TestWindowSumOverPartition (0.10s)
+=== RUN   TestWindowFirstValue
+--- PASS: TestWindowFirstValue (0.09s)
+=== RUN   TestWindowLastValue
+--- PASS: TestWindowLastValue (0.09s)
+=== RUN   TestWindowNtile
+--- PASS: TestWindowNtile (0.09s)
+=== RUN   TestWindowFunctions
+--- PASS: TestWindowFunctions (0.07s)
+=== RUN   TestIntegrationWindowFunctions
+--- PASS: TestIntegrationWindowFunctions (0.07s)
+=== RUN   TestWindowFunctionWithPartition
+--- PASS: TestWindowFunctionWithPartition (0.12s)
+=== RUN   TestMultipleWindowFunctions
+--- PASS: TestMultipleWindowFunctions (0.07s)
+=== RUN   TestWindowFunctionsComprehensive
+--- PASS: TestWindowFunctionsComprehensive (0.07s)
+=== RUN   TestWindowRowNumber
+--- PASS: TestWindowRowNumber (0.09s)
+=== RUN   TestWindowRank
+--- PASS: TestWindowRank (0.11s)
+=== RUN   TestWindowDenseRank
+--- PASS: TestWindowDenseRank (0.12s)
+=== RUN   TestWindowLag
+--- PASS: TestWindowLag (0.11s)
+=== RUN   TestWindowLead
+--- PASS: TestWindowLead (0.12s)
+=== RUN   TestWindowLagWithOffset
+--- PASS: TestWindowLagWithOffset (0.11s)
+=== RUN   TestWindowLeadWithOffset
+--- PASS: TestWindowLeadWithOffset (0.11s)
+=== RUN   TestWindowRowNumberWithPartition
+--- PASS: TestWindowRowNumberWithPartition (0.11s)
+=== RUN   TestWindowSumOverPartition
+--- PASS: TestWindowSumOverPartition (0.09s)
+=== RUN   TestWindowFirstValue
+--- PASS: TestWindowFirstValue (0.10s)
+=== RUN   TestWindowLastValue
+--- PASS: TestWindowLastValue (0.11s)
+=== RUN   TestWindowNtile
+--- PASS: TestWindowNtile (0.12s)
+=== RUN   TestWindowFunctions
+--- PASS: TestWindowFunctions (0.08s)
+=== RUN   TestIntegrationWindowFunctions
+--- PASS: TestIntegrationWindowFunctions (0.09s)
+=== RUN   TestWindowFunctionWithPartition
+--- PASS: TestWindowFunctionWithPartition (0.15s)
+=== RUN   TestMultipleWindowFunctions
+--- PASS: TestMultipleWindowFunctions (0.08s)
+=== RUN   TestWindowFunctionsComprehensive
+--- PASS: TestWindowFunctionsComprehensive (0.09s)
+=== RUN   TestWindowRowNumber
+--- PASS: TestWindowRowNumber (0.11s)
+=== RUN   TestWindowRank
+--- PASS: TestWindowRank (0.11s)
+=== RUN   TestWindowDenseRank
+--- PASS: TestWindowDenseRank (0.12s)
+=== RUN   TestWindowLag
+--- PASS: TestWindowLag (0.11s)
+=== RUN   TestWindowLead
+--- PASS: TestWindowLead (0.12s)
+=== RUN   TestWindowLagWithOffset
+--- PASS: TestWindowLagWithOffset (0.10s)
+=== RUN   TestWindowLeadWithOffset
+--- PASS: TestWindowLeadWithOffset (0.11s)
+=== RUN   TestWindowRowNumberWithPartition
+--- PASS: TestWindowRowNumberWithPartition (0.11s)
+=== RUN   TestWindowSumOverPartition
+--- PASS: TestWindowSumOverPartition (0.12s)
+=== RUN   TestWindowFirstValue
+--- PASS: TestWindowFirstValue (0.11s)
+=== RUN   TestWindowLastValue
+--- PASS: TestWindowLastValue (0.12s)
+=== RUN   TestWindowNtile
+--- PASS: TestWindowNtile (0.11s)
+=== RUN   TestWindowFunctions
+--- PASS: TestWindowFunctions (0.09s)
+=== RUN   TestIntegrationWindowFunctions
+--- PASS: TestIntegrationWindowFunctions (0.09s)
+=== RUN   TestWindowFunctionWithPartition
+--- PASS: TestWindowFunctionWithPartition (0.14s)
+PASS
+ok  	vaultdb/internal/core/executor	7.186s

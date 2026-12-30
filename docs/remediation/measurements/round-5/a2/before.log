@@ -1,0 +1,6 @@
+=== RUN   TestHTTPJSONBeginWriteFailure
+    transaction_lifecycle_test.go:319: failed delivery leaked session: {Active:1 Idle:0 Max:1}
+--- FAIL: TestHTTPJSONBeginWriteFailure (0.10s)
+FAIL
+FAIL	vaultdb/internal/httpserver	0.444s
+FAIL

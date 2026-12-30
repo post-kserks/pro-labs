@@ -2,11 +2,10 @@ package executor
 
 import (
 	"fmt"
-	"strconv"
-	"strings"
 
 	"vaultdb/internal/core/executor/eval"
 	"vaultdb/internal/core/parser"
+	"vaultdb/internal/core/scalar"
 	"vaultdb/internal/core/storage"
 )
 
@@ -91,6 +90,9 @@ func evalOperand(expr parser.Expression, row storage.Row, schema *storage.TableS
 		}
 		if e.Table == "new" && ctx != nil && ctx.NewRow != nil {
 			return eval.ResolveColumn(ctx.NewRow, schema, e.Name, colIdx)
+		}
+		if ctx != nil && ctx.HasOuterRow() {
+			return ctx.ResolveScopedColumn(e, row, schema)
 		}
 		if e.Table != "" {
 			if val, err := eval.ResolveColumn(row, schema, e.Table+"."+e.Name, colIdx); err == nil {
@@ -183,17 +185,7 @@ func evalInExpr(e *parser.InExpr, row storage.Row, schema *storage.TableSchema, 
 	for _, right := range e.Right {
 		// Handle subquery: execute it and compare against all results
 		if sub, ok := right.(*parser.SubqueryExpr); ok {
-			var cmdStmt parser.Statement
-			if sel, ok := sub.Query.(*parser.SelectStatement); ok {
-				subCopy := *sel
-				if row != nil && schema != nil && subCopy.Where != nil {
-					subCopy.Where = injectOuterColumns(subCopy.Where, row, schema)
-				}
-				cmdStmt = &subCopy
-			} else {
-				cmdStmt = sub.Query
-			}
-			res, err := ctx.RunSubquery.RunSubquery(ctx, cmdStmt)
+			res, err := ctx.RunCorrelated(sub.Query, row, schema)
 			if err != nil {
 				return false, err
 			}
@@ -259,48 +251,7 @@ func evalCast(e *parser.CastExpr, row storage.Row, schema *storage.TableSchema, 
 	if err != nil {
 		return nil, err
 	}
-	if val == nil {
-		return nil, nil
-	}
-
-	switch strings.ToUpper(e.TargetType) {
-	case "INT":
-		if i, ok := eval.ToInt64(val); ok {
-			return i, nil
-		}
-		if f, ok := eval.ToFloat(val); ok {
-			return int64(f), nil
-		}
-		if s, ok := val.(string); ok {
-			if i, err := strconv.ParseInt(s, 10, 64); err == nil {
-				return i, nil
-			}
-		}
-	case "FLOAT":
-		if f, ok := eval.ToFloat(val); ok {
-			return f, nil
-		}
-		if s, ok := val.(string); ok {
-			if f, err := strconv.ParseFloat(s, 64); err == nil {
-				return f, nil
-			}
-		}
-	case "TEXT", "VARCHAR":
-		return eval.ValueToString(val), nil
-	case "BOOL":
-		if b, ok := val.(bool); ok {
-			return b, nil
-		}
-		s := strings.ToUpper(eval.ValueToString(val))
-		if s == "TRUE" || s == "1" {
-			return true, nil
-		}
-		if s == "FALSE" || s == "0" {
-			return false, nil
-		}
-	}
-
-	return nil, fmt.Errorf("cannot cast %T to %s", val, e.TargetType)
+	return scalar.Cast(val, e.TargetType)
 }
 
 func evalCase(e *parser.CaseExpr, row storage.Row, schema *storage.TableSchema, ctx *ExecutionContext) (interface{}, error) {
@@ -341,33 +292,9 @@ func evalCase(e *parser.CaseExpr, row storage.Row, schema *storage.TableSchema, 
 }
 
 func evalBetweenExpr(e *parser.BetweenExpr, row storage.Row, schema *storage.TableSchema, ctx *ExecutionContext) (bool, error) {
-	val, err := evalOperand(e.Expr, row, schema, ctx)
-	if err != nil {
-		return false, err
-	}
-	lower, err := evalOperand(e.Lower, row, schema, ctx)
-	if err != nil {
-		return false, err
-	}
-	upper, err := evalOperand(e.Upper, row, schema, ctx)
-	if err != nil {
-		return false, err
-	}
-
-	cmpLower, err := eval.CompareValues(val, lower, ">=")
-	if err != nil {
-		return false, err
-	}
-	cmpUpper, err := eval.CompareValues(val, upper, "<=")
-	if err != nil {
-		return false, err
-	}
-
-	result := cmpLower && cmpUpper
-	if e.Not {
-		result = !result
-	}
-	return result, nil
+	return scalar.Between(e, func(expr parser.Expression) (interface{}, error) {
+		return evalOperand(expr, row, schema, ctx)
+	})
 }
 
 func evalExistsExpr(e *parser.ExistsExpr, row storage.Row, schema *storage.TableSchema, ctx *ExecutionContext) (bool, error) {
@@ -375,18 +302,7 @@ func evalExistsExpr(e *parser.ExistsExpr, row storage.Row, schema *storage.Table
 		return false, fmt.Errorf("EXISTS: subquery is nil")
 	}
 
-	var cmdStmt parser.Statement
-	if sel, ok := e.Select.(*parser.SelectStatement); ok {
-		subCopy := *sel
-		if row != nil && schema != nil && subCopy.Where != nil && subCopy.TableName != schema.Name {
-			subCopy.Where = injectOuterColumns(subCopy.Where, row, schema)
-		}
-		cmdStmt = &subCopy
-	} else {
-		cmdStmt = e.Select
-	}
-
-	res, err := ctx.RunSubquery.RunSubquery(ctx, cmdStmt)
+	res, err := ctx.RunCorrelated(e.Select, row, schema)
 	if err != nil {
 		return false, fmt.Errorf("EXISTS: %w", err)
 	}
@@ -404,18 +320,7 @@ func evalComparisonSubquery(e *parser.ComparisonSubqueryExpr, row storage.Row, s
 		return false, err
 	}
 
-	var cmdStmt parser.Statement
-	if sel, ok := e.Subquery.(*parser.SelectStatement); ok {
-		subCopy := *sel
-		if row != nil && schema != nil && subCopy.Where != nil {
-			subCopy.Where = injectOuterColumns(subCopy.Where, row, schema)
-		}
-		cmdStmt = &subCopy
-	} else {
-		cmdStmt = e.Subquery
-	}
-
-	res, err := ctx.RunSubquery.RunSubquery(ctx, cmdStmt)
+	res, err := ctx.RunCorrelated(e.Subquery, row, schema)
 	if err != nil {
 		return false, err
 	}
@@ -468,93 +373,7 @@ func evaluateCheckExpr(exprStr string, row storage.Row, schema *storage.TableSch
 	if err != nil {
 		return false, fmt.Errorf("failed to parse CHECK expression: %w", err)
 	}
-	return evalCheckExprAST(expr, row, schema)
-}
-
-// evalCheckExprAST evaluates a parsed CHECK expression against a row.
-func evalCheckExprAST(expr parser.Expression, row storage.Row, schema *storage.TableSchema) (bool, error) {
-	switch e := expr.(type) {
-	case *parser.BinaryExpr:
-		left, err := evalOperand(e.Left, row, schema, nil)
-		if err != nil {
-			return false, err
-		}
-		right, err := evalOperand(e.Right, row, schema, nil)
-		if err != nil {
-			return false, err
-		}
-		switch e.Operator {
-		case "IS":
-			return left == nil, nil
-		case "IS NOT":
-			return left != nil, nil
-		}
-		return eval.CompareValues(left, right, e.Operator)
-	case *parser.AndExpr:
-		left, err := evalCheckExprAST(e.Left, row, schema)
-		if err != nil {
-			return false, err
-		}
-		right, err := evalCheckExprAST(e.Right, row, schema)
-		if err != nil {
-			return false, err
-		}
-		return left && right, nil
-	case *parser.OrExpr:
-		left, err := evalCheckExprAST(e.Left, row, schema)
-		if err != nil {
-			return false, err
-		}
-		right, err := evalCheckExprAST(e.Right, row, schema)
-		if err != nil {
-			return false, err
-		}
-		return left || right, nil
-	case *parser.NotExpr:
-		val, err := evalCheckExprAST(e.Expr, row, schema)
-		if err != nil {
-			return false, err
-		}
-		return !val, nil
-	case *parser.InExpr:
-		leftVal, err := evalOperand(e.Left, row, schema, nil)
-		if err != nil {
-			return false, err
-		}
-		for _, right := range e.Right {
-			rightVal, err := evalOperand(right, row, schema, nil)
-			if err != nil {
-				return false, err
-			}
-			cmp, err := eval.CompareValues(leftVal, rightVal, "=")
-			if err != nil {
-				continue
-			}
-			if cmp {
-				if e.Not {
-					return false, nil
-				}
-				return true, nil
-			}
-		}
-		if e.Not {
-			return true, nil
-		}
-		return false, nil
-	case *parser.BetweenExpr:
-		return evalBetweenExpr(e, row, schema, nil)
-	case *parser.FunctionCall:
-		val, err := evalFunctionCall(e, row, schema, nil)
-		if err != nil {
-			return false, err
-		}
-		if b, ok := val.(bool); ok {
-			return b, nil
-		}
-		return false, fmt.Errorf("CHECK function must return bool, got %T", val)
-	default:
-		return false, fmt.Errorf("unsupported CHECK expression type: %T", expr)
-	}
+	return scalar.Check(expr, func(value parser.Expression) (interface{}, error) { return evalOperand(value, row, schema, nil) })
 }
 
 // evalJsonPath evaluates a JSON path expression (->, ->>).

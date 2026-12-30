@@ -34,15 +34,15 @@
 | **Page** | Fixed-size (8KB) unit of storage I/O |
 | **Page Lock** | Per-page mutex enabling concurrent writes to different pages |
 | **Primary Key** | Column(s) uniquely identifying each row; automatically indexed |
-| **Protocol v2** | JSON-based TCP handshake protocol where clients send a `handshake` request on connect and receive server version, features, and capabilities |
+| **Protocol v2** | Historical NDJSON wire draft and SDK format; the current listener speaks PGWire |
 | **RBAC** | Role-Based Access Control — system for CREATE ROLE, DROP ROLE, GRANT, REVOKE with dynamic permissions stored in system.roles and system.grants tables |
-| **Revocation** | Token revocation mechanism that invalidates authentication tokens via HMAC-SHA256 hash map, with 24h cleanup of expired entries |
+| **Revocation** | Invalidation of a token in the running process; restart guarantees remain under acceptance |
 | **RLS** | Row-Level Security — per-user data access policies |
-| **Segment** | File containing up to 65,536 pages (512 MB) of a heap file |
+| **Segment** | File containing up to 131,072 pages (1 GiB for plain pages) of a heap file |
 | **Shadow File** | Temporary file used during vacuum/ALTER for atomic replacement |
 | **Slotted Page** | Page layout with item pointers growing from the start and tuples growing from the end |
 | **Spill-to-Disk** | Writing large transaction operations to temporary files |
-| **TDE** | Transparent Data Encryption — page-level encryption using AES-256-GCM |
+| **TDE** | Transparent Data Encryption — experimental implementation in VaultDB; the server does not activate it from YAML |
 | **Tuple** | A single row of data including its version header |
 | **TX** | Transaction — a unit of work with ACID properties |
 | **UNION** | Set operation combining results from two queries (with deduplication) |

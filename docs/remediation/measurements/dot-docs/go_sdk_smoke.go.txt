@@ -1,0 +1,20 @@
+package main
+
+import (
+ "fmt"
+ "os"
+ sdk "github.com/xserx/pro-labs/client/go"
+)
+func main(){
+ c:=sdk.NewClient(os.Getenv("DOC_HTTP"),"")
+ res,err:=c.Query("demo","SELECT id, name FROM users WHERE id = $1","1")
+ if err!=nil||res.Status!="ok"||len(res.Rows)!=1||fmt.Sprint(res.Rows[0])!="[1 Alice]"{panic(fmt.Sprintf("query: %+v %v",res,err))}
+ fmt.Println("Go HTTP SDK documented Query:",res.Rows)
+ batch,err:=c.Batch("demo",sdk.BatchQueryItem{Query:"SELECT COUNT(*) FROM users;"},sdk.BatchQueryItem{Query:"SELECT name FROM users ORDER BY id;"})
+ if err!=nil||len(batch.Results)!=2||batch.Results[0].Status!="ok"||fmt.Sprint(batch.Results[0].Rows)!="[[2]]"{panic(fmt.Sprintf("batch: %+v %v",batch,err))}
+ fmt.Println("Go HTTP SDK Batch:",batch.Results[0].Rows)
+ legacy,err:=sdk.TCPDial("127.0.0.1:"+os.Getenv("DOC_PG_PORT"),"")
+ if err==nil{legacy.Close();panic("legacy Go TCP unexpectedly negotiated PGWire")}
+ fmt.Println("Legacy Go TCP rejected by PGWire:",err)
+
+}

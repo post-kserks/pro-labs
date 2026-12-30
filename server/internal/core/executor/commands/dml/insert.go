@@ -35,18 +35,29 @@ func (c *InsertCommand) Execute(ctx *types.ExecutionContext) (*types.Result, err
 	}
 	activeTx := ctx.Session.GetActiveTx()
 	if !ctx.InCommitApply && activeTx != nil && activeTx.State == txmanager.TxActive {
-		if c.stmt.OnConflict != nil || c.stmt.OrReplace {
-			schema, err := ctx.Storage.GetTableSchema(dbName, c.stmt.TableName)
-			if err != nil {
-				return nil, err
-			}
-			if schema.PartitionBy != nil {
-				return nil, fmt.Errorf("transactional UPSERT on a partitioned table is unsupported")
-			}
+		schema, err := ctx.Storage.GetTableSchema(dbName, c.stmt.TableName)
+		if err != nil {
+			return nil, err
+		}
+		if (c.stmt.OnConflict != nil || c.stmt.OrReplace) && schema.PartitionBy != nil {
+			return nil, fmt.Errorf("transactional UPSERT on a partitioned table is unsupported")
 		}
 		frozen, err := types.FreezeInsert(c.stmt, ctx)
 		if err != nil {
 			return nil, err
+		}
+		if schema.RLSEnabled {
+			var base []storage.Row
+			if frozen.OrReplace || frozen.OnConflict != nil {
+				base, err = ctx.ReadVisibleRows(dbName, c.stmt.TableName)
+				if err != nil {
+					return nil, err
+				}
+			}
+			probe := InsertCommand{stmt: frozen}
+			if _, err := probe.OverlayRows(ctx, schema, base); err != nil {
+				return nil, err
+			}
 		}
 		ctx.TxManager.AddOp(activeTx, txmanager.PendingOp{
 			Type:    "insert",
@@ -54,9 +65,17 @@ func (c *InsertCommand) Execute(ctx *types.ExecutionContext) (*types.Result, err
 			Table:   c.stmt.TableName,
 			Payload: frozen,
 		})
+		// For a plain VALUES statement, every row was accepted into the
+		// transaction. Conflict handling can only determine affected rows
+		// at apply time, so don't report the submitted count for UPSERT.
+		affected := 0
+		if c.stmt.SelectQuery == nil && c.stmt.OnConflict == nil && !c.stmt.OrReplace {
+			affected = len(frozen.Rows)
+		}
 		return &types.Result{
-			Type:    "message",
-			Message: fmt.Sprintf("Buffered INSERT (tx %d). Not committed yet.", ctx.Session.GetActiveTx().ID),
+			Type:     "message",
+			Message:  fmt.Sprintf("Buffered INSERT (tx %d). Not committed yet.", ctx.Session.GetActiveTx().ID),
+			Affected: affected,
 		}, nil
 	}
 	return c.ExecuteImmediate(ctx)
@@ -191,6 +210,9 @@ func (c *InsertCommand) executeImmediateInner(ctx *types.ExecutionContext) (*typ
 		}
 	}
 
+	if err := types.CheckRLSRows(ctx, dbName, c.stmt.TableName, schema, "INSERT", rowsToInsert); err != nil {
+		return nil, err
+	}
 	if c.stmt.OnConflict != nil {
 		return c.executeUpsert(ctx, dbName, schema, rowsToInsert)
 	}
@@ -371,6 +393,9 @@ func (c *InsertCommand) OverlayRows(ctx *types.ExecutionContext, schema *storage
 	if err != nil {
 		return nil, err
 	}
+	if err := types.CheckRLSRows(ctx, ctx.Session.CurrentDatabase(), c.stmt.TableName, schema, "INSERT", rows); err != nil {
+		return nil, err
+	}
 	conflict := c.stmt.OnConflict
 	if conflict == nil {
 		if !c.stmt.OrReplace {
@@ -427,9 +452,19 @@ func applyUpsert(ctx *types.ExecutionContext, conflict *parser.OnConflictClause,
 			continue
 		}
 		oldRow := existingRows[idx]
+		if schema.RLSEnabled {
+			if err := types.CheckRLSRows(ctx, ctx.Session.CurrentDatabase(), schema.Name, schema, "UPDATE", []storage.Row{oldRow}); err != nil {
+				return nil, err
+			}
+		}
 		newRow, err := updatedUpsertRow(ctx, conflict.Assignments, schema, oldRow, row, colIdxMap)
 		if err != nil {
 			return nil, err
+		}
+		if schema.RLSEnabled {
+			if err := types.CheckRLSRows(ctx, ctx.Session.CurrentDatabase(), schema.Name, schema, "UPDATE", []storage.Row{newRow}); err != nil {
+				return nil, err
+			}
 		}
 		if write != nil {
 			if err := write(oldRow, newRow, func(current storage.Row) bool { return keyFor(current) == key }); err != nil {
@@ -528,6 +563,9 @@ func (c *InsertCommand) executeInsertSelect(ctx *types.ExecutionContext, dbName 
 		return nil, err
 	}
 
+	if err := types.CheckRLSRows(ctx, dbName, c.stmt.TableName, schema, "INSERT", rowsToInsert); err != nil {
+		return nil, err
+	}
 	if c.stmt.OnConflict != nil {
 		return c.executeUpsert(ctx, dbName, schema, rowsToInsert)
 	}
@@ -637,6 +675,13 @@ func (c *InsertCommand) executePartitionedInsert(ctx *types.ExecutionContext, db
 
 	totalAffected := 0
 	for targetTable, rows := range routes {
+		part, err := ctx.Storage.GetTableSchema(dbName, targetTable)
+		if err != nil {
+			return nil, err
+		}
+		if err = types.CheckRLSRows(ctx, dbName, targetTable, part, "INSERT", rows); err != nil {
+			return nil, err
+		}
 		affected, err := ctx.Storage.InsertRows(dbName, targetTable, rows)
 		if err != nil {
 			return nil, fmt.Errorf("insert into partition '%s': %w", targetTable, err)

@@ -1,154 +1,39 @@
 # Installation
 
-## Requirements
+## Build the server
 
-- **Go 1.25+** (for building from source)
-- **CMake + g++** (for the C++ client, optional)
-- **Docker** (for container deployment, optional)
-
-## Building from Source
-
-### Server
+Use Go 1.26 or newer. From the repository root:
 
 ```bash
-cd server
-go build -o vaultdb-server ./cmd/vaultdb-server
+mkdir -p build
+(cd server && go build -trimpath -o ../build/vaultdb-server ./cmd/vaultdb-server)
 ```
 
-### C++ Client
+The server and Go workspace declare Go 1.26.0. Use the checkout for builds because the server's module name is `vaultdb`. `build.sh` is a broader build script that can install dependencies and build the C++ clients, frontend, benchmark tool and container. See [Contributing](../CONTRIBUTING.md) for its prerequisites.
+
+## Verify the executable
+
+Start a local instance with a fresh temporary data directory:
 
 ```bash
-cd client
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build -- -j$(nproc)
+VAULTDB_AUTH_ENABLED=false ./build/vaultdb-server -host 127.0.0.1 -data "$(mktemp -d)"
 ```
 
-### Backup Tool
+From another terminal:
 
 ```bash
-cd server
-go build -o vaultdb-backup ./cmd/vaultdb-backup
+./build/vaultdb-server -health-check -monitor-port 5433
+curl -fsS http://127.0.0.1:5433/ready
 ```
 
-## Go Install
+The optional `./run.sh` convenience wrapper uses a built server and the local `./vaultdb.yaml` if it exists. If absent, it uses defaults; an explicit invalid config is rejected. Run it only from an intended checkout/data directory. The three default listeners are PGWire on 5432, the HTTP API on 8080, and the monitor on 5433. See [Quick Start](quickstart.md) for SQL requests, [Configuration](configuration.md) for authentication and flags, and [Deployment](deployment.md) for Docker Compose.
+
+## Optional tools
+
+Build the backup CLI from the same checkout:
 
 ```bash
-go install github.com/vaultdb/vaultdb/server/cmd/vaultdb-server@latest
+(cd server && go build -trimpath -o ../build/vaultdb-backup ./cmd/vaultdb-backup)
 ```
 
-## Docker
-
-### Build Image
-
-```bash
-docker build -t vaultdb:latest .
-```
-
-### Run Container
-
-```bash
-docker run -d \
-  --name vaultdb \
-  -p 5432:5432 \
-  -p 8080:8080 \
-  -p 5433:5433 \
-  -v vaultdb-data:/data \
-  -e VAULTDB_AUTH_ENABLED=false \
-  vaultdb:latest
-```
-
-### Docker Compose
-
-```yaml
-version: '3.8'
-services:
-  vaultdb:
-    build: .
-    ports:
-      - "5432:5432"
-      - "8080:8080"
-      - "5433:5433"
-    volumes:
-      - vaultdb-data:/data
-    environment:
-      - VAULTDB_AUTH_ENABLED=false
-    restart: unless-stopped
-
-volumes:
-  vaultdb-data:
-```
-
-```bash
-docker compose up -d
-```
-
-## Direct Launch
-
-```bash
-./vaultdb-server \
-  --host 0.0.0.0 \
-  --port 5432 \
-  --http-port 8080 \
-  --monitor-port 5433 \
-  --data ./data \
-  --config vaultdb.yaml
-```
-
-## Generating a Config File
-
-```bash
-cat > vaultdb.yaml << 'EOF'
-server:
-  host: "0.0.0.0"
-  port: 5432
-  http_port: 8080
-  monitor_port: 5433
-
-storage:
-  engine: "page"
-  data_dir: "./data"
-
-auth:
-  enabled: true
-EOF
-```
-
-## Environment Variables
-
-All config values can be overridden via environment variables with the `VAULTDB_` prefix:
-
-| Variable | Config Path | Description |
-|----------|-------------|-------------|
-| `VAULTDB_HOST` | `server.host` | Bind address |
-| `VAULTDB_PORT` | `server.port` | TCP port |
-| `VAULTDB_HTTP_PORT` | `server.http_port` | HTTP port |
-| `VAULTDB_MONITOR_PORT` | `server.monitor_port` | Monitor port |
-| `VAULTDB_DATA_DIR` | `storage.data_dir` | Data directory |
-| `VAULTDB_AUTH_SECRET` | (required) | HMAC signing key |
-| `VAULTDB_AUTH_ENABLED` | `auth.enabled` | Enable/disable auth |
-| `VAULTDB_API_TOKENS` | (token list) | Comma-separated tokens |
-| `VAULTDB_AI_API_KEY` | `ai.api_key` | AI embedding API key |
-
-## Verifying the Installation
-
-```bash
-# Health check
-curl http://localhost:5433/health
-
-# Create a test database and table
-curl -X POST http://localhost:8080/api/query \
-  -H "Content-Type: application/json" \
-  -d '{"database":"test","query":"CREATE DATABASE test;"}'
-
-curl -X POST http://localhost:8080/api/query \
-  -H "Content-Type: application/json" \
-  -d '{"database":"test","query":"CREATE TABLE hello (id INT, msg TEXT);"}'
-
-curl -X POST http://localhost:8080/api/query \
-  -H "Content-Type: application/json" \
-  -d '{"database":"test","query":"INSERT INTO hello VALUES (1, '\''Hello, VaultDB!'\'');"}'
-
-curl -X POST http://localhost:8080/api/query \
-  -H "Content-Type: application/json" \
-  -d '{"database":"test","query":"SELECT * FROM hello;"}'
-```
+See [Backup and Restore](backup.md) before using that tool on a data directory. [Clients](client.md) describes the optional C++ build and client compatibility.

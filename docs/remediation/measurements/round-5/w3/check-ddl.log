@@ -1,0 +1,184 @@
+source before: 477 750fb6968387272b683fb245b9313f1fb556009a08f7d015c7e25e92256885f1
+fixture SHA256: a8c735c88f5083e18e72143455457aadb36b5ef22aae4fc06a47f23d16c272ae
+go version go1.26.10 darwin/arm64
+go test -p 2 -overlay /var/folders/bb/ptqk8m7d2ks592nwp5bghyt00000gn/T/vaultdb-w3-overlay-77w3f5h8/overlay.json -race -count=3 -timeout=2m -v -run ^(TestW3CheckExpressionDDLBoundary)$ ./internal/core/executor
+=== RUN   TestW3CheckExpressionDDLBoundary
+=== RUN   TestW3CheckExpressionDDLBoundary/length
+=== RUN   TestW3CheckExpressionDDLBoundary/length/create
+    check_ddl_test.go:42: CREATE TABLE create_length (v TEXT, n INT, doc JSONB, CONSTRAINT c CHECK (LENGTH(v) > 0)) -> CHECK constraint "c": unsupported CHECK expression *parser.FunctionCall
+=== RUN   TestW3CheckExpressionDDLBoundary/length/inline
+    check_ddl_test.go:42: CREATE TABLE inline_length (v TEXT CHECK (LENGTH(v) > 0), n INT, doc JSONB) -> CHECK constraint "inline_length_check_1": unsupported CHECK expression *parser.FunctionCall
+=== RUN   TestW3CheckExpressionDDLBoundary/length/alter
+    check_ddl_test.go:42: ALTER TABLE alter_length ADD CONSTRAINT c CHECK (LENGTH(v) > 0) -> CHECK constraint "c": unsupported CHECK expression *parser.FunctionCall
+=== RUN   TestW3CheckExpressionDDLBoundary/cast
+=== RUN   TestW3CheckExpressionDDLBoundary/cast/create
+    check_ddl_test.go:42: CREATE TABLE create_cast (v TEXT, n INT, doc JSONB, CONSTRAINT c CHECK (CAST(v AS INT) > 0)) -> CHECK constraint "c": unsupported CHECK expression *parser.CastExpr
+=== RUN   TestW3CheckExpressionDDLBoundary/cast/inline
+    check_ddl_test.go:42: CREATE TABLE inline_cast (v TEXT CHECK (CAST(v AS INT) > 0), n INT, doc JSONB) -> CHECK constraint "inline_cast_check_1": unsupported CHECK expression *parser.CastExpr
+=== RUN   TestW3CheckExpressionDDLBoundary/cast/alter
+    check_ddl_test.go:42: ALTER TABLE alter_cast ADD CONSTRAINT c CHECK (CAST(v AS INT) > 0) -> CHECK constraint "c": unsupported CHECK expression *parser.CastExpr
+=== RUN   TestW3CheckExpressionDDLBoundary/case
+=== RUN   TestW3CheckExpressionDDLBoundary/case/create
+    check_ddl_test.go:42: CREATE TABLE create_case (v TEXT, n INT, doc JSONB, CONSTRAINT c CHECK ((CASE WHEN n > 0 THEN 1 ELSE 0 END) > 0)) -> CHECK constraint "c": unsupported CHECK expression *parser.CaseExpr
+=== RUN   TestW3CheckExpressionDDLBoundary/case/inline
+    check_ddl_test.go:42: CREATE TABLE inline_case (v TEXT CHECK ((CASE WHEN n > 0 THEN 1 ELSE 0 END) > 0), n INT, doc JSONB) -> CHECK constraint "inline_case_check_1": unsupported CHECK expression *parser.CaseExpr
+=== RUN   TestW3CheckExpressionDDLBoundary/case/alter
+    check_ddl_test.go:42: ALTER TABLE alter_case ADD CONSTRAINT c CHECK ((CASE WHEN n > 0 THEN 1 ELSE 0 END) > 0) -> CHECK constraint "c": unsupported CHECK expression *parser.CaseExpr
+=== RUN   TestW3CheckExpressionDDLBoundary/json
+=== RUN   TestW3CheckExpressionDDLBoundary/json/create
+    check_ddl_test.go:42: CREATE TABLE create_json (v TEXT, n INT, doc JSONB, CONSTRAINT c CHECK ((doc->>'a') = 'yes')) -> CHECK constraint "c": unsupported CHECK expression *parser.JsonPathExpr
+=== RUN   TestW3CheckExpressionDDLBoundary/json/inline
+    check_ddl_test.go:42: CREATE TABLE inline_json (v TEXT CHECK ((doc->>'a') = 'yes'), n INT, doc JSONB) -> CHECK constraint "inline_json_check_1": unsupported CHECK expression *parser.JsonPathExpr
+=== RUN   TestW3CheckExpressionDDLBoundary/json/alter
+    check_ddl_test.go:42: ALTER TABLE alter_json ADD CONSTRAINT c CHECK ((doc->>'a') = 'yes') -> CHECK constraint "c": unsupported CHECK expression *parser.JsonPathExpr
+=== RUN   TestW3CheckExpressionDDLBoundary/abs
+=== RUN   TestW3CheckExpressionDDLBoundary/abs/create
+    check_ddl_test.go:42: CREATE TABLE create_abs (v TEXT, n INT, doc JSONB, CONSTRAINT c CHECK (ABS(n) < 10)) -> CHECK constraint "c": unsupported CHECK expression *parser.FunctionCall
+=== RUN   TestW3CheckExpressionDDLBoundary/abs/inline
+    check_ddl_test.go:42: CREATE TABLE inline_abs (v TEXT CHECK (ABS(n) < 10), n INT, doc JSONB) -> CHECK constraint "inline_abs_check_1": unsupported CHECK expression *parser.FunctionCall
+=== RUN   TestW3CheckExpressionDDLBoundary/abs/alter
+    check_ddl_test.go:42: ALTER TABLE alter_abs ADD CONSTRAINT c CHECK (ABS(n) < 10) -> CHECK constraint "c": unsupported CHECK expression *parser.FunctionCall
+=== RUN   TestW3CheckExpressionDDLBoundary/supported
+--- PASS: TestW3CheckExpressionDDLBoundary (0.28s)
+    --- PASS: TestW3CheckExpressionDDLBoundary/length (0.02s)
+        --- PASS: TestW3CheckExpressionDDLBoundary/length/create (0.00s)
+        --- PASS: TestW3CheckExpressionDDLBoundary/length/inline (0.00s)
+        --- PASS: TestW3CheckExpressionDDLBoundary/length/alter (0.00s)
+    --- PASS: TestW3CheckExpressionDDLBoundary/cast (0.02s)
+        --- PASS: TestW3CheckExpressionDDLBoundary/cast/create (0.00s)
+        --- PASS: TestW3CheckExpressionDDLBoundary/cast/inline (0.00s)
+        --- PASS: TestW3CheckExpressionDDLBoundary/cast/alter (0.00s)
+    --- PASS: TestW3CheckExpressionDDLBoundary/case (0.03s)
+        --- PASS: TestW3CheckExpressionDDLBoundary/case/create (0.00s)
+        --- PASS: TestW3CheckExpressionDDLBoundary/case/inline (0.00s)
+        --- PASS: TestW3CheckExpressionDDLBoundary/case/alter (0.00s)
+    --- PASS: TestW3CheckExpressionDDLBoundary/json (0.03s)
+        --- PASS: TestW3CheckExpressionDDLBoundary/json/create (0.00s)
+        --- PASS: TestW3CheckExpressionDDLBoundary/json/inline (0.00s)
+        --- PASS: TestW3CheckExpressionDDLBoundary/json/alter (0.00s)
+    --- PASS: TestW3CheckExpressionDDLBoundary/abs (0.03s)
+        --- PASS: TestW3CheckExpressionDDLBoundary/abs/create (0.00s)
+        --- PASS: TestW3CheckExpressionDDLBoundary/abs/inline (0.00s)
+        --- PASS: TestW3CheckExpressionDDLBoundary/abs/alter (0.00s)
+    --- PASS: TestW3CheckExpressionDDLBoundary/supported (0.07s)
+=== RUN   TestW3CheckExpressionDDLBoundary
+=== RUN   TestW3CheckExpressionDDLBoundary/length
+=== RUN   TestW3CheckExpressionDDLBoundary/length/create
+    check_ddl_test.go:42: CREATE TABLE create_length (v TEXT, n INT, doc JSONB, CONSTRAINT c CHECK (LENGTH(v) > 0)) -> CHECK constraint "c": unsupported CHECK expression *parser.FunctionCall
+=== RUN   TestW3CheckExpressionDDLBoundary/length/inline
+    check_ddl_test.go:42: CREATE TABLE inline_length (v TEXT CHECK (LENGTH(v) > 0), n INT, doc JSONB) -> CHECK constraint "inline_length_check_1": unsupported CHECK expression *parser.FunctionCall
+=== RUN   TestW3CheckExpressionDDLBoundary/length/alter
+    check_ddl_test.go:42: ALTER TABLE alter_length ADD CONSTRAINT c CHECK (LENGTH(v) > 0) -> CHECK constraint "c": unsupported CHECK expression *parser.FunctionCall
+=== RUN   TestW3CheckExpressionDDLBoundary/cast
+=== RUN   TestW3CheckExpressionDDLBoundary/cast/create
+    check_ddl_test.go:42: CREATE TABLE create_cast (v TEXT, n INT, doc JSONB, CONSTRAINT c CHECK (CAST(v AS INT) > 0)) -> CHECK constraint "c": unsupported CHECK expression *parser.CastExpr
+=== RUN   TestW3CheckExpressionDDLBoundary/cast/inline
+    check_ddl_test.go:42: CREATE TABLE inline_cast (v TEXT CHECK (CAST(v AS INT) > 0), n INT, doc JSONB) -> CHECK constraint "inline_cast_check_1": unsupported CHECK expression *parser.CastExpr
+=== RUN   TestW3CheckExpressionDDLBoundary/cast/alter
+    check_ddl_test.go:42: ALTER TABLE alter_cast ADD CONSTRAINT c CHECK (CAST(v AS INT) > 0) -> CHECK constraint "c": unsupported CHECK expression *parser.CastExpr
+=== RUN   TestW3CheckExpressionDDLBoundary/case
+=== RUN   TestW3CheckExpressionDDLBoundary/case/create
+    check_ddl_test.go:42: CREATE TABLE create_case (v TEXT, n INT, doc JSONB, CONSTRAINT c CHECK ((CASE WHEN n > 0 THEN 1 ELSE 0 END) > 0)) -> CHECK constraint "c": unsupported CHECK expression *parser.CaseExpr
+=== RUN   TestW3CheckExpressionDDLBoundary/case/inline
+    check_ddl_test.go:42: CREATE TABLE inline_case (v TEXT CHECK ((CASE WHEN n > 0 THEN 1 ELSE 0 END) > 0), n INT, doc JSONB) -> CHECK constraint "inline_case_check_1": unsupported CHECK expression *parser.CaseExpr
+=== RUN   TestW3CheckExpressionDDLBoundary/case/alter
+    check_ddl_test.go:42: ALTER TABLE alter_case ADD CONSTRAINT c CHECK ((CASE WHEN n > 0 THEN 1 ELSE 0 END) > 0) -> CHECK constraint "c": unsupported CHECK expression *parser.CaseExpr
+=== RUN   TestW3CheckExpressionDDLBoundary/json
+=== RUN   TestW3CheckExpressionDDLBoundary/json/create
+    check_ddl_test.go:42: CREATE TABLE create_json (v TEXT, n INT, doc JSONB, CONSTRAINT c CHECK ((doc->>'a') = 'yes')) -> CHECK constraint "c": unsupported CHECK expression *parser.JsonPathExpr
+=== RUN   TestW3CheckExpressionDDLBoundary/json/inline
+    check_ddl_test.go:42: CREATE TABLE inline_json (v TEXT CHECK ((doc->>'a') = 'yes'), n INT, doc JSONB) -> CHECK constraint "inline_json_check_1": unsupported CHECK expression *parser.JsonPathExpr
+=== RUN   TestW3CheckExpressionDDLBoundary/json/alter
+    check_ddl_test.go:42: ALTER TABLE alter_json ADD CONSTRAINT c CHECK ((doc->>'a') = 'yes') -> CHECK constraint "c": unsupported CHECK expression *parser.JsonPathExpr
+=== RUN   TestW3CheckExpressionDDLBoundary/abs
+=== RUN   TestW3CheckExpressionDDLBoundary/abs/create
+    check_ddl_test.go:42: CREATE TABLE create_abs (v TEXT, n INT, doc JSONB, CONSTRAINT c CHECK (ABS(n) < 10)) -> CHECK constraint "c": unsupported CHECK expression *parser.FunctionCall
+=== RUN   TestW3CheckExpressionDDLBoundary/abs/inline
+    check_ddl_test.go:42: CREATE TABLE inline_abs (v TEXT CHECK (ABS(n) < 10), n INT, doc JSONB) -> CHECK constraint "inline_abs_check_1": unsupported CHECK expression *parser.FunctionCall
+=== RUN   TestW3CheckExpressionDDLBoundary/abs/alter
+    check_ddl_test.go:42: ALTER TABLE alter_abs ADD CONSTRAINT c CHECK (ABS(n) < 10) -> CHECK constraint "c": unsupported CHECK expression *parser.FunctionCall
+=== RUN   TestW3CheckExpressionDDLBoundary/supported
+--- PASS: TestW3CheckExpressionDDLBoundary (0.26s)
+    --- PASS: TestW3CheckExpressionDDLBoundary/length (0.03s)
+        --- PASS: TestW3CheckExpressionDDLBoundary/length/create (0.00s)
+        --- PASS: TestW3CheckExpressionDDLBoundary/length/inline (0.00s)
+        --- PASS: TestW3CheckExpressionDDLBoundary/length/alter (0.00s)
+    --- PASS: TestW3CheckExpressionDDLBoundary/cast (0.03s)
+        --- PASS: TestW3CheckExpressionDDLBoundary/cast/create (0.00s)
+        --- PASS: TestW3CheckExpressionDDLBoundary/cast/inline (0.00s)
+        --- PASS: TestW3CheckExpressionDDLBoundary/cast/alter (0.00s)
+    --- PASS: TestW3CheckExpressionDDLBoundary/case (0.03s)
+        --- PASS: TestW3CheckExpressionDDLBoundary/case/create (0.00s)
+        --- PASS: TestW3CheckExpressionDDLBoundary/case/inline (0.00s)
+        --- PASS: TestW3CheckExpressionDDLBoundary/case/alter (0.00s)
+    --- PASS: TestW3CheckExpressionDDLBoundary/json (0.02s)
+        --- PASS: TestW3CheckExpressionDDLBoundary/json/create (0.00s)
+        --- PASS: TestW3CheckExpressionDDLBoundary/json/inline (0.00s)
+        --- PASS: TestW3CheckExpressionDDLBoundary/json/alter (0.00s)
+    --- PASS: TestW3CheckExpressionDDLBoundary/abs (0.02s)
+        --- PASS: TestW3CheckExpressionDDLBoundary/abs/create (0.00s)
+        --- PASS: TestW3CheckExpressionDDLBoundary/abs/inline (0.00s)
+        --- PASS: TestW3CheckExpressionDDLBoundary/abs/alter (0.00s)
+    --- PASS: TestW3CheckExpressionDDLBoundary/supported (0.06s)
+=== RUN   TestW3CheckExpressionDDLBoundary
+=== RUN   TestW3CheckExpressionDDLBoundary/length
+=== RUN   TestW3CheckExpressionDDLBoundary/length/create
+    check_ddl_test.go:42: CREATE TABLE create_length (v TEXT, n INT, doc JSONB, CONSTRAINT c CHECK (LENGTH(v) > 0)) -> CHECK constraint "c": unsupported CHECK expression *parser.FunctionCall
+=== RUN   TestW3CheckExpressionDDLBoundary/length/inline
+    check_ddl_test.go:42: CREATE TABLE inline_length (v TEXT CHECK (LENGTH(v) > 0), n INT, doc JSONB) -> CHECK constraint "inline_length_check_1": unsupported CHECK expression *parser.FunctionCall
+=== RUN   TestW3CheckExpressionDDLBoundary/length/alter
+    check_ddl_test.go:42: ALTER TABLE alter_length ADD CONSTRAINT c CHECK (LENGTH(v) > 0) -> CHECK constraint "c": unsupported CHECK expression *parser.FunctionCall
+=== RUN   TestW3CheckExpressionDDLBoundary/cast
+=== RUN   TestW3CheckExpressionDDLBoundary/cast/create
+    check_ddl_test.go:42: CREATE TABLE create_cast (v TEXT, n INT, doc JSONB, CONSTRAINT c CHECK (CAST(v AS INT) > 0)) -> CHECK constraint "c": unsupported CHECK expression *parser.CastExpr
+=== RUN   TestW3CheckExpressionDDLBoundary/cast/inline
+    check_ddl_test.go:42: CREATE TABLE inline_cast (v TEXT CHECK (CAST(v AS INT) > 0), n INT, doc JSONB) -> CHECK constraint "inline_cast_check_1": unsupported CHECK expression *parser.CastExpr
+=== RUN   TestW3CheckExpressionDDLBoundary/cast/alter
+    check_ddl_test.go:42: ALTER TABLE alter_cast ADD CONSTRAINT c CHECK (CAST(v AS INT) > 0) -> CHECK constraint "c": unsupported CHECK expression *parser.CastExpr
+=== RUN   TestW3CheckExpressionDDLBoundary/case
+=== RUN   TestW3CheckExpressionDDLBoundary/case/create
+    check_ddl_test.go:42: CREATE TABLE create_case (v TEXT, n INT, doc JSONB, CONSTRAINT c CHECK ((CASE WHEN n > 0 THEN 1 ELSE 0 END) > 0)) -> CHECK constraint "c": unsupported CHECK expression *parser.CaseExpr
+=== RUN   TestW3CheckExpressionDDLBoundary/case/inline
+    check_ddl_test.go:42: CREATE TABLE inline_case (v TEXT CHECK ((CASE WHEN n > 0 THEN 1 ELSE 0 END) > 0), n INT, doc JSONB) -> CHECK constraint "inline_case_check_1": unsupported CHECK expression *parser.CaseExpr
+=== RUN   TestW3CheckExpressionDDLBoundary/case/alter
+    check_ddl_test.go:42: ALTER TABLE alter_case ADD CONSTRAINT c CHECK ((CASE WHEN n > 0 THEN 1 ELSE 0 END) > 0) -> CHECK constraint "c": unsupported CHECK expression *parser.CaseExpr
+=== RUN   TestW3CheckExpressionDDLBoundary/json
+=== RUN   TestW3CheckExpressionDDLBoundary/json/create
+    check_ddl_test.go:42: CREATE TABLE create_json (v TEXT, n INT, doc JSONB, CONSTRAINT c CHECK ((doc->>'a') = 'yes')) -> CHECK constraint "c": unsupported CHECK expression *parser.JsonPathExpr
+=== RUN   TestW3CheckExpressionDDLBoundary/json/inline
+    check_ddl_test.go:42: CREATE TABLE inline_json (v TEXT CHECK ((doc->>'a') = 'yes'), n INT, doc JSONB) -> CHECK constraint "inline_json_check_1": unsupported CHECK expression *parser.JsonPathExpr
+=== RUN   TestW3CheckExpressionDDLBoundary/json/alter
+    check_ddl_test.go:42: ALTER TABLE alter_json ADD CONSTRAINT c CHECK ((doc->>'a') = 'yes') -> CHECK constraint "c": unsupported CHECK expression *parser.JsonPathExpr
+=== RUN   TestW3CheckExpressionDDLBoundary/abs
+=== RUN   TestW3CheckExpressionDDLBoundary/abs/create
+    check_ddl_test.go:42: CREATE TABLE create_abs (v TEXT, n INT, doc JSONB, CONSTRAINT c CHECK (ABS(n) < 10)) -> CHECK constraint "c": unsupported CHECK expression *parser.FunctionCall
+=== RUN   TestW3CheckExpressionDDLBoundary/abs/inline
+    check_ddl_test.go:42: CREATE TABLE inline_abs (v TEXT CHECK (ABS(n) < 10), n INT, doc JSONB) -> CHECK constraint "inline_abs_check_1": unsupported CHECK expression *parser.FunctionCall
+=== RUN   TestW3CheckExpressionDDLBoundary/abs/alter
+    check_ddl_test.go:42: ALTER TABLE alter_abs ADD CONSTRAINT c CHECK (ABS(n) < 10) -> CHECK constraint "c": unsupported CHECK expression *parser.FunctionCall
+=== RUN   TestW3CheckExpressionDDLBoundary/supported
+--- PASS: TestW3CheckExpressionDDLBoundary (0.26s)
+    --- PASS: TestW3CheckExpressionDDLBoundary/length (0.02s)
+        --- PASS: TestW3CheckExpressionDDLBoundary/length/create (0.00s)
+        --- PASS: TestW3CheckExpressionDDLBoundary/length/inline (0.00s)
+        --- PASS: TestW3CheckExpressionDDLBoundary/length/alter (0.00s)
+    --- PASS: TestW3CheckExpressionDDLBoundary/cast (0.02s)
+        --- PASS: TestW3CheckExpressionDDLBoundary/cast/create (0.00s)
+        --- PASS: TestW3CheckExpressionDDLBoundary/cast/inline (0.00s)
+        --- PASS: TestW3CheckExpressionDDLBoundary/cast/alter (0.00s)
+    --- PASS: TestW3CheckExpressionDDLBoundary/case (0.02s)
+        --- PASS: TestW3CheckExpressionDDLBoundary/case/create (0.00s)
+        --- PASS: TestW3CheckExpressionDDLBoundary/case/inline (0.00s)
+        --- PASS: TestW3CheckExpressionDDLBoundary/case/alter (0.00s)
+    --- PASS: TestW3CheckExpressionDDLBoundary/json (0.02s)
+        --- PASS: TestW3CheckExpressionDDLBoundary/json/create (0.00s)
+        --- PASS: TestW3CheckExpressionDDLBoundary/json/inline (0.00s)
+        --- PASS: TestW3CheckExpressionDDLBoundary/json/alter (0.00s)
+    --- PASS: TestW3CheckExpressionDDLBoundary/abs (0.02s)
+        --- PASS: TestW3CheckExpressionDDLBoundary/abs/create (0.00s)
+        --- PASS: TestW3CheckExpressionDDLBoundary/abs/inline (0.00s)
+        --- PASS: TestW3CheckExpressionDDLBoundary/abs/alter (0.00s)
+    --- PASS: TestW3CheckExpressionDDLBoundary/supported (0.06s)
+PASS
+ok  	vaultdb/internal/core/executor	2.098s
+source after: 477 750fb6968387272b683fb245b9313f1fb556009a08f7d015c7e25e92256885f1

@@ -1,0 +1,17 @@
+=== RUN   TestPGWireExecParamsRejectsWrongDMLArity
+2026/12/30 10:08:06 INFO PGWireServer started addr=127.0.0.1:0 tls=false max_connections=1000
+=== RUN   TestPGWireExecParamsRejectsWrongDMLArity/missing
+    acceptance_a3_test.go:111: wrong parameter count: tag "INSERT 0 1" status I error <nil>
+    acceptance_a3_test.go:115: incorrect INSERT changed rows: count=2 error=<nil>
+=== RUN   TestPGWireExecParamsRejectsWrongDMLArity/extra
+    acceptance_a3_test.go:111: wrong parameter count: tag "INSERT 0 1" status I error <nil>
+    acceptance_a3_test.go:115: incorrect INSERT changed rows: count=3 error=<nil>
+=== NAME  TestPGWireExecParamsRejectsWrongDMLArity
+    acceptance_a3_test.go:119: interrupted transaction wrote data or a decision: [{TxID:2 OpType:32 Payload:[1 6 0 116 101 115 116 100 98 5 0 105 116 101 109 115 0 0 0 0 0 0 1 0 2 0 0 0 0 0 0 0 32 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2 0 22 0 31 0 105 2 0 0 0 0 0 0 0 255] Encrypted:false} {TxID:2 OpType:80 Payload:[1 152 126 183 136 88 246 245 24] Encrypted:false} {TxID:3 OpType:32 Payload:[1 6 0 116 101 115 116 100 98 5 0 105 116 101 109 115 0 0 0 0 0 0 2 0 3 0 0 0 0 0 0 0 39 0 0 0 3 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2 0 22 0 31 0 105 3 0 0 0 0 0 0 0 115 5 0 101 120 116 114 97] Encrypted:false} {TxID:3 OpType:80 Payload:[1 248 208 250 136 88 246 245 24] Encrypted:false}]
+2026/12/30 10:08:06 INFO PGWireServer stopped
+--- FAIL: TestPGWireExecParamsRejectsWrongDMLArity (0.08s)
+    --- FAIL: TestPGWireExecParamsRejectsWrongDMLArity/missing (0.00s)
+    --- FAIL: TestPGWireExecParamsRejectsWrongDMLArity/extra (0.00s)
+FAIL
+FAIL	vaultdb/internal/protocol/pgwire	0.248s
+FAIL

@@ -1,0 +1,50 @@
+pair 1
+2026/12/30 18:18:30 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 18:18:30 INFO WAL recovery: complete replayed=0 rolled_back=0
+goos: darwin
+goarch: arm64
+pkg: vaultdb
+cpu: Apple M4
+BenchmarkPF29/QueryContext-4         	  116972	      3139 ns/op	    3658 B/op	      50 allocs/op
+BenchmarkPF29/SessionCreateClose-4   	 1294968	       277.3 ns/op	     928 B/op	       7 allocs/op
+PASS
+pair 2
+2026/12/30 18:18:35 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 18:18:35 INFO WAL recovery: complete replayed=0 rolled_back=0
+goos: darwin
+goarch: arm64
+pkg: vaultdb
+cpu: Apple M4
+BenchmarkPF29/QueryContext-4         	  102492	      3181 ns/op	    3658 B/op	      50 allocs/op
+BenchmarkPF29/SessionCreateClose-4   	 1257576	       291.1 ns/op	     928 B/op	       7 allocs/op
+PASS
+pair 3
+2026/12/30 18:18:40 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 18:18:40 INFO WAL recovery: complete replayed=0 rolled_back=0
+goos: darwin
+goarch: arm64
+pkg: vaultdb
+cpu: Apple M4
+BenchmarkPF29/QueryContext-4         	  104864	      3295 ns/op	    3658 B/op	      50 allocs/op
+BenchmarkPF29/SessionCreateClose-4   	 1267245	       280.9 ns/op	     928 B/op	       7 allocs/op
+PASS
+pair 4
+2026/12/30 18:18:45 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 18:18:45 INFO WAL recovery: complete replayed=0 rolled_back=0
+goos: darwin
+goarch: arm64
+pkg: vaultdb
+cpu: Apple M4
+BenchmarkPF29/QueryContext-4         	  110070	      3186 ns/op	    3658 B/op	      50 allocs/op
+BenchmarkPF29/SessionCreateClose-4   	 1286389	       279.9 ns/op	     928 B/op	       7 allocs/op
+PASS
+pair 5
+2026/12/30 18:18:50 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 18:18:50 INFO WAL recovery: complete replayed=0 rolled_back=0
+goos: darwin
+goarch: arm64
+pkg: vaultdb
+cpu: Apple M4
+BenchmarkPF29/QueryContext-4         	  115376	      3181 ns/op	    3658 B/op	      50 allocs/op
+BenchmarkPF29/SessionCreateClose-4   	 1270521	       283.6 ns/op	     928 B/op	       7 allocs/op
+PASS

@@ -1,0 +1,37 @@
+File: audit
+Type: alloc_space
+Time: 2026-12-30 05:14:06 MSK
+Showing nodes accounting for 1155.16MB, 98.23% of 1175.97MB total
+Dropped 27 nodes (cum <= 5.88MB)
+Showing top 30 nodes out of 56
+      flat  flat%   sum%        cum   cum%
+  229.54MB 19.52% 19.52%   229.54MB 19.52%  vaultdb/internal/core/executor/eval.BuildColumnIndex
+  225.52MB 19.18% 38.70%   805.60MB 68.51%  vaultdb/internal/core/executor/commands/sel.(*SelectCommand).executeSimpleSelect
+  176.03MB 14.97% 53.67%   180.03MB 15.31%  vaultdb/internal/core/storage.(*PageStorageEngine).GetTableSchema
+  140.54MB 11.95% 65.62%  1171.16MB 99.59%  vaultdb/internal/core/executor.(*Executor).Run
+   62.51MB  5.32% 70.93%    62.51MB  5.32%  context.(*cancelCtx).Done
+   62.51MB  5.32% 76.25%    62.51MB  5.32%  internal/bytealg.MakeNoZero
+   50.01MB  4.25% 80.50%    50.01MB  4.25%  vaultdb/internal/core/executor.(*SessionRegistry).RegisterSession
+      42MB  3.57% 84.07%       42MB  3.57%  context.withCancel (inline)
+      28MB  2.38% 86.45%       28MB  2.38%  vaultdb/internal/core/storage.init.0.func1
+   25.50MB  2.17% 88.62%    25.50MB  2.17%  strings.(*Builder).WriteString (inline)
+   22.50MB  1.91% 90.53%    22.50MB  1.91%  vaultdb/internal/core/index.(*BTreeIndex).CompleteLookupCount
+      21MB  1.79% 92.32%       21MB  1.79%  vaultdb/internal/core/index.(*BTreeIndex).Lookup
+      15MB  1.28% 93.60%    23.50MB  2.00%  vaultdb/internal/core/parser.FormatExpression
+   12.50MB  1.06% 94.66%       45MB  3.83%  vaultdb/internal/core/storage.(*PageStorageEngine).readPositionsObserved
+       8MB  0.68% 95.34%        8MB  0.68%  internal/strconv.FormatInt
+    7.50MB  0.64% 95.98%     7.50MB  0.64%  vaultdb/internal/core/executor/eval.ParserValueToRaw (inline)
+       7MB   0.6% 96.57%        7MB   0.6%  strings.genSplit
+    6.50MB  0.55% 97.13%    48.50MB  4.12%  context.WithCancel
+       6MB  0.51% 97.64%        6MB  0.51%  vaultdb/internal/core/executor/commands/sel.init.0.func1
+    5.50MB  0.47% 98.10%    68.01MB  5.78%  vaultdb/internal/core/txmanager.(*Manager).EnterStatement
+    1.50MB  0.13% 98.23%    64.01MB  5.44%  vaultdb/internal/core/storage.(*PageStorageEngine).getOrCreateTable
+         0     0% 98.23%    62.51MB  5.32%  path/filepath.Join (inline)
+         0     0% 98.23%    62.51MB  5.32%  path/filepath.join
+         0     0% 98.23%        8MB  0.68%  strconv.FormatInt (inline)
+         0     0% 98.23%    62.51MB  5.32%  strings.(*Builder).Grow
+         0     0% 98.23%    62.51MB  5.32%  strings.(*Builder).grow
+         0     0% 98.23%    62.51MB  5.32%  strings.Join
+         0     0% 98.23%        7MB   0.6%  strings.Split (inline)
+         0     0% 98.23%       28MB  2.38%  sync.(*Pool).Get
+         0     0% 98.23%  1174.06MB 99.84%  testing.tRunner

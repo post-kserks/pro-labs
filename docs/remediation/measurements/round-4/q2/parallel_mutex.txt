@@ -1,0 +1,15 @@
+File: audit
+Type: delay
+Time: 2026-12-30 05:14:09 MSK
+Showing nodes accounting for 11.31us, 100% of 11.31us total
+      flat  flat%   sum%        cum   cum%
+   11.31us   100%   100%    11.31us   100%  sync.(*Mutex).Unlock (inline)
+         0     0%   100%    11.31us   100%  sync.(*RWMutex).Unlock
+         0     0%   100%    11.31us   100%  vaultdb/internal/core/executor.(*Executor).Run
+         0     0%   100%    11.31us   100%  vaultdb/internal/core/executor.(*Session).Execute
+         0     0%   100%    11.31us   100%  vaultdb/internal/core/executor.(*SessionRegistry).RegisterSession
+         0     0%   100%    11.31us   100%  vaultdb/internal/core/executor.(*SessionRegistry).RegisterSession.deferwrap1
+         0     0%   100%    11.31us   100%  vaultdb/internal/core/storage_test.(*rig).point.(*rig).read.func1
+         0     0%   100%    11.31us   100%  vaultdb/internal/core/storage_test.(*rig).query
+         0     0%   100%    11.31us   100%  vaultdb/internal/core/storage_test.(*rig).sample.func1
+         0     0%   100%    11.31us   100%  vaultdb/internal/core/storage_test.(*rig).sample.gowrap1

@@ -1,0 +1,12 @@
+=== RUN   TestCheckpointerWorkerRestartDuringStop
+    checkpointer_test.go:126: first Stop waited for the replacement
+--- FAIL: TestCheckpointerWorkerRestartDuringStop (2.00s)
+=== RUN   TestCheckpointerWorkerRestartDuringStop
+    checkpointer_test.go:126: first Stop waited for the replacement
+--- FAIL: TestCheckpointerWorkerRestartDuringStop (2.00s)
+=== RUN   TestCheckpointerWorkerRestartDuringStop
+    checkpointer_test.go:126: first Stop waited for the replacement
+--- FAIL: TestCheckpointerWorkerRestartDuringStop (2.00s)
+FAIL
+FAIL	vaultdb/internal/core/storage	6.269s
+FAIL

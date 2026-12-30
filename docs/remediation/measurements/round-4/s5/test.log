@@ -1,0 +1,10 @@
+=== RUN   TestS5IndependentExtra
+=== RUN   TestS5IndependentExtra/indexed=false
+=== RUN   TestS5IndependentExtra/indexed=true
+--- PASS: TestS5IndependentExtra (0.39s)
+    --- PASS: TestS5IndependentExtra/indexed=false (0.20s)
+    --- PASS: TestS5IndependentExtra/indexed=true (0.19s)
+=== RUN   TestS5CoveredRangeFallback
+--- PASS: TestS5CoveredRangeFallback (0.16s)
+PASS
+ok  	vaultdb/internal/core/executor	0.812s

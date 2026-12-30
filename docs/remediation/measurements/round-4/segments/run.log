@@ -1,0 +1,21 @@
+=== RUN   TestSegmentBoundaryCheckpointAndRewrite
+2026/12/30 05:03:28 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 05:03:28 INFO WAL recovery: complete replayed=0 rolled_back=0
+    segment_boundary_acceptance_test.go:126: crash after checkpoint barrier
+2026/12/30 05:03:30 INFO WAL recovery: analysis complete committed=1 in_progress=1
+2026/12/30 05:03:30 INFO WAL recovery: complete replayed=1 rolled_back=1
+    segment_boundary_acceptance_test.go:171: wide=true reopen=1 verified two committed rows and unique index
+2026/12/30 05:03:31 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 05:03:32 INFO WAL recovery: complete replayed=0 rolled_back=0
+    segment_boundary_acceptance_test.go:171: wide=true reopen=2 verified two committed rows and unique index
+    segment_boundary_acceptance_test.go:175: crash after rewrite barrier
+2026/12/30 05:03:34 INFO WAL recovery: analysis complete committed=0 in_progress=2
+2026/12/30 05:03:34 WARN WAL recovery: incomplete table rewrite detected (OpRewriteBegin without OpRewriteCommit) db=demo table=items txid=3
+2026/12/30 05:03:34 INFO WAL recovery: complete replayed=0 rolled_back=2
+    segment_boundary_acceptance_test.go:171: wide=false reopen=1 verified two committed rows and unique index
+2026/12/30 05:03:34 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 05:03:34 INFO WAL recovery: complete replayed=0 rolled_back=0
+    segment_boundary_acceptance_test.go:171: wide=false reopen=2 verified two committed rows and unique index
+--- PASS: TestSegmentBoundaryCheckpointAndRewrite (6.35s)
+PASS
+ok  	vaultdb/internal/core/storage	6.614s

@@ -1,6 +1,6 @@
 # @vaultdb/client
 
-VaultDB TCP client for Node.js (protocol v2).
+JavaScript SDK for the legacy NDJSON protocol. The VaultDB 2.1 server on port 5432 speaks PostgreSQL wire protocol. Use these examples only with a compatible legacy test server. A real connection to the current PGWire listener caused an unhandled ECONNRESET in the Node process; do not connect this SDK to it. See [current client options](../../docs/client.md).
 
 ## Install
 

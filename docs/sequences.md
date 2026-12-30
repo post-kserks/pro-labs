@@ -1,6 +1,6 @@
 # Sequences
 
-VaultDB provides AUTO_INCREMENT for automatic sequential ID generation.
+VaultDB can supply a value when an AUTO_INCREMENT column is omitted from an INSERT.
 
 ## AUTO_INCREMENT
 
@@ -19,13 +19,12 @@ INSERT INTO users (name) VALUES ('Bob');    -- id = 2
 ## How It Works
 
 1. When a row is inserted without a value for the AUTO_INCREMENT column, VaultDB generates the next value
-2. The sequence is tracked per table in memory
-3. The next value is `max(existing values) + 1`
+2. The in-memory counter is keyed by database, table and column name.
+3. When no counter is cached, the engine scans current rows to seed it with `max(existing values) + 1`.
 4. AUTO_INCREMENT columns should typically be PRIMARY KEY or UNIQUE
 
 ## Limitations
 
-- AUTO_INCREMENT is per-table, not global
 - Sequence values are not gaps-free (deletes create gaps)
 - AUTO_INCREMENT only works with INT columns
-- The sequence resets when the table is truncated
+- Applications should not depend on reset on TRUNCATE or gap-free values across rollback or restart.

@@ -7,7 +7,7 @@ VaultDB integrates AI-powered semantic search via pluggable embedding providers.
 The AI subsystem provides:
 - Text-to-vector embedding generation
 - Semantic similarity search
-- Pluggable provider architecture
+- One HTTP embedding adapter with two supported response shapes
 - LRU caching for performance
 
 ## Configuration
@@ -15,10 +15,10 @@ The AI subsystem provides:
 ```yaml
 ai:
   provider: "openai"        # "openai" or "ollama"
-  endpoint: "https://api.openai.com/v1"  # API URL
+  endpoint: "https://api.openai.com/v1/embeddings"  # API URL
   model: "text-embedding-3-small"         # Model name
   api_key: "sk-..."         # Or use VAULTDB_AI_API_KEY env var
-  cache_enabled: true        # Enable LRU cache
+  cache_enabled: false        # Enable LRU cache
   cache_size: 1000           # Max cached entries
 ```
 
@@ -31,7 +31,7 @@ Works with OpenAI API and any OpenAI-compatible endpoint:
 ```yaml
 ai:
   provider: "openai"
-  endpoint: "https://api.openai.com/v1"
+  endpoint: "https://api.openai.com/v1/embeddings"
   model: "text-embedding-3-small"
   api_key: "sk-..."
 ```
@@ -43,7 +43,7 @@ Works with local Ollama instance:
 ```yaml
 ai:
   provider: "ollama"
-  endpoint: "http://localhost:11434"
+  endpoint: "http://localhost:11434/api/embeddings"
   model: "nomic-embed-text"
 ```
 
@@ -58,13 +58,13 @@ SELECT AI_EMBED('VaultDB is a SQL database');
 -- Returns: [0.012, -0.034, 0.056, ...]
 ```
 
-### SEMANTIC_MATCH(column, query)
+### The SEMANTIC_MATCH operator
 
-Find rows semantically similar to the query text.
+Match operands above the cosine similarity threshold. This Boolean operator does not add a ranking column.
 
 ```sql
 SELECT * FROM articles
-WHERE SEMANTIC_MATCH(content, 'database indexing techniques');
+WHERE content SEMANTIC_MATCH 'database indexing techniques';
 ```
 
 ## Creating a Table with Embeddings
@@ -79,7 +79,7 @@ CREATE TABLE articles (
 
 -- Insert with manual embedding
 INSERT INTO articles (title, content, embedding)
-VALUES ('B-tree Indexes', 'B-tree indexes are...', '[0.1, 0.2, ...]');
+VALUES ('B-tree Indexes', 'B-tree indexes are...', '[0.1, 0.2]');
 
 -- Insert with AI-generated embedding
 INSERT INTO articles (title, content, embedding)
@@ -92,19 +92,16 @@ VALUES ('Hash Indexes', 'Hash indexes provide...', AI_EMBED('Hash indexes provid
 -- Find articles about indexing
 SELECT id, title
 FROM articles
-WHERE SEMANTIC_MATCH(content, 'how to speed up queries')
-ORDER BY similarity DESC
+WHERE content SEMANTIC_MATCH 'how to speed up queries'
+ORDER BY id
 LIMIT 5;
 ```
 
 ## Embedding Cache
 
-When `cache_enabled: true`, embeddings are cached using SHA-256 hashes of the input text:
+Enabling `cache_enabled` wraps the HTTP adapter in an optional LRU cache. The concurrent-hit regression passed three race runs after LRU operations were moved under an exclusive lock. Coverage of the full provider path and ownership of returned vectors are still open. See the [cache regression and measurements](remediation/measurements/dot-ast-cache/RESULTS.md).
 
-- ** eviction**: LRU (Least Recently Used)
-- **Capacity**: Configurable (default 1000)
-- **Thread-safe**: Uses `sync.RWMutex`
-- **TTL**: Optional (0 = no expiry)
+The cache uses a configurable entry limit. The standalone server uses no TTL for this cache.
 
 ## Retry Logic
 
@@ -112,27 +109,26 @@ The HTTP embedder retries failed requests:
 
 | Attempt | Delay | Condition |
 |---------|-------|-----------|
-| 1 | 500ms | HTTP 429, 5xx, timeout |
-| 2 | 1s | Same |
-| 3 | 2s | Same |
+| 1 | None | First request |
+| 2 | 500 ms | HTTP 429, 5xx or timeout from attempt 1 |
+| 3 | 1 s | HTTP 429, 5xx or timeout from attempt 2 |
 
 Non-retryable errors (401, 400) fail immediately.
 
 ## NoopEmbedder
 
-When AI is not configured, `AI_EMBED()` and `SEMANTIC_MATCH()` return a descriptive error guiding the user to set up the embedding provider.
+Without an embedding provider, `AI_EMBED` and text operands of `SEMANTIC_MATCH` return a configuration error. The operator can compare two existing vectors without calling the provider.
 
 ## Programmatic Usage
+
+This package is internal to the VaultDB module. These calls are available to code in that module.
 
 ```go
 import "vaultdb/internal/core/ai"
 
 // Create embedder
-embedder := ai.NewHTTPEmbedder("https://api.openai.com/v1", "text-embedding-3-small", "sk-...")
-
-// Optionally wrap with cache
-cached := ai.NewCachedEmbedder(embedder, 1000, 0)
+embedder := ai.NewHTTPEmbedder("https://api.openai.com/v1/embeddings", "text-embedding-3-small", "sk-...")
 
 // Generate embedding
-vec, err := cached.Embed(ctx, "Hello, world!")
+vec, err := embedder.Embed(ctx, "Hello, world!")
 ```

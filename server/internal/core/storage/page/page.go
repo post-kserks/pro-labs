@@ -15,6 +15,7 @@ import (
 	"fmt"
 	"hash/crc32"
 	"math"
+	"unique"
 )
 
 const (
@@ -52,9 +53,12 @@ var ErrPageFull = errors.New("page is full")
 
 // PageID uniquely identifies a page in the database.
 type PageID struct {
-	TableID   uint32 // table ID
-	SegmentNo uint16 // segment file number (0000.heap, 0001.heap, ...)
-	PageNo    uint32 // page number inside the segment
+	// HeapKey disambiguates legacy table hashes in memory only. Never
+	// serialize it into PageID.Bytes, page headers, or the WAL.
+	HeapKey   unique.Handle[string] `json:"-"`
+	TableID   uint32                // legacy on-disk table hash
+	SegmentNo uint16                // segment file number (0000.heap, 0001.heap, ...)
+	PageNo    uint32                // page number inside the segment
 }
 
 // FileOffset returns the byte offset of the page inside its segment file.

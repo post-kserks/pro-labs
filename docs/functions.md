@@ -1,6 +1,6 @@
 # Functions and Operators
 
-VaultDB provides 130+ built-in functions and operators organized by category.
+This guide lists SQL functions and operators, with tested examples and known limitations.
 
 ## Operators
 
@@ -11,11 +11,10 @@ VaultDB provides 130+ built-in functions and operators organized by category.
 | `+` | Addition | `SELECT 2 + 3;` → `5` |
 | `-` | Subtraction | `SELECT 10 - 4;` → `6` |
 | `*` | Multiplication | `SELECT 3 * 7;` → `21` |
-| `/` | Division | `SELECT 10 / 3;` → `3` |
-| `%` | Modulo | `SELECT 10 % 3;` → `1` |
+| `/` | Division | `SELECT 10 / 3;` → approximately `3.3333` |
 | `MOD(a, b)` | Modulo (function) | `SELECT MOD(10, 3);` → `1` |
 
-Integer division preserves integer type when both operands are integers. Division by zero returns an error.
+Division returns a floating-point result even with integer operands. Use MOD(a,b) for remainder: the % operator is not supported. Division by zero is an error at the expression layer; some SELECT paths expose expression errors as ERR result cells.
 
 ### Comparison Operators
 
@@ -40,8 +39,8 @@ Integer division preserves integer type when both operands are integers. Divisio
 
 | Operator | Description | Example |
 |----------|-------------|---------|
-| `->` | Extract raw JSON | `col->'key'` |
-| `->>` | Extract as text | `col->>'key'` |
+| `->` | Extract raw JSON | `SELECT data->'name' FROM users;` |
+| `->>` | Extract as text | `SELECT data->>'name' FROM users;` |
 | `@>` | Contains | `'{"a":1}' @> '{"a":1}'` |
 | `<@` | Contained by | `'{"a":1}' <@ '{"a":1,"b":2}'` |
 | `?` | Has key | `'{"a":1}' ? 'a'` |
@@ -53,7 +52,7 @@ Integer division preserves integer type when both operands are integers. Divisio
 | Function | Description | Example |
 |----------|-------------|---------|
 | `UPPER(s)` | Convert to uppercase | `UPPER('hello')` → `'HELLO'` |
-| `LOWER(s)` | Convert to lowercase | `UPPER('HELLO')` → `'hello'` |
+| `LOWER(s)` | Convert to lowercase | `LOWER('HELLO')` → `'hello'` |
 | `INITCAP(s)` | Capitalize first letter of each word | `INITCAP('hello world')` → `'Hello World'` |
 | `LENGTH(s)` / `LEN(s)` | String length | `LENGTH('hello')` → `5` |
 | `CONCAT(s1, s2, ...)` | Concatenate strings | `CONCAT('a', 'b', 'c')` → `'abc'` |
@@ -63,9 +62,9 @@ Integer division preserves integer type when both operands are integers. Divisio
 | `LTRIM(s)` | Remove leading spaces | `LTRIM('  hi')` → `'hi'` |
 | `RTRIM(s)` | Remove trailing spaces | `RTRIM('hi  ')` → `'hi'` |
 | `REPLACE(s, from, to)` | Replace substring | `REPLACE('hello', 'l', 'r')` → `'herro'` |
-| `POSITION(sub IN s)` | Find substring position | `POSITION('ll' IN 'hello')` → `3` |
-| `LEFT(s, n)` | First n characters | `LEFT('hello', 3)` → `'hel'` |
-| `RIGHT(s, n)` | Last n characters | `RIGHT('hello', 3)` → `'llo'` |
+| `POSITION(sub, s)` | Find substring position | `POSITION('ll', 'hello')` → `3` |
+| `SUBSTRING(s, 1, n)` | First n characters; LEFT call syntax is not accepted | `SUBSTRING('hello', 1, 3)` → `'hel'` |
+| `SUBSTRING(s, start, n)` | Extract suffix; RIGHT call syntax is not accepted | `SUBSTRING('hello', 3, 3)` → `'llo'` |
 | `LPAD(s, len [, pad])` | Left-pad string | `LPAD('hi', 5, '0')` → `'000hi'` |
 | `RPAD(s, len [, pad])` | Right-pad string | `RPAD('hi', 5, '0')` → `'hi000'` |
 | `REVERSE(s)` | Reverse string | `REVERSE('hello')` → `'olleh'` |
@@ -82,7 +81,7 @@ Integer division preserves integer type when both operands are integers. Divisio
 | `ROUND(x [, places])` | Round to places | `ROUND(3.14159, 2)` → `3.14` |
 | `POWER(a, b)` / `POW(a, b)` | Exponentiation | `POWER(2, 10)` → `1024` |
 | `SQRT(x)` | Square root | `SQRT(16)` → `4` |
-| `LN(x)` | Natural logarithm | `LN(2.718281828)` → `1.0` |
+| `LN(x)` | Natural logarithm | `LN(2.718281828)` → approximately `1.0` |
 | `LOG(x)` / `LOG10(x)` | Base-10 logarithm | `LOG(100)` → `2` |
 | `EXP(x)` | e^x | `EXP(0)` → `1` |
 | `SIGN(x)` | Sign: -1, 0, or 1 | `SIGN(-42)` → `-1` |
@@ -101,16 +100,16 @@ Integer division preserves integer type when both operands are integers. Divisio
 | `CURRENT_TIME` | Current time | `SELECT CURRENT_TIME;` |
 | `CURRENT_TIMESTAMP` | Current timestamp | `SELECT CURRENT_TIMESTAMP;` |
 | `DATE_TRUNC(part, ts)` | Truncate to precision | `DATE_TRUNC('month', NOW())` |
-| `EXTRACT(field FROM ts)` | Extract component | `EXTRACT(year FROM NOW())` |
+| `EXTRACT(field, ts)` | Extract component | `EXTRACT('year', NOW())` |
 | `AGE(ts)` | Age from now | `AGE('2000-01-01')` |
 | `AGE(ts1, ts2)` | Age between | `AGE('2026-07-01', '2000-01-01')` |
 | `TO_DATE(str, fmt)` | Parse date | `TO_DATE('07/01/2026', 'MM/DD/YYYY')` |
-| `TO_CHAR(ts, fmt)` | Format timestamp | `TO_CHAR(NOW(), 'YYYY-MM-DD')` |
-| `TO_TIMESTAMP(str, fmt)` | Parse timestamp | `TO_TIMESTAMP('2026-07-01', 'YYYY-MM-DD')` |
+| `TO_CHAR(ts, fmt)` | Format timestamp | `TO_CHAR(NOW(), '2006-01-02')` |
+| `TO_TIMESTAMP(str, fmt)` | Parse timestamp | `TO_TIMESTAMP('2026-07-01', '2006-01-02')` |
 | `DATE_ADD(date, n, unit)` | Add interval | `DATE_ADD(NOW(), 7, 'DAY')` |
 | `DATE_SUB(date, n, unit)` | Subtract interval | `DATE_SUB(NOW(), 1, 'MONTH')` |
 | `DATE_DIFF(unit, d1, d2)` | Difference | `DATE_DIFF('DAY', '2026-01-01', '2026-07-01')` |
-| `INTERVAL(str)` | Create interval | `INTERVAL('3 days')` |
+| `DATE_ADD(date, n, unit)` | Add interval; INTERVAL call/literal syntax is not accepted | `DATE_ADD('2026-07-01', 3, 'DAY')` |
 
 ### EXTRACT Fields
 
@@ -135,9 +134,11 @@ Integer division preserves integer type when both operands are integers. Divisio
 
 ### Interval Arithmetic
 
+Use date functions rather than PostgreSQL cast/interval-operator syntax, which is not accepted by the current parser.
+
 ```sql
-SELECT '2026-07-01'::TIMESTAMP + INTERVAL '7 days';
-SELECT NOW() - INTERVAL '1 month';
+SELECT DATE_ADD('2026-07-01', 7, 'DAY');
+SELECT DATE_SUB(NOW(), 1, 'MONTH');
 SELECT DATE_ADD('2026-01-01', 3, 'MONTH');  -- 2026-04-01
 ```
 
@@ -156,7 +157,7 @@ SELECT DATE_ADD('2026-01-01', 3, 'MONTH');  -- 2026-04-01
 | `VARIANCE(col)` | Sample variance | `SELECT VARIANCE(scores) FROM results;` |
 | `STDDEV(col)` | Sample standard deviation | `SELECT STDDEV(scores) FROM results;` |
 
-Aggregate functions ignore NULL values (except `COUNT(*)`). All aggregates use Welford's online algorithm for numerical stability with large datasets.
+Aggregate functions are intended to ignore NULL values (except `COUNT(*)`); confirm NULL semantics and wire representation for your workload. The variance and standard deviation paths use Welford's algorithm. Other aggregate functions have their own implementations.
 
 ---
 
@@ -167,22 +168,24 @@ Aggregate functions ignore NULL values (except `COUNT(*)`). All aggregates use W
 | `ROW_NUMBER()` | Sequential row number | `ROW_NUMBER() OVER (ORDER BY id)` |
 | `RANK()` | Rank with gaps | `RANK() OVER (ORDER BY score DESC)` |
 | `DENSE_RANK()` | Rank without gaps | `DENSE_RANK() OVER (ORDER BY score DESC)` |
-| `LAG(col, n)` | Value from n rows before | `LAG(sales, 1) OVER (ORDER BY date)` |
-| `LEAD(col, n)` | Value from n rows after | `LEAD(sales, 1) OVER (ORDER BY date)` |
-| `FIRST_VALUE(col)` | First value in frame | `FIRST_VALUE(sales) OVER (ORDER BY date)` |
-| `LAST_VALUE(col)` | Last value in frame | `LAST_VALUE(sales) OVER (ORDER BY date)` |
-| `NTH_VALUE(col, n)` | Nth value in frame | `NTH_VALUE(sales, 3) OVER (ORDER BY date)` |
-| `SUM/AVG/COUNT/MIN/MIN(col)` | Aggregate over frame | `SUM(sales) OVER (PARTITION BY region)` |
+| `LAG(col, n)` | Value from n rows before | `LAG(sales, 1) OVER (ORDER BY order_date)` |
+| `LEAD(col, n)` | Value from n rows after | `LEAD(sales, 1) OVER (ORDER BY order_date)` |
+| `FIRST_VALUE(col)` | First value in frame | `FIRST_VALUE(sales) OVER (ORDER BY order_date)` |
+| `LAST_VALUE(col)` | Last value in frame | `LAST_VALUE(sales) OVER (ORDER BY order_date)` |
+| `NTH_VALUE(col, n)` | Nth value in frame | `NTH_VALUE(sales, 3) OVER (ORDER BY order_date)` |
+| `SUM/AVG/COUNT/MIN/MAX(col)` | Aggregate over frame | `SUM(sales) OVER (PARTITION BY region)` |
 
 ### Window Frame Clauses
 
+These examples execute, but complex frame, ordering and concurrency semantics remain under performance/correctness acceptance.
+
 ```sql
 -- Default frame: RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
-SELECT SUM(sales) OVER (ORDER BY date) FROM orders;
+SELECT SUM(sales) OVER (ORDER BY order_date) FROM orders;
 
 -- Custom frame
 SELECT SUM(sales) OVER (
-    ORDER BY date
+    ORDER BY order_date
     ROWS BETWEEN 2 PRECEDING AND 2 FOLLOWING
 ) FROM orders;
 
@@ -201,7 +204,7 @@ SELECT name, SUM(sales) OVER (PARTITION BY region) FROM orders;
 | `JSON_EXTRACT(json, k1, k2)` | Extract nested value | `JSON_EXTRACT('{"a":{"b":1}}', 'a', 'b')` |
 | `JSONB_BUILD_OBJECT(k1, v1, ...)` | Build JSONB object | Same as JSON_OBJECT |
 | `JSONB_BUILD_ARRAY(v1, v2, ...)` | Build JSONB array | Same as JSON_ARRAY |
-| `JSONB_ARRAY_ELEMENTS(json)` | Unnest array | `JSONB_ARRAY_ELEMENTS('[1,2,3]')` |
+| `JSONB_ARRAY_ELEMENTS(json)` | Limited scalar projection; not a verified set-returning table function | `JSONB_ARRAY_ELEMENTS('[1,2,3]')` |
 | `JSONB_TYPEOF(json)` | Return type string | `JSONB_TYPEOF('{"a":1}')` → `'object'` |
 | `JSONB_SET(target, path, val)` | Set value at path | `JSONB_SET('{"a":1}', 'a', '2')` |
 | `JSONB_EXTRACT_PATH(json, k...)` | Extract path | `JSONB_EXTRACT_PATH('{"a":{"b":1}}', 'a', 'b')` |
@@ -220,7 +223,7 @@ All operate on JSON arrays stored as text.
 | `ARRAY_LENGTH(arr)` | Element count | `ARRAY_LENGTH('[1,2,3]')` → `3` |
 | `ARRAY_CONTAINS(arr, val)` | Check membership | `ARRAY_CONTAINS('[1,2,3]', 2)` → `true` |
 | `ARRAY_TO_STRING(arr, delim)` | Join elements | `ARRAY_TO_STRING('["a","b"]', ',')` → `'a,b'` |
-| `ARRAY_SLICE(arr, start, end)` | Subarray | `ARRAY_SLICE('[1,2,3,4]', 1, 2)` → `[2,3]` |
+| `ARRAY_SLICE(arr, start, end)` | Subarray | `ARRAY_SLICE('[1,2,3,4]', 1, 3)` → `[2,3]` |
 
 ---
 
@@ -230,7 +233,7 @@ All operate on JSON arrays stored as text.
 |----------|-------------|---------|
 | `UUID()` | Generate UUIDv4 | `SELECT UUID();` → `'550e8400-e29b-41d4-a716-446655440000'` |
 | `AI_EMBED(text)` | Generate embedding vector | `SELECT AI_EMBED('hello world');` |
-| `BM25_SCORE(table, column, 'query')` | BM25 relevance score | `BM25_SCORE(docs, content, 'search')` |
+| `BM25_SCORE(table, column, 'query')` | BM25 relevance score | `BM25_SCORE('docs', 'content', 'search')` |
 | `NULLIF(a, b)` | Return NULL if equal | `NULLIF(1, 1)` → `NULL` |
 | `COALESCE(a, b, ...)` | First non-null value | `COALESCE(NULL, 2, 3)` → `2` |
 
@@ -256,7 +259,7 @@ SELECT get_user_email(1);
 
 ### LANGUAGE plpgsql
 
-Functions defined with `LANGUAGE plpgsql` support procedural blocks interpreted at execution time. They allow `DECLARE` for local variables, `BEGIN/END` block boundaries, `:=` assignments, `RETURN` for scalar expressions, and `RETURN QUERY SELECT` for returning sets of rows.
+Functions defined with `LANGUAGE plpgsql` support procedural blocks interpreted at execution time. They allow `DECLARE` for local variables, `BEGIN/END` block boundaries, `:=` assignments, `RETURN` for scalar expressions, and `RETURN QUERY SELECT` for returning query results via a SELECT expression. `RETURNS TABLE(...)` and function calls in FROM are not supported.
 
 ```sql
 -- Scalar PL/pgSQL function with local variables and assignments
@@ -276,15 +279,15 @@ $$;
 SELECT calculate_bonus(50000.0, 1.5);
 
 -- PL/pgSQL function returning a query set
-CREATE FUNCTION get_top_orders(min_amount FLOAT) RETURNS TABLE(id INT, amount FLOAT)
+CREATE FUNCTION get_top_orders(min_amount FLOAT) RETURNS SETOF INT
 LANGUAGE plpgsql
 AS $$
 BEGIN
-    RETURN QUERY SELECT id, amount FROM orders WHERE amount >= min_amount ORDER BY amount DESC;
+    RETURN QUERY SELECT id FROM orders WHERE amount >= min_amount ORDER BY amount DESC;
 END;
 $$;
 
-SELECT * FROM get_top_orders(100.0);
+SELECT get_top_orders(100.0);
 ```
 
 ---
@@ -297,7 +300,7 @@ Create custom SQL functions backed by WebAssembly modules.
 -- Create a WASM function
 CREATE FUNCTION hash_pii(value TEXT) RETURNS TEXT
 LANGUAGE WASM
-AS 'file:///plugins/hash_pii.wasm'
+AS 'plugins/hash_pii.wasm'
 WITH (memory_limit = '16MB', timeout = '100ms');
 
 -- Call it like any SQL function

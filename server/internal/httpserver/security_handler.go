@@ -31,6 +31,11 @@ type AutomatedStatus struct {
 
 // handleRevokeToken revokes a token (admin only — caller must be authenticated).
 func (s *Server) handleRevokeToken(w http.ResponseWriter, r *http.Request) {
+	if !s.cfg.Auth.Enabled() {
+		writeError(w, http.StatusForbidden, errCodeBadRequest, "token revocation requires enabled authentication")
+		return
+	}
+
 	r.Body = http.MaxBytesReader(w, r.Body, 4096)
 	var req struct {
 		Token string `json:"token"`

@@ -1,0 +1,11 @@
+package main
+import("fmt";"os";"gopkg.in/yaml.v3")
+func main(){
+ for _,p:=range os.Args[1:]{
+  b,err:=os.ReadFile(p);if err!=nil{panic(err)}
+  var node yaml.Node
+  if err=yaml.Unmarshal(b,&node);err!=nil{panic(fmt.Sprintf("%s: %v",p,err))}
+  if len(node.Content)==0{panic("empty YAML: "+p)}
+  fmt.Println("YAML syntax OK",p)
+ }
+}

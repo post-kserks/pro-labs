@@ -1,0 +1,30 @@
+=== RUN   TestRecoveryCheckFinalVisibleRows
+=== RUN   TestRecoveryCheckFinalVisibleRows/wal=false
+2026/12/30 15:09:28 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:09:28 INFO WAL recovery: complete replayed=0 rolled_back=0
+    recovery_constraints_test.go:219: missing pending WAL: <nil>
+=== RUN   TestRecoveryCheckFinalVisibleRows/wal=true
+2026/12/30 15:09:29 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:09:29 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:09:29 INFO WAL recovery: analysis complete committed=1 in_progress=1
+2026/12/30 15:09:29 INFO WAL recovery: analysis complete committed=1 in_progress=1
+2026/12/30 15:09:29 INFO WAL recovery: analysis complete committed=1 in_progress=1
+2026/12/30 15:09:29 INFO WAL recovery: complete replayed=1 rolled_back=1
+2026/12/30 15:09:29 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:09:29 INFO WAL recovery: complete replayed=0 rolled_back=0
+--- FAIL: TestRecoveryCheckFinalVisibleRows (0.58s)
+    --- FAIL: TestRecoveryCheckFinalVisibleRows/wal=false (0.23s)
+    --- PASS: TestRecoveryCheckFinalVisibleRows/wal=true (0.35s)
+FAIL
+FAIL	vaultdb/internal/core/storage	0.823s
+=== RUN   TestRecoveryKeepsUsableLegacyForeignKeyWithRepeatedChildColumn
+--- PASS: TestRecoveryKeepsUsableLegacyForeignKeyWithRepeatedChildColumn (0.19s)
+=== RUN   TestCreateTableConstraintsSurviveRecovery
+2026/12/30 15:09:29 INFO WAL recovery: analysis complete committed=0 in_progress=0
+2026/12/30 15:09:29 INFO WAL recovery: complete replayed=0 rolled_back=0
+2026/12/30 15:09:29 INFO WAL recovery: analysis complete committed=3 in_progress=1
+2026/12/30 15:09:29 INFO WAL recovery: complete replayed=3 rolled_back=1
+--- PASS: TestCreateTableConstraintsSurviveRecovery (0.29s)
+PASS
+ok  	vaultdb/internal/core/executor	0.799s
+FAIL

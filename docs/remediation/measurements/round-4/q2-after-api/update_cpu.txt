@@ -1,0 +1,37 @@
+File: audit
+Type: cpu
+Time: 2026-12-30 10:19:33 MSK
+Duration: 1.12s, Total samples = 970ms (86.93%)
+Showing nodes accounting for 950ms, 97.94% of 970ms total
+Showing top 30 nodes out of 148
+      flat  flat%   sum%        cum   cum%
+     160ms 16.49% 16.49%      160ms 16.49%  runtime.madvise
+      80ms  8.25% 24.74%       80ms  8.25%  runtime.pthread_cond_signal
+      80ms  8.25% 32.99%       80ms  8.25%  runtime.pthread_cond_wait
+      80ms  8.25% 41.24%       80ms  8.25%  runtime.usleep
+      70ms  7.22% 48.45%       70ms  7.22%  syscall.rawsyscalln
+      40ms  4.12% 52.58%       40ms  4.12%  cmpbody
+      40ms  4.12% 56.70%       40ms  4.12%  runtime.pthread_kill
+      40ms  4.12% 60.82%       70ms  7.22%  sort.Search
+      40ms  4.12% 64.95%       80ms  8.25%  vaultdb/internal/core/index.(*BTreeIndex).rebuild.func1
+      40ms  4.12% 69.07%       40ms  4.12%  vaultdb/internal/core/index.(*btreeEntry).Less
+      30ms  3.09% 72.16%       30ms  3.09%  runtime.kevent
+      30ms  3.09% 75.26%       30ms  3.09%  runtime.memmove
+      20ms  2.06% 77.32%       70ms  7.22%  internal/reflectlite.Swapper.func9
+      20ms  2.06% 79.38%       30ms  3.09%  runtime.mallocgcTiny
+      20ms  2.06% 81.44%       20ms  2.06%  runtime.typePointers.next
+      20ms  2.06% 83.51%       50ms  5.15%  runtime.typedmemmove
+      10ms  1.03% 84.54%       50ms  5.15%  github.com/google/btree.init.func1
+      10ms  1.03% 85.57%       30ms  3.09%  github.com/google/btree.items[go.shape.interface { Less bool }].find.func1 (inline)
+      10ms  1.03% 86.60%       50ms  5.15%  internal/reflectlite.typedmemmove
+      10ms  1.03% 87.63%       10ms  1.03%  internal/runtime/atomic.(*UnsafePointer).Load (inline)
+      10ms  1.03% 88.66%       10ms  1.03%  internal/runtime/maps.(*groupsReference).group
+      10ms  1.03% 89.69%       20ms  2.06%  internal/runtime/maps.(*table).uncheckedPutSlot
+      10ms  1.03% 90.72%       10ms  1.03%  runtime.(*mspan).writeHeapBitsSmall
+      10ms  1.03% 91.75%       10ms  1.03%  runtime.acquirem (inline)
+      10ms  1.03% 92.78%       20ms  2.06%  runtime.findObject
+      10ms  1.03% 93.81%       60ms  6.19%  runtime.mallocgc
+      10ms  1.03% 94.85%       30ms  3.09%  runtime.newobject
+      10ms  1.03% 95.88%       30ms  3.09%  runtime.scanObject
+      10ms  1.03% 96.91%       40ms  4.12%  runtime.scanObjectsSmall
+      10ms  1.03% 97.94%       10ms  1.03%  runtime.spanOf (inline)

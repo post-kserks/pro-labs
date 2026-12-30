@@ -1,0 +1,49 @@
+=== RUN   TestRestoreSafetyExistingLinks
+=== RUN   TestRestoreSafetyExistingLinks/ancestor
+    safety_test.go:90: restore accepted pre-existing link
+    safety_test.go:94: outside data changed: "replacement", <nil>
+=== RUN   TestRestoreSafetyExistingLinks/leaf
+=== RUN   TestRestoreSafetyExistingLinks/hardlink
+    safety_test.go:90: restore accepted pre-existing link
+    safety_test.go:94: outside data changed: "replacement", <nil>
+=== RUN   TestRestoreSafetyExistingLinks/root
+    safety_test.go:90: restore accepted pre-existing link
+    safety_test.go:94: outside data changed: "replacement", <nil>
+--- FAIL: TestRestoreSafetyExistingLinks (0.01s)
+    --- FAIL: TestRestoreSafetyExistingLinks/ancestor (0.00s)
+    --- PASS: TestRestoreSafetyExistingLinks/leaf (0.00s)
+    --- FAIL: TestRestoreSafetyExistingLinks/hardlink (0.00s)
+    --- FAIL: TestRestoreSafetyExistingLinks/root (0.00s)
+=== RUN   TestRestoreSafetyInvalidArchiveAtomic
+=== RUN   TestRestoreSafetyInvalidArchiveAtomic/traversal
+    safety_test.go:134: partial restore exposed: [d pagedb/], <nil>
+=== RUN   TestRestoreSafetyInvalidArchiveAtomic/absolute
+    safety_test.go:130: invalid archive accepted
+    safety_test.go:134: partial restore exposed: [- absolute d pagedb/], <nil>
+=== RUN   TestRestoreSafetyInvalidArchiveAtomic/duplicate
+    safety_test.go:130: invalid archive accepted
+    safety_test.go:134: partial restore exposed: [d pagedb/], <nil>
+=== RUN   TestRestoreSafetyInvalidArchiveAtomic/unsupported
+    safety_test.go:134: partial restore exposed: [d pagedb/], <nil>
+=== RUN   TestRestoreSafetyInvalidArchiveAtomic/bad-crc
+    safety_test.go:130: invalid archive accepted
+    safety_test.go:134: partial restore exposed: [d pagedb/], <nil>
+=== RUN   TestRestoreSafetyInvalidArchiveAtomic/truncated
+    safety_test.go:130: invalid archive accepted
+    safety_test.go:134: partial restore exposed: [d pagedb/], <nil>
+--- FAIL: TestRestoreSafetyInvalidArchiveAtomic (0.01s)
+    --- FAIL: TestRestoreSafetyInvalidArchiveAtomic/traversal (0.00s)
+    --- FAIL: TestRestoreSafetyInvalidArchiveAtomic/absolute (0.00s)
+    --- FAIL: TestRestoreSafetyInvalidArchiveAtomic/duplicate (0.00s)
+    --- FAIL: TestRestoreSafetyInvalidArchiveAtomic/unsupported (0.00s)
+    --- FAIL: TestRestoreSafetyInvalidArchiveAtomic/bad-crc (0.00s)
+    --- FAIL: TestRestoreSafetyInvalidArchiveAtomic/truncated (0.00s)
+=== RUN   TestRestoreSafetyOversizedHeader
+    safety_test.go:156: want explicit size limit error, got unexpected EOF
+--- FAIL: TestRestoreSafetyOversizedHeader (0.00s)
+=== RUN   TestBackupSafetyPreservesPreviousArchive
+    safety_test.go:177: previous backup lost: "\x1f\x8b\b\x00\x00\x00\x00\x00\x00\xffb\x18\x05\xa3`\x14\x8cX\x00\b\x00\x00\xff\xff.\xaf\xb5\xef\x00\x04\x00\x00", <nil>
+--- FAIL: TestBackupSafetyPreservesPreviousArchive (0.00s)
+FAIL
+FAIL	vaultdb/internal/backup	0.586s
+FAIL
